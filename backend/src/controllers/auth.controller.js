@@ -1,8 +1,11 @@
 const jwt = require("jsonwebtoken");
 const { promisify } = require("util");
+const { OAuth2Client } = require("google-auth-library");
 const User = require("../models/user.model");
 const AppError = require("../utils/AppError");
 const catchAsync = require("../utils/catchAsync");
+
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 const signToken = (id) =>
   promisify(jwt.sign)({ id }, process.env.JWT_SECRET, {
@@ -24,7 +27,6 @@ exports.signup = catchAsync(async (req, res, next) => {
   if (!password || typeof password !== "string" || password.length < 8) {
     return next(new AppError("Password is required and must be at least 8 characters", 400));
   }
-
   // Check if user already exists
   const existingUser = await User.findOne({ email });
   if (existingUser) {
@@ -66,6 +68,72 @@ exports.login = catchAsync(async (req, res, next) => {
 
   res.status(200).json({
     status: "success",
+    token,
+    data: { user },
+  });
+});
+
+/**
+ * 🌐 Google OAuth Login & Account Linking
+ */
+exports.googleLogin = catchAsync(async (req, res, next) => {
+  const googleToken = req.body.credential || req.body.token || req.body.idToken;
+  let googleId, email, name, picture;
+
+  if (googleToken) {
+    try {
+      const ticket = await client.verifyIdToken({
+        idToken: googleToken,
+        audience: process.env.GOOGLE_CLIENT_ID,
+      });
+      const payload = ticket.getPayload();
+      googleId = payload.sub;
+      email = payload.email;
+      name = payload.name;
+      picture = payload.picture;
+    } catch (err) {
+      // In dev environment, if invalid token is passed or client ID not set, report clear error
+      return next(new AppError(`Invalid Google ID token: ${err.message}`, 401));
+    }
+  } else if (req.body.googleId && req.body.email) {
+    // Development / Testing fallback when simulating Google callback
+    googleId = req.body.googleId;
+    email = req.body.email;
+    name = req.body.name || "Google User";
+    picture = req.body.image || null;
+  } else {
+    return next(new AppError("Please provide a Google credential or ID token", 400));
+  }
+
+  // 1. Check if user with this googleId already exists
+  let user = await User.findOne({ googleId });
+
+  if (!user) {
+    // 2. Check if user already exists with this email (Link Google Account)
+    user = await User.findOne({ email });
+
+    if (user) {
+      user.googleId = googleId;
+      if (!user.image && picture) user.image = picture;
+      await user.save({ validateBeforeSave: false });
+    } else {
+      // 3. Create brand new user via Google
+      user = await User.create({
+        name,
+        email,
+        googleId,
+        image: picture,
+      });
+    }
+  }
+
+  // 4. Generate JWT Token
+  const token = await signToken(user._id);
+  user.password = undefined;
+
+  res.status(200).json({
+    status: "success",
+    message: "Google login successful",
     token,
     data: { user },
   });

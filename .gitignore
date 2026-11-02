@@ -24,5 +24,5 @@ Thumbs.db
 dist/
 dist-ssr/
 build/
-docs/
-
+postman/
+.postman/
