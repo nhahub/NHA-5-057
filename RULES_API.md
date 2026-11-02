@@ -78,6 +78,15 @@ export const authApi = {
   // تسجيل الدخول
   login: (credentials) => api.post('/auth/login', credentials),
 
+  // تسجيل الدخول بواسطة جوجل (OAuth ID Token / Credential)
+  googleLogin: (credentialOrData) => {
+    const payload =
+      typeof credentialOrData === 'string'
+        ? { credential: credentialOrData }
+        : credentialOrData;
+    return api.post('/auth/google', payload);
+  },
+
   // جلب بيانات المستخدم المسجل حالياً
   getMe: () => api.get('/auth/me'),
 
