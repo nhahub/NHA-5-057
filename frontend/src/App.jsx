@@ -21,6 +21,7 @@ import Users from './pages/admin/Users';
 import ExperienceDetails from './pages/ExperienceDetails';
 import Explore from './pages/Explore';
 import Login from './pages/Login';
+import Profile from './pages/Profile';
 import SearchResults from './pages/SearchResults';
 
 function ScrollToTop() {
@@ -40,6 +41,9 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/admin" replace />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Login />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/dashboard" element={<Profile />} />
         <Route path="/explore" element={<Explore />} />
         <Route path="/search" element={<SearchResults />} />
         <Route path="/experiences/:id" element={<ExperienceDetails />} />

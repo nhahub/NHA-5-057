@@ -4,6 +4,8 @@
 
 @theme {
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-auth-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
   --color-nile-navy: #0b2d3a;
   --color-nile-blue: #147d92;
