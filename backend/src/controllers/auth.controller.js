@@ -139,6 +139,83 @@ exports.googleLogin = catchAsync(async (req, res, next) => {
   });
 });
 
+
+/**
+ * 🌐 Google OAuth Redirect Flow (GET /api/auth/google)
+ */
+exports.getGoogleAuthUrl = (req, res) => {
+  const redirectUri = `${req.protocol}://${req.get('host')}/api/auth/google/callback`;
+  const oauth2Client = new OAuth2Client(
+    process.env.GOOGLE_CLIENT_ID,
+    process.env.GOOGLE_CLIENT_SECRET,
+    redirectUri
+  );
+
+  const authorizeUrl = oauth2Client.generateAuthUrl({
+    access_type: 'offline',
+    scope: [
+      'https://www.googleapis.com/auth/userinfo.profile',
+      'https://www.googleapis.com/auth/userinfo.email',
+    ],
+    prompt: 'consent',
+  });
+
+  res.redirect(authorizeUrl);
+};
+
+/**
+ * 🌐 Google OAuth Callback (GET /api/auth/google/callback)
+ */
+exports.googleCallback = catchAsync(async (req, res, next) => {
+  const { code } = req.query;
+  const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+
+  if (!code) {
+    return res.redirect(`${frontendUrl}/login?error=${encodeURIComponent('Google authentication was cancelled or failed.')}`);
+  }
+
+  const redirectUri = `${req.protocol}://${req.get('host')}/api/auth/google/callback`;
+  const oauth2Client = new OAuth2Client(
+    process.env.GOOGLE_CLIENT_ID,
+    process.env.GOOGLE_CLIENT_SECRET,
+    redirectUri
+  );
+
+  const { tokens } = await oauth2Client.getToken(code);
+  const ticket = await oauth2Client.verifyIdToken({
+    idToken: tokens.id_token,
+    audience: process.env.GOOGLE_CLIENT_ID,
+  });
+
+  const payload = ticket.getPayload();
+  const googleId = payload.sub;
+  const email = payload.email;
+  const name = payload.name || 'Google User';
+  const picture = payload.picture || null;
+
+  let user = await User.findOne({ googleId });
+  if (!user) {
+    user = await User.findOne({ email });
+    if (user) {
+      user.googleId = googleId;
+      if (!user.image && picture) user.image = picture;
+      await user.save({ validateBeforeSave: false });
+    } else {
+      user = await User.create({
+        name,
+        email,
+        googleId,
+        image: picture,
+      });
+    }
+  }
+
+  const token = await signToken(user._id);
+  user.password = undefined;
+
+  res.redirect(`${frontendUrl}/login?token=${token}&user=${encodeURIComponent(JSON.stringify(user))}`);
+});
+
 exports.getMe = catchAsync(async (req, res, next) => {
   const user = await User.findById(req.user.id);
   if (!user) {
