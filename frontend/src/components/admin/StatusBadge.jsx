@@ -15,12 +15,12 @@ const variants = {
 export default function StatusBadge({ status }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+      className={`inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${
         variants[status] || 'bg-info-bg text-info'
       }`}
     >
-      <span className="size-1.5 rounded-full bg-current" />
-      {status}
+      <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" />
+      <span className="break-words">{status}</span>
     </span>
   );
 }

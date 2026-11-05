@@ -3,6 +3,16 @@ const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/AppError");
 const { uploadToCloudinary } = require("../config/cloudinary");
 
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const getPagination = (query) => {
+    const requestedPage = Number.parseInt(query.page, 10);
+    const requestedLimit = Number.parseInt(query.limit, 10);
+    const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+    const limit = Math.min(100, Number.isFinite(requestedLimit) && requestedLimit > 0 ? requestedLimit : 10);
+    return { page, limit, skip: (page - 1) * limit };
+};
+
 // Create Experience (Admin / Guide)
 exports.createExperience = catchAsync(async (req, res, next) => {
     let { name, description, images, price, duration, location, moods, category, rating } = req.body;
@@ -144,6 +154,53 @@ exports.getAll = catchAsync(async (req, res, next) => {
     });
 });
 
+// Admin catalog: includes active and inactive experiences with bounded pagination.
+exports.getAdminAll = catchAsync(async (req, res, next) => {
+    const { category, location, city, mood, moods, search, sort, isActive } = req.query;
+    const { page, limit, skip } = getPagination(req.query);
+    const filter = {};
+
+    const targetLocation = location || city;
+    if (targetLocation) filter.location = { $regex: escapeRegex(String(targetLocation).slice(0, 100)), $options: "i" };
+    if (category) filter.category = category;
+    const moodQuery = mood || moods;
+    if (moodQuery) filter.moods = { $in: String(moodQuery).split(",").map((item) => item.trim()).filter(Boolean) };
+    if (isActive === "true" || isActive === "false") filter.isActive = isActive === "true";
+    if (search) {
+        const term = escapeRegex(String(search).slice(0, 100));
+        filter.$or = [
+            { name: { $regex: term, $options: "i" } },
+            { description: { $regex: term, $options: "i" } },
+            { location: { $regex: term, $options: "i" } },
+            { category: { $regex: term, $options: "i" } },
+        ];
+    }
+
+    const sortBy = typeof sort === "string" && /^[+-]?(createdAt|name|price|rating|updatedAt)$/.test(sort)
+        ? sort
+        : "-createdAt";
+    const [experiences, total] = await Promise.all([
+        Experience.find(filter).sort(sortBy).skip(skip).limit(limit),
+        Experience.countDocuments(filter),
+    ]);
+
+    res.status(200).json({
+        status: "success",
+        results: experiences.length,
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+        data: { experiences },
+    });
+});
+
+exports.getAdminById = catchAsync(async (req, res, next) => {
+    const experience = await Experience.findById(req.params.id);
+    if (!experience) return next(new AppError("Experience not found", 404));
+    res.status(200).json({ status: "success", data: { experience } });
+});
+
 // Get Experience By ID
 exports.getExperienceById = catchAsync(async (req, res, next) => {
     const { id } = req.params;
@@ -198,7 +255,7 @@ exports.updateExperience = catchAsync(async (req, res, next) => {
 
     if (Object.keys(updateData).length === 0) return next(new AppError("No data provided for update", 400));
 
-    const experience = await Experience.findOneAndUpdate({ _id: id, isActive: true }, updateData, { returnDocument: "after", runValidators: true });
+    const experience = await Experience.findByIdAndUpdate(id, updateData, { returnDocument: "after", runValidators: true });
 
     if (!experience) return next(new AppError("Experience not found", 404));
 

@@ -57,11 +57,13 @@
     @apply bg-nile-navy text-papyrus-sand;
   }
 
-  button,
-  input,
-  select,
-  textarea {
-    outline: none;
+  :where(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--color-nile-blue);
+    outline-offset: 2px;
+  }
+
+  :where(input, select, textarea) {
+    min-width: 0;
   }
 }
 

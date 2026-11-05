@@ -98,16 +98,45 @@ exports.updateMeImage = catchAsync(async (req, res, next) => {
 // --- 2. Admin Operations ---
 
 exports.getAllUsers = catchAsync(async (req, res, next) => {
-  const users = await User.find();
+  const requestedPage = Number.parseInt(req.query.page, 10);
+  const requestedLimit = Number.parseInt(req.query.limit, 10);
+  const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const limit = Math.min(100, Number.isFinite(requestedLimit) && requestedLimit > 0 ? requestedLimit : 20);
+  const filter = {};
+
+  if (req.query.role && ["user", "admin"].includes(req.query.role)) filter.role = req.query.role;
+  if (req.query.status === "active") filter.isActive = true;
+  if (req.query.status === "inactive") filter.isActive = false;
+  if (req.query.search) {
+    const term = String(req.query.search).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    filter.$or = [
+      { name: { $regex: term, $options: "i" } },
+      { email: { $regex: term, $options: "i" } },
+    ];
+  }
+
+  const [users, total] = await Promise.all([
+    User.find(filter)
+      .select("name email role isActive image createdAt updatedAt")
+      .sort("-createdAt")
+      .skip((page - 1) * limit)
+      .limit(limit),
+    User.countDocuments(filter),
+  ]);
   res.status(200).json({
     status: "success",
     results: users.length,
+    total,
+    page,
+    limit,
+    totalPages: Math.ceil(total / limit),
     data: { users },
   });
 });
 
 exports.getUserById = catchAsync(async (req, res, next) => {
-  const user = await User.findById(req.params.id);
+  const user = await User.findById(req.params.id)
+    .select("name email role isActive image createdAt updatedAt");
   if (!user) {
     return next(new AppError("User not found", 404));
   }

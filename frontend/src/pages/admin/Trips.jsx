@@ -1,51 +1,85 @@
-import { useMemo, useState } from 'react';
-import { CalendarDays, CircleCheck, Clock3, Download, Tickets } from 'lucide-react';
-import { mockBookings } from '../../services/admin.service';
-import { AdminButton } from '../../components/admin/AdminModal';
+import { useCallback, useEffect, useState } from 'react';
+import { Download, Map, MapPin, Users } from 'lucide-react';
 import AdminDrawer from '../../components/admin/AdminDrawer';
-import AdminTable, { AdminTabs } from '../../components/admin/AdminTable';
+import AdminModal, { AdminButton } from '../../components/admin/AdminModal';
 import AdminSearch from '../../components/admin/AdminSearch';
 import AdminStats from '../../components/admin/AdminStats';
-import StatusBadge from '../../components/admin/StatusBadge';
+import AdminTable from '../../components/admin/AdminTable';
+import { AdminError, AdminLoading } from '../../components/admin/AdminDataState';
+import adminService from '../../services/admin.service';
+import useAdminResource from '../../hooks/useAdminResource';
 import { AdminFooter, PageHeader } from './Dashboard';
 
+const PAGE_SIZE = 10;
+
 export default function Trips() {
-  const [search,setSearch]=useState('');
-  const [status,setStatus]=useState('All');
-  const [month,setMonth]=useState('All');
-  const [city,setCity]=useState('All');
-  const [page,setPage]=useState(1);
-  const [viewing,setViewing]=useState(null);
-  const cities=[...new Set(mockBookings.map(x=>x.experience))];
-  const months=[...new Set(mockBookings.map(x=>x.date.split(' ').slice(-2).join(' ')))];
-  const filtered=useMemo(()=>mockBookings.filter(item=>
-    (status==='All'||item.status===status)&&
-    (month==='All'||item.date.endsWith(month))&&
-    (city==='All'||item.experience===city)&&
-    Object.values(item).join(' ').toLowerCase().includes(search.toLowerCase())
-  ),[search,status,month,city]);
-  const exportCsv=()=>{
-    const rows=[['Reference','Tourist','Experience','Date','Schedule','Guests','Total','Status'],...filtered.map(x=>[x.reference,x.tourist,x.experience,x.date,x.schedule,x.guests,x.total,x.status])];
-    const csv=rows.map(row=>row.map(value=>`"${String(value).replaceAll('"','""')}"`).join(',')).join('\r\n');
-    const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
-    const link=document.createElement('a');link.href=url;link.download='echo-bookings.csv';link.click();URL.revokeObjectURL(url);
+  const [searchInput, setSearchInput] = useState('');
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [viewing, setViewing] = useState(null);
+  const [deleting, setDeleting] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [mutationError, setMutationError] = useState('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => { setSearch(searchInput.trim()); setPage(1); }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  const requestPage = useCallback(() => adminService.trips.getAll({ page, limit: PAGE_SIZE, ...(search && { destination: search }) }), [page, search]);
+  const { data: response, loading, error, reload } = useAdminResource(requestPage);
+  const trips = response?.data?.trips || [];
+  const total = response?.total || 0;
+  const totalPages = response?.totalPages || 1;
+
+  const removeTrip = async () => {
+    if (!deleting) return;
+    setBusy(true);
+    setMutationError('');
+    try {
+      await adminService.trips.remove(deleting._id);
+      setDeleting(null);
+      await reload();
+    } catch (requestError) {
+      setMutationError(requestError.message || 'The trip could not be removed.');
+    } finally {
+      setBusy(false);
+    }
   };
-  const selectClass='h-[38px] rounded-[10px] border border-line bg-white px-3 text-xs dark:border-white/10 dark:bg-nile-navy dark:text-papyrus-sand';
-  const columns=[
-    {key:'tourist',label:'BOOKING / TOURIST',render:row=><div><p className="font-bold">{row.tourist}</p><p className="mt-1 text-[10px] text-muted">{row.reference}</p></div>},
-    {key:'experience',label:'EXPERIENCE'},
-    {key:'date',label:'SCHEDULED DATE',render:row=><div><p>{row.date}</p><p className="mt-1 text-[10px] text-muted">{row.schedule}</p></div>},
-    {key:'guests',label:'GUESTS'},{key:'total',label:'TOTAL'},
-    {key:'status',label:'BOOKING STATUS',render:row=><StatusBadge status={row.status}/>},
-    {key:'action',label:'ACTION',render:row=><button className="font-bold text-nile-blue" onClick={()=>setViewing(row)}>View booking →</button>},
+
+  const exportCurrentPage = () => {
+    const values = [['Trip', 'Destination', 'Owner', 'Start date', 'End date', 'Budget EGP', 'Experiences'], ...trips.map((trip) => [trip.title, trip.destination, trip.user?.name || '', trip.startDate, trip.endDate, trip.budget, trip.experiences?.length || 0])];
+    const csv = values.map((row) => row.map((value) => `"${String(value ?? '').replaceAll('"', '""')}"`).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `echo-trip-plans-page-${page}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const columns = [
+    { key: 'title', label: 'TRIP PLAN', render: (row) => <div><p className="font-bold">{row.title}</p><p className="mt-1 text-[10px] text-muted">{row._id}</p></div> },
+    { key: 'destination', label: 'DESTINATION' },
+    { key: 'user', label: 'OWNER', render: (row) => row.user?.name || 'Unknown user' },
+    { key: 'startDate', label: 'DATES', render: (row) => `${formatDate(row.startDate)} – ${formatDate(row.endDate)}` },
+    { key: 'budget', label: 'BUDGET', render: (row) => `${Number(row.budget || 0).toLocaleString()} EGP` },
+    { key: 'experiences', label: 'EXPERIENCES', render: (row) => row.experiences?.length || 0 },
+    { key: 'action', label: 'ACTIONS', render: (row) => <div className="flex gap-2"><button className="min-h-10 px-2 font-bold text-nile-blue" onClick={() => setViewing(row)}>Details</button><button className="min-h-10 px-2 font-bold text-danger" onClick={() => setDeleting(row)}>Delete</button></div> },
   ];
-  return <main className="space-y-6 p-5 md:p-8">
-    <PageHeader eyebrow="RESERVATIONS / SCHEDULED TRIPS" title="Trips oversight" description="Track tourist departures and reservation status, not just saved itineraries." action={<AdminButton onClick={exportCsv}><Download className="size-4"/>Export filtered bookings</AdminButton>}/>
-    <AdminStats items={[{label:'Total bookings',value:String(mockBookings.length),trend:'Sample records',icon:Tickets},{label:'Upcoming this week',value:'18',trend:'Dashboard estimate',icon:CalendarDays},{label:'Confirmed this week',value:String(mockBookings.filter(x=>x.status==='Confirmed').length),trend:'Sample records',icon:CircleCheck},{label:'Pending this week',value:String(mockBookings.filter(x=>x.status==='Pending').length),trend:'Sample records',icon:Clock3}]}/>
-    <AdminTabs active={status} onChange={value=>{setStatus(value);setPage(1)}} tabs={[{label:'All bookings',value:'All',count:String(mockBookings.length)},{label:'Upcoming',value:'Pending',count:String(mockBookings.filter(x=>x.status==='Pending').length)},{label:'Completed',value:'Confirmed',count:String(mockBookings.filter(x=>x.status==='Confirmed').length)},{label:'Cancelled',value:'Cancelled',count:String(mockBookings.filter(x=>x.status==='Cancelled').length)}]}/>
-    <div className="flex flex-col gap-2 lg:flex-row"><AdminSearch value={search} onChange={value=>{setSearch(value);setPage(1)}} placeholder="Search booking reference, tourist or experience"/><select className={selectClass} value={month} onChange={e=>{setMonth(e.target.value);setPage(1)}}><option value="All">All dates</option>{months.map(x=><option key={x}>{x}</option>)}</select><select className={selectClass} value={city} onChange={e=>{setCity(e.target.value);setPage(1)}}><option value="All">All experiences</option>{cities.map(x=><option key={x}>{x}</option>)}</select><select className={selectClass} value={status} onChange={e=>{setStatus(e.target.value);setPage(1)}}>{['All','Confirmed','Pending','Cancelled'].map(x=><option key={x} value={x}>{x==='All'?'All statuses':x}</option>)}</select><AdminButton onClick={()=>{setSearch('');setStatus('All');setMonth('All');setCity('All');setPage(1)}}>Reset</AdminButton></div>
-    <AdminTable columns={columns} rows={filtered} page={page} onPageChange={setPage} label={`Showing ${filtered.length} matching bookings`}/>
-    <p className="rounded-xl bg-accent-soft p-4 text-xs text-nile-blue dark:bg-sidebar-active dark:text-papyrus-sand">Booking status reflects a reservation. Saved trip plans remain separate and do not reserve a place.</p><AdminFooter/>
-    <AdminDrawer open={Boolean(viewing)} title={viewing?.reference} onClose={()=>setViewing(null)}>{viewing&&<div className="space-y-3"><StatusBadge status={viewing.status}/><p className="font-bold">{viewing.tourist}</p><p>{viewing.experience}</p><p className="text-muted">{viewing.date} · {viewing.schedule}</p><p>{viewing.guests} guests · {viewing.total}</p></div>}</AdminDrawer>
+
+  return <main className="min-w-0 space-y-6 p-4 sm:p-5 lg:p-8">
+    <PageHeader eyebrow="TRIP PLANNING / SAVED ITINERARIES" title="Trip plans" description="Review saved user itineraries. The backend has no reservation, guest-count, or booking-status model." action={<AdminButton onClick={exportCurrentPage} disabled={!trips.length}><Download className="size-4" />Export current page</AdminButton>} />
+    {error && <AdminError message={error} onRetry={reload} />}
+    {mutationError && <AdminError message={mutationError} />}
+    <AdminStats items={[{ label: 'Matching trip plans', value: String(total), description: 'Database results for current filter', icon: Map }, { label: 'Loaded on this page', value: String(trips.length), description: 'Newest plans first', icon: Users }, { label: 'Destinations on this page', value: String(new Set(trips.map((trip) => trip.destination)).size), description: 'Current result page', icon: MapPin }]} />
+    <AdminSearch value={searchInput} onChange={setSearchInput} placeholder="Filter trips by destination" />
+    {loading && !response ? <AdminLoading label="Loading trip plans…" /> : <AdminTable columns={columns} rows={trips} page={page} onPageChange={setPage} serverPagination serverPageSize={PAGE_SIZE} totalRows={total} totalPages={totalPages} label={`Showing ${trips.length} trip plans on page ${page}`} />}
+    <p className="rounded-xl bg-accent-soft p-4 text-xs text-nile-blue dark:bg-sidebar-active dark:text-papyrus-sand">A saved trip plan is not a confirmed reservation. Booking and payment workflows are not implemented in this backend.</p>
+    <AdminFooter />
+    <AdminDrawer open={Boolean(viewing)} title={viewing?.title} onClose={() => setViewing(null)}>{viewing && <div className="space-y-3"><p><strong>Destination:</strong> {viewing.destination}</p><p><strong>Owner:</strong> {viewing.user?.name || 'Unknown user'} · {viewing.user?.email || '—'}</p><p><strong>Dates:</strong> {formatDate(viewing.startDate)} – {formatDate(viewing.endDate)}</p><p><strong>Budget:</strong> {Number(viewing.budget || 0).toLocaleString()} EGP</p><p><strong>Experiences:</strong> {viewing.experiences?.map((item) => item.name).filter(Boolean).join(', ') || 'None added'}</p>{viewing.notes && <p><strong>Notes:</strong> {viewing.notes}</p>}</div>}</AdminDrawer>
+    {deleting && <AdminModal ariaLabel="Delete trip plan" onClose={() => setDeleting(null)}><div className="space-y-4 rounded-3xl bg-white p-6 shadow-xl dark:bg-nile-navy"><h2 className="text-lg font-bold">Delete trip plan?</h2><p className="text-sm text-muted">“{deleting.title}” will be soft-deleted from the database.</p><div className="flex justify-end gap-2"><AdminButton onClick={() => setDeleting(null)}>Cancel</AdminButton><AdminButton variant="danger" disabled={busy} onClick={removeTrip}>{busy ? 'Deleting…' : 'Delete plan'}</AdminButton></div></div></AdminModal>}
   </main>;
 }
+
+function formatDate(value) { const date = new Date(value); return !value || Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString(); }

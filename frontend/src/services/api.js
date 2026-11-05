@@ -5,9 +5,6 @@ import axios from 'axios';
  */
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api',
-  headers: {
-    'Content-Type': 'application/json',
-  },
   timeout: 15000,
 });
 
@@ -46,8 +43,11 @@ api.interceptors.response.use(
       error.response?.data?.message ||
       error.message ||
       'حدث خطأ غير متوقع أثناء الاتصال بالخادم';
-
-    return Promise.reject(new Error(message));
+    const apiError = new Error(message);
+    apiError.status = error.response?.status;
+    apiError.code = error.code;
+    apiError.data = error.response?.data;
+    return Promise.reject(apiError);
   }
 );
 
@@ -164,31 +164,5 @@ export const tripsApi = {
   deleteTrip: (id) => api.delete(`/trips/${id}`),
 };
 
-// ============================================================================
-// 6. 🛠️ ADMIN DASHBOARD APIS (لوحة تحكم الإدارة)
-// ============================================================================
-export const adminApi = {
-  // جلب إحصائيات لوحة التحكم الرئيسية (KPIs)
-  getAdminStats: () => api.get('/admin/stats'),
-
-  // إدارة المستخدمين: جلب جميع المستخدمين
-  getUsers: (params = {}) => api.get('/users', { params }),
-
-  // جلب بيانات مستخدم محدد
-  getUserById: (id) => api.get(`/users/${id}`),
-
-  // تغيير رتبة المستخدم (Admin / Tourist / Guide)
-  updateUserRole: (id, role) => api.patch(`/users/role/${id}`, { role }),
-
-  // حظر أو حذف مستخدم
-  deleteUser: (id) => api.delete(`/users/${id}`),
-
-  // جلب أقسام وتصنيفات السياحة
-  getCategories: () => api.get('/categories'),
-
-  // جلب ومتابعة البلاغات والشكاوى
-  getReports: (params = {}) => api.get('/reports', { params }),
-};
-
-// تصدير مثيل axios الأساسي كـ default
+// Admin endpoints are centralized in admin.service.js.
 export default api;

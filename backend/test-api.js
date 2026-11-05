@@ -203,6 +203,21 @@ async function runTests() {
     createdExperienceId = dataCreateExp.data?.experience?._id;
     assert(resCreateExp.status === 201 && createdExperienceId, "POST /api/experiences - Admin creates experience successfully");
 
+    // 2.2a Admin catalog includes protected pagination/search metadata
+    const resAdminExperienceList = await fetch(`${baseUrl}/experiences/admin?page=1&limit=5&search=Giza`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    const dataAdminExperienceList = await resAdminExperienceList.json();
+    assert(
+      resAdminExperienceList.status === 200 &&
+        dataAdminExperienceList.data?.experiences?.some((experience) => experience._id === createdExperienceId) &&
+        dataAdminExperienceList.totalPages >= 1,
+      "GET /api/experiences/admin - Admin receives filtered paginated catalog"
+    );
+
+    const resUnauthorizedExperienceList = await fetch(`${baseUrl}/experiences/admin`);
+    assert(resUnauthorizedExperienceList.status === 401, "GET /api/experiences/admin - Rejects requests without a token");
+
     // 2.3 Create second experience for filtering tests
     const exp2 = await Experience.create({
       name: "Red Sea Snorkeling Safari",
@@ -276,6 +291,15 @@ async function runTests() {
     const dataMemoriesFeed = await resMemoriesFeed.json();
     assert(resMemoriesFeed.status === 200 && dataMemoriesFeed.data?.memories?.length > 0, "GET /api/memories - Public feed returns memories with populated author");
 
+    const resMemorySearch = await fetch(`${baseUrl}/memories?page=1&limit=5&search=Unforgettable`);
+    const dataMemorySearch = await resMemorySearch.json();
+    assert(
+      resMemorySearch.status === 200 &&
+        dataMemorySearch.data?.memories?.some((memory) => memory._id === createdMemoryId) &&
+        dataMemorySearch.totalPages >= 1,
+      "GET /api/memories?search= - Searches memory records with pagination metadata"
+    );
+
     // -------------------------------------------------------------
     // SECTION 4: TRIPS & OWNER RESTRICTIONS
     // -------------------------------------------------------------
@@ -306,6 +330,17 @@ async function runTests() {
     const dataMyTrips = await resMyTrips.json();
     assert(dataMyTrips.data?.trips?.some((t) => t._id === createdTripId), "GET /api/trips - Retrieves user's own scheduled trips");
 
+    const resAdminTrips = await fetch(`${baseUrl}/trips?all=true&page=1&limit=5`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    const dataAdminTrips = await resAdminTrips.json();
+    assert(
+      resAdminTrips.status === 200 &&
+        dataAdminTrips.data?.trips?.some((trip) => trip._id === createdTripId) &&
+        dataAdminTrips.totalPages >= 1,
+      "GET /api/trips?all=true - Admin trip list includes pagination metadata"
+    );
+
     // 4.3 Data Protection: User 2 tries to view User 1's private trip
     const resHackTrip = await fetch(`${baseUrl}/trips/${createdTripId}`, {
       headers: { Authorization: `Bearer ${token2}` },
@@ -335,6 +370,18 @@ async function runTests() {
         dataAdminStats.data?.stats?.totalUsers >= 2 &&
         dataAdminStats.data?.stats?.totalExperiences >= 2,
       "GET /api/admin/stats - Admin successfully fetches live platform KPI stats"
+    );
+
+    const resUsersPage = await fetch(`${baseUrl}/users?page=1&limit=2&search=Tourist`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    const dataUsersPage = await resUsersPage.json();
+    assert(
+      resUsersPage.status === 200 &&
+        dataUsersPage.data?.users?.length <= 2 &&
+        dataUsersPage.totalPages >= 1 &&
+        !Object.hasOwn(dataUsersPage.data?.users?.[0] || {}, "password"),
+      "GET /api/users?page=&limit=&search= - Paginates users and omits password fields"
     );
 
     // 5.2 Regular user blocked from admin stats

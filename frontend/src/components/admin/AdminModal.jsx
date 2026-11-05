@@ -1,21 +1,55 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
-export default function AdminModal({ children, onClose }) {
+export default function AdminModal({ children, onClose, ariaLabel = 'Dialog' }) {
+  const dialogRef = useRef(null);
+
   useEffect(() => {
-    const close = (event) => event.key === 'Escape' && onClose?.();
-    window.addEventListener('keydown', close);
-    return () => window.removeEventListener('keydown', close);
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    const dialog = dialogRef.current;
+    const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const getFocusable = () =>
+      [...(dialog?.querySelectorAll(focusableSelector) || [])].filter(
+        (element) => element.getClientRects().length > 0
+      );
+    const focusable = getFocusable();
+    (focusable?.[0] || dialog)?.focus();
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') onClose?.();
+      if (event.key !== 'Tab' || !dialog) return;
+      const elements = getFocusable();
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+      if (!first || !last) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus?.();
+    };
   }, [onClose]);
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-scrim p-5 md:p-10"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-scrim p-3 sm:p-5 md:items-center md:p-8"
       onMouseDown={onClose}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-[700px]"
+        aria-label={ariaLabel}
+        tabIndex={-1}
+        className="my-2 max-h-[calc(100dvh-1.5rem)] w-full max-w-[700px] overflow-y-auto overscroll-contain sm:my-5 md:my-0 md:max-h-[calc(100dvh-4rem)]"
         onMouseDown={(event) => event.stopPropagation()}
       >
         {children}
@@ -44,7 +78,7 @@ export function AdminButton({
   return (
     <button
       type={type}
-      className={`inline-flex h-[38px] items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border px-3.5 text-xs font-bold ${styles[variant]} ${className}`}
+      className={`inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border px-3.5 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nile-blue disabled:cursor-not-allowed disabled:opacity-50 ${styles[variant]} ${className}`}
       {...props}
     >
       {children}

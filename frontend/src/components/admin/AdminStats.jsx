@@ -1,6 +1,6 @@
 export default function AdminStats({ items = [] }) {
   return (
-    <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <section className="grid gap-3 min-[375px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
       {items.map((item) => {
         const Icon = item.icon;
         return (
@@ -30,7 +30,7 @@ export default function AdminStats({ items = [] }) {
                 </span>
               )}
             </div>
-            <span className="text-[10px] text-muted">vs. previous 30 days</span>
+            <span className="text-[10px] text-muted">{item.description || 'Based on loaded records'}</span>
           </article>
         );
       })}

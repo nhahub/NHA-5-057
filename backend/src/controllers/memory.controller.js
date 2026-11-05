@@ -46,20 +46,28 @@ exports.createMemory = catchAsync(async (req, res, next) => {
 
 // 2. Get All Memories (with sorting, optional experience filter, and pagination)
 exports.getAllMemories = catchAsync(async (req, res, next) => {
-    const { experience, page = 1, limit = 20 } = req.query;
+    const { experience, search } = req.query;
+    const pageValue = Number.parseInt(req.query.page, 10);
+    const limitValue = Number.parseInt(req.query.limit, 10);
+    const page = Number.isFinite(pageValue) && pageValue > 0 ? pageValue : 1;
+    const limit = Math.min(100, Number.isFinite(limitValue) && limitValue > 0 ? limitValue : 20);
 
     const filter = { isActive: true };
     if (experience) filter.experience = experience;
-
-    const pageNum = Math.max(1, parseInt(page, 10));
-    const limitNum = Math.max(1, parseInt(limit, 10));
-    const skip = (pageNum - 1) * limitNum;
+    if (search) {
+        const term = String(search).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        filter.$or = [
+            { title: { $regex: term, $options: "i" } },
+            { description: { $regex: term, $options: "i" } },
+        ];
+    }
+    const skip = (page - 1) * limit;
 
     const [memories, total] = await Promise.all([
         Memory.find(filter)
             .sort({ createdAt: -1 })
             .skip(skip)
-            .limit(limitNum)
+            .limit(limit)
             .populate("user", "name image")
             .populate("experience", "name location"),
         Memory.countDocuments(filter)
@@ -69,8 +77,9 @@ exports.getAllMemories = catchAsync(async (req, res, next) => {
         status: "success",
         results: memories.length,
         total,
-        page: pageNum,
-        totalPages: Math.ceil(total / limitNum),
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
         data: { memories }
     });
 });
