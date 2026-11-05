@@ -1,5 +1,4 @@
-const clsx = (...classes) => classes.filter(Boolean).join(' ');
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { authApi } from '../services/api';
@@ -9,22 +8,21 @@ import Footer from '../components/Footer';
 const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [isLogin, setIsLogin] = useState(!location.pathname.includes('/register'));
+  const isLogin = !location.pathname.includes('/register');
   const [formData, setFormData] = useState({ name: '', email: '', password: '', confirmPassword: '' });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
-
-  useEffect(() => {
-    setIsLogin(!location.pathname.includes('/register'));
-  }, [location.pathname]);
+  const [error, setError] = useState(() => new URLSearchParams(window.location.search).get('error') || '');
+  const [successMessage, setSuccessMessage] = useState(() =>
+    new URLSearchParams(window.location.search).has('token')
+      ? 'Google sign in successful. Redirecting…'
+      : ''
+  );
 
   // معالجة الـ Token في حال العودة من Google OAuth Redirect
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const token = params.get('token');
     const userParam = params.get('user');
-    const errorParam = params.get('error');
 
     if (token) {
       localStorage.setItem('token', token);
@@ -32,11 +30,9 @@ const Login = () => {
         try { localStorage.setItem('user', decodeURIComponent(userParam)); }
         catch { localStorage.setItem('user', userParam); }
       }
-      setSuccessMessage('✨ تم تسجيل الدخول بواسطة Google بنجاح!');
       setTimeout(() => navigate('/dashboard'), 800);
       return;
     }
-    if (errorParam) setError(decodeURIComponent(errorParam));
   }, [navigate]);
 
   const handleSubmit = async (e) => {
@@ -95,10 +91,9 @@ const Login = () => {
   };
 
   const switchTab = (toLogin) => {
-    setIsLogin(toLogin);
     setError('');
     setSuccessMessage('');
-    window.history.replaceState(null, '', toLogin ? '/login' : '/register');
+    navigate(toLogin ? '/login' : '/register', { replace: true });
   };
 
   const inputClass = "w-full h-10 px-3.5 bg-[#F9F3E8] rounded-xl text-xs sm:text-sm text-[#1D1C15] placeholder-[#8A857C] focus:outline-none focus:ring-2 focus:ring-[#006375] transition-all border-none";

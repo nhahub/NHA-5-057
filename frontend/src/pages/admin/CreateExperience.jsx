@@ -20,6 +20,7 @@ export function ExperienceForm({ mode = 'create', initialData = emptyExperience,
   const [imageFile, setImageFile] = useState(null);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const close = useCallback(() => navigate('/admin/experiences'), [navigate]);
   const requestOptions = useCallback(() => adminService.categories.getOptions(), []);
   const { data: optionResponse, loading: optionsLoading, error: optionsError } = useAdminResource(requestOptions);
   const categories = optionResponse?.data?.categories || [];
@@ -78,7 +79,6 @@ export function ExperienceForm({ mode = 'create', initialData = emptyExperience,
     }
   };
 
-  const close = () => navigate('/admin/experiences');
   const preview = imageFile ? '' : form.images?.[0];
 
   return <main className="min-w-0 space-y-6 p-4 sm:p-5 lg:p-8">
@@ -90,7 +90,7 @@ export function ExperienceForm({ mode = 'create', initialData = emptyExperience,
       <form onSubmit={submit} className="space-y-5 rounded-3xl bg-white p-5 shadow-xl md:p-8 dark:bg-[#0f3a48]">
         <div className="flex items-center justify-between gap-4"><div><p className="text-xs font-semibold tracking-[0.05em] text-gold-ink">CATALOG / {mode === 'edit' ? 'EDIT' : 'NEW EXPERIENCE'}</p><h2 className="mt-1 text-xl font-bold text-ink dark:text-warm-cream">{mode === 'edit' ? 'Experience details' : 'New experience details'}</h2></div><AdminButton onClick={close}>Close</AdminButton></div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Experience name"><input required minLength={3} maxLength={100} value={form.name} onChange={update('name')} className={inputClass} /></Field>
+          <Field label="Experience name"><input data-autofocus required minLength={3} maxLength={100} value={form.name} onChange={update('name')} className={inputClass} /></Field>
           <Field label="Location"><input required value={form.location} onChange={update('location')} className={inputClass} /></Field>
           <Field label="Price (EGP)"><input required min="0" type="number" value={form.price} onChange={update('price')} className={inputClass} /></Field>
           <Field label="Duration (hours)"><input required min="1" type="number" value={form.duration} onChange={update('duration')} className={inputClass} /></Field>

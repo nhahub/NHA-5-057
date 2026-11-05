@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { MapPin, DollarSign, Calendar, Sparkles, Users, ChevronDown } from 'lucide-react';
 
 export default function FilterBar({ filters, onFilterChange }) {

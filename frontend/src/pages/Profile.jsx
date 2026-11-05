@@ -1,32 +1,27 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { 
-  User, Mail, Compass, Bookmark, Sparkles, LogOut, 
-  Calendar, ShieldCheck, ArrowRight, Camera
+  Mail, Compass, Bookmark, Sparkles, LogOut,
+  ShieldCheck, ArrowRight
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 
 const Profile = () => {
   const navigate = useNavigate();
-  const [user, setUser] = useState(null);
+  const [user] = useState(() => {
+    const storedUser = localStorage.getItem('user');
+    if (!storedUser) return null;
+    try {
+      return JSON.parse(storedUser);
+    } catch {
+      return { name: 'Explorer', email: 'traveler@echoegypt.com' };
+    }
+  });
 
   useEffect(() => {
-    const storedUser = localStorage.getItem('user');
     const token = localStorage.getItem('token');
-
-    if (!token) {
-      navigate('/login');
-      return;
-    }
-
-    if (storedUser) {
-      try {
-        setUser(JSON.parse(storedUser));
-      } catch {
-        setUser({ name: 'Explorer', email: 'traveler@echoegypt.com' });
-      }
-    }
+    if (!token) navigate('/login');
   }, [navigate]);
 
   const handleLogout = () => {

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Heart, MessageSquare, MapPin, Compass, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Heart, MessageSquare, MapPin, Compass } from 'lucide-react';
 
 export default function MemoryCard({ memory }) {
   const navigate = useNavigate();
@@ -10,7 +10,6 @@ export default function MemoryCard({ memory }) {
   if (!memory) return null;
 
   const {
-    id,
     author,
     avatar,
     traveledDate,

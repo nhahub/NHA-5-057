@@ -1,37 +1,26 @@
-import React, { useState, useMemo } from 'react';
-import { useSearchParams, Link, useNavigate } from 'react-router-dom';
+import { useState, useMemo } from 'react';
+import { useSearchParams, Link } from 'react-router-dom';
 import {
   Search,
   Sparkles,
   X,
   ArrowRight,
-  Filter,
   Check,
   Compass,
   MapPin,
-  Heart,
   MessageSquare,
   User,
-  SlidersHorizontal
 } from 'lucide-react';
 import ExperienceCard from '../components/ExperienceCard';
 import { EXPERIENCES, REAL_MEMORIES } from '../data/experiencesData';
 
 export default function SearchResults() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const navigate = useNavigate();
 
   const urlQuery = searchParams.get('q');
   const [query, setQuery] = useState(urlQuery !== null ? urlQuery : 'sunset photography');
   const [activeTab, setActiveTab] = useState('All');
   const [activeDnaFilters, setActiveDnaFilters] = useState(['Quiet Pacing', 'Coastal']);
-
-  // Sync state when URL search parameter changes
-  React.useEffect(() => {
-    if (urlQuery !== null) {
-      setQuery(urlQuery);
-    }
-  }, [urlQuery]);
 
   const dnaChips = [
     'Quiet Pacing',

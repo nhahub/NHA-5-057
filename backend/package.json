@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "node test-api.js"
+    "test": "node test-api.js",
+    "seed:experiences": "node src/seed/experiences.seed.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

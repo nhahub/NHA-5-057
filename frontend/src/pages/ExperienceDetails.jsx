@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { useParams, Link } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -68,14 +68,13 @@ const createMilestonePinIcon = (numberStr) => {
 
 export default function ExperienceDetails() {
   const { id } = useParams();
-  const navigate = useNavigate();
 
   // Find experience by id from dataset
   const experience = EXPERIENCES.find((e) => e.id === id);
 
   const [isSaved, setIsSaved] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
-  const [selectedPhoto, setSelectedPhoto] = useState(null);
+  const [, setSelectedPhoto] = useState(null);
   const [milestoneViewMode, setMilestoneViewMode] = useState('map');
 
   // Edge case: Handle invalid or non-existent Experience ID gracefully

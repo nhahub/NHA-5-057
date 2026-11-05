@@ -2,6 +2,11 @@ import { useEffect, useRef } from 'react';
 
 export default function AdminModal({ children, onClose, ariaLabel = 'Dialog' }) {
   const dialogRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     const previousFocus = document.activeElement;
@@ -13,10 +18,11 @@ export default function AdminModal({ children, onClose, ariaLabel = 'Dialog' }) 
         (element) => element.getClientRects().length > 0
       );
     const focusable = getFocusable();
-    (focusable?.[0] || dialog)?.focus();
+    const initialFocus = dialog?.querySelector('[data-autofocus]');
+    (initialFocus || focusable?.[0] || dialog)?.focus();
     document.body.style.overflow = 'hidden';
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onClose?.();
+      if (event.key === 'Escape') onCloseRef.current?.();
       if (event.key !== 'Tab' || !dialog) return;
       const elements = getFocusable();
       const first = elements[0];
@@ -36,7 +42,7 @@ export default function AdminModal({ children, onClose, ariaLabel = 'Dialog' }) 
       document.body.style.overflow = previousOverflow;
       previousFocus?.focus?.();
     };
-  }, [onClose]);
+  }, []);
 
   return (
     <div

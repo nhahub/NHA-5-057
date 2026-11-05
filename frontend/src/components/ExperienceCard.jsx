@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bookmark, Sparkles, MapPin, MessageSquare, ArrowUpRight, Plus, Check } from 'lucide-react';
+import { Bookmark, Sparkles, MessageSquare, ArrowUpRight, Plus, Check } from 'lucide-react';
 
 export default function ExperienceCard({ experience, layout = 'vertical' }) {
   const [isSaved, setIsSaved] = useState(false);

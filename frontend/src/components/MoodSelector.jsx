@@ -1,7 +1,6 @@
-import React from 'react';
-import { Sparkles, X } from 'lucide-react';
+import { X } from 'lucide-react';
 
-export const MOOD_OPTIONS = [
+const MOOD_OPTIONS = [
   { id: 'quiet-corners', label: 'Quiet Corners', icon: '🌙' },
   { id: 'local-hosts', label: 'Local Hosts', icon: '☕' },
   { id: 'oral-histories', label: 'Oral Histories', icon: '📜' },

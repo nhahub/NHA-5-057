@@ -1,6 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, Compass, Sparkles, ArrowRight, SlidersHorizontal } from 'lucide-react';
+import { Search, Compass, ArrowRight } from 'lucide-react';
 import ExperienceCard from '../components/ExperienceCard';
 import MoodSelector from '../components/MoodSelector';
 import FilterBar from '../components/FilterBar';

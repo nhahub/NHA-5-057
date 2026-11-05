@@ -46,7 +46,7 @@ export const experienceService = {
     try {
       const response = await api.post(`/experiences/${id}/save`);
       return response.data;
-    } catch (error) {
+    } catch {
       return { success: true, saved: true };
     }
   },
