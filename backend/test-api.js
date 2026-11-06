@@ -31,7 +31,9 @@ async function runTests() {
   console.log(bold("=========================================================\n"));
 
   // 1. Connect to MongoDB
-  await mongoose.connect(process.env.DATABASE_URL);
+  const databaseUrl = process.env.MONGODB_URI || process.env.DATABASE_URL || process.env.MONGO_URI;
+  if (!databaseUrl) throw new Error("MONGODB_URI (or the legacy DATABASE_URL) is not set");
+  await mongoose.connect(databaseUrl);
   console.log(blue("📦 Connected to MongoDB successfully."));
 
   // 2. Start HTTP server on random free port
@@ -52,6 +54,7 @@ async function runTests() {
   let user2Id = "";
   let adminToken = "";
   let createdExperienceId = "";
+  let createdExperienceId2 = "";
   let createdMemoryId = "";
   let createdTripId = "";
 
@@ -229,6 +232,7 @@ async function runTests() {
       moods: ["Beach", "Nature"],
       category: "Adventure",
     });
+    createdExperienceId2 = exp2._id;
 
     // 2.4 Filter by Location
     const resFilterLoc = await fetch(`${baseUrl}/experiences?location=Giza`);
@@ -406,6 +410,7 @@ async function runTests() {
     console.log(blue("\n🧹 Cleaning up test database records..."));
     await User.deleteMany({ email: { $in: [testEmail1, testEmail2, adminEmail, googleEmailNew] } });
     if (createdExperienceId) await Experience.findByIdAndDelete(createdExperienceId);
+    if (createdExperienceId2) await Experience.findByIdAndDelete(createdExperienceId2);
     if (createdMemoryId) await Memory.findByIdAndDelete(createdMemoryId);
     if (createdTripId) await Trip.findByIdAndDelete(createdTripId);
 

@@ -22,6 +22,15 @@ const experienceSchema = new mongoose.Schema(
         message: "At least one image is required",
       },
     },
+    // Kept alongside `images` so older clients and records remain compatible.
+    imageAssets: {
+      type: [{
+        _id: false,
+        url: { type: String, required: true },
+        publicId: { type: String, required: true },
+      }],
+      default: [],
+    },
     price: {
       type: Number,
       required: true,

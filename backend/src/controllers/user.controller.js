@@ -1,7 +1,7 @@
 const User = require("../models/user.model");
 const AppError = require("../utils/AppError");
 const catchAsync = require("../utils/catchAsync");
-const { uploadToCloudinary } = require("../config/cloudinary");
+const { uploadToCloudinary, deleteUploadedImages } = require("../services/cloudinary.service");
 
 const emailRegex = /^\S+@\S+\.\S+$/;
 
@@ -25,7 +25,7 @@ exports.updateMe = catchAsync(async (req, res, next) => {
   const user = await User.findByIdAndUpdate(
     req.user.id,
     { name, email },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   );
 
   res.status(200).json({
@@ -72,22 +72,42 @@ exports.deleteMe = catchAsync(async (req, res, next) => {
 
 exports.updateMeImage = catchAsync(async (req, res, next) => {
   let imageUrl = req.body.image;
+  let uploaded = null;
 
   // If a file was uploaded via multipart/form-data, upload to Cloudinary
   if (req.file) {
-    const uploadRes = await uploadToCloudinary(req.file.buffer, "echo-egypt/users");
-    imageUrl = uploadRes.url;
+    uploaded = await uploadToCloudinary(req.file.buffer, "echo-egypt/users");
+    imageUrl = uploaded.url;
   }
 
   if (!imageUrl) {
     return next(new AppError("Please provide an image file or image URL", 400));
   }
+  if (!uploaded) {
+    try {
+      if (!["http:", "https:"].includes(new URL(imageUrl).protocol)) {
+        return next(new AppError("Image URL must use HTTP or HTTPS", 400));
+      }
+    } catch {
+      return next(new AppError("Please provide a valid image URL", 400));
+    }
+  }
 
-  const user = await User.findByIdAndUpdate(
-    req.user.id,
-    { image: imageUrl },
-    { new: true, runValidators: true }
-  );
+  let user;
+  try {
+    user = await User.findByIdAndUpdate(
+      req.user.id,
+      { image: imageUrl, imagePublicId: uploaded?.publicId || null },
+      { returnDocument: "after", runValidators: true }
+    );
+    if (!user) {
+      await deleteUploadedImages(uploaded ? [uploaded] : []);
+      return next(new AppError("User not found", 404));
+    }
+  } catch (error) {
+    await deleteUploadedImages(uploaded ? [uploaded] : []);
+    throw error;
+  }
 
   res.status(200).json({
     status: "success",
@@ -149,7 +169,7 @@ exports.getUserById = catchAsync(async (req, res, next) => {
 
 exports.updateUser = catchAsync(async (req, res, next) => {
   const user = await User.findByIdAndUpdate(req.params.id, req.body, {
-    new: true,
+    returnDocument: "after",
     runValidators: true,
   });
   if (!user) {
@@ -184,7 +204,7 @@ exports.updateUserRole = catchAsync(async (req, res, next) => {
   const user = await User.findByIdAndUpdate(
     req.params.id,
     { role },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   );
   if (!user) {
     return next(new AppError("User not found", 404));

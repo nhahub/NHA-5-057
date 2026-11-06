@@ -88,10 +88,7 @@ export const userApi = {
   changePassword: (passwords) => api.patch('/users/change-password', passwords),
 
   // تحديث الصورة الشخصية (FormData)
-  updateProfileImage: (formData) =>
-    api.patch('/users/update-me-image', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    }),
+  updateProfileImage: (formData) => api.patch('/users/update-me-image', formData),
 
   // حذف الحساب الشخصي
   deleteAccount: () => api.delete('/users/delete-me'),
@@ -130,9 +127,7 @@ export const memoriesApi = {
   // نشر ذكرى جديدة مع صورة (FormData أو JSON)
   createMemory: (data) => {
     if (data instanceof FormData) {
-      return api.post('/memories', data, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      return api.post('/memories', data);
     }
     return api.post('/memories', data);
   },

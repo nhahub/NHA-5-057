@@ -1,7 +1,18 @@
 const Experience = require("../models/experience.model.js");
 const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/AppError");
-const { uploadToCloudinary } = require("../config/cloudinary");
+const { uploadImagesToCloudinary, deleteUploadedImages } = require("../services/cloudinary.service");
+
+const parseStringArray = (value) => {
+    if (Array.isArray(value)) return value;
+    if (typeof value !== "string") return value;
+    try {
+        const parsed = JSON.parse(value);
+        return Array.isArray(parsed) ? parsed : [value];
+    } catch {
+        return value.split(",").map((item) => item.trim()).filter(Boolean);
+    }
+};
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -13,45 +24,52 @@ const getPagination = (query) => {
     return { page, limit, skip: (page - 1) * limit };
 };
 
+const hasValidImageUrls = (images) => images.every((image) => {
+    try {
+        return ["http:", "https:"].includes(new URL(image).protocol);
+    } catch {
+        return false;
+    }
+});
+
 // Create Experience (Admin / Guide)
 exports.createExperience = catchAsync(async (req, res, next) => {
     let { name, description, images, price, duration, location, moods, category, rating } = req.body;
 
-    // Handle Cloudinary file uploads if files are attached
-    if (req.files && req.files.length > 0) {
-        const uploadPromises = req.files.map((file) =>
-            uploadToCloudinary(file.buffer, "echo-egypt/experiences")
-        );
-        const uploaded = await Promise.all(uploadPromises);
-        images = uploaded.map((u) => u.url);
-    } else if (typeof images === "string") {
-        images = [images];
-    }
+    images = parseStringArray(images);
+    moods = parseStringArray(moods);
+    const files = req.files || [];
 
-    // If moods is sent as comma-separated string from FormData, parse it to array
-    if (typeof moods === "string") {
-        try {
-            moods = JSON.parse(moods);
-        } catch {
-            moods = moods.split(",").map((m) => m.trim());
-        }
-    }
-
-    if (!name || !description || !images?.length || price === undefined || duration === undefined || !location || !moods?.length || !category) {
+    if (!name || !description || (!files.length && !images?.length) || price === undefined || duration === undefined || !location || !moods?.length || !category) {
         return next(new AppError("Please provide all required fields (name, description, images, price, duration, location, moods, category)", 400));
     }
+    if (!files.length && !hasValidImageUrls(images)) {
+        return next(new AppError("Images must be valid HTTP or HTTPS URLs", 400));
+    }
 
-    const experience = await Experience.create({
-        name,
-        description,
-        images,
-        price: Number(price),
-        duration: Number(duration),
-        location,
-        moods,
-        category,
-        ...(rating !== undefined && { rating: Number(rating) })
-    });
+    const uploaded = files.length
+        ? await uploadImagesToCloudinary(files, "echo-egypt/experiences")
+        : [];
+    const imageUrls = uploaded.length ? uploaded.map((image) => image.url) : images;
+
+    let experience;
+    try {
+        experience = await Experience.create({
+            name,
+            description,
+            images: imageUrls,
+            imageAssets: uploaded.map(({ url, publicId }) => ({ url, publicId })),
+            price: Number(price),
+            duration: Number(duration),
+            location,
+            moods,
+            category,
+            ...(rating !== undefined && { rating: Number(rating) })
+        });
+    } catch (error) {
+        await deleteUploadedImages(uploaded);
+        throw error;
+    }
 
     res.status(201).json({
         status: "success",
@@ -222,6 +240,9 @@ exports.updateExperience = catchAsync(async (req, res, next) => {
 
     const updateData = {};
 
+    const currentExperience = await Experience.findById(id);
+    if (!currentExperience) return next(new AppError("Experience not found", 404));
+
     if (name !== undefined) updateData.name = name;
     if (description !== undefined) updateData.description = description;
     if (price !== undefined) updateData.price = Number(price);
@@ -232,32 +253,35 @@ exports.updateExperience = catchAsync(async (req, res, next) => {
     if (reviewsCount !== undefined) updateData.reviewsCount = Number(reviewsCount);
 
     if (moods !== undefined) {
-        if (typeof moods === "string") {
-            try {
-                moods = JSON.parse(moods);
-            } catch {
-                moods = moods.split(",").map((m) => m.trim());
-            }
-        }
-        updateData.moods = moods;
+        updateData.moods = parseStringArray(moods);
     }
 
-    // Handle uploaded files if any
-    if (req.files && req.files.length > 0) {
-        const uploadPromises = req.files.map((file) =>
-            uploadToCloudinary(file.buffer, "echo-egypt/experiences")
-        );
-        const uploaded = await Promise.all(uploadPromises);
-        updateData.images = uploaded.map((u) => u.url);
+    let uploaded = [];
+    if (req.files?.length) {
+        uploaded = await uploadImagesToCloudinary(req.files, "echo-egypt/experiences");
+        updateData.images = uploaded.map((image) => image.url);
+        updateData.imageAssets = uploaded.map(({ url, publicId }) => ({ url, publicId }));
     } else if (images !== undefined) {
-        updateData.images = Array.isArray(images) ? images : [images];
+        updateData.images = parseStringArray(images);
+        if (!hasValidImageUrls(updateData.images)) {
+            return next(new AppError("Images must be valid HTTP or HTTPS URLs", 400));
+        }
+        updateData.imageAssets = [];
     }
 
     if (Object.keys(updateData).length === 0) return next(new AppError("No data provided for update", 400));
 
-    const experience = await Experience.findByIdAndUpdate(id, updateData, { returnDocument: "after", runValidators: true });
-
-    if (!experience) return next(new AppError("Experience not found", 404));
+    let experience;
+    try {
+        experience = await Experience.findByIdAndUpdate(id, updateData, { returnDocument: "after", runValidators: true });
+        if (!experience) {
+            await deleteUploadedImages(uploaded);
+            return next(new AppError("Experience not found", 404));
+        }
+    } catch (error) {
+        await deleteUploadedImages(uploaded);
+        throw error;
+    }
 
     res.status(200).json({
         status: "success",

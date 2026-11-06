@@ -2,16 +2,20 @@ const mongoose = require("mongoose");
 const chalk = require("chalk");
 
 async function connectDB() {
+    const databaseUrl = process.env.MONGODB_URI || process.env.DATABASE_URL || process.env.MONGO_URI;
+    if (!databaseUrl) {
+        throw new Error("MONGODB_URI (or the legacy DATABASE_URL) is not set");
+    }
+
     try {
-        if (!process.env.DATABASE_URL) {
-            throw new Error("DATABASE_URL is not set");
-        }
-        const conn = await mongoose.connect(process.env.DATABASE_URL);
-        console.log(chalk.green.bold(`Connected to MongoDB: ${conn.connection.host}`));
+        const conn = await mongoose.connect(databaseUrl);
+        console.log(chalk.green.bold(`Connected to MongoDB database: ${conn.connection.name}`));
         return conn;
     } catch (error) {
-        console.log(chalk.red.bold(error));
-        throw error;
+        console.error(chalk.red.bold(
+            `MongoDB connection failed (${error.name || "Error"}; code ${error.code || "unavailable"}). Check MONGODB_URI, Atlas network access, and credentials.`
+        ));
+        throw new Error("MongoDB connection failed. Verify the configured URI and network access.");
     }
 }
 

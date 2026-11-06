@@ -43,6 +43,14 @@ export function ExperienceForm({ mode = 'create', initialData = emptyExperience,
   const submit = async (event) => {
     event.preventDefault();
     setError('');
+    if (!form.moods.length) {
+      setError('Choose at least one mood for this experience.');
+      return;
+    }
+    if (!moods.length) {
+      setError('Mood options are unavailable. Refresh the page and try again.');
+      return;
+    }
     setSaving(true);
     const payload = {
       name: form.name.trim(),
@@ -98,7 +106,7 @@ export function ExperienceForm({ mode = 'create', initialData = emptyExperience,
           <Field label="Image URL (optional when uploading)"><input type="url" value={imageFile ? '' : (form.images?.[0] || '')} onChange={(event) => { setImageFile(null); setForm((current) => ({ ...current, images: event.target.value ? [event.target.value] : [] })); }} className={inputClass} placeholder="https://…" /></Field>
         </div>
         <Field label="Description"><textarea required value={form.description} onChange={update('description')} className="min-h-28 w-full rounded-xl border border-line bg-cream p-3.5 text-sm text-body dark:border-white/10 dark:bg-nile-navy dark:text-papyrus-sand" /></Field>
-        <fieldset><legend className="mb-2 text-sm font-bold">Moods</legend><div className="flex flex-wrap gap-2">{moods.map((mood) => <label key={mood} className="flex min-h-10 items-center gap-2 rounded-lg border border-line px-3 text-xs dark:border-white/10"><input type="checkbox" checked={form.moods.includes(mood)} onChange={() => toggleMood(mood)} />{mood}</label>)}</div></fieldset>
+        <fieldset><legend className="mb-2 text-sm font-bold">Moods <span className="text-red-600">*</span></legend><div className="flex flex-wrap gap-2">{moods.map((mood) => <label key={mood} className="flex min-h-10 items-center gap-2 rounded-lg border border-line px-3 text-xs dark:border-white/10"><input type="checkbox" checked={form.moods.includes(mood)} onChange={() => toggleMood(mood)} />{mood}</label>)}</div>{!optionsLoading && !moods.length && <p className="mt-2 text-sm text-red-600">Mood options could not be loaded. Refresh the page.</p>}</fieldset>
         <section className="space-y-2"><p className="text-sm font-bold">Experience image</p><div className="flex flex-col gap-3 sm:flex-row sm:items-center">{preview && <img src={preview} alt="Experience preview" className="h-24 w-32 rounded-xl object-cover" />}<input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={chooseImage} /><button type="button" onClick={() => fileInput.current?.click()} className="flex min-h-20 flex-1 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-surface p-4 text-xs font-semibold text-nile-blue dark:border-white/20 dark:bg-nile-navy"><ImagePlus className="size-5" />{imageFile ? `Selected: ${imageFile.name}` : 'Upload JPG, PNG, or WebP · max 5 MB'}</button></div></section>
         <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-4 dark:border-white/10"><AdminButton onClick={close}>Cancel</AdminButton><AdminButton type="submit" variant="primary" disabled={saving || optionsLoading}><Save className="size-4" />{saving ? 'Saving…' : mode === 'edit' ? 'Save changes' : 'Create experience'}</AdminButton></div>
       </form>
