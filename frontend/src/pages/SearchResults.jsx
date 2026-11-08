@@ -10,6 +10,7 @@ import {
   MapPin,
   MessageSquare,
   User,
+  Heart,
 } from 'lucide-react';
 import ExperienceCard from '../components/ExperienceCard';
 import { EXPERIENCES, REAL_MEMORIES } from '../data/experiencesData';
@@ -393,8 +394,9 @@ export default function SearchResults() {
                         <div className="text-[#6e797c] text-[11px]">{memory.traveledDate}</div>
                       </div>
                     </div>
-                    <span className="text-[#765400] bg-[#f3ede2] text-[11px] font-bold px-2 py-0.5 rounded-full">
-                      📍 {memory.location}
+                    <span className="text-[#765400] bg-[#f3ede2] text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                      <MapPin className="w-3 h-3 text-[#936c17]" />
+                      <span>{memory.location}</span>
                     </span>
                   </div>
 
@@ -410,8 +412,14 @@ export default function SearchResults() {
 
                   <div className="flex items-center justify-between border-t border-[#f3ede2] pt-3">
                     <div className="flex items-center gap-3 text-[#6e797c] text-[12px]">
-                      <span>❤️ {memory.likes}</span>
-                      <span>💬 {memory.comments}</span>
+                      <span className="flex items-center gap-1">
+                        <Heart className="w-3.5 h-3.5 text-[#e11d48] fill-[#e11d48]" />
+                        <span>{memory.likes}</span>
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <MessageSquare className="w-3.5 h-3.5 text-[#147d92]" />
+                        <span>{memory.comments}</span>
+                      </span>
                     </div>
 
                     <Link

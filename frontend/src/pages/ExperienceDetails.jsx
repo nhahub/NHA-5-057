@@ -504,8 +504,9 @@ export default function ExperienceDetails() {
                         </Marker>
                       ))}
                   </MapContainer>
-                  <div className="absolute bottom-4 left-4 bg-[#fff9ee]/95 backdrop-blur-[6px] px-3.5 py-2 rounded-[10px] text-[12px] font-bold text-[#1d1c15] shadow-sm z-[400] border border-[#ede8dd]">
-                    📍 Alexandria Coastline Route • 3 Verified Milestones
+                  <div className="absolute bottom-4 left-4 bg-[#fff9ee]/95 backdrop-blur-[6px] px-3.5 py-2 rounded-[10px] text-[12px] font-bold text-[#1d1c15] shadow-sm z-[400] border border-[#ede8dd] flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-[#936c17] shrink-0" />
+                    <span>Alexandria Coastline Route • 3 Verified Milestones</span>
                   </div>
                 </div>
               ) : (
@@ -516,8 +517,9 @@ export default function ExperienceDetails() {
                     className="w-full h-full object-cover opacity-85"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                  <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-[6px] px-3.5 py-2 rounded-[10px] text-[12px] font-bold text-[#1d1c15] shadow-sm">
-                    📍 Coordinates: 31.2156° N, 29.8872° E • Mediterranean Hub
+                  <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-[6px] px-3.5 py-2 rounded-[10px] text-[12px] font-bold text-[#1d1c15] shadow-sm flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-[#936c17] shrink-0" />
+                    <span>Coordinates: 31.2156° N, 29.8872° E • Mediterranean Hub</span>
                   </div>
                 </div>
               )}

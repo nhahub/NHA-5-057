@@ -271,8 +271,8 @@ export default function Explore() {
         {/* Section 05: Looking for a Custom Story Fallback Banner */}
         <section className="bg-[#ede8dd] rounded-[24px] p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 border border-[#e7e2d7] shadow-sm">
           <div className="flex items-center gap-4 max-w-[620px]">
-            <div className="w-12 h-12 rounded-[16px] bg-[#ffdea6] text-[#765400] flex items-center justify-center shrink-0 shadow-sm text-2xl">
-              🧭
+            <div className="w-12 h-12 rounded-[16px] bg-[#ffdea6] text-[#765400] flex items-center justify-center shrink-0 shadow-sm">
+              <Compass className="w-6 h-6 text-[#765400]" />
             </div>
             <div>
               <h3 className="text-[#1d1c15] text-[18px] md:text-[20px] font-semibold">
