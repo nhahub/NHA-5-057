@@ -356,7 +356,7 @@ export default function Profile() {
           {loading && (
             <div className="p-4 bg-[#F3EDE2] text-[#006375] rounded-xl flex items-center gap-2 text-xs font-medium">
               <RefreshCw size={14} className="animate-spin" />
-              <span>Syncing living ledger with database...</span>
+              <span>Syncing living ledger...</span>
             </div>
           )}
 

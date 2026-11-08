@@ -89,7 +89,7 @@ export default function EditProfile() {
         localStorage.setItem('user', JSON.stringify(updatedUser));
       }
 
-      setSuccessMsg('Profile updated successfully in the database!');
+      setSuccessMsg('Profile updated successfully!');
       setTimeout(() => navigate('/profile'), 1200);
     } catch (err) {
       setErrorMsg(err.message || 'Failed to update profile. Please verify your connection.');
@@ -125,7 +125,7 @@ export default function EditProfile() {
         {fetching ? (
           <div className="bg-white rounded-3xl p-12 text-center border border-[#EFE8DA]">
             <RefreshCw size={24} className="animate-spin text-[#006375] mx-auto mb-3" />
-            <p className="text-xs text-[#446271]">Loading profile details from database...</p>
+            <p className="text-xs text-[#446271]">Loading profile details...</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="bg-white rounded-3xl p-6 sm:p-10 border border-[#EFE8DA] shadow-xs space-y-8">
@@ -187,7 +187,7 @@ export default function EditProfile() {
                       </button>
                     )}
                   </div>
-                  <p className="text-[11px] text-[#8A857C]">PNG, JPG, or WebP up to 8MB. Stored directly to MongoDB profile and Cloudinary.</p>
+                  <p className="text-[11px] text-[#8A857C]">PNG, JPG, or WebP up to 8MB.</p>
                 </div>
               </div>
             </div>

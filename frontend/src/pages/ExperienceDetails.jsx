@@ -123,20 +123,14 @@ export default function ExperienceDetails() {
           </div>
           <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1D1C15]">Experience Not Found</h2>
           <p className="text-[#6e797c] text-sm max-w-md">
-            The requested experience could not be located in the database. When an administrator creates this experience via the Admin Portal, it will appear here.
+            The requested experience could not be found or may have been updated. Explore other authentic Egyptian sanctuaries.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-3 mt-2">
+          <div className="flex items-center justify-center gap-3 mt-2">
             <Link
               to="/experiences"
-              className="bg-[#006375] hover:bg-[#004f5e] text-white px-5 py-2.5 rounded-xl font-semibold text-xs tracking-wider transition-all shadow-xs"
+              className="bg-[#006375] hover:bg-[#004f5e] text-white px-6 py-2.5 rounded-full font-semibold text-xs tracking-wider transition-all shadow-xs"
             >
               Return to Experiences
-            </Link>
-            <Link
-              to="/admin/experiences/new"
-              className="bg-white border border-[#ede8dd] text-[#1D1C15] hover:bg-[#f3ede2] px-5 py-2.5 rounded-xl font-semibold text-xs tracking-wider transition-all"
-            >
-              + Create in Admin Portal
             </Link>
           </div>
         </div>

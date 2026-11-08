@@ -41,7 +41,7 @@ const Memories = () => {
       } catch (err) {
         console.warn('Failed to load memories from MongoDB:', err?.message);
         if (isMounted) {
-          setError('Unable to load archives from database.');
+          setError('Unable to load archives.');
           setMemories([]);
         }
       } finally {
@@ -96,7 +96,7 @@ const Memories = () => {
             </h1>
             <p className="text-sm sm:text-base text-[#446271] mt-2 max-w-2xl leading-relaxed">
               Explore unfiltered traveler perspectives, visual plates, and personal chronicles 
-              from sacred desert wadis to vibrant coastal alleyways, pulled live from the database.
+              from sacred desert wadis to vibrant coastal alleyways.
             </p>
           </div>
 
@@ -149,7 +149,7 @@ const Memories = () => {
         {loading && (
           <div className="p-8 text-center bg-white/70 rounded-2xl border border-[#E7E2D7] my-8 flex items-center justify-center gap-2.5 text-[#006375] text-xs font-semibold">
             <RefreshCw size={16} className="animate-spin" />
-            <span>Loading live traveler memories from database...</span>
+            <span>Loading traveler memories...</span>
           </div>
         )}
 
@@ -165,7 +165,7 @@ const Memories = () => {
         {!loading && filteredMemories.length === 0 && (
           <div className="bg-white rounded-2xl p-12 text-center border border-[#EFE8DA] max-w-lg mx-auto my-12 space-y-3">
             <Compass size={40} className="text-[#936C17] mx-auto opacity-70" />
-            <h3 className="text-lg font-serif font-bold text-[#1D1C15]">No memories recorded in database yet</h3>
+            <h3 className="text-lg font-serif font-bold text-[#1D1C15]">No memories archived yet</h3>
             <p className="text-xs text-[#446271] leading-relaxed max-w-sm mx-auto">
               {searchQuery || selectedCategory !== 'All Archives'
                 ? `No published memories matched your filter criteria for "${searchQuery || selectedCategory}".`

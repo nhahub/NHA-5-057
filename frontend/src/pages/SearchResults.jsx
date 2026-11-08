@@ -223,7 +223,7 @@ export default function SearchResults() {
         {loading && (
           <div className="p-8 text-center bg-white/70 rounded-2xl border border-[#EDE8DD] my-4 flex items-center justify-center gap-2.5 text-[#006375] text-xs font-semibold">
             <RefreshCw size={16} className="animate-spin" />
-            <span>Searching live MongoDB database...</span>
+            <span>Searching experiences...</span>
           </div>
         )}
 
@@ -234,7 +234,7 @@ export default function SearchResults() {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between border-b border-[#EDE8DD] pb-4 gap-2">
               <div>
                 <span className="text-[#6E797C] text-[12px] font-bold uppercase tracking-wider">
-                  LIVE DATABASE SEARCH RESULTS
+                  SEARCH RESULTS
                 </span>
                 <h2 className="text-[#1D1C15] text-[24px] md:text-[30px] font-semibold tracking-tight mt-1 font-serif">
                   {query.trim() ? `Results for "${query}"` : 'All Available Records'}
@@ -271,10 +271,10 @@ export default function SearchResults() {
                   <div className="bg-white rounded-2xl p-8 text-center border border-[#EDE8DD] flex flex-col items-center gap-2.5">
                     <Compass className="w-8 h-8 text-[#006375]/60" />
                     <p className="text-[#1D1C15] text-[15px] font-bold">
-                      No experiences matching {query ? `"${query}"` : 'your filters'} found in database
+                      No experiences matching {query ? `"${query}"` : 'your filters'}
                     </p>
                     <p className="text-[#6E797C] text-[12px] max-w-md">
-                      Try searching with broader terms or add new experiences via the Admin Portal.
+                      Try searching with broader terms or clear your search filters.
                     </p>
                   </div>
                 )}
@@ -307,7 +307,7 @@ export default function SearchResults() {
                   <div className="bg-white rounded-2xl p-8 text-center border border-[#EDE8DD] flex flex-col items-center gap-2.5">
                     <MessageSquare className="w-8 h-8 text-[#936C17]/60" />
                     <p className="text-[#1D1C15] text-[15px] font-bold">
-                      No memories matching {query ? `"${query}"` : 'your search'} found in database
+                      No memories matching {query ? `"${query}"` : 'your search'} found
                     </p>
                     <p className="text-[#6E797C] text-[12px] max-w-md">
                       Contribute your personal impressions and publish the first memory.

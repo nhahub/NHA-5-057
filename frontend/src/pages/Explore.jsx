@@ -160,7 +160,7 @@ export default function Explore() {
           <div className={clsx('flex', 'items-center', 'gap-2', 'text-[12px]', 'font-semibold')}>
             <span className={clsx('text-[#765400]', 'tracking-[1.2px]', 'uppercase')}>EXPLORE EGYPT</span>
             <span className={clsx('text-[#bec8cc]')}>•</span>
-            <span className={clsx('text-[#3e484c]', 'tracking-[0.48px]')}>Live MongoDB Experience Ledger</span>
+            <span className={clsx('text-[#3e484c]', 'tracking-[0.48px]')}>Curated Sanctuaries</span>
           </div>
 
           {/* Main Headline */}
@@ -222,7 +222,7 @@ export default function Explore() {
                 </h2>
               </div>
               <p className={clsx('text-[#3e484c]', 'text-[15px]', 'mt-0.5')}>
-                Showing {filteredExperiences.length} authentic experience{filteredExperiences.length === 1 ? '' : 's'} from database.
+                Showing {filteredExperiences.length} authentic experience{filteredExperiences.length === 1 ? '' : 's'}.
               </p>
             </div>
 
@@ -242,7 +242,7 @@ export default function Explore() {
             <div className={clsx('p-12', 'text-center', 'bg-white/80', 'rounded-[20px]', 'border', 'border-[#ede8dd]', 'flex', 'flex-col', 'items-center', 'gap-3')}>
               <div className={clsx('w-8', 'h-8', 'border-2', 'border-[#006375]', 'border-t-transparent', 'rounded-full', 'animate-spin')} />
               <span className={clsx('text-xs', 'font-semibold', 'text-[#006375]', 'uppercase', 'tracking-wider')}>
-                Accessing MongoDB Ledger...
+                Loading experiences...
               </span>
             </div>
           ) : madeForYouExperiences.length > 0 ? (
@@ -255,16 +255,16 @@ export default function Explore() {
           ) : (
             /* Clean Empty State */
             <div className={clsx('bg-white', 'rounded-[20px]', 'p-10', 'md:p-14', 'text-center', 'border', 'border-[#ede8dd]', 'shadow-2xs', 'flex', 'flex-col', 'items-center', 'gap-3.5')}>
-              <div className={clsx('w-14', 'h-14', 'rounded-full', 'bg-[#f3ede2]', 'text-[#006375]', 'flex', 'items-center', 'justify-center', 'text-2xl', 'border', 'border-[#ede8dd]')}>
-                🏛️
+              <div className={clsx('w-14', 'h-14', 'rounded-full', 'bg-[#f3ede2]', 'text-[#006375]', 'flex', 'items-center', 'justify-center', 'border', 'border-[#ede8dd]')}>
+                <Compass className={clsx('w-6', 'h-6')} />
               </div>
               <h3 className={clsx('text-xl', 'font-serif', 'font-bold', 'text-[#1D1C15]')}>
-                No Experiences Found in Database
+                No Experiences Found
               </h3>
               <p className={clsx('text-[#6e797c]', 'text-sm', 'max-w-md', 'leading-relaxed')}>
-                No experiences match your search or have been added to MongoDB yet. Experiences created via the Admin Portal will automatically appear in this live catalog.
+                No experiences match your search criteria. Try adjusting your filters or resetting your search to explore all available journeys.
               </p>
-              <div className={clsx('flex', 'flex-wrap', 'items-center', 'gap-3', 'mt-2')}>
+              <div className={clsx('mt-2')}>
                 <button
                   type="button"
                   onClick={() => {
@@ -272,16 +272,10 @@ export default function Explore() {
                     setSearchQuery('');
                     setFilters({ location: 'Egypt Wide', budget: null, duration: null, match: null, style: 'Couple' });
                   }}
-                  className={clsx('text-[#006375]', 'font-semibold', 'text-xs', 'tracking-wider', 'uppercase', 'underline', 'cursor-pointer')}
+                  className={clsx('px-6', 'py-2.5', 'bg-[#006375]', 'hover:bg-[#004f5e]', 'text-white', 'text-xs', 'font-semibold', 'rounded-full', 'shadow-xs', 'transition-all', 'cursor-pointer')}
                 >
-                  Reset all filters
+                  Reset All Filters
                 </button>
-                <Link
-                  to="/admin/experiences/new"
-                  className={clsx('px-5', 'py-2.5', 'bg-[#006375]', 'hover:bg-[#004f5e]', 'text-white', 'text-xs', 'font-semibold', 'rounded-xl', 'shadow-xs', 'transition-all')}
-                >
-                  + Create in Admin Portal
-                </Link>
               </div>
             </div>
           )}

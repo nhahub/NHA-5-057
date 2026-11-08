@@ -126,8 +126,8 @@ export default function Home() {
             </div>
           ) : (
             <div className="text-center py-14 px-6 rounded-2xl bg-white/80 border border-[#E7E2D7] space-y-2">
-              <h3 className="text-base font-bold">No experiences recorded in database yet</h3>
-              <p className="text-xs text-[#767367] max-w-md mx-auto">Active experiences matching this category will appear here in real-time.</p>
+              <h3 className="text-base font-bold">No experiences found</h3>
+              <p className="text-xs text-[#767367] max-w-md mx-auto">Active experiences matching this category will appear here.</p>
             </div>
           )}
         </section>

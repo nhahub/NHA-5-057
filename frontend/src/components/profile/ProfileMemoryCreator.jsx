@@ -51,9 +51,8 @@ const ProfileMemoryCreator = ({
               Associated Sanctuary / Experience <span className="text-red-500">*</span>
             </label>
             {rawExperiencesList.length === 0 ? (
-              <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900">
-                <span>No registered sanctuaries found. </span>
-                <a href="/admin/experiences/new" className="font-bold underline text-[#006375]">Add one in Admin Portal</a>
+              <div className="p-3 bg-[#F9F3E8] border border-[#E7E2D7] rounded-xl text-xs text-[#765400]">
+                <span>No registered sanctuaries available yet.</span>
               </div>
             ) : (
               <div className="relative">

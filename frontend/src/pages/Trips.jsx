@@ -86,7 +86,7 @@ const Trips = () => {
         {loading && (
           <div className="p-8 text-center bg-white/70 rounded-2xl border border-[#E7E2D7] my-8 flex items-center justify-center gap-2.5 text-[#006375] text-xs font-semibold">
             <RefreshCw size={16} className="animate-spin" />
-            <span>Loading planned itineraries from database...</span>
+            <span>Loading planned itineraries...</span>
           </div>
         )}
 
@@ -178,7 +178,7 @@ const Trips = () => {
             <Compass size={42} className="text-[#006375] mx-auto opacity-70" />
             <h3 className="text-lg font-serif font-bold text-[#1D1C15]">No expeditions planned yet</h3>
             <p className="text-xs text-[#446271] leading-relaxed max-w-sm mx-auto">
-              Your logbook has no active itineraries recorded in the database. Browse our sanctuaries and create your first curated journey.
+              Your logbook has no active itineraries recorded yet. Browse our sanctuaries and create your first curated journey.
             </p>
             <div className="pt-2">
               <Link

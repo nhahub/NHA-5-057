@@ -278,7 +278,7 @@ export default function MapPreview({ experiences = [] }) {
               {pins.length} Curated Experiences on Map
             </p>
             <p className="text-[#6e797c] text-[11px] font-medium leading-tight mt-0.5">
-              {pins.length > 0 ? 'Click any pin or drag around Egypt to explore verified voyages' : 'No experiences currently plotted. Add records via Admin Portal to view pins on map.'}
+              {pins.length > 0 ? 'Click any pin or drag around Egypt to explore verified voyages' : 'No experiences currently plotted for this selection.'}
             </p>
           </div>
         </div>
