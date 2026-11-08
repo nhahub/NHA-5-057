@@ -1,12 +1,16 @@
 import React, { useState } from 'react';
 import clsx from 'clsx';
 import { Link, useLocation } from 'react-router-dom';
-import { Bookmark, User, Menu, X } from 'lucide-react';
+import { Bookmark, User, Menu, X, ShieldCheck } from 'lucide-react';
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+  const user = typeof window !== 'undefined' ? (() => {
+    try { return JSON.parse(localStorage.getItem('user') || '{}'); } catch { return {}; }
+  })() : {};
+  const isAdmin = user?.role === 'admin';
 
   const navLinks = [
     { label: 'Home', href: '/' },
@@ -32,7 +36,7 @@ const Navbar = () => {
     <header className="w-full bg-[#FFF9EE] border-b border-[#E7E2D7] sticky top-0 z-50">
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 h-[72px] flex items-center justify-between relative">
         
-        {/* Left: ECHO Brand Logo (Left Aligned) */}
+        {/* Left: ECHO Brand Logo */}
         <div className="flex items-center">
           <Link 
             to="/" 
@@ -42,7 +46,7 @@ const Navbar = () => {
           </Link>
         </div>
 
-        {/* Center: Desktop Navigation Links (Centrally Aligned) */}
+        {/* Center: Desktop Navigation Links */}
         <nav className="hidden md:flex items-center justify-center gap-8 absolute left-1/2 -translate-x-1/2">
           {navLinks.map((link) => (
             <Link
@@ -60,8 +64,18 @@ const Navbar = () => {
           ))}
         </nav>
 
-        {/* Right: Saved Icon & Profile Icon (Right Aligned) */}
+        {/* Right: Admin Portal + Saved Icon + Profile Icon */}
         <div className="hidden md:flex items-center gap-3.5">
+          {isAdmin && (
+            <Link
+              to="/admin"
+              className="px-3.5 py-1.5 bg-[#936C17] hover:bg-[#765400] text-white text-xs font-semibold rounded-full shadow-2xs transition-all inline-flex items-center gap-1.5"
+            >
+              <ShieldCheck size={14} />
+              <span>Admin Portal</span>
+            </Link>
+          )}
+
           {/* Saved / Bookmarks Icon */}
           <Link 
             to="/profile"
@@ -90,6 +104,15 @@ const Navbar = () => {
 
         {/* Mobile Header Actions */}
         <div className="flex md:hidden items-center gap-2.5">
+          {isAdmin && (
+            <Link
+              to="/admin"
+              className="px-2.5 py-1 bg-[#936C17] text-white text-[11px] font-bold rounded-md"
+            >
+              Admin
+            </Link>
+          )}
+
           <Link 
             to="/profile"
             aria-label="Saved Items"
@@ -126,6 +149,17 @@ const Navbar = () => {
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="md:hidden bg-[#FFF9EE] border-b border-[#E7E2D7] px-6 py-4 space-y-3">
+          {isAdmin && (
+            <Link
+              to="/admin"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-2 px-3 bg-[#936C17]/10 text-[#936C17] font-semibold text-sm rounded-xl flex items-center gap-2"
+            >
+              <ShieldCheck size={16} />
+              <span>Admin Portal</span>
+            </Link>
+          )}
+
           {navLinks.map((link) => (
             <Link
               key={link.label}

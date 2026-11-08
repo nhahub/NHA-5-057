@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Calendar, AlertCircle, Edit3, LogOut } from 'lucide-react';
+import { MapPin, Calendar, AlertCircle, Edit3, LogOut, ShieldCheck } from 'lucide-react';
 
 const ProfileHeaderCard = ({ user, handleLogout }) => (
   <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 -mt-24 sm:-mt-28 relative z-20 mb-4">
@@ -20,8 +20,12 @@ const ProfileHeaderCard = ({ user, handleLogout }) => (
         <div className="space-y-2 flex-1">
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-2xl sm:text-[28px] font-bold text-[#1D1C15] tracking-tight">{user.name}</h1>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#F5EFE6] text-[#446271] text-xs font-medium rounded-full border border-[#EAE3D5]">
-              <span className="w-2 h-2 rounded-full bg-[#006375]" />
+            <span className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full border ${
+              user.isAdmin
+                ? 'bg-[#936C17]/10 text-[#936C17] border-[#936C17]/30'
+                : 'bg-[#F5EFE6] text-[#446271] border-[#EAE3D5]'
+            }`}>
+              <span className={`w-2 h-2 rounded-full ${user.isAdmin ? 'bg-[#936C17]' : 'bg-[#006375]'}`} />
               <span>{user.role}</span>
             </span>
           </div>
@@ -58,7 +62,16 @@ const ProfileHeaderCard = ({ user, handleLogout }) => (
         </div>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-2.5 self-stretch sm:self-auto shrink-0">
+      <div className="flex items-center gap-2 sm:gap-2.5 self-stretch sm:self-auto shrink-0 flex-wrap">
+        {user.isAdmin && (
+          <Link
+            to="/admin"
+            className="flex-1 sm:flex-none px-4 sm:px-5 py-2.5 bg-[#936C17] hover:bg-[#765400] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <ShieldCheck size={16} />
+            <span>Admin Portal</span>
+          </Link>
+        )}
         <Link
           to="/profile/edit"
           className="flex-1 sm:flex-none px-4 sm:px-5 py-2.5 bg-[#006375] hover:bg-[#004f5e] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-all inline-flex items-center justify-center gap-2 cursor-pointer"

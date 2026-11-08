@@ -66,7 +66,8 @@ export default function Profile() {
       return {
         name: u.name || 'Explorer',
         email: u.email || '',
-        role: u.badge || 'Verified Slow Voyager',
+        role: u.role === 'admin' ? 'Administrator' : (u.badge || 'Verified Slow Voyager'),
+        isAdmin: u.role === 'admin',
         location: u.location || '',
         joined: u.createdAt ? `Voyager since ${new Date(u.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}` : 'Voyager since Nov 2026',
         bio: u.bio || '',
@@ -74,7 +75,7 @@ export default function Profile() {
         dossierNumber: u.dossierNumber || 'VOYAGER DOSSIER #09-6645',
       };
     } catch {
-      return { name: 'Explorer', role: 'Verified Slow Voyager' };
+      return { name: 'Explorer', role: 'Verified Slow Voyager', isAdmin: false };
     }
   });
 
@@ -128,7 +129,8 @@ export default function Profile() {
               setUser({
                 name: dbU.name,
                 email: dbU.email,
-                role: dbU.badge,
+                role: dbU.role === 'admin' ? 'Administrator' : (dbU.badge || 'Verified Slow Voyager'),
+                isAdmin: dbU.role === 'admin',
                 location: dbU.location || '',
                 joined: dbU.createdAt ? `Voyager since ${new Date(dbU.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}` : 'Voyager',
                 bio: dbU.bio || '',
