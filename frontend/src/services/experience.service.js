@@ -1,43 +1,38 @@
 import api from './api';
-import { EXPERIENCES } from '../data/experiencesData';
 
 export const experienceService = {
-  // Fetch all experiences with optional filter params
+  // Fetch all experiences with optional filter params from real backend API
   async getAllExperiences(params = {}) {
     try {
       const response = await api.get('/experiences', { params });
-      return response.data?.data || response.data;
+      return response.data?.data?.experiences || response.data?.experiences || response.data?.data || [];
     } catch (error) {
-      console.warn('Backend API unavailable, serving local experiences data:', error.message);
-      return EXPERIENCES;
+      console.warn('Backend API error fetching experiences:', error?.message);
+      return [];
     }
   },
 
-  // Fetch single experience by ID
+  // Fetch single experience by ID from real backend API
   async getExperienceById(id) {
     try {
       const response = await api.get(`/experiences/${id}`);
-      return response.data?.data || response.data;
+      return response.data?.data?.experience || response.data?.experience || response.data?.data || null;
     } catch (error) {
-      console.warn(`Backend API unavailable, serving local experience [${id}]:`, error.message);
-      return EXPERIENCES.find((e) => e.id === id) || EXPERIENCES[0];
+      console.warn(`Backend API error fetching experience [${id}]:`, error?.message);
+      return null;
     }
   },
 
-  // Search experiences by query and mood/tags
+  // Search experiences by query and mood/tags from real backend API
   async searchExperiences(query = '', filters = {}) {
     try {
-      const response = await api.get('/experiences/search', {
-        params: { q: query, ...filters },
+      const response = await api.get('/experiences', {
+        params: { search: query, ...filters },
       });
-      return response.data?.data || response.data;
+      return response.data?.data?.experiences || response.data?.experiences || response.data?.data || [];
     } catch (error) {
-      console.warn('Backend API unavailable, searching local experiences data:', error.message);
-      return EXPERIENCES.filter((e) =>
-        e.title.toLowerCase().includes(query.toLowerCase()) ||
-        e.location.toLowerCase().includes(query.toLowerCase()) ||
-        e.moodTags.some((tag) => tag.toLowerCase().includes(query.toLowerCase()))
-      );
+      console.warn('Backend API error searching experiences:', error?.message);
+      return [];
     }
   },
 
