@@ -10,7 +10,7 @@ const Navbar = () => {
 
   const navLinks = [
     { label: 'Home', href: '/' },
-    { label: 'Experiences', href: '/#curated-experiences' },
+    { label: 'Experiences', href: '/experiences' },
     { label: 'Memories', href: '/memories' },
     { label: 'Trips', href: '/trips' },
   ];

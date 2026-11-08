@@ -59,6 +59,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Login />} />
         <Route path="/explore" element={<Explore />} />
+        <Route path="/experiences" element={<Explore />} />
         <Route path="/search" element={<SearchResults />} />
         <Route path="/experiences/:id" element={<ExperienceDetails />} />
 

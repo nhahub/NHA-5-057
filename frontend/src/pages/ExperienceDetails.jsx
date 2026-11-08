@@ -3,6 +3,8 @@ import { useParams, Link } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 import {
   Sparkles,
   MapPin,
@@ -69,8 +71,8 @@ const createMilestonePinIcon = (numberStr) => {
 export default function ExperienceDetails() {
   const { id } = useParams();
 
-  // Find experience by id from dataset
-  const experience = EXPERIENCES.find((e) => e.id === id);
+  // Find experience by id or slug from dataset, with fallback to first experience
+  const experience = EXPERIENCES.find((e) => e.id === id || e._id === id) || EXPERIENCES[0];
 
   const [isSaved, setIsSaved] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
@@ -122,9 +124,10 @@ export default function ExperienceDetails() {
   } = experience;
 
   return (
-    <div className="min-h-screen bg-[#fff9ee] text-[#1d1c15] pb-28 selection:bg-[#ffdea6]">
+    <div className="min-h-screen bg-[#fff9ee] text-[#1d1c15] selection:bg-[#ffdea6] flex flex-col justify-between font-sans">
+      <Navbar />
       {/* Main Editorial Content Container */}
-      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 flex flex-col gap-8 md:gap-14">
+      <div className="flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 flex flex-col gap-8 md:gap-14 pb-28">
 
         {/* Top Breadcrumbs & Back Navigation */}
         <nav className="flex items-center justify-between gap-4 text-[13px] font-medium text-[#6e797c] border-b border-[#ede8dd]/60 pb-4">
@@ -680,6 +683,7 @@ export default function ExperienceDetails() {
           </div>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

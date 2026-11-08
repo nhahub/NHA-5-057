@@ -1,6 +1,8 @@
 import { useState, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, Compass, ArrowRight } from 'lucide-react';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 import ExperienceCard from '../components/ExperienceCard';
 import MoodSelector from '../components/MoodSelector';
 import FilterBar from '../components/FilterBar';
@@ -71,9 +73,10 @@ export default function Explore() {
   const trendingExperiences = EXPERIENCES.slice(3, 5);
 
   return (
-    <div className="min-h-screen bg-[#fff9ee] text-[#1d1c15] selection:bg-[#ffdea6]">
+    <div className="min-h-screen bg-[#fff9ee] text-[#1d1c15] selection:bg-[#ffdea6] flex flex-col justify-between font-sans">
+      <Navbar />
       {/* Main Container */}
-      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 flex flex-col gap-12 md:gap-16">
+      <div className="flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 flex flex-col gap-12 md:gap-16">
         
         {/* Discovery Header & Filter Architecture */}
         <section className="flex flex-col gap-6 pt-2">
@@ -290,6 +293,7 @@ export default function Explore() {
         </section>
 
       </div>
+      <Footer />
     </div>
   );
 }
