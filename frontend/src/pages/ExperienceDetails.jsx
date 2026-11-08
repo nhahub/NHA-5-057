@@ -73,6 +73,7 @@ export default function ExperienceDetails() {
   const { id } = useParams();
 
   const [experience, setExperience] = useState(null);
+  const [relatedExperiences, setRelatedExperiences] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isSaved, setIsSaved] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
@@ -85,8 +86,9 @@ export default function ExperienceDetails() {
       setLoading(true);
       try {
         const res = await api.get(`/experiences/${id}`);
-        const item = res?.data?.experience || res?.experience || res?.data || null;
-        if (isMounted) setExperience(item);
+        const item = res?.data?.experience || res?.experience || res?.data?.data?.experience || res?.data || null;
+        const resolved = item?.experience || item;
+        if (isMounted) setExperience(resolved);
       } catch (err) {
         if (isMounted) setExperience(null);
       } finally {
@@ -94,6 +96,24 @@ export default function ExperienceDetails() {
       }
     };
     fetchExperience();
+    return () => { isMounted = false; };
+  }, [id]);
+
+  useEffect(() => {
+    let isMounted = true;
+    const fetchRelated = async () => {
+      try {
+        const res = await api.get('/experiences');
+        const list = res?.data?.experiences || res?.experiences || res?.data || [];
+        if (isMounted && Array.isArray(list)) {
+          const filtered = list.filter((exp) => String(exp._id || exp.id) !== String(id));
+          setRelatedExperiences(filtered.slice(0, 3));
+        }
+      } catch (err) {
+        if (isMounted) setRelatedExperiences([]);
+      }
+    };
+    fetchRelated();
     return () => { isMounted = false; };
   }, [id]);
 
@@ -145,16 +165,132 @@ export default function ExperienceDetails() {
   const duration = experience.duration ? `${experience.duration} ${typeof experience.duration === 'number' ? 'Hours' : ''}` : 'Flexible';
   const price = experience.price || 0;
   const heroImage = experience.images?.[0] || experience.heroImage || experience.image || '/hero-pyramids.jpg';
-  const moodTags = experience.moods || experience.moodTags || ['Culture', 'History'];
-  const matchDna = experience.matchDna || [];
-  const editorialNarrative = experience.description || experience.editorialNarrative || '';
-  const whatsIncluded = experience.whatsIncluded || [
-    'Private local licensed guide',
-    'Permits and heritage tickets',
-    'Authentic Egyptian refreshments',
-  ];
-  const milestones = experience.milestones || [];
-  const memories = experience.memories || [];
+  const moodTags = (Array.isArray(experience.moods) && experience.moods.length > 0)
+    ? experience.moods
+    : (Array.isArray(experience.moodTags) && experience.moodTags.length > 0 ? experience.moodTags : ['Culture', 'History']);
+
+  const matchDna = (Array.isArray(experience.matchDna) && experience.matchDna.length > 0)
+    ? experience.matchDna
+    : [
+        {
+          title: 'Slow-Paced Immersion',
+          desc: 'Curated timing allowing you to linger, observe, and connect without tourist rush.',
+        },
+        {
+          title: 'Authentic Heritage Context',
+          desc: `Direct encounters with local culture and time-honored traditions in ${location}.`,
+        },
+        {
+          title: 'Conscious Travel Footprint',
+          desc: 'Designed in partnership with local guides to support native communities.',
+        },
+      ];
+
+  const rawNarrative = experience.description || experience.editorialNarrative || '';
+  const editorialNarrative = typeof rawNarrative === 'string'
+    ? {
+        chapter: 'CHAPTER 1: THE ESSENCE',
+        headline: title,
+        text1: rawNarrative || `Immerse yourself in this curated slow-travel voyage through ${location}.`,
+        text2: `Designed for conscious travelers seeking mindful connection, heritage appreciation, and tranquil discovery in ${location}.`,
+        quote: 'Slow travel is not just about moving through places, but letting places move through you.',
+        quoteAuthor: 'Echo Egypt Heritage Ledger',
+      }
+    : {
+        chapter: rawNarrative?.chapter || 'CHAPTER 1: THE ESSENCE',
+        headline: rawNarrative?.headline || title,
+        text1: rawNarrative?.text1 || rawNarrative?.description || `Immerse yourself in ${location}.`,
+        text2: rawNarrative?.text2 || '',
+        quote: rawNarrative?.quote,
+        quoteAuthor: rawNarrative?.quoteAuthor || 'Echo Egypt Archive',
+      };
+
+  const rawWhatsIncluded = (Array.isArray(experience.whatsIncluded) && experience.whatsIncluded.length > 0)
+    ? experience.whatsIncluded
+    : [
+        { title: 'Private Local Guide', desc: 'Licensed heritage keepers guiding your voyage.', tag: 'HERITAGE' },
+        { title: 'Authentic Refreshments', desc: 'Curated seasonal Egyptian tastings and tea.', tag: 'CULINARY' },
+        { title: 'Permits & Access', desc: 'All sanctuary admissions and route logistics arranged.', tag: 'CONCIERGE' },
+        { title: 'Chauffeured Transit', desc: 'Comfortable, air-conditioned slow mobility.', tag: 'MOBILITY' },
+      ];
+
+  const whatsIncluded = rawWhatsIncluded.map((item, idx) => {
+    if (typeof item === 'string') {
+      const defaultTags = ['HERITAGE', 'CULINARY', 'CONCIERGE', 'MOBILITY'];
+      return {
+        title: item,
+        desc: 'Included in this curated slow-travel itinerary.',
+        tag: defaultTags[idx % defaultTags.length],
+      };
+    }
+    return item;
+  });
+
+  const coordsLat = experience.coordinates?.lat || 30.0444;
+  const coordsLng = experience.coordinates?.lng || 31.2357;
+
+  const milestones = (Array.isArray(experience.milestones) && experience.milestones.length > 0)
+    ? experience.milestones
+    : [
+        {
+          id: 1,
+          title: 'Heritage Meeting & Welcome',
+          time: '09:00 AM',
+          desc: `Meet your slow-travel guide and embark into ${location}.`,
+          lat: coordsLat,
+          lng: coordsLng,
+        },
+        {
+          id: 2,
+          title: 'Living Sanctuary Immersion',
+          time: '12:00 PM',
+          desc: 'Unhurried exploration of historic pathways and local crafts.',
+          lat: coordsLat + 0.008,
+          lng: coordsLng + 0.008,
+        },
+        {
+          id: 3,
+          title: 'Sunset Tea & Local Hospitality',
+          time: '04:30 PM',
+          desc: 'Panoramic viewpoints and authentic Egyptian hospitality.',
+          lat: coordsLat - 0.006,
+          lng: coordsLng - 0.004,
+        },
+      ];
+
+  const memories = (Array.isArray(experience.memories) && experience.memories.length > 0)
+    ? experience.memories
+    : [
+        {
+          id: 'mem-1',
+          author: 'Farida Mansour',
+          authorRole: 'Slow Voyager',
+          date: 'October 2026',
+          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+          photosCount: 3,
+          likes: 42,
+          quote: `“Standing here in ${location} felt like time slowed down entirely. You aren't just visiting; you're feeling the heartbeat of ancient lands.”`,
+          photos: [
+            heroImage,
+            'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=400&q=80',
+            'https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=400&q=80',
+          ],
+        },
+        {
+          id: 'mem-2',
+          author: 'Karim Zaki',
+          authorRole: 'Heritage Archivist',
+          date: 'September 2026',
+          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80',
+          photosCount: 2,
+          likes: 38,
+          quote: `“The authenticity and intimacy of this itinerary in ${location} cannot be overstated. A masterclass in respectful, conscious travel.”`,
+          photos: [
+            heroImage,
+            'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=400&q=80',
+          ],
+        },
+      ];
 
   return (
     <div className={clsx('min-h-screen', 'bg-[#fff9ee]', 'text-[#1d1c15]', 'selection:bg-[#ffdea6]', 'flex', 'flex-col', 'justify-between', 'font-sans')}>
@@ -464,7 +600,7 @@ export default function ExperienceDetails() {
               GEOGRAPHY & TERRITORY
             </span>
             <h2 className={clsx('text-[#1d1c15]', 'text-[26px]', 'md:text-[32px]', 'font-semibold', 'tracking-tight', 'mt-1')}>
-              Alexandria Coastline & Curated Milestones
+              {location} Route & Curated Milestones
             </h2>
           </div>
 
@@ -500,7 +636,7 @@ export default function ExperienceDetails() {
               {milestoneViewMode === 'map' ? (
                 <div className={clsx('w-full', 'h-full', 'min-h-[360px]', 'relative')}>
                   <MapContainer
-                    center={[31.218, 29.915]}
+                    center={[coordsLat, coordsLng]}
                     zoom={12}
                     scrollWheelZoom={false}
                     zoomControl={false}
@@ -537,20 +673,20 @@ export default function ExperienceDetails() {
                   </MapContainer>
                   <div className={clsx('absolute', 'bottom-4', 'left-4', 'bg-[#fff9ee]/95', 'backdrop-blur-[6px]', 'px-3.5', 'py-2', 'rounded-[10px]', 'text-[12px]', 'font-bold', 'text-[#1d1c15]', 'shadow-sm', 'z-[400]', 'border', 'border-[#ede8dd]', 'flex', 'items-center', 'gap-1.5')}>
                     <MapPin className={clsx('w-3.5', 'h-3.5', 'text-[#936c17]', 'shrink-0')} />
-                    <span>Alexandria Coastline Route • 3 Verified Milestones</span>
+                    <span>{location} Route • {milestones.length} Curated Milestones</span>
                   </div>
                 </div>
               ) : (
                 <div className={clsx('relative', 'w-full', 'h-full', 'min-h-[360px]')}>
                   <img
                     src={heroImage}
-                    alt="Coastline"
+                    alt={title}
                     className={clsx('w-full', 'h-full', 'object-cover', 'opacity-85')}
                   />
                   <div className={clsx('absolute', 'inset-0', 'bg-gradient-to-t', 'from-black/50', 'via-transparent', 'to-transparent')} />
                   <div className={clsx('absolute', 'bottom-4', 'left-4', 'bg-white/90', 'backdrop-blur-[6px]', 'px-3.5', 'py-2', 'rounded-[10px]', 'text-[12px]', 'font-bold', 'text-[#1d1c15]', 'shadow-sm', 'flex', 'items-center', 'gap-1.5')}>
                     <MapPin className={clsx('w-3.5', 'h-3.5', 'text-[#936c17]', 'shrink-0')} />
-                    <span>Coordinates: 31.2156° N, 29.8872° E • Mediterranean Hub</span>
+                    <span>Coordinates: {coordsLat.toFixed(4)}° N, {coordsLng.toFixed(4)}° E • {location} Hub</span>
                   </div>
                 </div>
               )}
@@ -559,7 +695,7 @@ export default function ExperienceDetails() {
             {/* Milestones Checklist */}
             <div className={clsx('lg:col-span-4', 'bg-[#f9f3e8]', 'rounded-[20px]', 'p-6', 'border', 'border-[#ede8dd]', 'flex', 'flex-col', 'justify-between', 'gap-4')}>
               <div>
-                <h3 className={clsx('text-[#1d1c15]', 'text-[18px]', 'font-bold')}>Coastline Milestones</h3>
+                <h3 className={clsx('text-[#1d1c15]', 'text-[18px]', 'font-bold')}>{location} Milestones</h3>
                 <p className={clsx('text-[#6e797c]', 'text-[12px]', 'mt-0.5')}>Sequential stops along the private chauffeured itinerary:</p>
 
                 <div className={clsx('flex', 'flex-col', 'gap-3.5', 'mt-4')}>
@@ -589,61 +725,74 @@ export default function ExperienceDetails() {
         </section>
 
         {/* Section 07: Travelers Who Loved This Also Explored */}
-        <section className={clsx('flex', 'flex-col', 'gap-6')}>
-          <div className={clsx('flex', 'items-center', 'justify-between', 'border-b', 'border-[#ede8dd]', 'pb-4')}>
-            <div>
-              <span className={clsx('text-[#765400]', 'text-[12px]', 'font-bold', 'tracking-widest', 'uppercase')}>
-                PARALLEL VOYAGES
-              </span>
-              <h2 className={clsx('text-[#1d1c15]', 'text-[26px]', 'md:text-[32px]', 'font-semibold', 'tracking-tight', 'mt-1')}>
-                Travelers Who Loved This Also Explored
-              </h2>
-            </div>
-            <Link to="/explore" className={clsx('text-[#147d92]', 'hover:underline', 'text-[13px]', 'font-semibold')}>
-              View all cultural escapes →
-            </Link>
-          </div>
-
-          <div className={clsx('grid', 'grid-cols-1', 'md:grid-cols-3', 'gap-6')}>
-            {EXPERIENCES.slice(1, 4).map((exp) => (
-              <div
-                key={exp.id}
-                className={clsx('bg-white', 'rounded-[16px]', 'overflow-hidden', 'border', 'border-[#ede8dd]', 'shadow-sm', 'flex', 'flex-col', 'justify-between', 'hover:shadow-md', 'transition-shadow')}
-              >
-                <div>
-                  <div className={clsx('relative', 'h-[180px]')}>
-                    <img src={exp.image} alt={exp.title} className={clsx('w-full', 'h-full', 'object-cover')} />
-                    <span className={clsx('absolute', 'top-2.5', 'left-2.5', 'bg-[#fff9ee]/90', 'text-[#006375]', 'text-[11px]', 'font-bold', 'px-2.5', 'py-0.5', 'rounded-full')}>
-                      {exp.matchPercentage}% Match
-                    </span>
-                  </div>
-                  <div className={clsx('p-4', 'flex', 'flex-col', 'gap-1.5')}>
-                    <span className={clsx('text-[#6e797c]', 'text-[11px]', 'font-semibold')}>{exp.location}</span>
-                    <h4 className={clsx('text-[#1d1c15]', 'font-bold', 'text-[17px]', 'leading-snug')}>
-                      <Link to={`/experiences/${exp.id}`} className="hover:text-[#147d92]">
-                        {exp.title}
-                      </Link>
-                    </h4>
-                    <p className={clsx('text-[#3e484c]', 'text-[13px]', 'line-clamp-2', 'mt-1')}>{exp.subtitle}</p>
-                  </div>
-                </div>
-
-                <div className={clsx('p-4', 'pt-0', 'border-t', 'border-[#f3ede2]', 'flex', 'items-center', 'justify-between', 'mt-2')}>
-                  <span className={clsx('text-[#765400]', 'font-bold', 'text-[14px]')}>
-                    {exp.price.toLocaleString()} EGP
-                  </span>
-                  <Link
-                    to={`/experiences/${exp.id}`}
-                    className={clsx('text-[#147d92]', 'hover:underline', 'text-[13px]', 'font-semibold', 'flex', 'items-center', 'gap-1')}
-                  >
-                    <span>Explore</span>
-                    <ChevronRight className={clsx('w-3.5', 'h-3.5')} />
-                  </Link>
-                </div>
+        {relatedExperiences.length > 0 && (
+          <section className={clsx('flex', 'flex-col', 'gap-6')}>
+            <div className={clsx('flex', 'items-center', 'justify-between', 'border-b', 'border-[#ede8dd]', 'pb-4')}>
+              <div>
+                <span className={clsx('text-[#765400]', 'text-[12px]', 'font-bold', 'tracking-widest', 'uppercase')}>
+                  PARALLEL VOYAGES
+                </span>
+                <h2 className={clsx('text-[#1d1c15]', 'text-[26px]', 'md:text-[32px]', 'font-semibold', 'tracking-tight', 'mt-1')}>
+                  Travelers Who Loved This Also Explored
+                </h2>
               </div>
-            ))}
-          </div>
-        </section>
+              <Link to="/explore" className={clsx('text-[#147d92]', 'hover:underline', 'text-[13px]', 'font-semibold')}>
+                View all cultural escapes →
+              </Link>
+            </div>
+
+            <div className={clsx('grid', 'grid-cols-1', 'md:grid-cols-3', 'gap-6')}>
+              {relatedExperiences.map((exp) => {
+                const expId = exp._id || exp.id;
+                const expTitle = exp.name || exp.title || 'Curated Escape';
+                const expImage = exp.images?.[0] || exp.heroImage || exp.image || '/hero-pyramids.jpg';
+                const expPrice = exp.price || 0;
+                const expLocation = exp.location || 'Egypt';
+                const expMatch = exp.matchPercentage || 95;
+
+                return (
+                  <div
+                    key={expId}
+                    className={clsx('bg-white', 'rounded-[16px]', 'overflow-hidden', 'border', 'border-[#ede8dd]', 'shadow-sm', 'flex', 'flex-col', 'justify-between', 'hover:shadow-md', 'transition-shadow')}
+                  >
+                    <div>
+                      <div className={clsx('relative', 'h-[180px]')}>
+                        <img src={expImage} alt={expTitle} className={clsx('w-full', 'h-full', 'object-cover')} />
+                        <span className={clsx('absolute', 'top-2.5', 'left-2.5', 'bg-[#fff9ee]/90', 'text-[#006375]', 'text-[11px]', 'font-bold', 'px-2.5', 'py-0.5', 'rounded-full')}>
+                          {expMatch}% Match
+                        </span>
+                      </div>
+                      <div className={clsx('p-4', 'flex', 'flex-col', 'gap-1.5')}>
+                        <span className={clsx('text-[#6e797c]', 'text-[11px]', 'font-semibold')}>{expLocation}</span>
+                        <h4 className={clsx('text-[#1d1c15]', 'font-bold', 'text-[17px]', 'leading-snug')}>
+                          <Link to={`/experiences/${expId}`} className="hover:text-[#147d92]">
+                            {expTitle}
+                          </Link>
+                        </h4>
+                        <p className={clsx('text-[#3e484c]', 'text-[13px]', 'line-clamp-2', 'mt-1')}>
+                          {typeof exp.description === 'string' ? exp.description : exp.subtitle || ''}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className={clsx('p-4', 'pt-0', 'border-t', 'border-[#f3ede2]', 'flex', 'items-center', 'justify-between', 'mt-2')}>
+                      <span className={clsx('text-[#765400]', 'font-bold', 'text-[14px]')}>
+                        {expPrice.toLocaleString()} EGP
+                      </span>
+                      <Link
+                        to={`/experiences/${expId}`}
+                        className={clsx('text-[#147d92]', 'hover:underline', 'text-[13px]', 'font-semibold', 'flex', 'items-center', 'gap-1')}
+                      >
+                        <span>Explore</span>
+                        <ChevronRight className={clsx('w-3.5', 'h-3.5')} />
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
       </div>
 
