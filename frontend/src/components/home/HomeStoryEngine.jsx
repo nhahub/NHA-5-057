@@ -2,20 +2,13 @@ import React, { useState } from 'react';
 import { MapPin, Heart, MessageCircle, Bookmark, Share2 } from 'lucide-react';
 
 export default function HomeStoryEngine({ memory, experience, handleShare, handleAddToTrip }) {
-  const [liked, setLiked] = useState(false);
-  const [likesCount, setLikesCount] = useState(547);
-  const [saved, setSaved] = useState(false);
-
-  if (!memory && !experience) {
-    return (
-      <section id="transformation-engine" className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
-        <div className="bg-white/80 rounded-2xl border border-[#E7E2D7] p-8 space-y-2 shadow-2xs">
-          <h3 className="text-base font-bold text-[#1D1C15]">No transformation pairing available yet</h3>
-          <p className="text-xs text-[#767367]">No memory and experience pairing currently available.</p>
-        </div>
-      </section>
-    );
+  if (!memory || !experience) {
+    return null;
   }
+
+  const [liked, setLiked] = useState(false);
+  const [likesCount, setLikesCount] = useState(memory?.likes?.length || 1);
+  const [saved, setSaved] = useState(false);
 
   const authorName = memory?.user?.name || memory?.authorName || 'Traveler';
   const memoryTitle = memory?.title || 'Authentic Sanctuary Memory';

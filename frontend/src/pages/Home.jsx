@@ -61,8 +61,10 @@ export default function Home() {
     });
   }, [experiences, searchQuery, activeCategory]);
 
-  const dahabMemory = memories.find((m) => m.title?.toLowerCase().includes('sunset') || m.experience?.name?.toLowerCase().includes('dahab')) || memories[0];
-  const dahabExp = experiences.find((e) => e.name?.toLowerCase().includes('dahab')) || experiences[0];
+  const storyMemory = memories.length > 0 ? (memories.find((m) => m.experience) || memories[0]) : null;
+  const storyExp = storyMemory?.experience && typeof storyMemory.experience === 'object'
+    ? storyMemory.experience
+    : experiences.find((e) => String(e._id) === String(storyMemory?.experience?._id || storyMemory?.experience)) || experiences[0] || null;
 
   return (
     <MainLayout>
@@ -86,13 +88,15 @@ export default function Home() {
         onScrollToSection={(id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })}
       />
 
-      {/* 2. Story Transformation Engine */}
-      <HomeStoryEngine
-        memory={dahabMemory}
-        experience={dahabExp}
-        handleShare={handleShare}
-        handleAddToTrip={(name) => triggerToast(`Added "${name}" to your trip ledger!`)}
-      />
+      {/* 2. Story Transformation Engine (Only when both real memory & real experience exist) */}
+      {storyMemory && storyExp && (
+        <HomeStoryEngine
+          memory={storyMemory}
+          experience={storyExp}
+          handleShare={handleShare}
+          handleAddToTrip={(name) => triggerToast(`Added "${name}" to your trip ledger!`)}
+        />
+      )}
 
       {/* 3. Curated Experiences Grid */}
       <section id="curated-experiences" className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">

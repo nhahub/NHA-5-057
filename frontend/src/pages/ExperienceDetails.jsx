@@ -74,6 +74,7 @@ export default function ExperienceDetails() {
 
   const [experience, setExperience] = useState(null);
   const [relatedExperiences, setRelatedExperiences] = useState([]);
+  const [experienceMemories, setExperienceMemories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isSaved, setIsSaved] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
@@ -101,19 +102,37 @@ export default function ExperienceDetails() {
 
   useEffect(() => {
     let isMounted = true;
-    const fetchRelated = async () => {
+    const fetchRelatedAndMemories = async () => {
       try {
-        const res = await api.get('/experiences');
-        const list = res?.data?.experiences || res?.experiences || res?.data || [];
-        if (isMounted && Array.isArray(list)) {
-          const filtered = list.filter((exp) => String(exp._id || exp.id) !== String(id));
+        const [expRes, memRes] = await Promise.all([
+          api.get('/experiences').catch(() => ({ data: { experiences: [] } })),
+          api.get('/memories').catch(() => ({ data: { memories: [] } })),
+        ]);
+
+        if (!isMounted) return;
+
+        const expList = expRes?.data?.experiences || expRes?.experiences || expRes?.data || [];
+        if (Array.isArray(expList)) {
+          const filtered = expList.filter((exp) => String(exp._id || exp.id) !== String(id));
           setRelatedExperiences(filtered.slice(0, 3));
         }
-      } catch (err) {
-        if (isMounted) setRelatedExperiences([]);
+
+        const memList = memRes?.data?.memories || memRes?.memories || memRes?.data || [];
+        if (Array.isArray(memList)) {
+          const matched = memList.filter((m) => {
+            const expId = m.experience?._id || m.experience?.id || m.experience;
+            return String(expId) === String(id);
+          });
+          setExperienceMemories(matched);
+        }
+      } catch {
+        if (isMounted) {
+          setRelatedExperiences([]);
+          setExperienceMemories([]);
+        }
       }
     };
-    fetchRelated();
+    if (id) fetchRelatedAndMemories();
     return () => { isMounted = false; };
   }, [id]);
 
@@ -258,39 +277,9 @@ export default function ExperienceDetails() {
         },
       ];
 
-  const memories = (Array.isArray(experience.memories) && experience.memories.length > 0)
-    ? experience.memories
-    : [
-        {
-          id: 'mem-1',
-          author: 'Farida Mansour',
-          authorRole: 'Slow Voyager',
-          date: 'October 2026',
-          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
-          photosCount: 3,
-          likes: 42,
-          quote: `“Standing here in ${location} felt like time slowed down entirely. You aren't just visiting; you're feeling the heartbeat of ancient lands.”`,
-          photos: [
-            heroImage,
-            'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=400&q=80',
-            'https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=400&q=80',
-          ],
-        },
-        {
-          id: 'mem-2',
-          author: 'Karim Zaki',
-          authorRole: 'Heritage Archivist',
-          date: 'September 2026',
-          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80',
-          photosCount: 2,
-          likes: 38,
-          quote: `“The authenticity and intimacy of this itinerary in ${location} cannot be overstated. A masterclass in respectful, conscious travel.”`,
-          photos: [
-            heroImage,
-            'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=400&q=80',
-          ],
-        },
-      ];
+  const memories = experienceMemories.length > 0
+    ? experienceMemories
+    : (Array.isArray(experience.memories) ? experience.memories : []);
 
   return (
     <div className={clsx('min-h-screen', 'bg-[#fff9ee]', 'text-[#1d1c15]', 'selection:bg-[#ffdea6]', 'flex', 'flex-col', 'justify-between', 'font-sans')}>
@@ -516,81 +505,108 @@ export default function ExperienceDetails() {
               </h2>
             </div>
 
-            <Link
-              to="/memories"
-              className={clsx('text-[#147d92]', 'hover:text-[#0e5c6b]', 'text-[14px]', 'font-semibold', 'flex', 'items-center', 'gap-1', 'transition-colors')}
-            >
-              <span>Explore all 24 memories</span>
-              <ArrowRight className={clsx('w-4', 'h-4')} />
-            </Link>
+            {memories.length > 0 && (
+              <Link
+                to="/memories"
+                className={clsx('text-[#147d92]', 'hover:text-[#0e5c6b]', 'text-[14px]', 'font-semibold', 'flex', 'items-center', 'gap-1', 'transition-colors')}
+              >
+                <span>Explore all {memories.length} {memories.length === 1 ? 'memory' : 'memories'}</span>
+                <ArrowRight className={clsx('w-4', 'h-4')} />
+              </Link>
+            )}
           </div>
 
-          <div className={clsx('grid', 'grid-cols-1', 'md:grid-cols-2', 'gap-6')}>
-            {memories.map((mem) => (
-              <div
-                key={mem.id}
-                className={clsx('bg-white', 'rounded-[18px]', 'p-6', 'border', 'border-[#ede8dd]', 'shadow-sm', 'flex', 'flex-col', 'justify-between', 'gap-5')}
-              >
-                <div className={clsx('flex', 'flex-col', 'gap-3')}>
-                  <div className={clsx('flex', 'items-center', 'justify-between')}>
-                    <div className={clsx('flex', 'items-center', 'gap-3')}>
-                      <img
-                        src={mem.avatar}
-                        alt={mem.author}
-                        className={clsx('w-10', 'h-10', 'rounded-full', 'object-cover', 'border', 'border-[#147d92]')}
-                      />
-                      <div>
-                        <div className={clsx('text-[#1d1c15]', 'font-bold', 'text-[15px]')}>{mem.author}</div>
-                        <div className={clsx('text-[#6e797c]', 'text-[12px]')}>{mem.authorRole} • {mem.date}</div>
+          {memories.length > 0 ? (
+            <div className={clsx('grid', 'grid-cols-1', 'md:grid-cols-2', 'gap-6')}>
+              {memories.map((mem) => {
+                const memAuthor = mem.user?.name || mem.authorName || 'Anonymous Voyager';
+                const memAvatar = mem.user?.image || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80';
+                const memRole = mem.user?.badge || 'Slow Voyager';
+                const memDate = mem.createdAt ? new Date(mem.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'Recent';
+                const memPhotos = (Array.isArray(mem.images) && mem.images.length > 0) ? mem.images : [heroImage];
+
+                return (
+                  <div
+                    key={mem._id || mem.id}
+                    className={clsx('bg-white', 'rounded-[18px]', 'p-6', 'border', 'border-[#ede8dd]', 'shadow-sm', 'flex', 'flex-col', 'justify-between', 'gap-5')}
+                  >
+                    <div className={clsx('flex', 'flex-col', 'gap-3')}>
+                      <div className={clsx('flex', 'items-center', 'justify-between')}>
+                        <div className={clsx('flex', 'items-center', 'gap-3')}>
+                          <img
+                            src={memAvatar}
+                            alt={memAuthor}
+                            className={clsx('w-10', 'h-10', 'rounded-full', 'object-cover', 'border', 'border-[#147d92]')}
+                          />
+                          <div>
+                            <div className={clsx('text-[#1d1c15]', 'font-bold', 'text-[15px]')}>{memAuthor}</div>
+                            <div className={clsx('text-[#6e797c]', 'text-[12px]')}>{memRole} • {memDate}</div>
+                          </div>
+                        </div>
+                        <span className={clsx('text-[#6e797c]', 'text-[11px]', 'bg-[#f3ede2]', 'px-2.5', 'py-1', 'rounded-full')}>
+                          {memPhotos.length} {memPhotos.length === 1 ? 'Photo' : 'Photos'} included
+                        </span>
+                      </div>
+
+                      <p className={clsx('text-[#1d1c15]', 'text-[15px]', 'leading-[26px]', 'italic')}>
+                        “{mem.description || mem.title}”
+                      </p>
+
+                      {/* Photo Gallery Grid */}
+                      <div className={clsx('grid', 'grid-cols-3', 'gap-2', 'h-[110px]', 'rounded-[10px]', 'overflow-hidden', 'mt-1')}>
+                        {memPhotos.slice(0, 3).map((p, i) => (
+                          <div
+                            key={i}
+                            onClick={() => setSelectedPhoto(p)}
+                            className={clsx('h-full', 'overflow-hidden', 'cursor-pointer')}
+                          >
+                            <img
+                              src={p}
+                              alt=""
+                              className={clsx('w-full', 'h-full', 'object-cover', 'hover:scale-105', 'transition-transform')}
+                            />
+                          </div>
+                        ))}
                       </div>
                     </div>
-                    <span className={clsx('text-[#6e797c]', 'text-[11px]', 'bg-[#f3ede2]', 'px-2.5', 'py-1', 'rounded-full')}>
-                      {mem.photosCount} Photos included
-                    </span>
-                  </div>
 
-                  <p className={clsx('text-[#1d1c15]', 'text-[15px]', 'leading-[26px]', 'italic')}>
-                    {mem.quote}
-                  </p>
+                    <div className={clsx('border-t', 'border-[#f3ede2]', 'pt-3', 'flex', 'items-center', 'justify-between')}>
+                      <span className={clsx('text-[#6e797c]', 'text-[12px]', 'font-semibold', 'flex', 'items-center', 'gap-1.5')}>
+                        <Heart className={clsx('w-3.5', 'h-3.5', 'text-[#e11d48]')} />
+                        {mem.likes?.length || 0} travelers inspired
+                      </span>
 
-                  {/* Photo Gallery Grid */}
-                  <div className={clsx('grid', 'grid-cols-3', 'gap-2', 'h-[110px]', 'rounded-[10px]', 'overflow-hidden', 'mt-1')}>
-                    {mem.photos.map((p, i) => (
-                      <div
-                        key={i}
-                        onClick={() => setSelectedPhoto(p)}
-                        className={clsx('h-full', 'overflow-hidden', 'cursor-pointer')}
+                      <Link
+                        to="/create-memory"
+                        className={clsx('text-[#147d92]', 'hover:text-[#0e5c6b]', 'text-[13px]', 'font-semibold', 'border', 'border-[#147d92]/30', 'px-3.5', 'py-1.5', 'rounded-[8px]', 'hover:bg-[#147d92]/5', 'transition-colors', 'flex', 'items-center', 'gap-1.5')}
                       >
-                        <img
-                          src={p}
-                          alt=""
-                          className={clsx('w-full', 'h-full', 'object-cover', 'hover:scale-105', 'transition-transform')}
-                        />
-                      </div>
-                    ))}
+                        <span>Share Memory</span>
+                        <ArrowRight className={clsx('w-3.5', 'h-3.5')} />
+                      </Link>
+                    </div>
                   </div>
-                </div>
-
-                <div className={clsx('border-t', 'border-[#f3ede2]', 'pt-3', 'flex', 'items-center', 'justify-between')}>
-                  <span className={clsx('text-[#6e797c]', 'text-[12px]', 'font-semibold', 'flex', 'items-center', 'gap-1.5')}>
-                    <Heart className={clsx('w-3.5', 'h-3.5', 'text-[#e11d48]')} />
-                    {mem.likes} travelers inspired
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      alert(`Inspired by ${mem.author}'s memory! Preparing experience itinerary...`);
-                    }}
-                    className={clsx('text-[#147d92]', 'hover:text-[#0e5c6b]', 'text-[13px]', 'font-semibold', 'border', 'border-[#147d92]/30', 'px-3.5', 'py-1.5', 'rounded-[8px]', 'hover:bg-[#147d92]/5', 'transition-colors', 'flex', 'items-center', 'gap-1.5')}
-                  >
-                    <span>I Want This Memory</span>
-                    <ArrowRight className={clsx('w-3.5', 'h-3.5')} />
-                  </button>
-                </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className={clsx('bg-white/80', 'rounded-[18px]', 'p-8 sm:p-10', 'border', 'border-[#ede8dd]', 'text-center', 'flex', 'flex-col', 'items-center', 'gap-3')}>
+              <div className={clsx('w-12', 'h-12', 'rounded-full', 'bg-[#f3ede2]', 'text-[#936c17]', 'flex', 'items-center', 'justify-center')}>
+                <Quote className={clsx('w-6', 'h-6')} />
               </div>
-            ))}
-          </div>
+              <h3 className={clsx('text-lg', 'font-serif', 'font-bold', 'text-[#1d1c15]')}>
+                No Traveler Memories Yet
+              </h3>
+              <p className={clsx('text-[#6e797c]', 'text-xs sm:text-sm', 'max-w-md', 'leading-relaxed')}>
+                This sanctuary is waiting for its first slow voyager chronicle. Journey here and be the first to record your living impressions.
+              </p>
+              <Link
+                to="/create-memory"
+                className={clsx('mt-2', 'bg-[#006375]', 'hover:bg-[#004f5e]', 'text-white', 'text-xs', 'font-semibold', 'px-5', 'py-2.5', 'rounded-full', 'shadow-xs', 'transition-all')}
+              >
+                Share the First Memory
+              </Link>
+            </div>
+          )}
         </section>
 
         {/* Section 06: Coastline & Curated Milestones */}
