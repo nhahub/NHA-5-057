@@ -1,5 +1,5 @@
-const clsx = (...classes) => classes.filter(Boolean).join(' ');
 import React, { useState, useEffect } from 'react';
+import clsx from 'clsx';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { authApi } from '../services/api';

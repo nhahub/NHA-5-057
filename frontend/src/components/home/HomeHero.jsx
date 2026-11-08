@@ -1,5 +1,5 @@
-const clsx = (...classes) => classes.filter(Boolean).join(' ');
 import React, { useState, useEffect } from 'react';
+import clsx from 'clsx';
 import { Sparkles, Search, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 
 const HERO_SLIDES = [

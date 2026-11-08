@@ -1,5 +1,5 @@
-const clsx = (...classes) => classes.filter(Boolean).join(' ');
 import React from 'react';
+import clsx from 'clsx';
 import { Link } from 'react-router-dom';
 
 const Footer = () => {
