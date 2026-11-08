@@ -1,3 +1,6 @@
+# Documentation (local only)
+docs/
+
 # Dependencies
 node_modules/
 

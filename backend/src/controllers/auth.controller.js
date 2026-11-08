@@ -213,7 +213,8 @@ exports.googleCallback = catchAsync(async (req, res, next) => {
   const token = await signToken(user._id);
   user.password = undefined;
 
-  res.redirect(`${frontendUrl}/login?token=${token}&user=${encodeURIComponent(JSON.stringify(user))}`);
+  // Redirect directly to /profile so the user lands authenticated
+  res.redirect(`${frontendUrl}/profile?token=${token}&user=${encodeURIComponent(JSON.stringify(user))}`);
 });
 
 exports.getMe = catchAsync(async (req, res, next) => {

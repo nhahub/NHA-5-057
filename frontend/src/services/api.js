@@ -4,8 +4,8 @@ import axios from 'axios';
  * 🌐 إعداد مثيل Axios الأساسي
  */
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api',
-  timeout: 15000,
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  timeout: 30000,
 });
 
 /**
@@ -16,6 +16,16 @@ api.interceptors.request.use(
     const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+    // When sending FormData, delete Content-Type so Axios/browser sets multipart boundary automatically
+    if (config.data instanceof FormData && config.headers) {
+      if (typeof config.headers.delete === 'function') {
+        config.headers.delete('Content-Type');
+        config.headers.delete('content-type');
+      } else {
+        delete config.headers['Content-Type'];
+        delete config.headers['content-type'];
+      }
     }
     return config;
   },
@@ -42,12 +52,9 @@ api.interceptors.response.use(
     const message =
       error.response?.data?.message ||
       error.message ||
-      'حدث خطأ غير متوقع أثناء الاتصال بالخادم';
-    const apiError = new Error(message);
-    apiError.status = error.response?.status;
-    apiError.code = error.code;
-    apiError.data = error.response?.data;
-    return Promise.reject(apiError);
+      'An unexpected error occurred while communicating with the server.';
+
+    return Promise.reject(new Error(message));
   }
 );
 
@@ -87,11 +94,19 @@ export const userApi = {
   // تغيير كلمة المرور
   changePassword: (passwords) => api.patch('/users/change-password', passwords),
 
-  // تحديث الصورة الشخصية (FormData)
+  // تحديث الصورة الشخصية (FormData أو JSON)
   updateProfileImage: (formData) => api.patch('/users/update-me-image', formData),
 
   // حذف الحساب الشخصي
   deleteAccount: () => api.delete('/users/delete-me'),
+};
+
+// ============================================================================
+// 2.5 📤 FILE UPLOAD APIS (رفع الملفات والصور)
+// ============================================================================
+export const uploadApi = {
+  uploadSingle: (formData) => api.post('/upload/single', formData),
+  uploadMultiple: (formData) => api.post('/upload/multiple', formData),
 };
 
 // ============================================================================
@@ -125,12 +140,7 @@ export const memoriesApi = {
   getMemoryById: (id) => api.get(`/memories/${id}`),
 
   // نشر ذكرى جديدة مع صورة (FormData أو JSON)
-  createMemory: (data) => {
-    if (data instanceof FormData) {
-      return api.post('/memories', data);
-    }
-    return api.post('/memories', data);
-  },
+  createMemory: (data) => api.post('/memories', data),
 
   // الإعجاب / إلغاء الإعجاب بذكرى
   likeMemory: (id) => api.post(`/memories/${id}/like`),
@@ -159,5 +169,38 @@ export const tripsApi = {
   deleteTrip: (id) => api.delete(`/trips/${id}`),
 };
 
-// Admin endpoints are centralized in admin.service.js.
+// ============================================================================
+// 6. 🛠️ ADMIN DASHBOARD APIS (لوحة تحكم الإدارة)
+// ============================================================================
+export const adminApi = {
+  // جلب إحصائيات لوحة التحكم الرئيسية (KPIs)
+  getAdminStats: () => api.get('/admin/stats'),
+
+  // إدارة المستخدمين: جلب جميع المستخدمين
+  getUsers: (params = {}) => api.get('/users', { params }),
+
+  // جلب بيانات مستخدم محدد
+  getUserById: (id) => api.get(`/users/${id}`),
+
+  // تغيير رتبة المستخدم (Admin / Tourist / Guide)
+  updateUserRole: (id, role) => api.patch(`/users/role/${id}`, { role }),
+
+  // حظر أو حذف مستخدم
+  deleteUser: (id) => api.delete(`/users/${id}`),
+
+  // جلب أقسام وتصنيفات السياحة
+  getCategories: () => api.get('/categories'),
+
+  // جلب ومتابعة البلاغات والشكاوى
+  getReports: (params = {}) => api.get('/reports', { params }),
+};
+
+// ============================================================================
+// 7. 🌤️ WEATHER API (خدمة الطقس الحي)
+// ============================================================================
+export const weatherApi = {
+  getWeather: (params = {}) => api.get('/weather', { params }),
+};
+
+// تصدير مثيل axios الأساسي كـ default
 export default api;

@@ -1,28 +1,42 @@
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import {
-  BrowserRouter,
-  Navigate,
-  Route,
+  BrowserRouter as Router,
   Routes,
+  Route,
+  Navigate,
   useLocation,
 } from 'react-router-dom';
-import AdminAccess from './layouts/AdminAccess';
-import AdminLayout from './layouts/AdminLayout';
-import Categories from './pages/admin/Categories';
-import CreateExperience from './pages/admin/CreateExperience';
-import Dashboard from './pages/admin/Dashboard';
-import EditExperience from './pages/admin/EditExperience';
-import Experiences from './pages/admin/Experiences';
-import Memories from './pages/admin/Memories';
-import Reports from './pages/admin/Reports';
-import SettingsPage from './pages/admin/Settings';
-import Trips from './pages/admin/Trips';
-import Users from './pages/admin/Users';
-import ExperienceDetails from './pages/ExperienceDetails';
-import Explore from './pages/Explore';
+
+// Main Pages
+import Home from './pages/Home';
 import Login from './pages/Login';
 import Profile from './pages/Profile';
+import EditProfile from './pages/EditProfile';
+import Memories from './pages/Memories';
+import CreateMemory from './pages/CreateMemory';
+import Trips from './pages/Trips';
+
+// Experiences & Exploration Pages
+import Explore from './pages/Explore';
+import ExperienceDetails from './pages/ExperienceDetails';
 import SearchResults from './pages/SearchResults';
+
+// Admin Pages & Layouts
+import AdminAccess from './layouts/AdminAccess';
+import AdminLayout from './layouts/AdminLayout';
+import Dashboard from './pages/admin/Dashboard';
+import Experiences from './pages/admin/Experiences';
+import CreateExperience from './pages/admin/CreateExperience';
+import EditExperience from './pages/admin/EditExperience';
+import AdminMemories from './pages/admin/Memories';
+import Users from './pages/admin/Users';
+import AdminTrips from './pages/admin/Trips';
+import Categories from './pages/admin/Categories';
+import Reports from './pages/admin/Reports';
+import SettingsPage from './pages/admin/Settings';
+
+// Protected Route Component
+import ProtectedRoute from './components/ProtectedRoute';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -36,17 +50,85 @@ function ScrollToTop() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <Router>
       <ScrollToTop />
       <Routes>
-        <Route path="/" element={<Navigate to="/admin" replace />} />
+        {/* Public Routes */}
+        <Route path="/" element={<Home />} />
+        <Route path="/home" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Login />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/dashboard" element={<Profile />} />
         <Route path="/explore" element={<Explore />} />
         <Route path="/search" element={<SearchResults />} />
         <Route path="/experiences/:id" element={<ExperienceDetails />} />
+
+        {/* Protected User Routes */}
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile/edit"
+          element={
+            <ProtectedRoute>
+              <EditProfile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/edit-profile"
+          element={
+            <ProtectedRoute>
+              <EditProfile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/memories"
+          element={
+            <ProtectedRoute>
+              <Memories />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/memories/create"
+          element={
+            <ProtectedRoute>
+              <CreateMemory />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/create-memory"
+          element={
+            <ProtectedRoute>
+              <CreateMemory />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/trips"
+          element={
+            <ProtectedRoute>
+              <Trips />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Admin Dashboard Routes */}
         <Route
           path="/admin"
           element={
@@ -59,15 +141,28 @@ export default function App() {
           <Route path="experiences" element={<Experiences />} />
           <Route path="experiences/new" element={<CreateExperience />} />
           <Route path="experiences/:id/edit" element={<EditExperience />} />
-          <Route path="memories" element={<Memories />} />
+          <Route path="memories" element={<AdminMemories />} />
           <Route path="users" element={<Users />} />
-          <Route path="trips" element={<Trips />} />
+          <Route path="trips" element={<AdminTrips />} />
           <Route path="categories" element={<Categories />} />
           <Route path="reports" element={<Reports />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
-        <Route path="*" element={<Navigate to="/admin" replace />} />
+
+        {/* 404 Fallback */}
+        <Route
+          path="*"
+          element={
+            <div className="flex flex-col items-center justify-center min-h-screen bg-[#FFF9EE] text-[#1D1C15]">
+              <h1 className="text-4xl font-serif mb-2">404</h1>
+              <p className="text-gray-500 mb-4">Page not found</p>
+              <a href="/" className="text-[#006375] underline font-medium">
+                Return to Home
+              </a>
+            </div>
+          }
+        />
       </Routes>
-    </BrowserRouter>
+    </Router>
   );
 }

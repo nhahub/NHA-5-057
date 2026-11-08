@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+const clsx = (...classes) => classes.filter(Boolean).join(' ');
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { authApi } from '../services/api';
@@ -8,21 +9,22 @@ import Footer from '../components/Footer';
 const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const isLogin = !location.pathname.includes('/register');
+  const [isLogin, setIsLogin] = useState(!location.pathname.includes('/register'));
   const [formData, setFormData] = useState({ name: '', email: '', password: '', confirmPassword: '' });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(() => new URLSearchParams(window.location.search).get('error') || '');
-  const [successMessage, setSuccessMessage] = useState(() =>
-    new URLSearchParams(window.location.search).has('token')
-      ? 'Google sign in successful. Redirecting…'
-      : ''
-  );
+  const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
 
-  // معالجة الـ Token في حال العودة من Google OAuth Redirect
+  useEffect(() => {
+    setIsLogin(!location.pathname.includes('/register'));
+  }, [location.pathname]);
+
+  // Handle token when returning from Google OAuth redirect or if already authenticated
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const token = params.get('token');
     const userParam = params.get('user');
+    const errorParam = params.get('error');
 
     if (token) {
       localStorage.setItem('token', token);
@@ -30,25 +32,48 @@ const Login = () => {
         try { localStorage.setItem('user', decodeURIComponent(userParam)); }
         catch { localStorage.setItem('user', userParam); }
       }
-      setTimeout(() => navigate('/dashboard'), 800);
+      window.location.replace('/profile');
       return;
     }
+
+    // If user is already authenticated, redirect directly to profile
+    const existingToken = localStorage.getItem('token');
+    if (existingToken && !errorParam) {
+      navigate('/profile', { replace: true });
+      return;
+    }
+
+    if (errorParam) setError(decodeURIComponent(errorParam));
   }, [navigate]);
+
+  // Prevent flash of login form during immediate redirect
+  const isRedirecting = typeof window !== 'undefined' && (
+    !!new URLSearchParams(window.location.search).get('token') || 
+    (!!localStorage.getItem('token') && !new URLSearchParams(window.location.search).get('error'))
+  );
+
+  if (isRedirecting) {
+    return (
+      <div className="min-h-screen bg-[#FFF9EE] flex flex-col items-center justify-center gap-3">
+        <div className="w-8 h-8 border-2 border-[#006375] border-t-transparent rounded-full animate-spin"></div>
+        <span className="text-xs font-semibold text-[#006375] tracking-wider uppercase">Redirecting to Living Archive...</span>
+      </div>
+    );
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    setSuccessMessage('');
 
     if (!isLogin) {
       if (!formData.name.trim() || formData.name.trim().length < 2) {
-        return setError('يرجى إدخال الاسم بالكامل (حرفين على الأقل).');
+        return setError('Please enter your full name (at least 2 characters).');
       }
       if (formData.password.length < 8) {
-        return setError('كلمة المرور يجب أن تكون 8 أحرف على الأقل.');
+        return setError('Password must be at least 8 characters long.');
       }
       if (formData.password !== formData.confirmPassword) {
-        return setError('كلمتا المرور غير متطابقتين.');
+        return setError('Passwords do not match.');
       }
     }
 
@@ -56,20 +81,19 @@ const Login = () => {
 
     try {
       if (!isLogin) {
-        // 1. تسجيل الحساب الجديد في الباك إند
-        await authApi.signup({
+        // 1. Sign up new account and directly sign in & navigate
+        const res = await authApi.signup({
           name: formData.name.trim(),
           email: formData.email.trim(),
           password: formData.password,
         });
 
-        // 2. التحويل التلقائي لتاب اللوجن مع رسالة نجاح
-        switchTab(true);
-        setFormData(prev => ({ ...prev, password: '', confirmPassword: '' }));
-        setSuccessMessage('🎉 تم إنشاء حسابك بنجاح! يمكنك الآن تسجيل الدخول مباشرة.');
-        setLoading(false);
+        if (res?.token) localStorage.setItem('token', res.token);
+        if (res?.data?.user) localStorage.setItem('user', JSON.stringify(res.data.user));
+
+        navigate('/profile');
       } else {
-        // 1. تسجيل الدخول
+        // 1. Log in and directly navigate
         const res = await authApi.login({
           email: formData.email.trim(),
           password: formData.password,
@@ -78,22 +102,18 @@ const Login = () => {
         if (res?.token) localStorage.setItem('token', res.token);
         if (res?.data?.user) localStorage.setItem('user', JSON.stringify(res.data.user));
 
-        // 2. عرض رسالة النجاح والتحويل للداشبورد
-        setSuccessMessage('✨ تم تسجيل الدخول بنجاح! جاري تحويلك إلى لوحة التحكم...');
-        setTimeout(() => {
-          navigate('/dashboard');
-        }, 900);
+        navigate('/profile');
       }
     } catch (err) {
-      setError(err.message || 'حدث خطأ أثناء المحاولة، يرجى إعادة المحاولة.');
+      setError(err.message || 'An error occurred during authentication. Please try again.');
       setLoading(false);
     }
   };
 
   const switchTab = (toLogin) => {
+    setIsLogin(toLogin);
     setError('');
-    setSuccessMessage('');
-    navigate(toLogin ? '/login' : '/register', { replace: true });
+    window.history.replaceState(null, '', toLogin ? '/login' : '/register');
   };
 
   const inputClass = "w-full h-10 px-3.5 bg-[#F9F3E8] rounded-xl text-xs sm:text-sm text-[#1D1C15] placeholder-[#8A857C] focus:outline-none focus:ring-2 focus:ring-[#006375] transition-all border-none";
@@ -153,23 +173,6 @@ const Login = () => {
               {isLogin ? 'Sign in to access your saved trips and memories.' : 'Join a community built around real stories and intentional travel.'}
             </p>
           </div>
-
-          {/* Success Message Banner */}
-          {successMessage && (
-            <div className="mb-3.5 p-3 bg-emerald-50 text-emerald-800 text-xs rounded-xl border border-emerald-200 flex items-center justify-between shadow-xs">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
-                <span className="font-medium leading-relaxed">{successMessage}</span>
-              </div>
-              <button 
-                type="button" 
-                onClick={() => setSuccessMessage('')} 
-                className="text-emerald-500 hover:text-emerald-800 font-bold ml-2 text-base leading-none cursor-pointer"
-              >
-                ×
-              </button>
-            </div>
-          )}
 
           {/* Error Message */}
           {error && (

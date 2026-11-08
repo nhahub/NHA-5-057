@@ -45,6 +45,26 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    bio: {
+      type: String,
+      default: "",
+    },
+    location: {
+      type: String,
+      default: "",
+    },
+    badge: {
+      type: String,
+      default: "Verified Slow Voyager",
+    },
+    dossierNumber: {
+      type: String,
+      default: "VOYAGER DOSSIER #09-6645",
+    },
+    passportLevel: {
+      type: String,
+      default: "Tier III",
+    },
   },
   {
     timestamps: true,

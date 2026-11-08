@@ -2,10 +2,22 @@ const User = require("../models/user.model");
 const AppError = require("../utils/AppError");
 const catchAsync = require("../utils/catchAsync");
 const { uploadToCloudinary, deleteUploadedImages } = require("../services/cloudinary.service");
+const { cloudinary } = require("../config/cloudinary");
 
 const emailRegex = /^\S+@\S+\.\S+$/;
 
 // --- 1. User Profile Operations ---
+
+exports.getMe = catchAsync(async (req, res, next) => {
+  const user = await User.findById(req.user.id);
+  if (!user) {
+    return next(new AppError("User not found", 404));
+  }
+  res.status(200).json({
+    status: "success",
+    data: { user },
+  });
+});
 
 exports.updateMe = catchAsync(async (req, res, next) => {
   // Prevent updating password or role via this route
@@ -13,18 +25,40 @@ exports.updateMe = catchAsync(async (req, res, next) => {
     return next(new AppError("This route is not for password or role updates", 400));
   }
 
-  const { name, email } = req.body;
+  const { name, email, bio, location, image } = req.body;
+  const updates = {};
 
-  if (name !== undefined && (typeof name !== "string" || name.trim().length < 2)) {
-    return next(new AppError("Name must be at least 2 characters", 400));
+  if (name !== undefined) {
+    if (typeof name !== "string" || name.trim().length < 2) {
+      return next(new AppError("Name must be at least 2 characters", 400));
+    }
+    updates.name = name;
   }
-  if (email !== undefined && !emailRegex.test(email)) {
-    return next(new AppError("Please provide a valid email address", 400));
+
+  if (email !== undefined) {
+    if (!emailRegex.test(email)) {
+      return next(new AppError("Please provide a valid email address", 400));
+    }
+    updates.email = email;
+  }
+
+  if (bio !== undefined) updates.bio = bio;
+  if (location !== undefined) updates.location = location;
+  if (image !== undefined && !String(image).startsWith("blob:")) {
+    if (typeof image === "string" && image.startsWith("data:image/")) {
+      const uploadRes = await cloudinary.uploader.upload(image, {
+        folder: "echo-egypt/users",
+        resource_type: "image",
+      });
+      updates.image = uploadRes.secure_url;
+    } else {
+      updates.image = image;
+    }
   }
 
   const user = await User.findByIdAndUpdate(
     req.user.id,
-    { name, email },
+    updates,
     { returnDocument: "after", runValidators: true }
   );
 
@@ -71,13 +105,20 @@ exports.deleteMe = catchAsync(async (req, res, next) => {
 });
 
 exports.updateMeImage = catchAsync(async (req, res, next) => {
-  let imageUrl = req.body.image;
+  let imageUrl = req.body?.image;
   let uploaded = null;
 
-  // If a file was uploaded via multipart/form-data, upload to Cloudinary
+  // 1. If a file was uploaded via multipart/form-data, upload to Cloudinary
   if (req.file) {
     uploaded = await uploadToCloudinary(req.file.buffer, "echo-egypt/users");
     imageUrl = uploaded.url;
+  } else if (imageUrl && typeof imageUrl === "string" && imageUrl.startsWith("data:image/")) {
+    // 2. If uploaded as a base64 Data URL, upload directly to Cloudinary
+    const uploadRes = await cloudinary.uploader.upload(imageUrl, {
+      folder: "echo-egypt/users",
+      resource_type: "image",
+    });
+    imageUrl = uploadRes.secure_url;
   }
 
   if (!imageUrl) {

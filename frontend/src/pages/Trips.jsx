@@ -1,0 +1,211 @@
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { 
+  Compass, Calendar, MapPin, DollarSign, Plus, 
+  ArrowRight, CheckCircle2, Clock, Sparkles, RefreshCw, AlertCircle
+} from 'lucide-react';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
+import { tripsApi } from '../services/api';
+
+const DEFAULT_TRIPS = [
+  {
+    _id: 'trip-01',
+    title: 'South Sinai Bedouin Stargazing & Coastal Residency',
+    destination: 'Dahab & Ras Abu Galum, Sinai',
+    startDate: '2025-10-12',
+    endDate: '2025-10-18',
+    budget: 1450,
+    status: 'Completed',
+    notes: 'Unhurried days along the Gulf of Aqaba reef edge. Authentic Bedouin hearth dinners with Sheikh Salem.',
+    coverImage: 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=800&q=80',
+    experiencesCount: 2,
+  },
+  {
+    _id: 'trip-02',
+    title: 'Alexandria Classical Coastline & Tramway Chronicles',
+    destination: 'Alexandria West Harbor Sector, Mediterranean',
+    startDate: '2025-11-20',
+    endDate: '2025-11-25',
+    budget: 980,
+    status: 'Planned',
+    notes: 'Archival residency studying Mamluk coastal fortifications and dawn tramway rides through San Stefano.',
+    coverImage: 'https://images.unsplash.com/photo-1568322445389-f64ac2515020?auto=format&fit=crop&w=800&q=80',
+    experiencesCount: 1,
+  },
+  {
+    _id: 'trip-03',
+    title: 'Siwa Kershef Monoliths & Hyper-Saline Salt Springs',
+    destination: 'Siwa Oasis, Western Desert',
+    startDate: '2026-02-05',
+    endDate: '2026-02-12',
+    budget: 1850,
+    status: 'Ongoing',
+    notes: 'Solitude and silence in ancient mudbrick fortresses and warm mineral hot springs under dark desert skies.',
+    coverImage: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=800&q=80',
+    experiencesCount: 3,
+  },
+];
+
+const Trips = () => {
+  const [trips, setTrips] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchTrips = async () => {
+      try {
+        setLoading(true);
+        const token = localStorage.getItem('token');
+        if (token) {
+          const res = await tripsApi.getTrips();
+          const fetchedTrips = res?.data?.trips || res?.trips || [];
+          if (fetchedTrips.length > 0) {
+            setTrips(fetchedTrips);
+            return;
+          }
+        }
+        // Fallback to seeded trips
+        setTrips(DEFAULT_TRIPS);
+      } catch (err) {
+        console.warn('Failed to load trips from API, using default ledger:', err);
+        setTrips(DEFAULT_TRIPS);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTrips();
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-[#FFF9EE] flex flex-col justify-between font-sans selection:bg-[#006375] selection:text-white">
+      <Navbar />
+
+      <main className="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        {/* Breadcrumb / Kicker */}
+        <div className="flex items-center gap-2 mb-3">
+          <span className="w-5 h-[1.5px] bg-[#006375]"></span>
+          <span className="text-xs font-semibold tracking-[0.2em] text-[#006375] uppercase">
+            VOYAGER LOGBOOK • CURATED EXPEDITIONS
+          </span>
+        </div>
+
+        {/* Page Heading & Action */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div>
+            <h1 className="text-3xl sm:text-5xl font-serif text-[#1D1C15] tracking-tight">
+              Expeditions & Itineraries
+            </h1>
+            <p className="text-sm sm:text-base text-[#446271] mt-2 max-w-2xl leading-relaxed">
+              Curate, track, and chronicle your slow-travel journeys across Egypt's ancient sanctuaries, coastal residencies, and desert oases.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Link
+              to="/memories/create"
+              className="px-5 py-2.5 bg-[#006375] hover:bg-[#004f5e] text-white text-xs sm:text-sm font-semibold rounded-full shadow-xs transition-all inline-flex items-center gap-2 cursor-pointer"
+            >
+              <Plus size={16} />
+              <span>Share a Memory</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Loading Indicator */}
+        {loading && (
+          <div className="p-4 mb-6 bg-[#F3EDE2] text-[#006375] rounded-xl flex items-center gap-2 text-xs font-medium">
+            <RefreshCw size={14} className="animate-spin" />
+            <span>Loading planned itineraries from database...</span>
+          </div>
+        )}
+
+        {/* Trips Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+          {trips.map((trip) => {
+            const isCompleted = trip.status === 'Completed';
+            const isOngoing = trip.status === 'Ongoing';
+
+            return (
+              <div
+                key={trip._id}
+                className="bg-white rounded-3xl overflow-hidden border border-[#EFE8DA] shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
+              >
+                {/* Trip Cover Image */}
+                <div className="relative h-48 w-full bg-[#1D1C15] overflow-hidden">
+                  <img
+                    src={trip.coverImage || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80'}
+                    alt={trip.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20"></div>
+
+                  {/* Status Badge */}
+                  <div className="absolute top-4 left-4">
+                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase backdrop-blur-md shadow-xs ${
+                      isCompleted 
+                        ? 'bg-emerald-500/90 text-white' 
+                        : isOngoing 
+                        ? 'bg-[#936C17]/90 text-white' 
+                        : 'bg-white/90 text-[#006375]'
+                    }`}>
+                      {isCompleted ? <CheckCircle2 size={12} /> : <Clock size={12} />}
+                      <span>{trip.status || 'Planned'}</span>
+                    </span>
+                  </div>
+
+                  {/* Budget Badge */}
+                  <div className="absolute bottom-3 right-4 px-3 py-1 rounded-full bg-[#1D1C15]/80 backdrop-blur-md text-[11px] font-semibold text-[#FFDEA6]">
+                    ${trip.budget || 1200} USD Budget
+                  </div>
+                </div>
+
+                {/* Trip Card Content */}
+                <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2 text-xs text-[#006375] font-semibold">
+                      <MapPin size={13} />
+                      <span className="truncate">{trip.destination}</span>
+                    </div>
+
+                    <h3 className="text-xl font-serif font-bold text-[#1D1C15] leading-snug group-hover:text-[#006375] transition-colors">
+                      {trip.title}
+                    </h3>
+
+                    <p className="text-xs text-[#446271] line-clamp-3 leading-relaxed">
+                      {trip.notes || 'A curated cultural residency exploring regional history, slow transport, and local culinary traditions.'}
+                    </p>
+                  </div>
+
+                  {/* Card Bottom Info */}
+                  <div className="pt-4 border-t border-[#F3EDE2] flex items-center justify-between text-xs text-[#8A857C]">
+                    <div className="flex items-center gap-1.5">
+                      <Calendar size={13} className="text-[#936C17]" />
+                      <span>
+                        {new Date(trip.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – {new Date(trip.endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                      </span>
+                    </div>
+
+                    <Link
+                      to="/profile"
+                      className="text-[#006375] font-semibold hover:underline inline-flex items-center gap-1"
+                    >
+                      <span>View Dossier</span>
+                      <ArrowRight size={13} />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default Trips;
+

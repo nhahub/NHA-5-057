@@ -3,9 +3,16 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-auth-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-echo-teal: #006375;
+  --color-echo-gold: #765400;
+  --color-echo-dark: #1D1C15;
+  --color-echo-card: #FFF9EE;
+  --color-echo-input: #F9F3E8;
+  --color-echo-border: #E7E2D7;
 
   --color-nile-navy: #0b2d3a;
   --color-nile-blue: #147d92;
@@ -40,36 +47,31 @@
   --color-scrim: rgb(16 44 54 / 0.6);
 }
 
-@layer base {
-  html,
-  body,
-  #root {
-    margin: 0;
-    min-height: 100%;
-    width: 100%;
-  }
-
-  body {
-    @apply bg-surface font-sans text-ink antialiased;
-  }
-
-  html.dark body {
-    @apply bg-nile-navy text-papyrus-sand;
-  }
-
-  :where(a, button, input, select, textarea):focus-visible {
-    outline: 2px solid var(--color-nile-blue);
-    outline-offset: 2px;
-  }
-
-  :where(input, select, textarea) {
-    min-width: 0;
-  }
+:root {
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #1D1C15;
+  background-color: #FFF9EE;
 }
 
-/* Leaflet map styling used by the experiences discovery pages. */
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: #FFF9EE;
+  color: #1D1C15;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Leaflet map styling used by the experiences discovery pages */
 .leaflet-container {
-  font-family: "Manrope", ui-sans-serif, system-ui, sans-serif !important;
+  font-family: "Plus Jakarta Sans", "Manrope", ui-sans-serif, system-ui, sans-serif !important;
   background-color: #f3ede2 !important;
   width: 100%;
   height: 100%;
