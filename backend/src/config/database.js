@@ -9,7 +9,10 @@ async function connectDB() {
 
     try {
         const conn = await mongoose.connect(databaseUrl);
-        console.log(chalk.green.bold(`Connected to MongoDB database: ${conn.connection.name}`));
+        const isAtlas = conn.connection.host.includes("mongodb.net");
+        console.log(chalk.green.bold(
+            `Connected to MongoDB [${isAtlas ? "Atlas Cloud" : "Local"}]: ${conn.connection.host}/${conn.connection.name}`
+        ));
         return conn;
     } catch (error) {
         console.error(chalk.red.bold(

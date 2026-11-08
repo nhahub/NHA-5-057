@@ -30,7 +30,16 @@ export default function Profile() {
   const oauthUser = searchParams.get('user');
   if (oauthToken) {
     localStorage.setItem('token', oauthToken);
-    if (oauthUser) localStorage.setItem('user', decodeURIComponent(oauthUser));
+    if (oauthUser) {
+      try {
+        localStorage.setItem('user', decodeURIComponent(oauthUser));
+      } catch {
+        localStorage.setItem('user', oauthUser);
+      }
+    }
+    if (typeof window !== 'undefined' && window.history?.replaceState) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
   }
 
   // Selected city & real-time weather
