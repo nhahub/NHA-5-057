@@ -1,13 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import clsx from 'clsx';
 import { useNavigate } from 'react-router-dom';
 import { Plus, RefreshCw, AlertCircle } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { authApi, memoriesApi, experiencesApi, tripsApi, weatherApi } from '../services/api';
 import { TOURISM_CITIES, getWeatherDescription } from '../data/tourismCities';
-
-// Modular Profile Components
 import ProfileHero from '../components/profile/ProfileHero';
 import ProfileHeaderCard from '../components/profile/ProfileHeaderCard';
 import ProfileMemoryCreator from '../components/profile/ProfileMemoryCreator';
@@ -21,86 +18,54 @@ const TABS = [
   { id: 'experiences', label: 'Experiences Lived' },
 ];
 
-const Profile = () => {
+export default function Profile() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Synchronously parse token & user from URL if arriving from Google OAuth redirect
+  // Synchronously capture token from OAuth callback if present
   const searchParams = new URLSearchParams(window.location.search);
   const oauthToken = searchParams.get('token');
   const oauthUser = searchParams.get('user');
-
   if (oauthToken) {
     localStorage.setItem('token', oauthToken);
-    if (oauthUser) {
-      try {
-        localStorage.setItem('user', decodeURIComponent(oauthUser));
-      } catch {
-        localStorage.setItem('user', oauthUser);
-      }
-    }
+    if (oauthUser) localStorage.setItem('user', decodeURIComponent(oauthUser));
   }
 
-  // Active Egyptian Tourism Destination & Weather States
+  // Selected city & real-time weather
   const [selectedCity, setSelectedCity] = useState(() => {
-    const cachedId = localStorage.getItem('selected_tourism_city') || 'alexandria';
-    const found = TOURISM_CITIES.find((c) => c.id === cachedId);
-    return found || TOURISM_CITIES[0];
+    const cached = localStorage.getItem('selected_tourism_city') || 'alexandria';
+    return TOURISM_CITIES.find((c) => c.id === cached) || TOURISM_CITIES[0];
   });
   const [cityDropdownOpen, setCityDropdownOpen] = useState(false);
   const [weatherLoading, setWeatherLoading] = useState(false);
+  const [weatherData, setWeatherData] = useState({
+    coords: selectedCity.coords,
+    locationName: selectedCity.name,
+    temp: 22,
+    condition: 'Clear Sky',
+    wind: 8,
+  });
   const cityDropdownRef = useRef(null);
 
-  // Close dropdown on outside click
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (cityDropdownRef.current && !cityDropdownRef.current.contains(e.target)) {
-        setCityDropdownOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  const handleSelectCity = (city) => {
-    setSelectedCity(city);
-    localStorage.setItem('selected_tourism_city', city.id);
-    setCityDropdownOpen(false);
-  };
-
-  // Real-time Weather Data from Open-Meteo
-  const [weatherData, setWeatherData] = useState({
-    coords: "31°12'N 29°54'E",
-    locationName: "Alexandria",
-    temp: null,
-    condition: "Loading weather...",
-    code: 0,
-    wind: null,
-  });
-
-  // Database States - Instantly initialized from cached user or OAuth payload
+  // User & collection states
   const [user, setUser] = useState(() => {
     try {
-      const raw = oauthUser ? decodeURIComponent(oauthUser) : localStorage.getItem('user');
-      if (raw) {
-        const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
-        return {
-          name: parsed.name,
-          email: parsed.email,
-          role: parsed.badge || 'Verified Slow Voyager',
-          location: parsed.location || '',
-          joined: parsed.createdAt
-            ? `Voyager since ${new Date(parsed.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`
-            : 'Voyager since Nov 2026',
-          bio: parsed.bio || '',
-          image: parsed.image || null,
-          dossierNumber: parsed.dossierNumber,
-        };
-      }
+      const raw = localStorage.getItem('user');
+      const u = raw ? JSON.parse(raw) : {};
+      return {
+        name: u.name || 'Explorer',
+        email: u.email || '',
+        role: u.badge || 'Verified Slow Voyager',
+        location: u.location || '',
+        joined: u.createdAt ? `Voyager since ${new Date(u.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}` : 'Voyager since Nov 2026',
+        bio: u.bio || '',
+        image: u.image || null,
+        dossierNumber: u.dossierNumber || 'VOYAGER DOSSIER #09-6645',
+      };
     } catch {
-      // fallback
+      return { name: 'Explorer', role: 'Verified Slow Voyager' };
     }
   });
 
@@ -109,7 +74,7 @@ const Profile = () => {
   const [rawExperiencesList, setRawExperiencesList] = useState([]);
   const [tripsCount, setTripsCount] = useState(0);
 
-  // In-profile Memory Creation States
+  // Memory Creator modal states
   const createMemoryRef = useRef(null);
   const memoryFileInputRef = useRef(null);
   const [showCreateMemory, setShowCreateMemory] = useState(false);
@@ -126,349 +91,248 @@ const Profile = () => {
   const [createMemSuccess, setCreateMemSuccess] = useState('');
   const [createMemError, setCreateMemError] = useState('');
 
-  const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    navigate('/login');
-  };
-
-  // ========================================================
-  // 🔄 Fetch Real Data from MongoDB Database via APIs
-  // ========================================================
+  // Close dropdown on outside click
   useEffect(() => {
-    const fetchDatabaseData = async () => {
+    const handleOutside = (e) => {
+      if (cityDropdownRef.current && !cityDropdownRef.current.contains(e.target)) setCityDropdownOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
+
+  // 🔄 Fetch Database Records (User, Memories, Experiences, Trips)
+  useEffect(() => {
+    let active = true;
+    const loadProfileData = async () => {
       try {
         setLoading(true);
-        setError(null);
-
         const token = localStorage.getItem('token');
         let currentUserId = null;
 
+        // Current user
         if (token) {
           try {
             const meRes = await authApi.getMe();
-            const dbUser = meRes?.data?.user;
-            if (dbUser) {
-              currentUserId = dbUser._id;
+            const dbU = meRes?.data?.user;
+            if (dbU && active) {
+              currentUserId = dbU._id;
               setUser({
-                name: dbUser.name,
-                email: dbUser.email,
-                role: dbUser.badge,
-                location: dbUser.location || '',
-                joined: dbUser.createdAt
-                  ? `Voyager since ${new Date(dbUser.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`
-                  : 'Voyager since Nov 2026',
-                bio: dbUser.bio || '',
-                image: dbUser.image || null,
-                dossierNumber: dbUser.dossierNumber || 'VOYAGER DOSSIER #09-6645',
+                name: dbU.name,
+                email: dbU.email,
+                role: dbU.badge,
+                location: dbU.location || '',
+                joined: dbU.createdAt ? `Voyager since ${new Date(dbU.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}` : 'Voyager',
+                bio: dbU.bio || '',
+                image: dbU.image || null,
+                dossierNumber: dbU.dossierNumber || 'VOYAGER DOSSIER #09-6645',
               });
-              localStorage.setItem('user', JSON.stringify(dbUser));
+              localStorage.setItem('user', JSON.stringify(dbU));
             }
           } catch (err) {
-            console.warn('Failed to fetch from /api/auth/me:', err);
+            console.warn('Auth getMe warning:', err?.message);
           }
         }
 
-        // 2. Fetch User's Memories from MongoDB
-        const memoriesRes = await memoriesApi.getMemories();
-        const allMemories = memoriesRes?.data?.memories || memoriesRes?.data || [];
+        // Parallel fetch for memories, experiences, trips
+        const [memRes, expRes, tripRes] = await Promise.all([
+          memoriesApi.getMemories().catch(() => ({ data: { memories: [] } })),
+          experiencesApi.getExperiences().catch(() => ({ data: { experiences: [] } })),
+          token ? tripsApi.getTrips().catch(() => ({ data: { trips: [] } })) : Promise.resolve({ data: { trips: [] } }),
+        ]);
 
-        const myMemories = allMemories.filter((m) => {
-          const authorId = m.user?._id || m.user || m.author?._id || m.author;
-          return currentUserId && authorId && String(authorId) === String(currentUserId);
+        if (!active) return;
+
+        // Process Memories
+        const allMems = memRes?.data?.memories || memRes?.memories || [];
+        const myMems = allMems.filter((m) => {
+          const authId = m.user?._id || m.user;
+          return currentUserId && authId && String(authId) === String(currentUserId);
         });
-
-        const formattedMemories = myMemories.map((m) => ({
+        setMemories(myMems.map((m) => ({
           id: m._id,
           title: m.title,
           description: m.description,
-          location: m.experience?.location || m.location || 'Siwa Oasis, Western Desert',
-          date: m.createdAt
-            ? new Date(m.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
-            : 'Oct 2026',
+          location: m.experience?.location || m.location || 'Egypt',
+          date: m.createdAt ? new Date(m.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'Recent',
           platesCount: m.images?.length || 1,
           likes: m.likes?.length || 0,
-          author: {
-            name: m.user?.name || user.name || 'Explorer',
-            avatar: m.user?.image || user.image,
-            badge: m.user?.badge || 'Verified Slow Voyager',
-            level: '600',
-          },
+          author: { name: m.user?.name || user.name, avatar: m.user?.image || user.image, badge: m.user?.badge },
           image: m.images?.[0] || 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=600&q=80',
-        }));
+        })));
 
-        setMemories(formattedMemories);
+        // Process Experiences
+        const rawExps = expRes?.data?.experiences || expRes?.experiences || [];
+        setRawExperiencesList(rawExps);
+        if (rawExps.length > 0 && !memExperience) setMemExperience(rawExps[0]._id);
 
-        // 3. Fetch Experiences
-        const experiencesRes = await experiencesApi.getExperiences();
-        const rawExperiences = experiencesRes?.data?.experiences || experiencesRes?.data || [];
-        setRawExperiencesList(rawExperiences);
-
-        if (rawExperiences.length > 0 && !memExperience) {
-          setMemExperience(rawExperiences[0]._id);
-        }
-
-        const formattedExperiences = rawExperiences
-          .filter((e) => {
-            return myMemories.some(
-              (m) => String(m.experience?._id || m.experience) === String(e._id)
-            );
-          })
+        setExperiences(rawExps
+          .filter((e) => myMems.some((m) => String(m.experience?._id || m.experience) === String(e._id)))
           .map((e) => ({
             id: e._id,
             tag: e.category,
             tagColor: e.category === 'Cultural' ? 'bg-[#C7E7F8] text-[#006375]' : 'bg-[#FFDEA6] text-[#765400]',
-            date: e.duration ? `${e.duration} Days Residency` : '4 Days Residency',
+            date: e.duration ? `${e.duration} Days Residency` : 'Curated',
             title: e.name,
-            host: e.guide?.name,
+            host: e.guide?.name || 'Local Guide',
             snippet: e.description,
             sector: e.location,
             coverImage: e.images?.[0],
-          }));
-        setExperiences(formattedExperiences);
+          }))
+        );
 
-        // 4. Fetch User's Trips from MongoDB
-        if (token) {
-          try {
-            const tripsRes = await tripsApi.getTrips();
-            const realTripsCount = tripsRes?.results !== undefined
-              ? tripsRes.results
-              : (tripsRes?.data?.trips?.length || 0);
-            setTripsCount(realTripsCount);
-          } catch {
-            setTripsCount(0);
-          }
-        } else {
-          setTripsCount(0);
-        }
+        // Process Trips Count
+        const trips = tripRes?.data?.trips || tripRes?.trips || [];
+        setTripsCount(trips.length);
 
       } catch (err) {
-        console.warn('Profile background data sync:', err);
+        console.warn('Profile background data sync:', err?.message);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
-    fetchDatabaseData();
+    loadProfileData();
+    return () => { active = false; };
   }, []);
 
-  // ========================================================
-  // 🌤️ Fetch Real-Time Weather for Selected Tourism City
-  // ========================================================
+  // 🌤️ Live Weather Sync for Selected City
   useEffect(() => {
-    let isMounted = true;
-
-    const fetchLiveWeather = async () => {
+    let active = true;
+    const fetchWeather = async () => {
       try {
         setWeatherLoading(true);
-        let liveData = null;
-
-        // Try backend weather proxy first
+        let resData = null;
         try {
           const res = await weatherApi.getWeather({ lat: selectedCity.lat, lon: selectedCity.lon });
-          if (res?.data) liveData = res.data;
+          if (res?.data) resData = res.data;
         } catch {
-          // Direct Open-Meteo fallback
-          const direct = await fetch(
-            `https://api.open-meteo.com/v1/forecast?latitude=${selectedCity.lat}&longitude=${selectedCity.lon}&current=temperature_2m,weather_code,wind_speed_10m`
-          );
+          const direct = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${selectedCity.lat}&longitude=${selectedCity.lon}&current=temperature_2m,weather_code,wind_speed_10m`);
           if (direct.ok) {
             const json = await direct.json();
-            if (json?.current) {
-              liveData = {
-                temp: Math.round(json.current.temperature_2m),
-                code: json.current.weather_code || 0,
-                wind: Math.round(json.current.wind_speed_10m || 6),
-              };
-            }
+            if (json?.current) resData = { temp: Math.round(json.current.temperature_2m), code: json.current.weather_code, wind: Math.round(json.current.wind_speed_10m) };
           }
         }
-
-        if (liveData && isMounted) {
+        if (active && resData) {
           setWeatherData({
             coords: selectedCity.coords,
             locationName: selectedCity.name,
-            temp: liveData.temp !== undefined ? liveData.temp : 21,
-            condition: getWeatherDescription(liveData.code || 0),
-            code: liveData.code || 0,
-            wind: liveData.wind || 6,
+            temp: resData.temp ?? 21,
+            condition: getWeatherDescription(resData.code || 0),
+            wind: resData.wind ?? 8,
           });
         }
       } catch {
-        if (isMounted) {
-          setWeatherData((prev) => ({
-            ...prev,
-            temp: 21,
-            condition: 'Clear Sky',
-          }));
-        }
+        if (active) setWeatherData((prev) => ({ ...prev, temp: 21, condition: 'Clear Sky' }));
       } finally {
-        if (isMounted) setWeatherLoading(false);
+        if (active) setWeatherLoading(false);
       }
     };
 
-    fetchLiveWeather();
-    const weatherTimer = setInterval(fetchLiveWeather, 15 * 60 * 1000);
-    return () => {
-      isMounted = false;
-      clearInterval(weatherTimer);
-    };
+    fetchWeather();
+    return () => { active = false; };
   }, [selectedCity]);
 
-  // ========================================================
-  // 📸 Memory Creation Handlers
-  // ========================================================
+  // Memory file selection handler
   const handleMemoryImageChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
-    if (!file.type.startsWith('image/')) {
-      setCreateMemError('Please select a valid image file (PNG, JPG, WebP).');
-      return;
-    }
-
-    if (file.size > 8 * 1024 * 1024) {
-      setCreateMemError('Image size must be less than 8MB.');
-      return;
-    }
-
+    if (!file.type.startsWith('image/')) return setCreateMemError('Please select a valid image (PNG, JPG, WebP).');
+    if (file.size > 8 * 1024 * 1024) return setCreateMemError('Image size must be less than 8MB.');
     setMemImageFile(file);
     setMemImagePreview(URL.createObjectURL(file));
     setMemImageUrl('');
     setCreateMemError('');
   };
 
+  // Memory creation submit
   const handleCreateMemorySubmit = async (e) => {
     e.preventDefault();
     setCreateMemError('');
     setCreateMemSuccess('');
 
-    if (!memTitle.trim()) {
-      setCreateMemError('Please enter a descriptive title for this memory.');
-      return;
-    }
-
-    if (!memDesc.trim() || memDesc.trim().length < 10) {
-      setCreateMemError('Please write at least 10 characters describing your experience.');
-      return;
-    }
-
+    if (!memTitle.trim() || !memDesc.trim()) return setCreateMemError('Please fill in title and story reflections.');
     const expId = memExperience || rawExperiencesList[0]?._id;
-    if (!expId) {
-      setCreateMemError('Please select an associated sanctuary or experience.');
-      return;
-    }
+    if (!expId) return setCreateMemError('Please select an associated sanctuary.');
 
-    const finalImage = useUrlMode ? memImageUrl.trim() : memImagePreview;
-    if (!memImageFile && !finalImage) {
-      setCreateMemError('Please upload a visual plate (photo) or provide an image link.');
-      return;
-    }
+    const finalImg = useUrlMode ? memImageUrl.trim() : memImagePreview;
+    if (!memImageFile && !finalImg) return setCreateMemError('Please provide a photograph or image link.');
 
     try {
       setCreatingMemory(true);
-
-      let createdMemory;
+      let payload;
       if (memImageFile) {
-        const formData = new FormData();
-        formData.append('title', memTitle.trim());
-        formData.append('description', memDesc.trim());
-        formData.append('experience', expId);
-        formData.append('image', memImageFile);
-        createdMemory = await memoriesApi.createMemory(formData);
+        payload = new FormData();
+        payload.append('title', memTitle.trim());
+        payload.append('description', memDesc.trim());
+        payload.append('experience', expId);
+        payload.append('image', memImageFile);
       } else {
-        createdMemory = await memoriesApi.createMemory({
-          title: memTitle.trim(),
-          description: memDesc.trim(),
-          experience: expId,
-          images: [finalImage],
-        });
+        payload = { title: memTitle.trim(), description: memDesc.trim(), experience: expId, images: [finalImg] };
       }
 
-      const memData = createdMemory?.data?.memory || createdMemory?.data || createdMemory;
-      const matchedExp = rawExperiencesList.find((ex) => ex._id === expId);
+      const created = await memoriesApi.createMemory(payload);
+      const memObj = created?.data?.memory || created?.data || created;
 
-      const newMemoryObj = {
-        id: memData._id || Date.now().toString(),
+      setMemories((prev) => [{
+        id: memObj._id || Date.now().toString(),
         title: memTitle.trim(),
         description: memDesc.trim(),
-        location: matchedExp?.location || 'Sanctuary, Egypt',
+        location: rawExperiencesList.find((ex) => ex._id === expId)?.location || 'Egypt',
         date: 'Just now',
         platesCount: 1,
         likes: 0,
-        author: {
-          name: user.name,
-          avatar: user.image,
-          badge: user.role,
-          level: '600',
-        },
-        image: memData.images?.[0] || finalImage,
-      };
+        author: { name: user.name, avatar: user.image, badge: user.role },
+        image: memObj.images?.[0] || finalImg,
+      }, ...prev]);
 
-      setMemories((prev) => [newMemoryObj, ...prev]);
-      setCreateMemSuccess('Sacred memory archived successfully to your profile!');
-
-      setMemTitle('');
-      setMemDesc('');
-      setMemImageFile(null);
-      setMemImagePreview(null);
-      setMemImageUrl('');
-      if (memoryFileInputRef.current) memoryFileInputRef.current.value = '';
-
-      setTimeout(() => {
-        setShowCreateMemory(false);
-        setCreateMemSuccess('');
-      }, 1500);
-
+      setCreateMemSuccess('Memory archived successfully!');
+      setMemTitle(''); setMemDesc(''); setMemImageFile(null); setMemImagePreview(null);
+      setTimeout(() => { setShowCreateMemory(false); setCreateMemSuccess(''); }, 1200);
     } catch (err) {
-      console.error('Failed to create memory:', err);
-      setCreateMemError(err.message || 'Failed to archive memory. Please verify your connection.');
+      setCreateMemError(err.message || 'Failed to archive memory.');
     } finally {
       setCreatingMemory(false);
     }
   };
 
   return (
-    <div className={clsx('min-h-screen', 'bg-[#FFF9EE]', 'flex', 'flex-col', 'justify-between', 'font-sans', 'selection:bg-[#006375]', 'selection:text-white')}>
+    <div className="min-h-screen bg-[#FFF9EE] flex flex-col justify-between font-sans selection:bg-[#006375] selection:text-white">
       <Navbar />
 
-      <main className={clsx('w-full', 'flex-1')}>
-        {/* 1. Hero Cover Banner & Voyager Meta with Live Weather */}
+      <main className="w-full flex-1">
+        {/* 1. Hero & Atmospheric Destination Bar */}
         <ProfileHero
           selectedCity={selectedCity}
           tourismCities={TOURISM_CITIES}
           cityDropdownOpen={cityDropdownOpen}
           setCityDropdownOpen={setCityDropdownOpen}
           cityDropdownRef={cityDropdownRef}
-          handleSelectCity={handleSelectCity}
+          handleSelectCity={(c) => { setSelectedCity(c); localStorage.setItem('selected_tourism_city', c.id); setCityDropdownOpen(false); }}
           weatherLoading={weatherLoading}
           weatherData={weatherData}
           dossierNumber={user.dossierNumber}
         />
 
-        {/* 2. Floating White Profile Card */}
+        {/* 2. Floating User Header */}
         <ProfileHeaderCard
           user={user}
-          handleLogout={handleLogout}
+          handleLogout={() => { localStorage.removeItem('token'); localStorage.removeItem('user'); navigate('/login'); }}
         />
 
-        {/* 3. Tabs Navigation & Share Memory Button */}
-        <div className={clsx('max-w-[1280px]', 'mx-auto', 'px-4', 'sm:px-6', 'lg:px-8', 'pt-8', 'pb-4')}>
-          <div className={clsx('flex', 'flex-col', 'sm:flex-row', 'sm:items-center', 'justify-between', 'gap-4', 'pb-2', 'border-b', 'border-[#E7E2D7]')}>
-            <div className={clsx('flex', 'items-center', 'gap-2', 'overflow-x-auto', 'pb-2', 'sm:pb-0', 'scrollbar-none')}>
+        {/* 3. Navigation Tabs & Share Action */}
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#E7E2D7]">
+            <div className="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 scrollbar-none">
               {TABS.map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${activeTab === tab.id
-                    ? 'bg-[#006375] text-white shadow-xs'
-                    : 'bg-transparent text-[#446271] hover:text-[#1D1C15] hover:bg-[#F3EDE2]'
-                    }`}
+                  className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                    activeTab === tab.id ? 'bg-[#006375] text-white shadow-xs' : 'text-[#446271] hover:text-[#1D1C15] hover:bg-[#F3EDE2]'
+                  }`}
                 >
-                  {tab.id === 'memories' ? `Memories (${memories.length})` :
-                    tab.id === 'experiences' ? `Experiences Lived (${experiences.length})` :
-                      tab.label}
+                  {tab.id === 'memories' ? `Memories (${memories.length})` : tab.id === 'experiences' ? `Experiences Lived (${experiences.length})` : tab.label}
                 </button>
               ))}
             </div>
@@ -477,13 +341,9 @@ const Profile = () => {
               type="button"
               onClick={() => {
                 setShowCreateMemory((prev) => !prev);
-                if (!showCreateMemory) {
-                  setTimeout(() => {
-                    createMemoryRef.current?.scrollIntoView({ behavior: 'smooth' });
-                  }, 100);
-                }
+                if (!showCreateMemory) setTimeout(() => createMemoryRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
               }}
-              className={clsx('self-start', 'sm:self-auto', 'px-5', 'py-2.5', 'bg-[#006375]', 'hover:bg-[#004f5e]', 'text-white', 'text-xs', 'font-semibold', 'rounded-full', 'shadow-xs', 'transition-all', 'inline-flex', 'items-center', 'gap-2', 'cursor-pointer')}
+              className="self-start sm:self-auto px-5 py-2.5 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-semibold rounded-full shadow-xs transition-all inline-flex items-center gap-2 cursor-pointer"
             >
               <Plus size={15} />
               <span>{showCreateMemory ? 'Close Creator' : 'Share a Memory'}</span>
@@ -491,23 +351,23 @@ const Profile = () => {
           </div>
         </div>
 
-        {/* 4. Main Content Container (Tabs & Sub-components) */}
-        <div className={clsx('max-w-[1280px]', 'mx-auto', 'px-4', 'sm:px-6', 'lg:px-8', 'py-6', 'space-y-12')}>
+        {/* 4. Active Tab Content */}
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-10">
           {loading && (
-            <div className={clsx('p-4', 'bg-[#F3EDE2]', 'text-[#006375]', 'rounded-xl', 'flex', 'items-center', 'gap-2', 'text-xs', 'font-medium')}>
+            <div className="p-4 bg-[#F3EDE2] text-[#006375] rounded-xl flex items-center gap-2 text-xs font-medium">
               <RefreshCw size={14} className="animate-spin" />
-              <span>Syncing data in real-time from MongoDB database...</span>
+              <span>Syncing living ledger with database...</span>
             </div>
           )}
 
           {error && (
-            <div className={clsx('p-4', 'bg-amber-50', 'text-amber-800', 'rounded-xl', 'flex', 'items-center', 'gap-2', 'text-xs', 'border', 'border-amber-200')}>
+            <div className="p-4 bg-amber-50 text-amber-800 rounded-xl flex items-center gap-2 text-xs border border-amber-200">
               <AlertCircle size={14} />
               <span>{error}</span>
             </div>
           )}
 
-          {/* In-Profile Memory Creation Modal / Form */}
+          {/* Modal / Memory Creator */}
           <ProfileMemoryCreator
             createMemoryRef={createMemoryRef}
             showCreateMemory={showCreateMemory}
@@ -538,18 +398,12 @@ const Profile = () => {
             creatingMemory={creatingMemory}
           />
 
-          {/* Tab Content Display */}
           {activeTab === 'memories' ? (
             <ProfileMemoriesTab memories={memories} />
           ) : activeTab === 'experiences' ? (
             <ProfileExperiencesTab experiences={experiences} />
           ) : (
-            <ProfileOverviewTab
-              user={user}
-              memories={memories}
-              tripsCount={tripsCount}
-              experiences={experiences}
-            />
+            <ProfileOverviewTab user={user} memories={memories} tripsCount={tripsCount} experiences={experiences} />
           )}
         </div>
       </main>
@@ -557,6 +411,4 @@ const Profile = () => {
       <Footer />
     </div>
   );
-};
-
-export default Profile;
+}
