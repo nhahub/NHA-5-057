@@ -37,7 +37,12 @@ exports.getStats = catchAsync(async (req, res, next) => {
  */
 exports.getCategories = catchAsync(async (req, res, next) => {
   const categories = Experience.schema.path("category").enumValues || [];
-  const moods = Experience.schema.path("moods").caster?.enumValues || [];
+  // For array fields declared with `type: [String], enum: [...]`, Mongoose
+  // stores enum values on the array path options (not on its caster).
+  const moodsPath = Experience.schema.path("moods");
+  const moods = moodsPath.caster?.enumValues?.length
+    ? moodsPath.caster.enumValues
+    : moodsPath.options.enum || [];
 
   res.status(200).json({
     status: "success",

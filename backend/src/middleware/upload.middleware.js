@@ -1,15 +1,21 @@
 const multer = require("multer");
 const AppError = require("../utils/AppError");
 
+const ALLOWED_IMAGE_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+]);
+
 // Use memory storage so we can stream buffers directly to Cloudinary
 const storage = multer.memoryStorage();
 
-// File filter: accept only image formats
 const fileFilter = (req, file, cb) => {
-  if (file.mimetype.startsWith("image/")) {
+  if (ALLOWED_IMAGE_TYPES.has(file.mimetype.toLowerCase())) {
     cb(null, true);
   } else {
-    cb(new AppError("Only image files are allowed (JPEG, PNG, WEBP, JPG)!", 400), false);
+    cb(new AppError("Only JPEG, PNG, WebP, and GIF image files are allowed", 400), false);
   }
 };
 
@@ -18,6 +24,7 @@ const upload = multer({
   fileFilter,
   limits: {
     fileSize: 5 * 1024 * 1024, // 5 Megabytes maximum
+    files: 5,
   },
 });
 

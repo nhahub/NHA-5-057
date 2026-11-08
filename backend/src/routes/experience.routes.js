@@ -5,6 +5,8 @@ const {
     createExperience,
     getAll,
     getExperienceById,
+    getAdminAll,
+    getAdminById,
     updateExperience,
     deleteExperience,
     toggleExperienceStatus
@@ -15,6 +17,9 @@ const { uploadMultiple } = require("../middleware/upload.middleware");
 
 // Public Routes
 router.get("/", getAll);
+// Admin catalog includes inactive records for moderation and status management.
+router.get("/admin", protect, restrictTo("admin"), getAdminAll);
+router.get("/admin/:id", protect, restrictTo("admin"), getAdminById);
 router.get("/:id", getExperienceById);
 
 // Admin Routes (Supports multipart image uploads or JSON)

@@ -2,41 +2,78 @@ const Memory = require("../models/memory.model.js");
 const Experience = require("../models/experience.model.js");
 const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/AppError");
-const { uploadToCloudinary } = require("../config/cloudinary");
+const { uploadToCloudinary, deleteUploadedImages } = require("../services/cloudinary.service");
+
+const parseImages = (images) => {
+    if (Array.isArray(images)) return images;
+    if (typeof images !== "string") return images;
+    try {
+        const parsed = JSON.parse(images);
+        return Array.isArray(parsed) ? parsed : [images];
+    } catch {
+        return [images];
+    }
+};
+
+const hasValidImageUrls = (images) => images.every((image) => {
+    try {
+        return ["http:", "https:"].includes(new URL(image).protocol);
+    } catch {
+        return false;
+    }
+});
 
 // 1. Create Memory (Supports file upload to Cloudinary OR image URL)
 exports.createMemory = catchAsync(async (req, res, next) => {
     let { experience, title, description, images, image, rating } = req.body;
+    images = parseImages(images);
+    const uploaded = [];
 
-    // Handle Cloudinary upload if file is attached
-    if (req.file) {
-        const uploadRes = await uploadToCloudinary(req.file.buffer, "echo-egypt/memories");
-        images = [uploadRes.url];
-    } else if (req.files && req.files.length > 0) {
-        const uploadPromises = req.files.map((file) => uploadToCloudinary(file.buffer, "echo-egypt/memories"));
-        const uploaded = await Promise.all(uploadPromises);
-        images = uploaded.map((u) => u.url);
-    } else if (image && !images) {
-        images = [image];
-    } else if (typeof images === "string") {
-        images = [images];
+    if (!images?.length && !image && !req.file) {
+        return next(new AppError("Please provide an image file or image URL", 400));
     }
-
-    if (!experience || !title || !description || !images?.length || rating === undefined) {
+    const providedUrls = images?.length ? images : image ? [image] : [];
+    if (!req.file && !req.files?.length && !hasValidImageUrls(providedUrls)) {
+        return next(new AppError("Images must be valid HTTP or HTTPS URLs", 400));
+    }
+    if (!experience || !title || !description || rating === undefined) {
         return next(new AppError("Please provide all required fields (experience, title, description, image, rating)", 400));
     }
 
     const experienceExists = await Experience.findOne({ _id: experience, isActive: true });
     if (!experienceExists) return next(new AppError("Experience not found", 404));
 
-    const memory = await Memory.create({
-        user: req.user.id,
-        experience,
-        title,
-        description,
-        images,
-        rating
-    });
+    if (req.file) {
+        uploaded.push(await uploadToCloudinary(req.file.buffer, "echo-egypt/memories"));
+        images = uploaded.map((asset) => asset.url);
+    } else if (req.files && req.files.length > 0) {
+        const results = await Promise.allSettled(req.files.map((file) => uploadToCloudinary(file.buffer, "echo-egypt/memories")));
+        uploaded.push(...results.filter((result) => result.status === "fulfilled").map((result) => result.value));
+        const failed = results.find((result) => result.status === "rejected");
+        if (failed) {
+            await deleteUploadedImages(uploaded);
+            throw failed.reason;
+        }
+        images = uploaded.map((asset) => asset.url);
+    } else if (image && !images?.length) {
+        images = [image];
+    }
+
+    let memory;
+    try {
+        memory = await Memory.create({
+            user: req.user.id,
+            experience,
+            title,
+            description,
+            images,
+            imageAssets: uploaded.map(({ url, publicId }) => ({ url, publicId })),
+            rating
+        });
+    } catch (error) {
+        await deleteUploadedImages(uploaded);
+        throw error;
+    }
 
     res.status(201).json({
         status: "success",
@@ -46,20 +83,28 @@ exports.createMemory = catchAsync(async (req, res, next) => {
 
 // 2. Get All Memories (with sorting, optional experience filter, and pagination)
 exports.getAllMemories = catchAsync(async (req, res, next) => {
-    const { experience, page = 1, limit = 20 } = req.query;
+    const { experience, search } = req.query;
+    const pageValue = Number.parseInt(req.query.page, 10);
+    const limitValue = Number.parseInt(req.query.limit, 10);
+    const page = Number.isFinite(pageValue) && pageValue > 0 ? pageValue : 1;
+    const limit = Math.min(100, Number.isFinite(limitValue) && limitValue > 0 ? limitValue : 20);
 
     const filter = { isActive: true };
     if (experience) filter.experience = experience;
-
-    const pageNum = Math.max(1, parseInt(page, 10));
-    const limitNum = Math.max(1, parseInt(limit, 10));
-    const skip = (pageNum - 1) * limitNum;
+    if (search) {
+        const term = String(search).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        filter.$or = [
+            { title: { $regex: term, $options: "i" } },
+            { description: { $regex: term, $options: "i" } },
+        ];
+    }
+    const skip = (page - 1) * limit;
 
     const [memories, total] = await Promise.all([
         Memory.find(filter)
             .sort({ createdAt: -1 })
             .skip(skip)
-            .limit(limitNum)
+            .limit(limit)
             .populate("user", "name image")
             .populate("experience", "name location"),
         Memory.countDocuments(filter)
@@ -69,8 +114,9 @@ exports.getAllMemories = catchAsync(async (req, res, next) => {
         status: "success",
         results: memories.length,
         total,
-        page: pageNum,
-        totalPages: Math.ceil(total / limitNum),
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
         data: { memories }
     });
 });
@@ -100,24 +146,43 @@ exports.updateMemory = catchAsync(async (req, res, next) => {
 
     if (title !== undefined) updateData.title = title;
     if (description !== undefined) updateData.description = description;
-    if (images !== undefined) updateData.images = images;
+    if (images !== undefined) {
+        updateData.images = parseImages(images);
+        if (!hasValidImageUrls(updateData.images)) {
+            return next(new AppError("Images must be valid HTTP or HTTPS URLs", 400));
+        }
+        updateData.imageAssets = [];
+    }
     if (rating !== undefined) updateData.rating = rating;
 
+    const existingMemory = await Memory.findOne({ _id: id, user: req.user.id, isActive: true });
+    if (!existingMemory) return next(new AppError("Memory not found or you are not authorized to edit it", 404));
+
+    let uploaded = [];
     if (req.file) {
-        const uploadRes = await uploadToCloudinary(req.file.buffer, "echo-egypt/memories");
-        updateData.images = [uploadRes.url];
+        uploaded = [await uploadToCloudinary(req.file.buffer, "echo-egypt/memories")];
+        updateData.images = uploaded.map((asset) => asset.url);
+        updateData.imageAssets = uploaded.map(({ url, publicId }) => ({ url, publicId }));
     }
 
     if (Object.keys(updateData).length === 0) return next(new AppError("No data provided for update", 400));
 
     // Data protection: verify ownership (user: req.user.id)
-    const memory = await Memory.findOneAndUpdate(
-        { _id: id, user: req.user.id, isActive: true },
-        updateData,
-        { returnDocument: "after", runValidators: true }
-    );
-
-    if (!memory) return next(new AppError("Memory not found or you are not authorized to edit it", 404));
+    let memory;
+    try {
+        memory = await Memory.findOneAndUpdate(
+            { _id: id, user: req.user.id, isActive: true },
+            updateData,
+            { returnDocument: "after", runValidators: true }
+        );
+        if (!memory) {
+            await deleteUploadedImages(uploaded);
+            return next(new AppError("Memory not found or you are not authorized to edit it", 404));
+        }
+    } catch (error) {
+        await deleteUploadedImages(uploaded);
+        throw error;
+    }
 
     res.status(200).json({
         status: "success",

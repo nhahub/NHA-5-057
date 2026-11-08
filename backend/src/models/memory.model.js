@@ -25,6 +25,15 @@ const memorySchema = new mongoose.Schema({
         type: [String],
         required: true
     },
+    // New uploads keep Cloudinary IDs without changing the existing image URL shape.
+    imageAssets: {
+        type: [{
+            _id: false,
+            url: { type: String, required: true },
+            publicId: { type: String, required: true },
+        }],
+        default: [],
+    },
     rating: {
         type: Number,
         min: 1,
