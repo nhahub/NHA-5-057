@@ -49,13 +49,8 @@ const CreateMemory = () => {
         }
       } catch (err) {
         console.error('Failed to load experiences:', err);
-        // Fallback default experiences
-        setExperiences([
-          { _id: '6ae8f1010000000000000001', name: 'Alexandria Seaside Sanctuary', location: 'Alexandria Coast' },
-          { _id: '6ae8f1010000000000000002', name: 'Dahab Bedouin Hearth & Coast', location: 'South Sinai' },
-          { _id: '6ae8f1010000000000000003', name: 'Siwa Kershef Fortress & Salt Springs', location: 'Western Desert' },
-        ]);
-        setSelectedExperience('6ae8f1010000000000000002');
+        setExperiences([]);
+        setSelectedExperience('');
       } finally {
         setLoadingExperiences(false);
       }
@@ -231,6 +226,16 @@ const CreateMemory = () => {
               <div className="p-3 bg-[#F9F3E8] text-[#006375] rounded-xl text-xs flex items-center gap-2">
                 <RefreshCw size={14} className="animate-spin" />
                 <span>Loading experiences from database...</span>
+              </div>
+            ) : experiences.length === 0 ? (
+              <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 space-y-2">
+                <p className="font-semibold">No registered sanctuaries found in the database yet.</p>
+                <p className="text-[11px] text-amber-800">
+                  Experiences must be added to the catalog first before memories can be linked to them.
+                </p>
+                <Link to="/admin/experiences/new" className="inline-block font-bold text-[#006375] hover:underline">
+                  + Add an experience in Admin Portal →
+                </Link>
               </div>
             ) : (
               <div className="relative">

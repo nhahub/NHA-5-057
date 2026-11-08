@@ -88,23 +88,30 @@ const ProfileMemoryCreator = ({
             <label className="block text-xs font-semibold uppercase tracking-wider text-[#1D1C15]">
               Associated Sanctuary / Experience <span className="text-red-500">*</span>
             </label>
-            <div className="relative">
-              <select
-                value={memExperience}
-                onChange={(e) => setMemExperience(e.target.value)}
-                className="w-full px-4 py-3 bg-[#F9F3E8] border border-[#E7E2D7] focus:border-[#006375] focus:bg-white focus:outline-none rounded-xl text-xs sm:text-sm text-[#1D1C15] font-medium appearance-none cursor-pointer"
-                required
-              >
-                {rawExperiencesList.map((exp) => (
-                  <option key={exp._id} value={exp._id}>
-                    {exp.name} {exp.location ? `— ${exp.location}` : ''}
-                  </option>
-                ))}
-              </select>
-              <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-[#765400]">
-                <Compass size={16} />
+            {rawExperiencesList.length === 0 ? (
+              <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900">
+                <span>No registered sanctuaries found in database. </span>
+                <a href="/admin/experiences/new" className="font-bold underline text-[#006375]">Add one in Admin Portal</a>
               </div>
-            </div>
+            ) : (
+              <div className="relative">
+                <select
+                  value={memExperience}
+                  onChange={(e) => setMemExperience(e.target.value)}
+                  className="w-full px-4 py-3 bg-[#F9F3E8] border border-[#E7E2D7] focus:border-[#006375] focus:bg-white focus:outline-none rounded-xl text-xs sm:text-sm text-[#1D1C15] font-medium appearance-none cursor-pointer"
+                  required
+                >
+                  {rawExperiencesList.map((exp) => (
+                    <option key={exp._id} value={exp._id}>
+                      {exp.name} {exp.location ? `— ${exp.location}` : ''}
+                    </option>
+                  ))}
+                </select>
+                <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-[#765400]">
+                  <Compass size={16} />
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="space-y-1.5">

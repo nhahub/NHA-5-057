@@ -8,18 +8,16 @@ export default function ExperienceCard({ experience, layout = 'vertical' }) {
 
   if (!experience) return null;
 
-  const {
-    id,
-    title,
-    subtitle,
-    matchPercentage = 90,
-    badge,
-    moodTags = [],
-    sharedMemoriesCount = 12,
-    price,
-    priceUnit = 'traveler',
-    image,
-  } = experience;
+  const id = experience._id || experience.id;
+  const title = experience.name || experience.title || 'Egyptian Sanctuary';
+  const subtitle = experience.description || experience.subtitle || '';
+  const matchPercentage = experience.matchPercentage || 92;
+  const badge = experience.badge || experience.category || experience.location;
+  const moodTags = experience.moods || experience.moodTags || [];
+  const sharedMemoriesCount = experience.reviewsCount !== undefined ? experience.reviewsCount : (experience.sharedMemoriesCount || 0);
+  const price = typeof experience.price === 'number' ? experience.price.toLocaleString() : (experience.price || '0');
+  const priceUnit = experience.priceUnit || 'traveler';
+  const image = experience.images?.[0] || experience.image || 'https://images.unsplash.com/photo-1572252009286-268acec5ca0a?auto=format&fit=crop&w=800&q=80';
 
   const handleSave = (e) => {
     e.preventDefault();

@@ -71,7 +71,7 @@ const ExperienceCard = ({ experience, onAddToTrip }) => {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => onAddToTrip?.(`Explored "${name}"`)}
+              onClick={() => navigate(`/experiences/${_id || id}`)}
               className="flex-1 py-2 bg-[#F5EFE6] hover:bg-[#EFE8DA] text-[#006375] text-xs font-semibold rounded-xl transition-all cursor-pointer text-center"
             >
               Explore Details

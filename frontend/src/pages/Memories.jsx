@@ -1,123 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   Sparkles, Filter, Search, Plus, Compass, 
-  ChevronRight, MapPin, Layers, ArrowUpRight 
+  ChevronRight, MapPin, Layers, ArrowUpRight, RefreshCw 
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import MemoryCard from '../components/MemoryCard';
-
-export const INITIAL_MEMORIES = [
-  {
-    id: 1,
-    title: 'Ras Abu Galum Twilight Embers',
-    location: 'Dahab, South Sinai',
-    date: 'Oct 2025',
-    badge: 'Verified Journey',
-    platesCount: 3,
-    snippet: 'Three uninterrupted days without cellular waves. Cooking lentil stew on acacia logs under the constellation of Orion while the Gulf of Aqaba laps the reef edge.',
-    coverImage: 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=1000&q=80',
-    likes: 142,
-    comments: 19,
-    author: {
-      name: 'Karim Nour',
-      role: 'Slow Wayfarer',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
-    },
-    category: 'Sinai & Red Sea',
-  },
-  {
-    id: 2,
-    title: 'Corniche Morning Mist & Vintage Trams',
-    location: 'Alexandria, Mediterranean',
-    date: 'Nov 2025',
-    badge: 'Slow Transit',
-    platesCount: 2,
-    snippet: 'The nostalgic aroma of sea salt blending with roasted charcoal corn along the Stanley Bridge as vintage blue trams rattle across San Stefano at dawn.',
-    coverImage: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=1000&q=80',
-    likes: 98,
-    comments: 14,
-    author: {
-      name: 'Salma Helmy',
-      role: 'Heritage Chronicler',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
-    },
-    category: 'Mediterranean Coast',
-  },
-  {
-    id: 3,
-    title: 'Silence of Old Shali at Sunset',
-    location: 'Siwa Oasis, Western Desert',
-    date: 'Dec 2025',
-    badge: 'Desert Solitude',
-    platesCount: 5,
-    snippet: 'Floating weightlessly in hyper-saline springs before watching golden hour ignite the Kershef mud-brick fortress into an ancient amber monolith.',
-    coverImage: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=1000&q=80',
-    likes: 215,
-    comments: 31,
-    author: {
-      name: 'Tarek Zaki',
-      role: 'Desert Cartographer',
-      avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80',
-    },
-    category: 'Western Oases',
-  },
-  {
-    id: 4,
-    title: 'Dawn Over the West Bank Tombs',
-    location: 'Luxor, Upper Egypt',
-    date: 'Jan 2026',
-    badge: 'Ancient Echoes',
-    platesCount: 4,
-    snippet: 'Rising silently in a hot air balloon over Hatshepsut’s terraced limestone colonnade as sugar cane fields catch the earliest pink amber light.',
-    coverImage: 'https://images.unsplash.com/photo-1608889476561-6242cfdbf622?auto=format&fit=crop&w=1000&q=80',
-    likes: 184,
-    comments: 26,
-    author: {
-      name: 'Nouran El-Shenawy',
-      role: 'Archaeological Guide',
-      avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80',
-    },
-    category: 'Nile Valley',
-  },
-  {
-    id: 5,
-    title: 'Evening Breeze on a Felucca at Elephantine',
-    location: 'Aswan, Nubia',
-    date: 'Feb 2026',
-    badge: 'Nile Rhythm',
-    platesCount: 3,
-    snippet: 'Granite boulders polished by millennia of dark green waters. Listening to oud strings echo from the Nubian village on the western dune slope.',
-    coverImage: 'https://images.unsplash.com/photo-1582234372722-50d7ccc30ebd?auto=format&fit=crop&w=1000&q=80',
-    likes: 167,
-    comments: 22,
-    author: {
-      name: 'Youssef Mansour',
-      role: 'River Historian',
-      avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=200&q=80',
-    },
-    category: 'Nubia & Aswan',
-  },
-  {
-    id: 6,
-    title: 'Midnight Lanterns of Khan el-Khalili',
-    location: 'Islamic Cairo',
-    date: 'Feb 2026',
-    badge: 'Living Heritage',
-    platesCount: 6,
-    snippet: 'The scent of cardamom coffee boiling over hot sand in El-Fishawy alleyway while copper artisans hammer intricate Mamluk geometric lamps.',
-    coverImage: 'https://images.unsplash.com/photo-1572252009286-268acec5ca0a?auto=format&fit=crop&w=1000&q=80',
-    likes: 249,
-    comments: 48,
-    author: {
-      name: 'Dina Farag',
-      role: 'Cultural Purist',
-      avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80',
-    },
-    category: 'Cairo & Delta',
-  },
-];
+import { memoriesApi } from '../services/api';
 
 const CATEGORIES = [
   'All Archives',
@@ -130,16 +20,58 @@ const CATEGORIES = [
 ];
 
 const Memories = () => {
+  const [memories, setMemories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState('All Archives');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const filteredMemories = INITIAL_MEMORIES.filter((memory) => {
+  // 🔄 Fetch 100% Live Memories directly from MongoDB backend
+  useEffect(() => {
+    let isMounted = true;
+    const fetchMemories = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const res = await memoriesApi.getMemories({ limit: 50 });
+        const list = res?.data?.memories || res?.memories || res?.data || [];
+        if (isMounted) {
+          setMemories(Array.isArray(list) ? list : []);
+        }
+      } catch (err) {
+        console.warn('Failed to load memories from MongoDB:', err?.message);
+        if (isMounted) {
+          setError('Unable to load archives from database.');
+          setMemories([]);
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchMemories();
+    return () => { isMounted = false; };
+  }, []);
+
+  const filteredMemories = memories.filter((memory) => {
+    const memoryLocation = memory.location || memory.experience?.location || '';
+    const memoryTitle = memory.title || '';
+    const memoryDesc = memory.description || memory.snippet || '';
+    const memoryCategory = memory.category || memory.experience?.category || '';
+
     const matchesCategory =
-      selectedCategory === 'All Archives' || memory.category === selectedCategory;
+      selectedCategory === 'All Archives' ||
+      memoryCategory.toLowerCase().includes(selectedCategory.toLowerCase()) ||
+      memoryLocation.toLowerCase().includes(selectedCategory.split(' ')[0].toLowerCase());
+
     const matchesSearch =
-      memory.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      memory.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      memory.snippet.toLowerCase().includes(searchQuery.toLowerCase());
+      !searchQuery.trim() ||
+      memoryTitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      memoryLocation.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      memoryDesc.toLowerCase().includes(searchQuery.toLowerCase());
+
     return matchesCategory && matchesSearch;
   });
 
@@ -152,7 +84,7 @@ const Memories = () => {
         <div className="flex items-center gap-2 mb-3">
           <span className="w-5 h-[1.5px] bg-[#006375]"></span>
           <span className="text-xs font-semibold tracking-[0.2em] text-[#006375] uppercase">
-            VISUAL ARCHIVES
+            VISUAL ARCHIVES • LIVING CHRONICLES
           </span>
         </div>
 
@@ -164,7 +96,7 @@ const Memories = () => {
             </h1>
             <p className="text-sm sm:text-base text-[#446271] mt-2 max-w-2xl leading-relaxed">
               Explore unfiltered traveler perspectives, visual plates, and personal chronicles 
-              from sacred desert wadis to vibrant coastal alleyways.
+              from sacred desert wadis to vibrant coastal alleyways, pulled live from the database.
             </p>
           </div>
 
@@ -213,30 +145,53 @@ const Memories = () => {
           </div>
         </div>
 
-        {/* Memories Grid (3 Columns matching Figma) */}
-        {filteredMemories.length > 0 ? (
+        {/* Loading State */}
+        {loading && (
+          <div className="p-8 text-center bg-white/70 rounded-2xl border border-[#E7E2D7] my-8 flex items-center justify-center gap-2.5 text-[#006375] text-xs font-semibold">
+            <RefreshCw size={16} className="animate-spin" />
+            <span>Loading live traveler memories from database...</span>
+          </div>
+        )}
+
+        {/* Memories Grid or Empty State */}
+        {!loading && filteredMemories.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
             {filteredMemories.map((memory) => (
-              <MemoryCard key={memory.id} memory={memory} />
+              <MemoryCard key={memory._id || memory.id} memory={memory} />
             ))}
           </div>
-        ) : (
-          <div className="bg-white rounded-2xl p-12 text-center border border-[#EFE8DA] max-w-lg mx-auto my-12">
-            <Compass size={36} className="text-[#936C17] mx-auto mb-3" />
-            <h3 className="text-lg font-serif font-bold text-[#1D1C15]">No memories found</h3>
-            <p className="text-xs text-[#446271] mt-1 mb-4">
-              We couldn't find any memories matching your current filters.
+        )}
+
+        {!loading && filteredMemories.length === 0 && (
+          <div className="bg-white rounded-2xl p-12 text-center border border-[#EFE8DA] max-w-lg mx-auto my-12 space-y-3">
+            <Compass size={40} className="text-[#936C17] mx-auto opacity-70" />
+            <h3 className="text-lg font-serif font-bold text-[#1D1C15]">No memories recorded in database yet</h3>
+            <p className="text-xs text-[#446271] leading-relaxed max-w-sm mx-auto">
+              {searchQuery || selectedCategory !== 'All Archives'
+                ? `No published memories matched your filter criteria for "${searchQuery || selectedCategory}".`
+                : 'The living archive is awaiting its first personal chronicles. Document your journey through Egypt and publish the first memory.'}
             </p>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedCategory('All Archives');
-                setSearchQuery('');
-              }}
-              className="px-4 py-2 bg-[#006375] text-white text-xs font-medium rounded-full"
-            >
-              Reset Filters
-            </button>
+            <div className="pt-2 flex items-center justify-center gap-3">
+              {(searchQuery || selectedCategory !== 'All Archives') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory('All Archives');
+                    setSearchQuery('');
+                  }}
+                  className="px-4 py-2 bg-white border border-[#E7E2D7] text-[#1D1C15] hover:bg-[#F3EDE2] text-xs font-semibold rounded-full cursor-pointer transition-colors"
+                >
+                  Reset Filters
+                </button>
+              )}
+              <Link
+                to="/memories/create"
+                className="px-5 py-2 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-semibold rounded-full shadow-xs transition-colors inline-flex items-center gap-1.5"
+              >
+                <Plus size={14} />
+                <span>Publish First Memory</span>
+              </Link>
+            </div>
           </div>
         )}
       </main>

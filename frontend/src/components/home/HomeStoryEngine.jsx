@@ -198,47 +198,47 @@ const HomeStoryEngine = ({
             </p>
           </div>
 
-          {/* 6 Grid Feature Mini-Boxes */}
+          {/* 6 Grid Feature Mini-Boxes (Derived from Experience Data) */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
             <div className="p-3 bg-[#FFF9EE] rounded-xl border border-[#EFE8DA] space-y-0.5">
-              <span className="text-[10px] font-bold text-[#936C17] uppercase block">Bedouin Host</span>
+              <span className="text-[10px] font-bold text-[#936C17] uppercase block">Category</span>
               <span className="text-[11px] text-[#1D1C15] font-medium leading-tight block">
-                Guided by local elder
+                {experience?.category || 'Curated Sanctuary'}
               </span>
             </div>
 
             <div className="p-3 bg-[#FFF9EE] rounded-xl border border-[#EFE8DA] space-y-0.5">
-              <span className="text-[10px] font-bold text-[#006375] uppercase block">Stay</span>
+              <span className="text-[10px] font-bold text-[#006375] uppercase block">Location</span>
               <span className="text-[11px] text-[#1D1C15] font-medium leading-tight block">
-                Eco-tent on beach
+                {experience?.location || 'Egypt Wide'}
               </span>
             </div>
 
             <div className="p-3 bg-[#FFF9EE] rounded-xl border border-[#EFE8DA] space-y-0.5">
-              <span className="text-[10px] font-bold text-[#936C17] uppercase block">Culinary</span>
+              <span className="text-[10px] font-bold text-[#936C17] uppercase block">Residency</span>
               <span className="text-[11px] text-[#1D1C15] font-medium leading-tight block">
-                Traditional Zarba dinner
+                {experience?.duration ? `${experience.duration} Days Expedition` : 'Slow Expedition'}
               </span>
             </div>
 
             <div className="p-3 bg-[#FFF9EE] rounded-xl border border-[#EFE8DA] space-y-0.5">
-              <span className="text-[10px] font-bold text-[#006375] uppercase block">Photo Access</span>
+              <span className="text-[10px] font-bold text-[#006375] uppercase block">Standard</span>
               <span className="text-[11px] text-[#1D1C15] font-medium leading-tight block">
-                Exclusive twilight access
+                {experience?.rating || 4.9} ★ Quality Standard
               </span>
             </div>
 
             <div className="p-3 bg-[#FFF9EE] rounded-xl border border-[#EFE8DA] space-y-0.5">
-              <span className="text-[10px] font-bold text-[#936C17] uppercase block">Timing</span>
+              <span className="text-[10px] font-bold text-[#936C17] uppercase block">Vibe</span>
               <span className="text-[11px] text-[#1D1C15] font-medium leading-tight block">
-                Slow winter escape
+                {experience?.moods?.[0] || 'Slow Travel'}
               </span>
             </div>
 
             <div className="p-3 bg-[#FFF9EE] rounded-xl border border-[#EFE8DA] space-y-0.5">
-              <span className="text-[10px] font-bold text-[#006375] uppercase block">Unlocks</span>
+              <span className="text-[10px] font-bold text-[#006375] uppercase block">Chronicles</span>
               <span className="text-[11px] text-[#1D1C15] font-medium leading-tight block">
-                Secret sage tea recipe
+                {experience?.reviewsCount || 0} Verified Reviews
               </span>
             </div>
           </div>

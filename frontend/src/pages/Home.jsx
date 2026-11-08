@@ -42,16 +42,12 @@ const Home = () => {
         setLoading(true);
 
         const expRes = await experiencesApi.getExperiences({ limit: 20 });
-        const rawExperiences = expRes?.data?.data?.experiences || expRes?.data?.experiences || [];
-        if (rawExperiences.length > 0) {
-          setExperiences(rawExperiences);
-        }
+        const rawExperiences = expRes?.data?.experiences || expRes?.experiences || expRes?.data || [];
+        setExperiences(Array.isArray(rawExperiences) ? rawExperiences : []);
 
         const memRes = await memoriesApi.getMemories({ limit: 20 });
-        const rawMemories = memRes?.data?.data?.memories || memRes?.data?.memories || [];
-        if (rawMemories.length > 0) {
-          setMemories(rawMemories);
-        }
+        const rawMemories = memRes?.data?.memories || memRes?.memories || memRes?.data || [];
+        setMemories(Array.isArray(rawMemories) ? rawMemories : []);
       } catch (err) {
         console.warn('Notice: Using database with fallback defaults:', err);
       } finally {

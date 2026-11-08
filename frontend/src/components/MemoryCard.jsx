@@ -25,33 +25,45 @@ const MemoryCard = ({ memory }) => {
     setSaved((prev) => !prev);
   };
 
+  const id = memory._id || memory.id;
+  const title = memory.title || 'Sacred Memory';
+  const coverImage = memory.coverImage || memory.images?.[0] || memory.image || 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=1000&q=80';
+  const location = memory.location || memory.experience?.location || 'Egypt';
+  const date = memory.date || (memory.createdAt ? new Date(memory.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : null);
+  const snippet = memory.snippet || memory.description || '';
+  const badge = memory.badge || (memory.experience?.name ? memory.experience.name : 'Verified Memory');
+  const platesCount = memory.platesCount || memory.images?.length || 1;
+  const authorName = memory.author?.name || memory.user?.name || 'Explorer';
+  const authorAvatar = memory.author?.avatar || memory.user?.image;
+  const authorRole = memory.author?.role || memory.user?.badge || 'Voyager';
+
   return (
     <article className="group bg-white rounded-2xl overflow-hidden border border-[#EFE8DA] shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between">
       {/* Top Media Cover */}
       <div className="relative w-full h-64 sm:h-[272px] bg-[#F3EDE2] overflow-hidden">
         {/* Memory Cover Image */}
         <img
-          src={memory.coverImage}
-          alt={memory.title}
+          src={coverImage}
+          alt={title}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
           loading="lazy"
         />
 
         {/* Top-Left Category Badge */}
-        {memory.badge && (
+        {badge && (
           <div className="absolute top-3 left-3 px-3 py-1 bg-[#FFF9EE]/90 backdrop-blur-xs rounded-full border border-white/40 shadow-xs">
             <span className="text-[11px] font-semibold tracking-wider text-[#006375] uppercase">
-              {memory.badge}
+              {badge}
             </span>
           </div>
         )}
 
         {/* Bottom-Right Plates / Photos Badge */}
-        {memory.platesCount && (
+        {platesCount > 0 && (
           <div className="absolute bottom-3 right-3 px-2.5 py-1 bg-[#323029]/80 backdrop-blur-xs text-white rounded-md flex items-center gap-1.5 shadow-xs">
             <Layers size={13} className="text-[#FFDEA6]" />
             <span className="text-[11px] font-medium tracking-wide">
-              {memory.platesCount} Plates
+              {platesCount} {platesCount === 1 ? 'Plate' : 'Plates'}
             </span>
           </div>
         )}
@@ -63,25 +75,25 @@ const MemoryCard = ({ memory }) => {
           {/* Location & Date */}
           <div className="flex items-center gap-2 text-xs font-medium text-[#446271] mb-2">
             <MapPin size={13} className="text-[#936C17]" />
-            <span>{memory.location}</span>
-            {memory.date && (
+            <span>{location}</span>
+            {date && (
               <>
                 <span className="text-[#BEC8CC]">•</span>
-                <span>{memory.date}</span>
+                <span>{date}</span>
               </>
             )}
           </div>
 
           {/* Title */}
-          <Link to={`/memories/${memory.id}`} className="block">
+          <Link to={`/memories/${id}`} className="block">
             <h3 className="text-xl font-bold font-serif text-[#1D1C15] group-hover:text-[#006375] transition-colors leading-snug line-clamp-2">
-              {memory.title}
+              {title}
             </h3>
           </Link>
 
           {/* Story Snippet */}
           <p className="mt-2.5 text-xs sm:text-sm text-[#446271] leading-relaxed line-clamp-2">
-            {memory.snippet}
+            {snippet}
           </p>
         </div>
 
@@ -90,22 +102,22 @@ const MemoryCard = ({ memory }) => {
           {/* Author Meta */}
           <div className="flex items-center gap-2.5">
             <div className="w-7 h-7 rounded-full bg-[#006375] text-white flex items-center justify-center text-xs font-bold overflow-hidden">
-              {memory.author?.avatar ? (
+              {authorAvatar ? (
                 <img
-                  src={memory.author.avatar}
-                  alt={memory.author.name}
+                  src={authorAvatar}
+                  alt={authorName}
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <span>{memory.author?.name?.charAt(0) || 'E'}</span>
+                <span>{authorName.charAt(0) || 'E'}</span>
               )}
             </div>
             <div>
               <p className="text-xs font-semibold text-[#1D1C15] leading-none">
-                {memory.author?.name || 'Explorer'}
+                {authorName}
               </p>
               <p className="text-[10px] text-[#8A857C] mt-0.5">
-                {memory.author?.role || 'Traveler'}
+                {authorRole}
               </p>
             </div>
           </div>

@@ -1,10 +1,30 @@
-import { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Plus, Minus, Navigation, Sparkles, ArrowRight } from 'lucide-react';
-import { MAP_PINS } from '../data/experiencesData';
+
+const CITY_COORDINATES = {
+  cairo: { lat: 30.0444, lng: 31.2357 },
+  giza: { lat: 29.9792, lng: 31.1342 },
+  luxor: { lat: 25.6872, lng: 32.6396 },
+  aswan: { lat: 24.0889, lng: 32.8998 },
+  alexandria: { lat: 31.2001, lng: 29.9187 },
+  siwa: { lat: 29.2032, lng: 25.5195 },
+  dahab: { lat: 28.5097, lng: 34.5135 },
+  'sharm el sheikh': { lat: 27.9158, lng: 34.3299 },
+  'marsa alam': { lat: 25.0676, lng: 34.8790 },
+  fayoum: { lat: 29.3084, lng: 30.8428 },
+};
+
+function getCoordsForLocation(loc = '') {
+  const clean = loc.toLowerCase();
+  for (const [city, coords] of Object.entries(CITY_COORDINATES)) {
+    if (clean.includes(city)) return coords;
+  }
+  return { lat: 29.9792, lng: 31.1342 }; // Default to Giza / Nile
+}
 
 // Map control overlay component for custom Figma-style zoom/reset buttons
 function MapControls({ center, zoom }) {
@@ -16,7 +36,7 @@ function MapControls({ center, zoom }) {
         type="button"
         onClick={() => map.zoomIn()}
         title="Zoom In"
-        className="w-9 h-9 rounded-[10px] bg-[#fff9ee]/95 hover:bg-white text-[#1d1c15] backdrop-blur-[6px] shadow-md flex items-center justify-center transition-colors border border-[#ede8dd] cursor-pointer"
+        className="w-9 h-9 rounded-xl bg-[#fff9ee]/95 hover:bg-white text-[#1d1c15] backdrop-blur-[6px] shadow-md flex items-center justify-center transition-colors border border-[#ede8dd] cursor-pointer"
       >
         <Plus className="w-4 h-4" />
       </button>
@@ -24,7 +44,7 @@ function MapControls({ center, zoom }) {
         type="button"
         onClick={() => map.zoomOut()}
         title="Zoom Out"
-        className="w-9 h-9 rounded-[10px] bg-[#fff9ee]/95 hover:bg-white text-[#1d1c15] backdrop-blur-[6px] shadow-md flex items-center justify-center transition-colors border border-[#ede8dd] cursor-pointer"
+        className="w-9 h-9 rounded-xl bg-[#fff9ee]/95 hover:bg-white text-[#1d1c15] backdrop-blur-[6px] shadow-md flex items-center justify-center transition-colors border border-[#ede8dd] cursor-pointer"
       >
         <Minus className="w-4 h-4" />
       </button>
@@ -32,7 +52,7 @@ function MapControls({ center, zoom }) {
         type="button"
         onClick={() => map.flyTo(center, zoom, { duration: 1.2 })}
         title="Reset Egypt View"
-        className="w-9 h-9 rounded-[10px] bg-[#fff9ee]/95 hover:bg-white text-[#147d92] backdrop-blur-[6px] shadow-md flex items-center justify-center transition-colors border border-[#ede8dd] cursor-pointer"
+        className="w-9 h-9 rounded-xl bg-[#fff9ee]/95 hover:bg-white text-[#147d92] backdrop-blur-[6px] shadow-md flex items-center justify-center transition-colors border border-[#ede8dd] cursor-pointer"
       >
         <Navigation className="w-4 h-4" />
       </button>
@@ -51,9 +71,9 @@ const escapeHtml = (str) => {
     .replace(/'/g, '&#039;');
 };
 
-// Custom HTML Pin Generator matching ECHO Figma design
+// Custom HTML Pin Generator matching ECHO design
 const createPinIcon = (pin, isSelected) => {
-  const isCoast = pin.type === 'Coast & Marine';
+  const isCoast = pin.type === 'Beach' || pin.type === 'Relaxation';
   const dotBg = isCoast ? '#147d92' : '#936c17';
   const ringColor = isCoast ? 'rgba(20, 125, 146, 0.25)' : 'rgba(147, 108, 23, 0.25)';
   const borderColor = isSelected ? (isCoast ? '#147d92' : '#936c17') : '#ede8dd';
@@ -105,19 +125,40 @@ const createPinIcon = (pin, isSelected) => {
   });
 };
 
-export default function MapPreview() {
-  const [selectedPinId, setSelectedPinId] = useState('pin-alex');
+export default function MapPreview({ experiences = [] }) {
+  const [selectedPinId, setSelectedPinId] = useState(null);
   const egyptCenter = [27.2, 31.0];
   const initialZoom = 6;
+
+  // Convert real MongoDB experiences into map pins
+  const pins = useMemo(() => {
+    return experiences.map((exp, idx) => {
+      const coords = getCoordsForLocation(exp.location);
+      return {
+        id: exp._id || exp.id || `pin-${idx}`,
+        experienceId: exp._id || exp.id,
+        name: exp.name || 'Sanctuary',
+        title: exp.name || 'Sanctuary Experience',
+        location: exp.location || 'Egypt',
+        lat: coords.lat + (idx * 0.05), // slight offset if identical city
+        lng: coords.lng + (idx * 0.05),
+        price: exp.price || 0,
+        duration: exp.duration ? `${exp.duration} Days` : 'Curated',
+        match: '95% Match',
+        type: exp.category || 'Cultural',
+        image: exp.images?.[0] || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80',
+      };
+    });
+  }, [experiences]);
 
   // Memoize pin icons so they only regenerate when selection changes
   const icons = useMemo(() => {
     const map = {};
-    MAP_PINS.forEach((pin) => {
+    pins.forEach((pin) => {
       map[pin.id] = createPinIcon(pin, selectedPinId === pin.id);
     });
     return map;
-  }, [selectedPinId]);
+  }, [pins, selectedPinId]);
 
   return (
     <section className="w-full flex flex-col gap-5">
@@ -126,7 +167,7 @@ export default function MapPreview() {
           <span className="text-[#446271] text-[12px] font-bold tracking-[1.2px] uppercase">
             GEOGRAPHIC TOPOGRAPHY
           </span>
-          <h2 className="text-[#1d1c15] text-[26px] md:text-[30px] font-semibold tracking-tight mt-1">
+          <h2 className="text-[#1d1c15] text-[26px] md:text-[30px] font-semibold tracking-tight mt-1 font-serif">
             Interactive Map Preview
           </h2>
         </div>
@@ -145,7 +186,7 @@ export default function MapPreview() {
       </div>
 
       {/* Map Display Canvas */}
-      <div className="relative w-full h-[400px] md:h-[460px] rounded-[24px] overflow-hidden bg-[#f3ede2] shadow-[0px_8px_30px_-4px_rgba(11,45,58,0.08)] border border-[#ede8dd]">
+      <div className="relative w-full h-[400px] md:h-[460px] rounded-3xl overflow-hidden bg-[#f3ede2] shadow-xs border border-[#ede8dd]">
         <MapContainer
           center={egyptCenter}
           zoom={initialZoom}
@@ -155,7 +196,7 @@ export default function MapPreview() {
           zoomControl={false}
           className="w-full h-full z-0"
         >
-          {/* Official OpenStreetMap Tile Layer - 100% Free, Open, No API Key Required */}
+          {/* Official OpenStreetMap Tile Layer */}
           <TileLayer
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -164,8 +205,8 @@ export default function MapPreview() {
 
           <MapControls center={egyptCenter} zoom={initialZoom} />
 
-          {/* Interactive Markers */}
-          {MAP_PINS.map((pin) => (
+          {/* Interactive Markers generated from MongoDB */}
+          {pins.map((pin) => (
             <Marker
               key={pin.id}
               position={[pin.lat, pin.lng]}
@@ -175,7 +216,7 @@ export default function MapPreview() {
               }}
             >
               <Popup className="echo-custom-popup" closeButton={true}>
-                <div className="w-[260px] overflow-hidden rounded-[16px] bg-[#fff9ee]">
+                <div className="w-[260px] overflow-hidden rounded-2xl bg-[#fff9ee]">
                   <div className="relative h-[120px] w-full overflow-hidden bg-[#f3ede2]">
                     <img
                       src={pin.image}
@@ -192,7 +233,7 @@ export default function MapPreview() {
 
                   <div className="p-3.5 flex flex-col gap-2">
                     <div>
-                      <h4 className="text-[14px] font-bold text-[#1d1c15] leading-snug line-clamp-1">
+                      <h4 className="text-[14px] font-bold text-[#1d1c15] leading-snug line-clamp-1 font-serif">
                         {pin.title}
                       </h4>
                       <div className="flex items-center justify-between text-[11px] text-[#6e797c] mt-1">
@@ -214,7 +255,7 @@ export default function MapPreview() {
                       </div>
                       <Link
                         to={`/experiences/${pin.experienceId}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-[#147d92] hover:bg-[#006375] text-white text-[11px] font-bold transition-colors shadow-sm"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#147d92] hover:bg-[#006375] text-white text-[11px] font-bold transition-colors shadow-sm"
                       >
                         <span>View</span>
                         <ArrowRight className="w-3 h-3" />
@@ -228,16 +269,16 @@ export default function MapPreview() {
         </MapContainer>
 
         {/* Map Callout Bottom Bar */}
-        <div className="absolute bottom-4 left-4 backdrop-blur-[8px] bg-white/95 border border-[#ede8dd] rounded-[16px] px-4 py-2.5 shadow-md flex items-center gap-3 z-[400] max-w-[calc(100%-120px)] pointer-events-auto">
+        <div className="absolute bottom-4 left-4 backdrop-blur-[8px] bg-white/95 border border-[#ede8dd] rounded-2xl px-4 py-2.5 shadow-md flex items-center gap-3 z-[400] max-w-[calc(100%-120px)] pointer-events-auto">
           <div className="w-7 h-7 rounded-full bg-[#147d92]/10 flex items-center justify-center text-[#147d92] shrink-0">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
             <p className="text-[#1d1c15] text-[13px] font-bold leading-tight">
-              {MAP_PINS.length} Curated Experiences on Map
+              {pins.length} Curated Experiences on Map
             </p>
             <p className="text-[#6e797c] text-[11px] font-medium leading-tight mt-0.5">
-              Click any pin or drag around Egypt to explore verified voyages
+              {pins.length > 0 ? 'Click any pin or drag around Egypt to explore verified voyages' : 'No experiences currently plotted. Add records via Admin Portal to view pins on map.'}
             </p>
           </div>
         </div>
