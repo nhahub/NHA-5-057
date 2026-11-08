@@ -48,30 +48,12 @@ const experienceSchema = new mongoose.Schema(
     },
     moods: {
       type: [String],
-      required: true,
-      enum: [
-        "Beach",
-        "Relaxation",
-        "Adventure",
-        "History",
-        "Culture",
-        "Food",
-        "Photography",
-        "Nature",
-      ],
+      required: [true, "At least one mood is required"],
     },
     category: {
       type: String,
-      required: true,
-      enum: [
-        "Adventure",
-        "Historical",
-        "Cultural",
-        "Entertainment",
-        "Food",
-        "Nature",
-        "Relaxation",
-      ],
+      required: [true, "Category is required"],
+      trim: true,
     },
     rating: {
       type: Number,

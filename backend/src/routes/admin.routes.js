@@ -8,6 +8,8 @@ router.use(protect, restrictTo("admin"));
 
 router.get("/stats", adminController.getStats);
 router.get("/categories", adminController.getCategories);
+router.post("/categories", adminController.createCategory);
+router.patch("/categories/:id", adminController.updateCategory);
+router.delete("/categories/:id", adminController.deleteCategory);
 
 module.exports = router;
-

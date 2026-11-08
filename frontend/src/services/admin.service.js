@@ -34,6 +34,9 @@ const adminService = {
   },
   categories: {
     getOptions: () => api.get('/admin/categories'),
+    create: (data) => api.post('/admin/categories', data),
+    update: (id, data) => api.patch(`/admin/categories/${encodeURIComponent(id)}`, data),
+    remove: (id) => api.delete(`/admin/categories/${encodeURIComponent(id)}`),
   },
 };
 
