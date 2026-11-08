@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { ArrowRight, Check, CheckCircle2 } from 'lucide-react';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
+import MainLayout from '../layouts/MainLayout';
 import HomeHero from '../components/home/HomeHero';
 import HomeStoryEngine from '../components/home/HomeStoryEngine';
 import ExperienceCard from '../components/home/ExperienceCard';
@@ -66,7 +65,7 @@ export default function Home() {
   const dahabExp = experiences.find((e) => e.name?.toLowerCase().includes('dahab')) || experiences[0];
 
   return (
-    <div className="min-h-screen bg-[#FFF9EE] flex flex-col font-sans text-[#1D1C15] selection:bg-[#FFDEA6]">
+    <MainLayout>
       {/* Toast Feedback */}
       {toast.show && (
         <div className={`fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-full shadow-2xl text-xs font-semibold flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2 ${
@@ -77,112 +76,106 @@ export default function Home() {
         </div>
       )}
 
-      <Navbar />
+      {/* 1. Hero & Global Search */}
+      <HomeHero
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        activeCategory={activeCategory}
+        setActiveCategory={setActiveCategory}
+        categories={CATEGORIES}
+        onScrollToSection={(id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })}
+      />
 
-      <main className="flex-1">
-        {/* 1. Hero & Global Search */}
-        <HomeHero
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
-          activeCategory={activeCategory}
-          setActiveCategory={setActiveCategory}
-          categories={CATEGORIES}
-          onScrollToSection={(id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })}
-        />
+      {/* 2. Story Transformation Engine */}
+      <HomeStoryEngine
+        memory={dahabMemory}
+        experience={dahabExp}
+        handleShare={handleShare}
+        handleAddToTrip={(name) => triggerToast(`Added "${name}" to your trip ledger!`)}
+      />
 
-        {/* 2. Story Transformation Engine */}
-        <HomeStoryEngine
-          memory={dahabMemory}
-          experience={dahabExp}
-          handleShare={handleShare}
-          handleAddToTrip={(name) => triggerToast(`Added "${name}" to your trip ledger!`)}
-        />
-
-        {/* 3. Curated Experiences Grid */}
-        <section id="curated-experiences" className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <span className="text-[11px] font-bold tracking-[0.2em] text-[#006375] uppercase">Curated For You</span>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Experiences Made For You</h2>
-              <p className="text-xs sm:text-sm text-[#446271] mt-0.5">Memories aren’t everywhere. The right experience is personal.</p>
-            </div>
-            {filteredExperiences.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setShowAllExps(!showAllExps)}
-                className="text-xs sm:text-sm font-semibold text-[#006375] hover:text-[#004f5e] inline-flex items-center gap-1 group cursor-pointer"
-              >
-                <span>{showAllExps ? 'Show Less' : `View All ${filteredExperiences.length} Experiences`}</span>
-                <ArrowRight size={14} className={`transition-transform ${showAllExps ? '-rotate-90' : 'group-hover:translate-x-1'}`} />
-              </button>
-            )}
+      {/* 3. Curated Experiences Grid */}
+      <section id="curated-experiences" className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span className="text-[11px] font-bold tracking-[0.2em] text-[#006375] uppercase">Curated For You</span>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Experiences Made For You</h2>
+            <p className="text-xs sm:text-sm text-[#446271] mt-0.5">Memories aren’t everywhere. The right experience is personal.</p>
           </div>
-
-          {filteredExperiences.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {(showAllExps ? filteredExperiences : filteredExperiences.slice(0, 3)).map((exp) => (
-                <ExperienceCard key={exp._id || exp.id} experience={exp} onAddToTrip={(name) => triggerToast(`Added "${name}" to trip!`)} />
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-14 px-6 rounded-2xl bg-white/80 border border-[#E7E2D7] space-y-2">
-              <h3 className="text-base font-bold">No experiences found</h3>
-              <p className="text-xs text-[#767367] max-w-md mx-auto">Active experiences matching this category will appear here.</p>
-            </div>
+          {filteredExperiences.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowAllExps(!showAllExps)}
+              className="text-xs sm:text-sm font-semibold text-[#006375] hover:text-[#004f5e] inline-flex items-center gap-1 group cursor-pointer"
+            >
+              <span>{showAllExps ? 'Show Less' : `View All ${filteredExperiences.length} Experiences`}</span>
+              <ArrowRight size={14} className={`transition-transform ${showAllExps ? '-rotate-90' : 'group-hover:translate-x-1'}`} />
+            </button>
           )}
-        </section>
+        </div>
 
-        {/* 4. Traveler Stories Grid */}
-        <section id="traveler-stories" className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <span className="text-[11px] font-bold tracking-[0.2em] text-[#936C17] uppercase">Traveler Stories</span>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Real People. Real Memories.</h2>
-              <p className="text-xs sm:text-sm text-[#446271]">Unfiltered journeys documented by travelers who found their story.</p>
-            </div>
-            {memories.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setShowAllMems(!showAllMems)}
-                className="text-xs sm:text-sm font-semibold text-[#936C17] hover:text-[#765400] inline-flex items-center gap-1 group cursor-pointer"
-              >
-                <span>{showAllMems ? 'Show Less' : `View All ${memories.length} Memories`}</span>
-                <ArrowRight size={14} className={`transition-transform ${showAllMems ? '-rotate-90' : 'group-hover:translate-x-1'}`} />
-              </button>
-            )}
+        {filteredExperiences.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {(showAllExps ? filteredExperiences : filteredExperiences.slice(0, 3)).map((exp) => (
+              <ExperienceCard key={exp._id || exp.id} experience={exp} onAddToTrip={(name) => triggerToast(`Added "${name}" to trip!`)} />
+            ))}
           </div>
+        ) : (
+          <div className="text-center py-14 px-6 rounded-2xl bg-white/80 border border-[#E7E2D7] space-y-2">
+            <h3 className="text-base font-bold">No experiences found</h3>
+            <p className="text-xs text-[#767367] max-w-md mx-auto">Active experiences matching this category will appear here.</p>
+          </div>
+        )}
+      </section>
 
-          {memories.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {(showAllMems ? memories : memories.slice(0, 3)).map((mem) => (
-                <TravelerStoryCard
-                  key={mem._id || mem.id}
-                  story={{
-                    authorName: mem.user?.name || mem.authorName || 'Explorer',
-                    authorLocation: mem.experience?.location || mem.authorLocation || 'Egypt',
-                    authorDate: new Date(mem.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-                    image: mem.images?.[0],
-                    quote: mem.description || mem.title,
-                    likes: mem.likes?.length || 140,
-                    tag: mem.category || 'Verified Memory',
-                  }}
-                  onAction={() => triggerToast(`Added "${mem.title}" to trip!`)}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-14 px-6 rounded-2xl bg-white/80 border border-[#E7E2D7] space-y-2">
-              <h3 className="text-base font-bold">No traveler memories published yet</h3>
-              <p className="text-xs text-[#767367] max-w-md mx-auto">New travel chronicles published by wayfarers will populate here live.</p>
-            </div>
+      {/* 4. Traveler Stories Grid */}
+      <section id="traveler-stories" className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span className="text-[11px] font-bold tracking-[0.2em] text-[#936C17] uppercase">Traveler Stories</span>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Real People. Real Memories.</h2>
+            <p className="text-xs sm:text-sm text-[#446271]">Unfiltered journeys documented by travelers who found their story.</p>
+          </div>
+          {memories.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowAllMems(!showAllMems)}
+              className="text-xs sm:text-sm font-semibold text-[#936C17] hover:text-[#765400] inline-flex items-center gap-1 group cursor-pointer"
+            >
+              <span>{showAllMems ? 'Show Less' : `View All ${memories.length} Memories`}</span>
+              <ArrowRight size={14} className={`transition-transform ${showAllMems ? '-rotate-90' : 'group-hover:translate-x-1'}`} />
+            </button>
           )}
-        </section>
+        </div>
 
-        {/* 5. Call To Action */}
-        <HomeCtaBanner />
-      </main>
+        {memories.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {(showAllMems ? memories : memories.slice(0, 3)).map((mem) => (
+              <TravelerStoryCard
+                key={mem._id || mem.id}
+                story={{
+                  authorName: mem.user?.name || mem.authorName || 'Explorer',
+                  authorLocation: mem.experience?.location || mem.authorLocation || 'Egypt',
+                  authorDate: new Date(mem.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+                  image: mem.images?.[0],
+                  quote: mem.description || mem.title,
+                  likes: mem.likes?.length || 140,
+                  tag: mem.category || 'Verified Memory',
+                }}
+                onAction={() => triggerToast(`Added "${mem.title}" to trip!`)}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-14 px-6 rounded-2xl bg-white/80 border border-[#E7E2D7] space-y-2">
+            <h3 className="text-base font-bold">No traveler memories published yet</h3>
+            <p className="text-xs text-[#767367] max-w-md mx-auto">New travel chronicles published by wayfarers will populate here live.</p>
+          </div>
+        )}
+      </section>
 
-      <Footer />
-    </div>
+      {/* 5. Call To Action */}
+      <HomeCtaBanner />
+    </MainLayout>
   );
 }

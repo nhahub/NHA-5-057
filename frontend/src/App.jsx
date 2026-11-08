@@ -38,6 +38,9 @@ import SettingsPage from './pages/admin/Settings';
 // Protected Route Component
 import ProtectedRoute from './components/ProtectedRoute';
 
+// Authentication Context Provider
+import { AuthProvider } from './context/AuthContext';
+
 function ScrollToTop() {
   const { pathname } = useLocation();
 
@@ -51,8 +54,9 @@ function ScrollToTop() {
 export default function App() {
   return (
     <Router>
-      <ScrollToTop />
-      <Routes>
+      <AuthProvider>
+        <ScrollToTop />
+        <Routes>
         {/* Public Routes */}
         <Route path="/" element={<Home />} />
         <Route path="/home" element={<Home />} />
@@ -164,6 +168,7 @@ export default function App() {
           }
         />
       </Routes>
-    </Router>
+    </AuthProvider>
+  </Router>
   );
 }

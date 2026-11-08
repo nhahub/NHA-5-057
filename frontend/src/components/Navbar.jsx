@@ -2,15 +2,12 @@ import React, { useState } from 'react';
 import clsx from 'clsx';
 import { Link, useLocation } from 'react-router-dom';
 import { Bookmark, User, Menu, X, ShieldCheck } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
-  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-  const user = typeof window !== 'undefined' ? (() => {
-    try { return JSON.parse(localStorage.getItem('user') || '{}'); } catch { return {}; }
-  })() : {};
-  const isAdmin = user?.role === 'admin';
+  const { user, token, isAdmin } = useAuth();
 
   const navLinks = [
     { label: 'Home', href: '/' },

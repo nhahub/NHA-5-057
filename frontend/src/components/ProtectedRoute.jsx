@@ -1,29 +1,23 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const ProtectedRoute = ({ children }) => {
   const location = useLocation();
+  const { isAuthenticated, loading } = useAuth();
 
-  // 1. Capture token from OAuth callback URL if present
-  const searchParams = new URLSearchParams(location.search);
-  const tokenFromUrl = searchParams.get('token');
-  const userFromUrl = searchParams.get('user');
-
-  if (tokenFromUrl) {
-    localStorage.setItem('token', tokenFromUrl);
-    if (userFromUrl) {
-      try {
-        localStorage.setItem('user', decodeURIComponent(userFromUrl));
-      } catch {
-        localStorage.setItem('user', userFromUrl);
-      }
-    }
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#FFF9EE] flex flex-col items-center justify-center gap-3">
+        <div className="w-8 h-8 border-2 border-[#006375] border-t-transparent rounded-full animate-spin" />
+        <span className="text-xs font-semibold text-[#006375] tracking-wider uppercase">
+          Verifying voyager credentials...
+        </span>
+      </div>
+    );
   }
 
-  const token = localStorage.getItem('token') || tokenFromUrl;
-
-  if (!token) {
-    // Redirect unauthenticated visitor to /login, remembering the destination
+  if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
