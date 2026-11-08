@@ -1,107 +1,120 @@
 const clsx = (...classes) => classes.filter(Boolean).join(' ');
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Search, Bookmark, Bell, Menu, X } from 'lucide-react';
+import { Bookmark, User, Menu, X } from 'lucide-react';
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
 
   const navLinks = [
-    { label: 'Discover', href: '/discover' },
-    { label: 'Experiences', href: '/experiences' },
+    { label: 'Home', href: '/' },
+    { label: 'Experiences', href: '/#curated-experiences' },
     { label: 'Memories', href: '/memories' },
-    { label: 'Map', href: '/map' },
-    { label: 'Community', href: '/community' },
+    { label: 'Trips', href: '/trips' },
   ];
+
+  const handleLinkClick = (href, e) => {
+    if (href.startsWith('/#')) {
+      const targetId = href.replace('/#', '');
+      if (location.pathname === '/' || location.pathname === '/home') {
+        e.preventDefault();
+        const element = document.getElementById(targetId);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+    }
+  };
 
   return (
     <header className="w-full bg-[#FFF9EE] border-b border-[#E7E2D7] sticky top-0 z-50">
-      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 h-[72px] flex items-center justify-between">
+      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 h-[72px] flex items-center justify-between relative">
         
-        {/* Left: ECHO Brand Logo */}
-        <div className="flex items-center gap-10">
+        {/* Left: ECHO Brand Logo (Left Aligned) */}
+        <div className="flex items-center">
           <Link 
             to="/" 
             className="text-2xl font-serif font-bold tracking-widest text-[#1D1C15] hover:opacity-90 transition-opacity"
           >
             ECHO
           </Link>
-
-          {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                to={link.href}
-                className="text-[14px] font-medium text-[#1D1C15] hover:text-[#006375] transition-colors"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
         </div>
 
-        {/* Right: Actions, Icons & Buttons */}
-        <div className="hidden md:flex items-center gap-5">
-          {/* Action Icons */}
-          <button 
-            type="button" 
-            aria-label="Search"
-            className="text-[#1D1C15] hover:text-[#006375] transition-colors p-1.5 cursor-pointer"
-          >
-            <Search size={18} strokeWidth={1.8} />
-          </button>
+        {/* Center: Desktop Navigation Links (Centrally Aligned) */}
+        <nav className="hidden md:flex items-center justify-center gap-8 absolute left-1/2 -translate-x-1/2">
+          {navLinks.map((link) => (
+            <Link
+              key={link.label}
+              to={link.href}
+              onClick={(e) => handleLinkClick(link.href, e)}
+              className={`text-[14px] font-medium transition-colors ${
+                location.pathname === link.href
+                  ? 'text-[#006375] font-semibold'
+                  : 'text-[#1D1C15] hover:text-[#006375]'
+              }`}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
 
-          <button 
-            type="button" 
-            aria-label="Bookmarks"
-            className="text-[#1D1C15] hover:text-[#006375] transition-colors p-1.5 cursor-pointer"
+        {/* Right: Saved Icon & Profile Icon (Right Aligned) */}
+        <div className="hidden md:flex items-center gap-3.5">
+          {/* Saved / Bookmarks Icon */}
+          <Link 
+            to="/profile"
+            aria-label="Saved Items"
+            title="Saved Items"
+            className="text-[#1D1C15] hover:text-[#006375] transition-colors p-2 rounded-full hover:bg-[#F5EFE6] cursor-pointer"
           >
-            <Bookmark size={18} strokeWidth={1.8} />
-          </button>
-
-          <button 
-            type="button" 
-            aria-label="Notifications"
-            className="text-[#1D1C15] hover:text-[#006375] transition-colors p-1.5 relative cursor-pointer"
-          >
-            <Bell size={18} strokeWidth={1.8} />
-            <span className="absolute top-1 right-1 w-1.5 h-1.5 bg-[#765400] rounded-full"></span>
-          </button>
-
-          {/* Divider */}
-          <div className="w-[1px] h-4 bg-[#E7E2D7] mx-1"></div>
-
-          {/* Login Link */}
-          <Link
-            to="/login"
-            className="text-[14px] font-medium text-[#1D1C15] hover:text-[#006375] transition-colors px-2"
-          >
-            Login
+            <Bookmark size={20} strokeWidth={1.8} />
           </Link>
 
-          {/* Start Exploring Teal Button */}
+          {/* Profile Icon */}
           <Link
-            to="/experiences"
-            className="bg-[#006375] hover:bg-[#004f5e] text-white text-[13px] font-medium px-5 py-2.5 rounded-full transition-all shadow-xs inline-flex items-center justify-center cursor-pointer"
+            to={token ? "/profile" : "/login"}
+            aria-label="User Profile"
+            title={token ? "My Profile" : "Sign In / Profile"}
+            className={clsx(
+              "w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer border shadow-2xs",
+              location.pathname === '/profile'
+                ? "bg-[#006375] text-white border-[#006375] shadow-xs"
+                : "bg-[#F5EFE6] text-[#1D1C15] border-[#E7E2D7] hover:border-[#006375] hover:text-[#006375] hover:bg-white"
+            )}
           >
-            Start Exploring
+            <User size={19} strokeWidth={1.8} />
           </Link>
         </div>
 
-        {/* Mobile Hamburger Toggle */}
-        <div className="flex md:hidden items-center gap-3">
-          <Link
-            to="/login"
-            className="bg-[#006375] text-white text-xs font-medium px-3.5 py-1.5 rounded-full"
+        {/* Mobile Header Actions */}
+        <div className="flex md:hidden items-center gap-2.5">
+          <Link 
+            to="/profile"
+            aria-label="Saved Items"
+            className="text-[#1D1C15] p-1.5"
           >
-            Login
+            <Bookmark size={19} strokeWidth={1.8} />
           </Link>
+
+          <Link
+            to={token ? "/profile" : "/login"}
+            aria-label="Profile"
+            className={clsx(
+              "w-8 h-8 rounded-full flex items-center justify-center border text-xs",
+              location.pathname === '/profile'
+                ? "bg-[#006375] text-white border-[#006375]"
+                : "bg-[#F5EFE6] text-[#1D1C15] border-[#E7E2D7]"
+            )}
+          >
+            <User size={15} strokeWidth={1.8} />
+          </Link>
+
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="text-[#1D1C15] p-2"
+            className="text-[#1D1C15] p-1.5 cursor-pointer"
             aria-label="Toggle navigation"
           >
             {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -117,20 +130,22 @@ const Navbar = () => {
             <Link
               key={link.label}
               to={link.href}
-              onClick={() => setMobileMenuOpen(false)}
-              className="block text-[15px] font-medium text-[#1D1C15] py-1.5"
+              onClick={(e) => {
+                handleLinkClick(link.href, e);
+                setMobileMenuOpen(false);
+              }}
+              className="block text-[15px] font-medium text-[#1D1C15] py-1.5 hover:text-[#006375]"
             >
               {link.label}
             </Link>
           ))}
-          <div className="pt-3 border-t border-[#E7E2D7] flex items-center justify-between">
-            <span className="text-sm font-medium text-[#1D1C15]">Start Exploring</span>
+          <div className="pt-2 border-t border-[#E7E2D7]">
             <Link
-              to="/experiences"
+              to={token ? "/profile" : "/login"}
               onClick={() => setMobileMenuOpen(false)}
-              className="bg-[#006375] text-white text-xs font-semibold px-4 py-2 rounded-full"
+              className="block text-[15px] font-semibold text-[#006375] py-1.5"
             >
-              Explore Now
+              {token ? "My Profile Dossier" : "Sign In to Journal"}
             </Link>
           </div>
         </div>

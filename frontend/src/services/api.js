@@ -4,11 +4,8 @@ import axios from 'axios';
  * 🌐 إعداد مثيل Axios الأساسي
  */
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api',
-  headers: {
-    'Content-Type': 'application/json',
-  },
-  timeout: 15000,
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  timeout: 30000,
 });
 
 /**
@@ -19,6 +16,16 @@ api.interceptors.request.use(
     const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+    // When sending FormData, delete Content-Type so Axios/browser sets multipart boundary automatically
+    if (config.data instanceof FormData && config.headers) {
+      if (typeof config.headers.delete === 'function') {
+        config.headers.delete('Content-Type');
+        config.headers.delete('content-type');
+      } else {
+        delete config.headers['Content-Type'];
+        delete config.headers['content-type'];
+      }
     }
     return config;
   },
@@ -45,7 +52,7 @@ api.interceptors.response.use(
     const message =
       error.response?.data?.message ||
       error.message ||
-      'حدث خطأ غير متوقع أثناء الاتصال بالخادم';
+      'An unexpected error occurred while communicating with the server.';
 
     return Promise.reject(new Error(message));
   }
@@ -87,14 +94,19 @@ export const userApi = {
   // تغيير كلمة المرور
   changePassword: (passwords) => api.patch('/users/change-password', passwords),
 
-  // تحديث الصورة الشخصية (FormData)
-  updateProfileImage: (formData) =>
-    api.patch('/users/update-me-image', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    }),
+  // تحديث الصورة الشخصية (FormData أو JSON)
+  updateProfileImage: (formData) => api.patch('/users/update-me-image', formData),
 
   // حذف الحساب الشخصي
   deleteAccount: () => api.delete('/users/delete-me'),
+};
+
+// ============================================================================
+// 2.5 📤 FILE UPLOAD APIS (رفع الملفات والصور)
+// ============================================================================
+export const uploadApi = {
+  uploadSingle: (formData) => api.post('/upload/single', formData),
+  uploadMultiple: (formData) => api.post('/upload/multiple', formData),
 };
 
 // ============================================================================
@@ -128,14 +140,7 @@ export const memoriesApi = {
   getMemoryById: (id) => api.get(`/memories/${id}`),
 
   // نشر ذكرى جديدة مع صورة (FormData أو JSON)
-  createMemory: (data) => {
-    if (data instanceof FormData) {
-      return api.post('/memories', data, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-    }
-    return api.post('/memories', data);
-  },
+  createMemory: (data) => api.post('/memories', data),
 
   // الإعجاب / إلغاء الإعجاب بذكرى
   likeMemory: (id) => api.post(`/memories/${id}/like`),
@@ -188,6 +193,13 @@ export const adminApi = {
 
   // جلب ومتابعة البلاغات والشكاوى
   getReports: (params = {}) => api.get('/reports', { params }),
+};
+
+// ============================================================================
+// 7. 🌤️ WEATHER API (خدمة الطقس الحي)
+// ============================================================================
+export const weatherApi = {
+  getWeather: (params = {}) => api.get('/weather', { params }),
 };
 
 // تصدير مثيل axios الأساسي كـ default

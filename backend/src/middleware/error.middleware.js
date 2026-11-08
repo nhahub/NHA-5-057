@@ -32,7 +32,7 @@ const handleJWTExpiredError = () =>
 // Handle Multer upload limits
 const handleMulterError = (err) => {
   if (err.code === "LIMIT_FILE_SIZE") {
-    return new AppError("File size exceeds the 5MB limit!", 400);
+    return new AppError("File size exceeds the 25MB limit!", 400);
   }
   return new AppError(err.message, 400);
 };

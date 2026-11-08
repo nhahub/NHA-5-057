@@ -46,10 +46,11 @@ exports.createMemory = catchAsync(async (req, res, next) => {
 
 // 2. Get All Memories (with sorting, optional experience filter, and pagination)
 exports.getAllMemories = catchAsync(async (req, res, next) => {
-    const { experience, page = 1, limit = 20 } = req.query;
+    const { experience, user, page = 1, limit = 20 } = req.query;
 
     const filter = { isActive: true };
     if (experience) filter.experience = experience;
+    if (user) filter.user = user;
 
     const pageNum = Math.max(1, parseInt(page, 10));
     const limitNum = Math.max(1, parseInt(limit, 10));

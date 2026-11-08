@@ -1,17 +1,89 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import Home from './pages/Home';
 import Login from './pages/Login';
 import Profile from './pages/Profile';
+import EditProfile from './pages/EditProfile';
+import Memories from './pages/Memories';
+import CreateMemory from './pages/CreateMemory';
+import Trips from './pages/Trips';
+import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<Navigate to="/login" replace />} />
+        {/* Public Routes (Accessible without account) */}
+        <Route path="/" element={<Home />} />
+        <Route path="/home" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Login />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/dashboard" element={<Profile />} />
+
+        {/* Protected Routes (Require authenticated account & JWT token) */}
+        <Route 
+          path="/profile" 
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/profile/edit" 
+          element={
+            <ProtectedRoute>
+              <EditProfile />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/edit-profile" 
+          element={
+            <ProtectedRoute>
+              <EditProfile />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/dashboard" 
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/memories" 
+          element={
+            <ProtectedRoute>
+              <Memories />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/memories/create" 
+          element={
+            <ProtectedRoute>
+              <CreateMemory />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/create-memory" 
+          element={
+            <ProtectedRoute>
+              <CreateMemory />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/trips" 
+          element={
+            <ProtectedRoute>
+              <Trips />
+            </ProtectedRoute>
+          } 
+        />
         <Route 
           path="*" 
           element={

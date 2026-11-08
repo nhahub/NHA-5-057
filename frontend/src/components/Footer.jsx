@@ -30,137 +30,93 @@ const Footer = () => {
             </h4>
             <ul className="space-y-2.5 text-xs">
               <li>
-                <Link to="/discover" className="hover:text-white transition-colors">
-                  Discover
-                </Link>
+                <a href="/#curated-experiences" className="hover:text-white transition-colors">
+                  Curated Experiences
+                </a>
               </li>
               <li>
-                <Link to="/experiences" className="hover:text-white transition-colors">
-                  Experiences
-                </Link>
+                <a href="/#traveler-stories" className="hover:text-white transition-colors">
+                  Traveler Stories
+                </a>
               </li>
               <li>
-                <Link to="/memories" className="hover:text-white transition-colors">
-                  Memories
-                </Link>
-              </li>
-              <li>
-                <Link to="/map" className="hover:text-white transition-colors">
-                  Map
-                </Link>
-              </li>
-              <li>
-                <Link to="/community" className="hover:text-white transition-colors">
-                  Community
+                <Link to="/" className="hover:text-white transition-colors">
+                  Home Journal
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Column 3: Personal & Passport */}
-          <div className="space-y-3 lg:pt-7">
+          {/* Column 3: VOYAGER DOSSIER */}
+          <div className="space-y-3">
+            <h4 className="text-xs font-semibold text-[#C89B3C] tracking-wider uppercase">
+              VOYAGER DOSSIER
+            </h4>
             <ul className="space-y-2.5 text-xs">
               <li>
-                <Link to="/saved" className="hover:text-white transition-colors">
-                  Saved
+                <Link to="/profile" className="hover:text-white transition-colors">
+                  My Profile
+                </Link>
+              </li>
+              <li>
+                <Link to="/profile/edit" className="hover:text-white transition-colors">
+                  Edit Profile
+                </Link>
+              </li>
+              <li>
+                <Link to="/login" className="hover:text-white transition-colors">
+                  Sign In / Register
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 4: PRESERVATION */}
+          <div className="space-y-3">
+            <h4 className="text-xs font-semibold text-[#C89B3C] tracking-wider uppercase">
+              PRESERVATION
+            </h4>
+            <ul className="space-y-2.5 text-xs">
+              <li>
+                <Link to="/profile" className="hover:text-white transition-colors">
+                  Living Chronicles
                 </Link>
               </li>
               <li>
                 <Link to="/trips" className="hover:text-white transition-colors">
-                  Trips
+                  Expedition Routes
                 </Link>
               </li>
               <li>
-                <Link to="/travel-dna" className="hover:text-white transition-colors">
-                  Travel DNA
-                </Link>
-              </li>
-              <li>
-                <Link to="/passport" className="hover:text-white transition-colors">
-                  Egypt Passport
+                <Link to="/memories" className="hover:text-white transition-colors">
+                  Visual Archives
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Column 4: Travelers & Community */}
-          <div className="space-y-3 lg:pt-7">
+          {/* Column 5: LEGAL & TRUST */}
+          <div className="space-y-3">
+            <h4 className="text-xs font-semibold text-[#C89B3C] tracking-wider uppercase">
+              TRUST & LEGAL
+            </h4>
             <ul className="space-y-2.5 text-xs">
               <li>
-                <Link to="/travelers" className="hover:text-white transition-colors">
-                  Travelers
+                <Link to="/privacy" className="hover:text-white transition-colors">
+                  Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link to="/travelers/similar" className="hover:text-white transition-colors">
-                  Similar Travelers
+                <Link to="/terms" className="hover:text-white transition-colors">
+                  Terms of Service
                 </Link>
               </li>
               <li>
-                <Link to="/memories/create" className="hover:text-white transition-colors">
-                  Create Memory
-                </Link>
-              </li>
-              <li>
-                <Link to="/experiences/share" className="hover:text-white transition-colors">
-                  Share Experiences
+                <Link to="/profile" className="hover:text-white transition-colors">
+                  Voyager Codex
                 </Link>
               </li>
             </ul>
-          </div>
-
-          {/* Column 5: BUSINESS & SUPPORT */}
-          <div className="space-y-6">
-            <div className="space-y-3">
-              <h4 className="text-xs font-semibold text-[#C89B3C] tracking-wider uppercase">
-                BUSINESS
-              </h4>
-              <ul className="space-y-2.5 text-xs">
-                <li>
-                  <Link to="/business" className="hover:text-white transition-colors">
-                    Business
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/business/list-experience" className="hover:text-white transition-colors">
-                    List Your Experience
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/business/dashboard" className="hover:text-white transition-colors">
-                    Business Dashboard
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div className="space-y-3 pt-2">
-              <h4 className="text-xs font-semibold text-[#C89B3C] tracking-wider uppercase">
-                SUPPORT
-              </h4>
-              <ul className="space-y-2.5 text-xs">
-                <li>
-                  <Link to="/help" className="hover:text-white transition-colors">
-                    Help
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/safety" className="hover:text-white transition-colors">
-                    Safety
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/privacy" className="hover:text-white transition-colors">
-                    Privacy
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/terms" className="hover:text-white transition-colors">
-                    Terms
-                  </Link>
-                </li>
-              </ul>
-            </div>
           </div>
 
         </div>
