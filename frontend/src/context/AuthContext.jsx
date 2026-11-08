@@ -1,33 +1,48 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { authApi } from '../services/api';
 
-const AuthContext = createContext(null);
+const defaultAuth = {
+  user: null,
+  token: null,
+  isAuthenticated: false,
+  isAdmin: false,
+  loading: false,
+  login: () => {},
+  logout: () => {},
+  updateUser: () => {},
+  refreshUser: async () => null,
+};
+
+const AuthContext = createContext(defaultAuth);
 
 export function AuthProvider({ children }) {
   // Capture initial token and user synchronously from OAuth URL if present
   const [token, setToken] = useState(() => {
     if (typeof window === 'undefined') return null;
-    const params = new URLSearchParams(window.location.search);
-    const urlToken = params.get('token');
-    const urlUser = params.get('user');
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const urlToken = params.get('token');
+      const urlUser = params.get('user');
 
-    if (urlToken) {
-      localStorage.setItem('token', urlToken);
-      if (urlUser) {
-        try {
-          const decoded = decodeURIComponent(urlUser);
-          localStorage.setItem('user', decoded);
-        } catch {
-          localStorage.setItem('user', urlUser);
+      if (urlToken) {
+        localStorage.setItem('token', urlToken);
+        if (urlUser) {
+          try {
+            const decoded = decodeURIComponent(urlUser);
+            localStorage.setItem('user', decoded);
+          } catch {
+            localStorage.setItem('user', urlUser);
+          }
         }
+        if (window.history?.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        return urlToken;
       }
-      // Clean query parameters from URL without reloading
-      if (window.history?.replaceState) {
-        window.history.replaceState({}, document.title, window.location.pathname);
-      }
-      return urlToken;
+      return localStorage.getItem('token');
+    } catch {
+      return null;
     }
-    return localStorage.getItem('token');
   });
 
   const [user, setUser] = useState(() => {
@@ -61,7 +76,6 @@ export function AuthProvider({ children }) {
       }
     } catch (err) {
       console.warn('[AuthContext] Verification failed:', err?.message);
-      // If unauthorized, wipe stale credentials
       if (err?.message?.includes('401') || err?.response?.status === 401) {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
@@ -124,11 +138,24 @@ export function AuthProvider({ children }) {
 
 export function useAuth() {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
+  if (!context || context === defaultAuth) {
+    // Resilient fallback: read directly from storage to prevent crashes during HMR reloads
+    try {
+      const rawUser = typeof window !== 'undefined' ? localStorage.getItem('user') : null;
+      const parsedUser = rawUser ? JSON.parse(rawUser) : null;
+      const currentToken = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+      return {
+        ...defaultAuth,
+        user: parsedUser,
+        token: currentToken,
+        isAuthenticated: Boolean(currentToken),
+        isAdmin: parsedUser?.role === 'admin',
+      };
+    } catch {
+      return defaultAuth;
+    }
   }
   return context;
 }
 
 export default AuthContext;
-
