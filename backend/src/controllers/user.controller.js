@@ -1,12 +1,14 @@
 const User = require("../models/user.model");
 const AppError = require("../utils/AppError");
 const catchAsync = require("../utils/catchAsync");
+const { uploadToCloudinary, deleteUploadedImages } = require("../services/cloudinary.service");
 
 const emailRegex = /^\S+@\S+\.\S+$/;
 
 // --- 1. User Profile Operations ---
 
 exports.updateMe = catchAsync(async (req, res, next) => {
+  // Prevent updating password or role via this route
   if (req.body.password || req.body.role) {
     return next(new AppError("This route is not for password or role updates", 400));
   }
@@ -23,7 +25,7 @@ exports.updateMe = catchAsync(async (req, res, next) => {
   const user = await User.findByIdAndUpdate(
     req.user.id,
     { name, email },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   );
 
   res.status(200).json({
@@ -69,12 +71,43 @@ exports.deleteMe = catchAsync(async (req, res, next) => {
 });
 
 exports.updateMeImage = catchAsync(async (req, res, next) => {
-  const { image } = req.body;
-  const user = await User.findByIdAndUpdate(
-    req.user.id,
-    { image },
-    { new: true, runValidators: true }
-  );
+  let imageUrl = req.body.image;
+  let uploaded = null;
+
+  // If a file was uploaded via multipart/form-data, upload to Cloudinary
+  if (req.file) {
+    uploaded = await uploadToCloudinary(req.file.buffer, "echo-egypt/users");
+    imageUrl = uploaded.url;
+  }
+
+  if (!imageUrl) {
+    return next(new AppError("Please provide an image file or image URL", 400));
+  }
+  if (!uploaded) {
+    try {
+      if (!["http:", "https:"].includes(new URL(imageUrl).protocol)) {
+        return next(new AppError("Image URL must use HTTP or HTTPS", 400));
+      }
+    } catch {
+      return next(new AppError("Please provide a valid image URL", 400));
+    }
+  }
+
+  let user;
+  try {
+    user = await User.findByIdAndUpdate(
+      req.user.id,
+      { image: imageUrl, imagePublicId: uploaded?.publicId || null },
+      { returnDocument: "after", runValidators: true }
+    );
+    if (!user) {
+      await deleteUploadedImages(uploaded ? [uploaded] : []);
+      return next(new AppError("User not found", 404));
+    }
+  } catch (error) {
+    await deleteUploadedImages(uploaded ? [uploaded] : []);
+    throw error;
+  }
 
   res.status(200).json({
     status: "success",
@@ -85,16 +118,45 @@ exports.updateMeImage = catchAsync(async (req, res, next) => {
 // --- 2. Admin Operations ---
 
 exports.getAllUsers = catchAsync(async (req, res, next) => {
-  const users = await User.find();
+  const requestedPage = Number.parseInt(req.query.page, 10);
+  const requestedLimit = Number.parseInt(req.query.limit, 10);
+  const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const limit = Math.min(100, Number.isFinite(requestedLimit) && requestedLimit > 0 ? requestedLimit : 20);
+  const filter = {};
+
+  if (req.query.role && ["user", "admin"].includes(req.query.role)) filter.role = req.query.role;
+  if (req.query.status === "active") filter.isActive = true;
+  if (req.query.status === "inactive") filter.isActive = false;
+  if (req.query.search) {
+    const term = String(req.query.search).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    filter.$or = [
+      { name: { $regex: term, $options: "i" } },
+      { email: { $regex: term, $options: "i" } },
+    ];
+  }
+
+  const [users, total] = await Promise.all([
+    User.find(filter)
+      .select("name email role isActive image createdAt updatedAt")
+      .sort("-createdAt")
+      .skip((page - 1) * limit)
+      .limit(limit),
+    User.countDocuments(filter),
+  ]);
   res.status(200).json({
     status: "success",
     results: users.length,
+    total,
+    page,
+    limit,
+    totalPages: Math.ceil(total / limit),
     data: { users },
   });
 });
 
 exports.getUserById = catchAsync(async (req, res, next) => {
-  const user = await User.findById(req.params.id);
+  const user = await User.findById(req.params.id)
+    .select("name email role isActive image createdAt updatedAt");
   if (!user) {
     return next(new AppError("User not found", 404));
   }
@@ -107,7 +169,7 @@ exports.getUserById = catchAsync(async (req, res, next) => {
 
 exports.updateUser = catchAsync(async (req, res, next) => {
   const user = await User.findByIdAndUpdate(req.params.id, req.body, {
-    new: true,
+    returnDocument: "after",
     runValidators: true,
   });
   if (!user) {
@@ -142,7 +204,7 @@ exports.updateUserRole = catchAsync(async (req, res, next) => {
   const user = await User.findByIdAndUpdate(
     req.params.id,
     { role },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   );
   if (!user) {
     return next(new AppError("User not found", 404));

@@ -1,12 +1,9 @@
-const clsx = (...classes) => classes.filter(Boolean).join(' ');
-import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Search, Bookmark, Bell, Menu, X } from 'lucide-react';
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const location = useLocation();
-
   const navLinks = [
     { label: 'Discover', href: '/discover' },
     { label: 'Experiences', href: '/experiences' },
