@@ -656,11 +656,12 @@ export default function ExperienceDetails() {
                     zoom={12}
                     scrollWheelZoom={false}
                     zoomControl={false}
+                    attributionControl={false}
                     className={clsx('w-full', 'h-full', 'min-h-[360px]', 'z-0')}
                   >
                     <TileLayer
                       url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                      attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                      attribution=""
                       className="echo-map-tiles"
                     />
                     {milestones

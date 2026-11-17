@@ -78,6 +78,11 @@ body {
   z-index: 1;
 }
 
+/* Hide Leaflet watermark and attribution control */
+.leaflet-control-attribution {
+  display: none !important;
+}
+
 .custom-map-pin {
   background: transparent !important;
   border: none !important;

@@ -194,12 +194,13 @@ export default function MapPreview({ experiences = [] }) {
           maxZoom={12}
           scrollWheelZoom={false}
           zoomControl={false}
+          attributionControl={false}
           className="w-full h-full z-0"
         >
           {/* Official OpenStreetMap Tile Layer */}
           <TileLayer
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            attribution=""
             className="echo-map-tiles"
           />
 
