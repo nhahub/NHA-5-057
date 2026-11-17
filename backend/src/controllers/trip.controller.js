@@ -42,6 +42,10 @@ exports.createTrip = catchAsync(async (req, res, next) => {
 // 2. Get My Trips (Regular users only see their own trips, Admin can view all if requested)
 exports.getMyTrips = catchAsync(async (req, res, next) => {
     const filter = { isActive: true };
+  const requestedPage = Number.parseInt(req.query.page, 10);
+  const requestedLimit = Number.parseInt(req.query.limit, 10);
+  const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const limit = Math.min(100, Number.isFinite(requestedLimit) && requestedLimit > 0 ? requestedLimit : 20);
 
     // Regular users can only see their own trips
     if (req.user.role !== "admin" || !req.query.all) {
@@ -50,20 +54,30 @@ exports.getMyTrips = catchAsync(async (req, res, next) => {
 
     // Optional filters for trips
     if (req.query.destination) {
-        filter.destination = { $regex: req.query.destination, $options: "i" };
+        const destination = String(req.query.destination).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        filter.destination = { $regex: destination, $options: "i" };
     }
     if (req.query.maxBudget) {
         filter.budget = { $lte: Number(req.query.maxBudget) };
     }
 
-    const trips = await Trip.find(filter)
-        .sort("-createdAt")
-        .populate("user", "name email image")
-        .populate("experiences", "name images location price duration");
+    const [trips, total] = await Promise.all([
+        Trip.find(filter)
+            .sort("-createdAt")
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .populate("user", "name email image")
+            .populate("experiences", "name images location price duration"),
+        Trip.countDocuments(filter),
+    ]);
 
     res.status(200).json({
         status: "success",
         results: trips.length,
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
         data: { trips }
     });
 });
