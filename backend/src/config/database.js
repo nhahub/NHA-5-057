@@ -8,7 +8,9 @@ async function connectDB() {
     }
 
     try {
-        const conn = await mongoose.connect(databaseUrl);
+        const conn = await mongoose.connect(databaseUrl, {
+            serverSelectionTimeoutMS: 15000,
+        });
         const isAtlas = conn.connection.host.includes("mongodb.net");
         console.log(chalk.green.bold(
             `Connected to MongoDB [${isAtlas ? "Atlas Cloud" : "Local"}]: ${conn.connection.host}/${conn.connection.name}`
