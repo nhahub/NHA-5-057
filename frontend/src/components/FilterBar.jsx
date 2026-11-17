@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MapPin, DollarSign, Calendar, Sparkles, Users, ChevronDown } from 'lucide-react';
+import { MapPin, DollarSign, Calendar, Users, ChevronDown } from 'lucide-react';
 
 export default function FilterBar({ filters, onFilterChange }) {
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -103,20 +103,6 @@ export default function FilterBar({ filters, onFilterChange }) {
             </div>
           )}
         </div>
-
-        {/* Match Filter */}
-        <button
-          type="button"
-          onClick={() => onFilterChange('match', filters?.match === 85 ? null : 85)}
-          className={`border text-[13px] font-bold px-3 py-2 rounded-[12px] shadow-sm flex items-center gap-1.5 transition-colors ${
-            filters?.match
-              ? 'bg-[#147d92] text-white border-[#147d92]'
-              : 'bg-white hover:bg-neutral-50 text-[#147d92] border-[#e7e2d7]'
-          }`}
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>85%+ Match</span>
-        </button>
 
         {/* Travel Style */}
         <div className="relative">

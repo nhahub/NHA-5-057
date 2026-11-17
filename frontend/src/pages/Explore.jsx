@@ -35,7 +35,6 @@ export default function Explore() {
     location: 'Egypt Wide',
     budget: null,
     duration: null,
-    match: null,
     style: 'Couple',
   });
 
@@ -270,7 +269,7 @@ export default function Explore() {
                   onClick={() => {
                     setSelectedMood(null);
                     setSearchQuery('');
-                    setFilters({ location: 'Egypt Wide', budget: null, duration: null, match: null, style: 'Couple' });
+                    setFilters({ location: 'Egypt Wide', budget: null, duration: null, style: 'Couple' });
                   }}
                   className={clsx('px-6', 'py-2.5', 'bg-[#006375]', 'hover:bg-[#004f5e]', 'text-white', 'text-xs', 'font-semibold', 'rounded-full', 'shadow-xs', 'transition-all', 'cursor-pointer')}
                 >
