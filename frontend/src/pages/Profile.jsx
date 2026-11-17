@@ -1,170 +1,296 @@
-import { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { 
-  Mail, Compass, Bookmark, Sparkles, LogOut,
-  ShieldCheck, ArrowRight
-} from 'lucide-react';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Plus, RefreshCw, AlertCircle } from 'lucide-react';
+import MainLayout from '../layouts/MainLayout';
+import { useAuth } from '../context/AuthContext';
+import { memoriesApi, experiencesApi, tripsApi, weatherApi } from '../services/api';
+import { TOURISM_CITIES, getWeatherDescription } from '../data/tourismCities';
+import ProfileHero from '../components/profile/ProfileHero';
+import ProfileHeaderCard from '../components/profile/ProfileHeaderCard';
+import ProfileMemoryCreator from '../components/profile/ProfileMemoryCreator';
+import ProfileOverviewTab from '../components/profile/ProfileOverviewTab';
+import ProfileMemoriesTab from '../components/profile/ProfileMemoriesTab';
+import ProfileExperiencesTab from '../components/profile/ProfileExperiencesTab';
 
-const Profile = () => {
+const TABS = [
+  { id: 'overview', label: 'Overview & Highlights' },
+  { id: 'memories', label: 'Memories' },
+  { id: 'experiences', label: 'Experiences Lived' },
+];
+
+export default function Profile() {
   const navigate = useNavigate();
-  const [user] = useState(() => {
-    const storedUser = localStorage.getItem('user');
-    if (!storedUser) return null;
-    try {
-      return JSON.parse(storedUser);
-    } catch {
-      return { name: 'Explorer', email: 'traveler@echoegypt.com' };
-    }
-  });
+  const { user: authUser, logout } = useAuth();
 
+  const [activeTab, setActiveTab] = useState('overview');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // Selected city & real-time weather
+  const [selectedCity, setSelectedCity] = useState(() => {
+    const cached = localStorage.getItem('selected_tourism_city') || 'alexandria';
+    return TOURISM_CITIES.find((c) => c.id === cached) || TOURISM_CITIES[0];
+  });
+  const [cityDropdownOpen, setCityDropdownOpen] = useState(false);
+  const [weatherLoading, setWeatherLoading] = useState(false);
+  const [weatherData, setWeatherData] = useState({
+    coords: selectedCity.coords,
+    locationName: selectedCity.name,
+    temp: 22,
+    condition: 'Clear Sky',
+    wind: 8,
+  });
+  const cityDropdownRef = useRef(null);
+
+  // Formatted Profile User Model
+  const profileUser = {
+    name: authUser?.name || 'Explorer',
+    email: authUser?.email || '',
+    role: authUser?.role === 'admin' ? 'Administrator' : (authUser?.badge || 'Verified Slow Voyager'),
+    isAdmin: authUser?.role === 'admin',
+    location: authUser?.location || '',
+    joined: authUser?.createdAt
+      ? `Voyager since ${new Date(authUser.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`
+      : 'Voyager since Nov 2026',
+    bio: authUser?.bio || '',
+    image: authUser?.image || null,
+    dossierNumber: authUser?.dossierNumber || 'VOYAGER DOSSIER #09-6645',
+  };
+
+  // Profile collections
+  const [memories, setMemories] = useState([]);
+  const [experiences, setExperiences] = useState([]);
+  const [rawExperiencesList, setRawExperiencesList] = useState([]);
+  const [tripsCount, setTripsCount] = useState(0);
+
+  // Memory Creator modal state
+  const [showCreateMemory, setShowCreateMemory] = useState(false);
+  const createMemoryRef = useRef(null);
+
+  // Close dropdown on outside click
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (!token) navigate('/login');
-  }, [navigate]);
+    const handleOutside = (e) => {
+      if (cityDropdownRef.current && !cityDropdownRef.current.contains(e.target)) {
+        setCityDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
+
+  // 🔄 Fetch Collections (Memories, Experiences, Trips)
+  useEffect(() => {
+    let active = true;
+    const loadProfileData = async () => {
+      try {
+        setLoading(true);
+        const currentUserId = authUser?._id;
+
+        const [memRes, expRes, tripRes] = await Promise.all([
+          memoriesApi.getMemories().catch(() => ({ data: { memories: [] } })),
+          experiencesApi.getExperiences().catch(() => ({ data: { experiences: [] } })),
+          tripsApi.getTrips().catch(() => ({ data: { trips: [] } })),
+        ]);
+
+        if (!active) return;
+
+        // Process Memories
+        const allMems = memRes?.data?.memories || memRes?.memories || [];
+        const myMems = allMems.filter((m) => {
+          const authId = m.user?._id || m.user;
+          return currentUserId && authId && String(authId) === String(currentUserId);
+        });
+
+        setMemories(
+          myMems.map((m) => ({
+            id: m._id,
+            title: m.title,
+            description: m.description,
+            location: m.experience?.location || m.location || 'Egypt',
+            date: m.createdAt ? new Date(m.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'Recent',
+            platesCount: m.images?.length || 1,
+            likes: m.likes?.length || 0,
+            author: { name: m.user?.name || profileUser.name, avatar: m.user?.image || profileUser.image, badge: m.user?.badge },
+            image: m.images?.[0] || 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=600&q=80',
+          }))
+        );
+
+        // Process Experiences
+        const rawExps = expRes?.data?.experiences || expRes?.experiences || [];
+        setRawExperiencesList(rawExps);
+
+        setExperiences(
+          rawExps
+            .filter((e) => myMems.some((m) => String(m.experience?._id || m.experience) === String(e._id)))
+            .map((e) => ({
+              id: e._id,
+              tag: e.category,
+              tagColor: e.category === 'Cultural' ? 'bg-[#C7E7F8] text-[#006375]' : 'bg-[#FFDEA6] text-[#765400]',
+              date: e.duration ? `${e.duration} Days Residency` : 'Curated',
+              title: e.name,
+              host: e.guide?.name || 'Local Guide',
+              snippet: e.description,
+              sector: e.location,
+              coverImage: e.images?.[0],
+            }))
+        );
+
+        // Process Trips Count
+        const trips = tripRes?.data?.trips || tripRes?.trips || [];
+        setTripsCount(trips.length);
+      } catch (err) {
+        if (active) setError(err.message || 'Failed to sync profile archive.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    loadProfileData();
+    return () => { active = false; };
+  }, [authUser]);
+
+  // 🌤️ Live Weather Sync for Selected City
+  useEffect(() => {
+    let active = true;
+    const fetchWeather = async () => {
+      try {
+        setWeatherLoading(true);
+        let resData = null;
+        try {
+          const res = await weatherApi.getWeather({ lat: selectedCity.lat, lon: selectedCity.lon });
+          if (res?.data) resData = res.data;
+        } catch {
+          const direct = await fetch(
+            `https://api.open-meteo.com/v1/forecast?latitude=${selectedCity.lat}&longitude=${selectedCity.lon}&current=temperature_2m,weather_code,wind_speed_10m`
+          );
+          if (direct.ok) {
+            const json = await direct.json();
+            if (json?.current) {
+              resData = { temp: Math.round(json.current.temperature_2m), code: json.current.weather_code, wind: Math.round(json.current.wind_speed_10m) };
+            }
+          }
+        }
+        if (active && resData) {
+          setWeatherData({
+            coords: selectedCity.coords,
+            locationName: selectedCity.name,
+            temp: resData.temp ?? 21,
+            condition: getWeatherDescription(resData.code || 0),
+            wind: resData.wind ?? 8,
+          });
+        }
+      } catch {
+        if (active) setWeatherData((prev) => ({ ...prev, temp: 21, condition: 'Clear Sky' }));
+      } finally {
+        if (active) setWeatherLoading(false);
+      }
+    };
+
+    fetchWeather();
+    return () => { active = false; };
+  }, [selectedCity]);
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    logout();
     navigate('/login');
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF9EE] flex flex-col justify-between font-sans selection:bg-[#006375] selection:text-white">
-      <Navbar />
+    <MainLayout>
+      {/* 1. Hero & Atmospheric Destination Bar */}
+      <ProfileHero
+        selectedCity={selectedCity}
+        tourismCities={TOURISM_CITIES}
+        cityDropdownOpen={cityDropdownOpen}
+        setCityDropdownOpen={setCityDropdownOpen}
+        cityDropdownRef={cityDropdownRef}
+        handleSelectCity={(c) => {
+          setSelectedCity(c);
+          localStorage.setItem('selected_tourism_city', c.id);
+          setCityDropdownOpen(false);
+        }}
+        weatherLoading={weatherLoading}
+        weatherData={weatherData}
+        dossierNumber={profileUser.dossierNumber}
+      />
 
-      <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-        
-        {/* Top Header */}
-        <div className="mb-8">
-          <div className="inline-flex items-center gap-2 mb-1.5">
-            <span className="w-5 h-[1.5px] bg-[#765400]"></span>
-            <span className="text-[11px] font-semibold tracking-[0.2em] text-[#765400] uppercase">
-              TRAVELER DASHBOARD
-            </span>
+      {/* 2. Floating User Header */}
+      <ProfileHeaderCard user={profileUser} handleLogout={handleLogout} />
+
+      {/* 3. Navigation Tabs & Share Action */}
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4 w-full">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#E7E2D7]">
+          <div className="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 scrollbar-none">
+            {TABS.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                  activeTab === tab.id
+                    ? 'bg-[#006375] text-white shadow-xs'
+                    : 'text-[#446271] hover:text-[#1D1C15] hover:bg-[#F3EDE2]'
+                }`}
+              >
+                {tab.id === 'memories'
+                  ? `Memories (${memories.length})`
+                  : tab.id === 'experiences'
+                  ? `Experiences Lived (${experiences.length})`
+                  : tab.label}
+              </button>
+            ))}
           </div>
-          <h1 className="text-3xl sm:text-4xl font-serif text-[#1D1C15] tracking-tight">
-            Welcome back, {user?.name || 'Explorer'}!
-          </h1>
-          <p className="text-sm text-[#3E484C] mt-1">
-            Manage your ECHO Egypt profile, your Travel DNA, and saved memories.
-          </p>
+
+          <button
+            type="button"
+            onClick={() => {
+              setShowCreateMemory((prev) => !prev);
+              if (!showCreateMemory) {
+                setTimeout(() => createMemoryRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
+              }
+            }}
+            className="self-start sm:self-auto px-5 py-2.5 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-semibold rounded-full shadow-xs transition-all inline-flex items-center gap-2 cursor-pointer"
+          >
+            <Plus size={15} />
+            <span>{showCreateMemory ? 'Close Creator' : 'Share a Memory'}</span>
+          </button>
         </div>
+      </div>
 
-        {/* Dashboard Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          
-          {/* Left Column: User Profile Card */}
-          <div className="bg-white rounded-2xl p-6 border border-[#EFE8DA] shadow-xs flex flex-col items-center text-center">
-            {/* Avatar */}
-            <div className="w-24 h-24 rounded-full bg-[#006375] text-white flex items-center justify-center text-3xl font-serif font-bold mb-4 shadow-sm relative group">
-              {user?.image ? (
-                <img src={user.image} alt={user.name} className="w-full h-full rounded-full object-cover" />
-              ) : (
-                <span>{user?.name ? user.name.charAt(0).toUpperCase() : 'U'}</span>
-              )}
-            </div>
-
-            <h2 className="text-xl font-bold text-[#1D1C15]">
-              {user?.name || 'Explorer'}
-            </h2>
-            <p className="text-xs text-[#3E484C] mt-0.5 mb-3 flex items-center justify-center gap-1.5">
-              <Mail size={13} className="text-[#765400]" />
-              <span>{user?.email || 'traveler@echoegypt.com'}</span>
-            </p>
-
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#F9F3E8] text-[#765400] text-xs font-semibold rounded-full border border-[#E7E2D7] mb-6">
-              <ShieldCheck size={13} />
-              <span className="capitalize">{user?.role || 'Traveler'} Member</span>
-            </span>
-
-            {/* Logout Button */}
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="w-full mt-auto py-2.5 px-4 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-medium transition-all flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <LogOut size={14} />
-              <span>Sign Out</span>
-            </button>
+      {/* 4. Active Tab Content */}
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-10 w-full">
+        {loading && (
+          <div className="p-4 bg-[#F3EDE2] text-[#006375] rounded-xl flex items-center gap-2 text-xs font-medium">
+            <RefreshCw size={14} className="animate-spin" />
+            <span>Syncing living ledger...</span>
           </div>
+        )}
 
-          {/* Right Columns: Stats & Quick Actions (Spans 2 columns) */}
-          <div className="lg:col-span-2 space-y-6">
-            
-            {/* Quick Stats Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              
-              {/* Stat 1: Travel DNA */}
-              <div className="bg-white rounded-2xl p-5 border border-[#EFE8DA] shadow-xs">
-                <div className="w-10 h-10 rounded-xl bg-[#006375]/10 text-[#006375] flex items-center justify-center mb-3">
-                  <Sparkles size={20} />
-                </div>
-                <h3 className="text-xs font-semibold text-[#8A857C] uppercase tracking-wider">Travel DNA</h3>
-                <p className="text-lg font-bold text-[#1D1C15] mt-1">Culture Seeker</p>
-                <p className="text-[11px] text-[#3E484C] mt-0.5">Heritage & History</p>
-              </div>
-
-              {/* Stat 2: Saved Trips */}
-              <div className="bg-white rounded-2xl p-5 border border-[#EFE8DA] shadow-xs">
-                <div className="w-10 h-10 rounded-xl bg-[#765400]/10 text-[#765400] flex items-center justify-center mb-3">
-                  <Bookmark size={20} />
-                </div>
-                <h3 className="text-xs font-semibold text-[#8A857C] uppercase tracking-wider">Saved Trips</h3>
-                <p className="text-lg font-bold text-[#1D1C15] mt-1">3 Places</p>
-                <p className="text-[11px] text-[#3E484C] mt-0.5">Cairo, Luxor, Aswan</p>
-              </div>
-
-              {/* Stat 3: Passport Level */}
-              <div className="bg-white rounded-2xl p-5 border border-[#EFE8DA] shadow-xs">
-                <div className="w-10 h-10 rounded-xl bg-[#006375]/10 text-[#006375] flex items-center justify-center mb-3">
-                  <Compass size={20} />
-                </div>
-                <h3 className="text-xs font-semibold text-[#8A857C] uppercase tracking-wider">Passport Level</h3>
-                <p className="text-lg font-bold text-[#1D1C15] mt-1">Gold Explorer</p>
-                <p className="text-[11px] text-[#3E484C] mt-0.5">Level 2 Member</p>
-              </div>
-
-            </div>
-
-            {/* Quick Actions & Explore Banner */}
-            <div className="bg-white rounded-2xl p-6 border border-[#EFE8DA] shadow-xs">
-              <h3 className="text-base font-bold text-[#1D1C15] mb-2">
-                Continue Your Journey Through Egypt
-              </h3>
-              <p className="text-xs sm:text-sm text-[#3E484C] mb-5 leading-relaxed">
-                Discover curated experiences, connect with authentic local stories, and record your memories across the Nile.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <Link
-                  to="/experiences"
-                  className="px-5 py-2.5 bg-[#006375] hover:bg-[#004f5e] text-white text-xs sm:text-sm font-semibold rounded-full shadow-xs transition-all inline-flex items-center gap-2"
-                >
-                  <span>Explore Experiences</span>
-                  <ArrowRight size={14} />
-                </Link>
-
-                <Link
-                  to="/memories"
-                  className="px-5 py-2.5 bg-[#F9F3E8] hover:bg-[#EFE8DA] text-[#1D1C15] text-xs sm:text-sm font-medium rounded-full border border-[#E7E2D7] transition-all"
-                >
-                  Browse Real Memories
-                </Link>
-              </div>
-            </div>
-
+        {error && (
+          <div className="p-4 bg-amber-50 text-amber-800 rounded-xl flex items-center gap-2 text-xs border border-amber-200">
+            <AlertCircle size={14} />
+            <span>{error}</span>
           </div>
+        )}
 
-        </div>
+        {/* Modal / Memory Creator */}
+        <ProfileMemoryCreator
+          createMemoryRef={createMemoryRef}
+          showCreateMemory={showCreateMemory}
+          setShowCreateMemory={setShowCreateMemory}
+          rawExperiencesList={rawExperiencesList}
+          user={profileUser}
+          onMemoryCreated={(newMem) => setMemories((prev) => [newMem, ...prev])}
+        />
 
-      </main>
-
-      <Footer />
-    </div>
+        {activeTab === 'memories' ? (
+          <ProfileMemoriesTab memories={memories} />
+        ) : activeTab === 'experiences' ? (
+          <ProfileExperiencesTab experiences={experiences} />
+        ) : (
+          <ProfileOverviewTab user={profileUser} memories={memories} tripsCount={tripsCount} experiences={experiences} />
+        )}
+      </div>
+    </MainLayout>
   );
-};
-
-export default Profile;
-
+}
