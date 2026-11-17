@@ -1,0 +1,161 @@
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { authApi } from '../services/api';
+
+const defaultAuth = {
+  user: null,
+  token: null,
+  isAuthenticated: false,
+  isAdmin: false,
+  loading: false,
+  login: () => {},
+  logout: () => {},
+  updateUser: () => {},
+  refreshUser: async () => null,
+};
+
+const AuthContext = createContext(defaultAuth);
+
+export function AuthProvider({ children }) {
+  // Capture initial token and user synchronously from OAuth URL if present
+  const [token, setToken] = useState(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const urlToken = params.get('token');
+      const urlUser = params.get('user');
+
+      if (urlToken) {
+        localStorage.setItem('token', urlToken);
+        if (urlUser) {
+          try {
+            const decoded = decodeURIComponent(urlUser);
+            localStorage.setItem('user', decoded);
+          } catch {
+            localStorage.setItem('user', urlUser);
+          }
+        }
+        if (window.history?.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        return urlToken;
+      }
+      return localStorage.getItem('token');
+    } catch {
+      return null;
+    }
+  });
+
+  const [user, setUser] = useState(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      const raw = localStorage.getItem('user');
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const [loading, setLoading] = useState(true);
+
+  // Sync / verify user session with backend
+  const refreshUser = useCallback(async () => {
+    const currentToken = localStorage.getItem('token');
+    if (!currentToken) {
+      setUser(null);
+      setLoading(false);
+      return null;
+    }
+
+    try {
+      const res = await authApi.getMe();
+      const dbUser = res?.data?.user || res?.user || res?.data;
+      if (dbUser) {
+        setUser(dbUser);
+        localStorage.setItem('user', JSON.stringify(dbUser));
+        return dbUser;
+      }
+    } catch (err) {
+      console.warn('[AuthContext] Verification failed:', err?.message);
+      if (err?.message?.includes('401') || err?.response?.status === 401) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        setToken(null);
+        setUser(null);
+      }
+    } finally {
+      setLoading(false);
+    }
+    return null;
+  }, []);
+
+  useEffect(() => {
+    refreshUser();
+  }, [refreshUser]);
+
+  const login = useCallback((newToken, newUser) => {
+    if (newToken) {
+      localStorage.setItem('token', newToken);
+      setToken(newToken);
+    }
+    if (newUser) {
+      localStorage.setItem('user', JSON.stringify(newUser));
+      setUser(newUser);
+    }
+  }, []);
+
+  const logout = useCallback(() => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    setToken(null);
+    setUser(null);
+  }, []);
+
+  const updateUser = useCallback((updates) => {
+    setUser((prev) => {
+      const merged = { ...prev, ...updates };
+      localStorage.setItem('user', JSON.stringify(merged));
+      return merged;
+    });
+  }, []);
+
+  const isAuthenticated = Boolean(token);
+  const isAdmin = user?.role === 'admin';
+
+  const value = {
+    user,
+    token,
+    isAuthenticated,
+    isAdmin,
+    loading,
+    login,
+    logout,
+    updateUser,
+    refreshUser,
+  };
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context || context === defaultAuth) {
+    // Resilient fallback: read directly from storage to prevent crashes during HMR reloads
+    try {
+      const rawUser = typeof window !== 'undefined' ? localStorage.getItem('user') : null;
+      const parsedUser = rawUser ? JSON.parse(rawUser) : null;
+      const currentToken = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+      return {
+        ...defaultAuth,
+        user: parsedUser,
+        token: currentToken,
+        isAuthenticated: Boolean(currentToken),
+        isAdmin: parsedUser?.role === 'admin',
+      };
+    } catch {
+      return defaultAuth;
+    }
+  }
+  return context;
+}
+
+export default AuthContext;
