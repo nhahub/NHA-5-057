@@ -1,12 +1,14 @@
 const User = require("../models/user.model");
 const AppError = require("../utils/AppError");
 const catchAsync = require("../utils/catchAsync");
+const { uploadToCloudinary } = require("../config/cloudinary");
 
 const emailRegex = /^\S+@\S+\.\S+$/;
 
 // --- 1. User Profile Operations ---
 
 exports.updateMe = catchAsync(async (req, res, next) => {
+  // Prevent updating password or role via this route
   if (req.body.password || req.body.role) {
     return next(new AppError("This route is not for password or role updates", 400));
   }
@@ -69,10 +71,21 @@ exports.deleteMe = catchAsync(async (req, res, next) => {
 });
 
 exports.updateMeImage = catchAsync(async (req, res, next) => {
-  const { image } = req.body;
+  let imageUrl = req.body.image;
+
+  // If a file was uploaded via multipart/form-data, upload to Cloudinary
+  if (req.file) {
+    const uploadRes = await uploadToCloudinary(req.file.buffer, "echo-egypt/users");
+    imageUrl = uploadRes.url;
+  }
+
+  if (!imageUrl) {
+    return next(new AppError("Please provide an image file or image URL", 400));
+  }
+
   const user = await User.findByIdAndUpdate(
     req.user.id,
-    { image },
+    { image: imageUrl },
     { new: true, runValidators: true }
   );
 
