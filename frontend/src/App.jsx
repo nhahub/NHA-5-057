@@ -1,122 +1,182 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect } from 'react';
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  useLocation,
+} from 'react-router-dom';
 
-function App() {
-  const [count, setCount] = useState(0)
+// Main Pages
+import Home from './pages/Home';
+import Login from './pages/Login';
+import Profile from './pages/Profile';
+import EditProfile from './pages/EditProfile';
+import Memories from './pages/Memories';
+import MemoryDetails from './pages/MemoryDetails';
+import CreateMemory from './pages/CreateMemory';
+import Trips from './pages/Trips';
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+// Experiences & Exploration Pages
+import Explore from './pages/Explore';
+import ExperienceDetails from './pages/ExperienceDetails';
+import SearchResults from './pages/SearchResults';
 
-      <div className="ticks"></div>
+// Admin Pages & Layouts
+import AdminAccess from './layouts/AdminAccess';
+import AdminLayout from './layouts/AdminLayout';
+import Dashboard from './pages/admin/Dashboard';
+import Experiences from './pages/admin/Experiences';
+import CreateExperience from './pages/admin/CreateExperience';
+import EditExperience from './pages/admin/EditExperience';
+import AdminMemories from './pages/admin/Memories';
+import Users from './pages/admin/Users';
+import AdminTrips from './pages/admin/Trips';
+import Categories from './pages/admin/Categories';
+import Reports from './pages/admin/Reports';
+import SettingsPage from './pages/admin/Settings';
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+// Protected Route Component
+import ProtectedRoute from './components/ProtectedRoute';
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+// Authentication Context Provider
+import { AuthProvider } from './context/AuthContext';
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname]);
+
+  return null;
 }
 
-export default App
+export default function App() {
+  return (
+    <Router>
+      <AuthProvider>
+        <ScrollToTop />
+        <Routes>
+        {/* Public Routes */}
+        <Route path="/" element={<Home />} />
+        <Route path="/home" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Login />} />
+        <Route path="/explore" element={<Explore />} />
+        <Route path="/experiences" element={<Explore />} />
+        <Route path="/search" element={<SearchResults />} />
+        <Route path="/experiences/:id" element={<ExperienceDetails />} />
+
+        {/* Protected User Routes */}
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile/edit"
+          element={
+            <ProtectedRoute>
+              <EditProfile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/edit-profile"
+          element={
+            <ProtectedRoute>
+              <EditProfile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/memories"
+          element={
+            <ProtectedRoute>
+              <Memories />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/memories/:id"
+          element={
+            <ProtectedRoute>
+              <MemoryDetails />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/memories/create"
+          element={
+            <ProtectedRoute>
+              <CreateMemory />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/create-memory"
+          element={
+            <ProtectedRoute>
+              <CreateMemory />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/trips"
+          element={
+            <ProtectedRoute>
+              <Trips />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Admin Dashboard Routes */}
+        <Route
+          path="/admin"
+          element={
+            <AdminAccess>
+              <AdminLayout />
+            </AdminAccess>
+          }
+        >
+          <Route index element={<Dashboard />} />
+          <Route path="experiences" element={<Experiences />} />
+          <Route path="experiences/new" element={<CreateExperience />} />
+          <Route path="experiences/:id/edit" element={<EditExperience />} />
+          <Route path="memories" element={<AdminMemories />} />
+          <Route path="users" element={<Users />} />
+          <Route path="trips" element={<AdminTrips />} />
+          <Route path="categories" element={<Categories />} />
+          <Route path="reports" element={<Reports />} />
+          <Route path="settings" element={<SettingsPage />} />
+        </Route>
+
+        {/* 404 Fallback */}
+        <Route
+          path="*"
+          element={
+            <div className="flex flex-col items-center justify-center min-h-screen bg-[#FFF9EE] text-[#1D1C15]">
+              <h1 className="text-4xl font-serif mb-2">404</h1>
+              <p className="text-gray-500 mb-4">Page not found</p>
+              <a href="/" className="text-[#006375] underline font-medium">
+                Return to Home
+              </a>
+            </div>
+          }
+        />
+      </Routes>
+    </AuthProvider>
+  </Router>
+  );
+}

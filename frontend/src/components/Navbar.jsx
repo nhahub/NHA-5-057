@@ -1,0 +1,188 @@
+import React, { useState } from 'react';
+import clsx from 'clsx';
+import { Link, useLocation } from 'react-router-dom';
+import { Bookmark, User, Menu, X, ShieldCheck } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+
+const Navbar = () => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const location = useLocation();
+  const { user, token, isAdmin } = useAuth();
+
+  const navLinks = [
+    { label: 'Home', href: '/' },
+    { label: 'Experiences', href: '/experiences' },
+    { label: 'Memories', href: '/memories' },
+    { label: 'Trips', href: '/trips' },
+  ];
+
+  const handleLinkClick = (href, e) => {
+    if (href.startsWith('/#')) {
+      const targetId = href.replace('/#', '');
+      if (location.pathname === '/' || location.pathname === '/home') {
+        e.preventDefault();
+        const element = document.getElementById(targetId);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+    }
+  };
+
+  return (
+    <header className="w-full bg-[#FFF9EE] border-b border-[#E7E2D7] sticky top-0 z-50">
+      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 h-[72px] flex items-center justify-between relative">
+        
+        {/* Left: ECHO Brand Logo */}
+        <div className="flex items-center">
+          <Link 
+            to="/" 
+            className="text-2xl font-serif font-bold tracking-widest text-[#1D1C15] hover:opacity-90 transition-opacity"
+          >
+            ECHO
+          </Link>
+        </div>
+
+        {/* Center: Desktop Navigation Links */}
+        <nav className="hidden md:flex items-center justify-center gap-8 absolute left-1/2 -translate-x-1/2">
+          {navLinks.map((link) => (
+            <Link
+              key={link.label}
+              to={link.href}
+              onClick={(e) => handleLinkClick(link.href, e)}
+              className={`text-[14px] font-medium transition-colors ${
+                location.pathname === link.href
+                  ? 'text-[#006375] font-semibold'
+                  : 'text-[#1D1C15] hover:text-[#006375]'
+              }`}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+
+        {/* Right: Admin Portal + Saved Icon + Profile Icon */}
+        <div className="hidden md:flex items-center gap-3.5">
+          {isAdmin && (
+            <Link
+              to="/admin"
+              className="px-3.5 py-1.5 bg-[#936C17] hover:bg-[#765400] text-white text-xs font-semibold rounded-full shadow-2xs transition-all inline-flex items-center gap-1.5"
+            >
+              <ShieldCheck size={14} />
+              <span>Admin Portal</span>
+            </Link>
+          )}
+
+          {/* Saved / Bookmarks Icon */}
+          <Link 
+            to="/profile"
+            aria-label="Saved Items"
+            title="Saved Items"
+            className="text-[#1D1C15] hover:text-[#006375] transition-colors p-2 rounded-full hover:bg-[#F5EFE6] cursor-pointer"
+          >
+            <Bookmark size={20} strokeWidth={1.8} />
+          </Link>
+
+          {/* Profile Icon */}
+          <Link
+            to={token ? "/profile" : "/login"}
+            aria-label="User Profile"
+            title={token ? "My Profile" : "Sign In / Profile"}
+            className={clsx(
+              "w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer border shadow-2xs",
+              location.pathname === '/profile'
+                ? "bg-[#006375] text-white border-[#006375] shadow-xs"
+                : "bg-[#F5EFE6] text-[#1D1C15] border-[#E7E2D7] hover:border-[#006375] hover:text-[#006375] hover:bg-white"
+            )}
+          >
+            <User size={19} strokeWidth={1.8} />
+          </Link>
+        </div>
+
+        {/* Mobile Header Actions */}
+        <div className="flex md:hidden items-center gap-2.5">
+          {isAdmin && (
+            <Link
+              to="/admin"
+              className="px-2.5 py-1 bg-[#936C17] text-white text-[11px] font-bold rounded-md"
+            >
+              Admin
+            </Link>
+          )}
+
+          <Link 
+            to="/profile"
+            aria-label="Saved Items"
+            className="text-[#1D1C15] p-1.5"
+          >
+            <Bookmark size={19} strokeWidth={1.8} />
+          </Link>
+
+          <Link
+            to={token ? "/profile" : "/login"}
+            aria-label="Profile"
+            className={clsx(
+              "w-8 h-8 rounded-full flex items-center justify-center border text-xs",
+              location.pathname === '/profile'
+                ? "bg-[#006375] text-white border-[#006375]"
+                : "bg-[#F5EFE6] text-[#1D1C15] border-[#E7E2D7]"
+            )}
+          >
+            <User size={15} strokeWidth={1.8} />
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="text-[#1D1C15] p-1.5 cursor-pointer"
+            aria-label="Toggle navigation"
+          >
+            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
+
+      </div>
+
+      {/* Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div className="md:hidden bg-[#FFF9EE] border-b border-[#E7E2D7] px-6 py-4 space-y-3">
+          {isAdmin && (
+            <Link
+              to="/admin"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-2 px-3 bg-[#936C17]/10 text-[#936C17] font-semibold text-sm rounded-xl flex items-center gap-2"
+            >
+              <ShieldCheck size={16} />
+              <span>Admin Portal</span>
+            </Link>
+          )}
+
+          {navLinks.map((link) => (
+            <Link
+              key={link.label}
+              to={link.href}
+              onClick={(e) => {
+                handleLinkClick(link.href, e);
+                setMobileMenuOpen(false);
+              }}
+              className="block text-[15px] font-medium text-[#1D1C15] py-1.5 hover:text-[#006375]"
+            >
+              {link.label}
+            </Link>
+          ))}
+          <div className="pt-2 border-t border-[#E7E2D7]">
+            <Link
+              to={token ? "/profile" : "/login"}
+              onClick={() => setMobileMenuOpen(false)}
+              className="block text-[15px] font-semibold text-[#006375] py-1.5"
+            >
+              {token ? "My Profile Dossier" : "Sign In to Journal"}
+            </Link>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+};
+
+export default Navbar;
