@@ -1,0 +1,207 @@
+const Trip = require("../models/trip.model.js");
+const Experience = require("../models/experience.model.js");
+const catchAsync = require("../utils/catchAsync");
+const AppError = require("../utils/AppError");
+
+// 1. Create Trip (Strictly assigns creator as req.user.id)
+exports.createTrip = catchAsync(async (req, res, next) => {
+    const { title, destination, startDate, endDate, experiences, budget, notes } = req.body;
+
+    if (!title || !destination || !startDate || !endDate || budget === undefined || budget === null) {
+        return next(new AppError("Please provide all required fields (title, destination, startDate, endDate, budget)", 400));
+    }
+
+    if (new Date(endDate) < new Date(startDate)) {
+        return next(new AppError("End date must be after start date", 400));
+    }
+
+    if (experiences?.length) {
+        const foundExperiences = await Experience.countDocuments({ _id: { $in: experiences }, isActive: true });
+        if (foundExperiences !== experiences.length) {
+            return next(new AppError("One or more experiences are invalid or inactive", 400));
+        }
+    }
+
+    const trip = await Trip.create({
+        user: req.user.id,
+        title,
+        destination,
+        startDate,
+        endDate,
+        experiences: experiences || [],
+        budget: Number(budget),
+        notes
+    });
+
+    res.status(201).json({
+        status: "success",
+        data: { trip }
+    });
+});
+
+// 2. Get My Trips (Regular users only see their own trips, Admin can view all if requested)
+exports.getMyTrips = catchAsync(async (req, res, next) => {
+    const filter = { isActive: true };
+  const requestedPage = Number.parseInt(req.query.page, 10);
+  const requestedLimit = Number.parseInt(req.query.limit, 10);
+  const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const limit = Math.min(100, Number.isFinite(requestedLimit) && requestedLimit > 0 ? requestedLimit : 20);
+
+    // Regular users can only see their own trips
+    if (req.user.role !== "admin" || !req.query.all) {
+        filter.user = req.user.id;
+    }
+
+    // Optional filters for trips
+    if (req.query.destination) {
+        const destination = String(req.query.destination).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        filter.destination = { $regex: destination, $options: "i" };
+    }
+    if (req.query.maxBudget) {
+        filter.budget = { $lte: Number(req.query.maxBudget) };
+    }
+
+    const [trips, total] = await Promise.all([
+        Trip.find(filter)
+            .sort("-createdAt")
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .populate("user", "name email image")
+            .populate("experiences", "name images location price duration"),
+        Trip.countDocuments(filter),
+    ]);
+
+    res.status(200).json({
+        status: "success",
+        results: trips.length,
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+        data: { trips }
+    });
+});
+
+// 3. Get Trip By ID (Protected: User can only access their own trip, or Admin)
+exports.getTripById = catchAsync(async (req, res, next) => {
+    const { id } = req.params;
+
+    const query = { _id: id, isActive: true };
+    if (req.user.role !== "admin") {
+        query.user = req.user.id;
+    }
+
+    const trip = await Trip.findOne(query)
+        .populate("user", "name email image")
+        .populate("experiences", "name images location price duration");
+
+    if (!trip) {
+        return next(new AppError("Trip not found or you are not authorized to view it", 404));
+    }
+
+    res.status(200).json({
+        status: "success",
+        data: { trip }
+    });
+});
+
+// 4. Update Trip (Strict: User can ONLY update their own trip)
+exports.updateTrip = catchAsync(async (req, res, next) => {
+    const { id } = req.params;
+    const { title, destination, startDate, endDate, experiences, budget, notes } = req.body;
+
+    // Strict ownership verification: user must equal req.user.id
+    const trip = await Trip.findOne({ _id: id, user: req.user.id, isActive: true });
+
+    if (!trip) {
+        return next(new AppError("Trip not found or you are not authorized to edit it", 404));
+    }
+
+    const updateData = {};
+
+    if (title !== undefined) updateData.title = title;
+    if (destination !== undefined) updateData.destination = destination;
+    if (startDate !== undefined) updateData.startDate = startDate;
+    if (endDate !== undefined) updateData.endDate = endDate;
+    if (budget !== undefined) updateData.budget = Number(budget);
+    if (notes !== undefined) updateData.notes = notes;
+
+    if (experiences !== undefined) {
+        const foundExperiences = await Experience.countDocuments({ _id: { $in: experiences }, isActive: true });
+        if (foundExperiences !== experiences.length) {
+            return next(new AppError("One or more experiences are invalid or inactive", 400));
+        }
+        updateData.experiences = experiences;
+    }
+
+    const newStartDate = updateData.startDate || trip.startDate;
+    const newEndDate = updateData.endDate || trip.endDate;
+
+    if (new Date(newEndDate) < new Date(newStartDate)) {
+        return next(new AppError("End date must be after start date", 400));
+    }
+
+    if (Object.keys(updateData).length === 0) {
+        return next(new AppError("No data provided for update", 400));
+    }
+
+    Object.assign(trip, updateData);
+    await trip.save();
+
+    res.status(200).json({
+        status: "success",
+        data: { trip }
+    });
+});
+
+// 5. Delete Trip (Owner OR Admin can delete)
+exports.deleteTrip = catchAsync(async (req, res, next) => {
+    const { id } = req.params;
+
+    const query = { _id: id, isActive: true };
+    if (req.user.role !== "admin") {
+        query.user = req.user.id;
+    }
+
+    const trip = await Trip.findOneAndUpdate(
+        query,
+        { isActive: false },
+        { returnDocument: "after" }
+    );
+
+    if (!trip) {
+        return next(new AppError("Trip not found or you are not authorized to delete it", 404));
+    }
+
+    res.status(200).json({
+        status: "success",
+        message: "Trip deleted successfully"
+    });
+});
+
+// 6. Add Experience To Trip (Strict: Owner only)
+exports.addExperienceToTrip = catchAsync(async (req, res, next) => {
+    const { id } = req.params;
+    const { experienceId } = req.body;
+
+    if (!experienceId) return next(new AppError("Please provide experience ID", 400));
+
+    const experience = await Experience.findOne({ _id: experienceId, isActive: true });
+    if (!experience) return next(new AppError("Experience not found", 404));
+
+    const trip = await Trip.findOne({ _id: id, user: req.user.id, isActive: true });
+    if (!trip) return next(new AppError("Trip not found or you are not authorized to edit it", 404));
+
+    if (trip.experiences.some((item) => item.toString() === experienceId)) {
+        return next(new AppError("Experience already added to this trip", 400));
+    }
+
+    trip.experiences.push(experienceId);
+    await trip.save();
+
+    res.status(200).json({
+        status: "success",
+        message: "Experience added to trip successfully",
+        data: { trip }
+    });
+});

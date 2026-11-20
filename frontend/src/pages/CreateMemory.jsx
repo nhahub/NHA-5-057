@@ -1,17 +1,12 @@
-import { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { 
-  ArrowLeft, Check, AlertCircle, Sparkles, 
-  UploadCloud, Star, X, RefreshCw, Compass
+  Camera, ArrowLeft, Check, AlertCircle, Sparkles, 
+  UploadCloud, Star, MapPin, X, RefreshCw, Compass, Image as ImageIcon
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { experiencesApi, memoriesApi } from '../services/api';
-import { sanitizeUrl, sanitizeRating, safeText } from '../utils/security';
-
-const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp'];
-const MAX_FILE_SIZE = 8 * 1024 * 1024; // 8MB
 
 const CreateMemory = () => {
   const navigate = useNavigate();
@@ -65,47 +60,20 @@ const CreateMemory = () => {
   }, []);
 
   // ========================================================
-  // 1.5 Cleanup temporary object URLs to prevent memory leaks
-  // ========================================================
-  useEffect(() => {
-    return () => {
-      if (imagePreview && imagePreview.startsWith('blob:')) {
-        URL.revokeObjectURL(imagePreview);
-      }
-    };
-  }, [imagePreview]);
-
-  // ========================================================
-  // 2. Handle Image File Selection (with strict type, extension, and size checks)
+  // 2. Handle Image File Selection
   // ========================================================
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size === 0) {
-      setErrorMessage('The selected file is empty. Please choose a valid photograph.');
+    if (!file.type.startsWith('image/')) {
+      setErrorMessage('Please select a valid image file (PNG, JPG, WebP).');
       return;
     }
 
-    if (!ALLOWED_MIME_TYPES.includes(file.type)) {
-      setErrorMessage('Please select a valid image format (JPEG, PNG, or WebP).');
-      return;
-    }
-
-    const extension = `.${file.name.split('.').pop()?.toLowerCase()}`;
-    if (!ALLOWED_EXTENSIONS.includes(extension)) {
-      setErrorMessage('Image file must have a .jpg, .jpeg, .png, or .webp extension.');
-      return;
-    }
-
-    if (file.size > MAX_FILE_SIZE) {
+    if (file.size > 8 * 1024 * 1024) {
       setErrorMessage('Image file size must be less than 8MB.');
       return;
-    }
-
-    // Revoke previous blob URL to avoid memory leakage
-    if (imagePreview && imagePreview.startsWith('blob:')) {
-      URL.revokeObjectURL(imagePreview);
     }
 
     setImageFile(file);
@@ -115,9 +83,6 @@ const CreateMemory = () => {
   };
 
   const handleRemoveImage = () => {
-    if (imagePreview && imagePreview.startsWith('blob:')) {
-      URL.revokeObjectURL(imagePreview);
-    }
     setImageFile(null);
     setImagePreview(null);
     setImageUrlInput('');
@@ -127,36 +92,21 @@ const CreateMemory = () => {
   };
 
   // ========================================================
-  // 3. Handle Memory Submission to Backend MongoDB (Defensive)
+  // 3. Handle Memory Submission to Backend MongoDB
   // ========================================================
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (submitting) return;
-
     setErrorMessage('');
     setSuccessMessage('');
 
-    const cleanTitle = safeText(title);
-    const cleanDesc = safeText(description);
-
-    // Defensive Validations
-    if (!cleanTitle) {
+    // Validations
+    if (!title.trim()) {
       setErrorMessage('Please enter a descriptive title for this memory.');
       return;
     }
 
-    if (cleanTitle.length > 150) {
-      setErrorMessage('Memory title cannot exceed 150 characters.');
-      return;
-    }
-
-    if (!cleanDesc || cleanDesc.length < 10) {
+    if (!description.trim() || description.trim().length < 10) {
       setErrorMessage('Please write at least 10 characters describing your experience.');
-      return;
-    }
-
-    if (cleanDesc.length > 5000) {
-      setErrorMessage('Expedition chronicle cannot exceed 5000 characters.');
       return;
     }
 
@@ -165,24 +115,11 @@ const CreateMemory = () => {
       return;
     }
 
-    let finalImageUrl;
-    if (useUrlMode) {
-      const sanitized = sanitizeUrl(imageUrlInput.trim(), '');
-      if (!sanitized || (!sanitized.startsWith('http://') && !sanitized.startsWith('https://'))) {
-        setErrorMessage('Please provide a valid secure image URL starting with http:// or https://');
-        return;
-      }
-      finalImageUrl = sanitized;
-    } else {
-      finalImageUrl = imagePreview || '';
-    }
-
+    const finalImageUrl = useUrlMode ? imageUrlInput.trim() : (imagePreview || '');
     if (!imageFile && !finalImageUrl) {
-      setErrorMessage('Please upload a visual plate (photo) or provide a secure image link.');
+      setErrorMessage('Please upload a visual plate (photo) or provide an image link.');
       return;
     }
-
-    const safeRatingVal = sanitizeRating(rating, 5);
 
     try {
       setSubmitting(true);
@@ -192,20 +129,20 @@ const CreateMemory = () => {
         // Multipart/form-data upload
         const formData = new FormData();
         formData.append('image', imageFile);
-        formData.append('title', cleanTitle);
-        formData.append('description', cleanDesc);
+        formData.append('title', title.trim());
+        formData.append('description', description.trim());
         formData.append('experience', selectedExperience);
-        formData.append('rating', safeRatingVal);
+        formData.append('rating', rating);
 
         response = await memoriesApi.createMemory(formData);
       } else {
-        // JSON payload with sanitized image URL
+        // JSON payload with image URL
         const payload = {
-          title: cleanTitle,
-          description: cleanDesc,
+          title: title.trim(),
+          description: description.trim(),
           experience: selectedExperience,
           images: [finalImageUrl],
-          rating: safeRatingVal,
+          rating: Number(rating),
         };
 
         response = await memoriesApi.createMemory(payload);
@@ -213,14 +150,9 @@ const CreateMemory = () => {
 
       setSuccessMessage('Memory archived successfully into Egypt\'s Living Chronicles!');
       
-      const createdId = response?.data?.memory?._id || response?.memory?._id || response?._id;
-      // Redirect after a brief moment
+      // Redirect back to profile after a brief moment
       setTimeout(() => {
-        if (createdId) {
-          navigate(`/memories/${createdId}`);
-        } else {
-          navigate('/memories');
-        }
+        navigate('/profile');
       }, 1200);
 
     } catch (err) {
@@ -237,22 +169,13 @@ const CreateMemory = () => {
 
       <main className="flex-1 max-w-[840px] w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
         {/* Top Back Link */}
-        <div className="flex items-center gap-3 mb-6">
-          <Link
-            to="/memories"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#006375] hover:text-[#004f5e] transition-colors group"
-          >
-            <ArrowLeft size={15} className="group-hover:-translate-x-1 transition-transform" />
-            <span>Back to Memories</span>
-          </Link>
-          <span className="text-gray-300">•</span>
-          <Link
-            to="/profile"
-            className="text-xs font-medium text-[#446271] hover:text-[#006375] transition-colors"
-          >
-            My Profile
-          </Link>
-        </div>
+        <Link
+          to="/profile"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-[#006375] hover:text-[#004f5e] mb-6 transition-colors group"
+        >
+          <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
+          <span>Back to Profile</span>
+        </Link>
 
         {/* Page Header */}
         <div className="mb-8">
@@ -337,7 +260,6 @@ const CreateMemory = () => {
             <input
               type="text"
               value={title}
-              maxLength={150}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Ras Abu Galum Twilight Embers or Old Ramleh Tramway at Blue Hour"
               className="w-full px-4 py-3 bg-[#F9F3E8] border border-[#E7E2D7] focus:border-[#006375] focus:bg-white focus:outline-none rounded-xl text-xs sm:text-sm text-[#1D1C15] transition-all"
@@ -423,7 +345,6 @@ const CreateMemory = () => {
                   <input
                     type="url"
                     value={imageUrlInput}
-                    maxLength={2000}
                     onChange={(e) => {
                       setImageUrlInput(e.target.value);
                       setImagePreview(e.target.value);
@@ -457,7 +378,6 @@ const CreateMemory = () => {
             <textarea
               rows={4}
               value={description}
-              maxLength={5000}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Three uninterrupted days without cellular waves. Cooking lentil stew on acacia logs under the constellation of Orion while the Gulf of Aqaba laps the reef edge..."
               className="w-full px-4 py-3 bg-[#F9F3E8] border border-[#E7E2D7] focus:border-[#006375] focus:bg-white focus:outline-none rounded-xl text-xs sm:text-sm text-[#1D1C15] leading-relaxed transition-all resize-y"
@@ -500,7 +420,7 @@ const CreateMemory = () => {
           {/* Submit & Cancel Actions */}
           <div className="pt-6 border-t border-[#F3EDE2] flex flex-col sm:flex-row items-center justify-end gap-3">
             <Link
-              to="/memories"
+              to="/profile"
               className="w-full sm:w-auto px-6 py-3 bg-[#F3EDE2] hover:bg-[#E7E2D7] text-[#1D1C15] text-xs sm:text-sm font-semibold rounded-xl text-center transition-colors"
             >
               Cancel

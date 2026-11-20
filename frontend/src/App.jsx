@@ -1,8 +1,9 @@
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import {
   BrowserRouter as Router,
   Routes,
   Route,
+  Navigate,
   useLocation,
 } from 'react-router-dom';
 
@@ -12,7 +13,6 @@ import Login from './pages/Login';
 import Profile from './pages/Profile';
 import EditProfile from './pages/EditProfile';
 import Memories from './pages/Memories';
-import MemoryDetails from './pages/MemoryDetails';
 import CreateMemory from './pages/CreateMemory';
 import Trips from './pages/Trips';
 
@@ -105,14 +105,6 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Memories />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/memories/:id"
-          element={
-            <ProtectedRoute>
-              <MemoryDetails />
             </ProtectedRoute>
           }
         />
