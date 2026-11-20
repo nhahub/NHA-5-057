@@ -47,10 +47,10 @@ const Navbar = () => {
         <div className="flex items-center">
           <Link 
             to="/" 
-            className="text-2xl font-serif font-bold tracking-widest hover:opacity-90 transition-opacity inline-flex items-center"
+            className="text-3xl sm:text-[34px] font-serif italic font-bold tracking-wider hover:opacity-90 transition-all inline-flex items-center select-none"
           >
             <span className="text-[#1D1C15]">EC</span>
-            <span className="text-[#936C17]">HO</span>
+            <span className="text-[#B47B10]">HO</span>
           </Link>
         </div>
 
