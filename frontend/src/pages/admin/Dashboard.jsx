@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+﻿import { useCallback } from 'react';
 import { CalendarDays, Images, Landmark, Map, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AdminTable from '../../components/admin/AdminTable';
@@ -65,7 +65,7 @@ function formatDate(value) {
 }
 
 export function PageHeader({ eyebrow, title, description, action }) {
-  return <div className="flex min-w-0 flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"><div className="min-w-0"><p className="text-xs font-semibold tracking-[0.05em] text-gold-ink uppercase">{eyebrow}</p><h1 className="mt-1 break-words text-[26px] leading-[34px] font-semibold tracking-[-0.01em] text-ink dark:text-warm-cream">{title}</h1><p className="mt-1 max-w-3xl break-words text-[13px] text-muted">{description}</p></div>{action && <div className="max-w-full shrink-0">{action}</div>}</div>;
+  return <div className="flex min-w-0 flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"><div className="min-w-0"><p className="text-xs font-semibold tracking-[0.05em] text-gold-ink uppercase">{eyebrow}</p><h1 className="mt-1 break-words text-[26px] leading-[34px] font-semibold tracking-[-0.01em] text-ink">{title}</h1><p className="mt-1 max-w-3xl break-words text-[13px] text-muted">{description}</p></div>{action && <div className="max-w-full shrink-0">{action}</div>}</div>;
 }
 
 export function AdminFooter() {

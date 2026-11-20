@@ -3,38 +3,42 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 const AdminThemeContext = createContext(null);
 
 export function AdminThemeProvider({ children }) {
-  const [dark, setDark] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return localStorage.getItem('echo-admin-theme') === 'dark';
-  });
   const [collapsed, setCollapsed] = useState(() => {
     if (typeof window === 'undefined') return false;
     return localStorage.getItem('echo-admin-sidebar') === 'collapsed';
   });
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  // Enforce permanent Light Mode across the Admin Dashboard
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', dark);
-    localStorage.setItem('echo-admin-theme', dark ? 'dark' : 'light');
-  }, [dark]);
+    document.documentElement.classList.remove('dark');
+    try {
+      localStorage.removeItem('echo-admin-theme');
+    } catch {
+      // Safe fallback if localStorage is restricted
+    }
+  }, []);
 
   useEffect(() => {
-    localStorage.setItem(
-      'echo-admin-sidebar',
-      collapsed ? 'collapsed' : 'expanded'
-    );
+    try {
+      localStorage.setItem(
+        'echo-admin-sidebar',
+        collapsed ? 'collapsed' : 'expanded'
+      );
+    } catch {
+      // Safe fallback
+    }
   }, [collapsed]);
 
   const value = useMemo(
     () => ({
-      dark,
-      setDark,
+      dark: false,
       collapsed,
       setCollapsed,
       mobileOpen,
       setMobileOpen,
     }),
-    [dark, collapsed, mobileOpen]
+    [collapsed, mobileOpen]
   );
 
   return (

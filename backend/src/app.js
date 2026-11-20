@@ -10,6 +10,8 @@ const tripRoutes = require("./routes/trip.routes");
 const adminRoutes = require("./routes/admin.routes");
 const uploadRoutes = require("./routes/upload.routes");
 const weatherRoutes = require("./routes/weather.routes");
+const settingRoutes = require("./routes/setting.routes");
+const reportRoutes = require("./routes/report.routes");
 
 const AppError = require("./utils/AppError");
 const globalErrorHandler = require("./middleware/error.middleware");
@@ -38,6 +40,8 @@ app.use("/api/trips", tripRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/upload", uploadRoutes);
 app.use("/api/weather", weatherRoutes);
+app.use("/api/settings", settingRoutes);
+app.use("/api/reports", reportRoutes);
 
 // Not Found Handler
 app.use((req, res, next) => {

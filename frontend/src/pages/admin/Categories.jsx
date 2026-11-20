@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react';
-import { Tag, Plus, Edit2, Trash2, Sparkles, Check, AlertCircle } from 'lucide-react';
+﻿import { useCallback, useState } from 'react';
+import { Tag, Plus, Edit2, Trash2, Sparkles, AlertCircle } from 'lucide-react';
 import AdminStats from '../../components/admin/AdminStats';
 import { AdminError, AdminLoading } from '../../components/admin/AdminDataState';
 import StatusBadge from '../../components/admin/StatusBadge';
@@ -137,9 +137,9 @@ export default function Categories() {
           ariaLabel={modalMode === 'create' ? 'Add Classification' : 'Edit Classification'}
           onClose={() => !submitting && setModalMode(null)}
         >
-          <div className="w-full max-w-lg space-y-5 rounded-2xl bg-white p-6 shadow-xl dark:bg-[#0f3a48]">
-            <div className="border-b border-line pb-3 dark:border-white/10">
-              <h3 className="text-lg font-bold text-[#1D1C15] dark:text-white">
+          <div className="w-full max-w-lg space-y-5 rounded-2xl bg-white p-6 shadow-xl">
+            <div className="border-b border-line pb-3">
+              <h3 className="text-lg font-bold text-[#1D1C15]">
                 {modalMode === 'create' ? 'Add New Classification' : `Edit ${editingItem?.type === 'mood' ? 'Mood' : 'Category'}`}
               </h3>
               <p className="text-xs text-muted mt-0.5">
@@ -157,7 +157,7 @@ export default function Categories() {
             <form onSubmit={handleSubmit} className="space-y-4">
               {modalMode === 'create' && (
                 <div>
-                  <label className="block text-xs font-semibold text-[#1D1C15] dark:text-white mb-1.5 uppercase tracking-wider">
+                  <label className="block text-xs font-semibold text-[#1D1C15] mb-1.5 uppercase tracking-wider">
                     Type
                   </label>
                   <div className="grid grid-cols-2 gap-3">
@@ -190,7 +190,7 @@ export default function Categories() {
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-[#1D1C15] dark:text-white mb-1.5 uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-[#1D1C15] mb-1.5 uppercase tracking-wider">
                   Name <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -199,12 +199,12 @@ export default function Categories() {
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder={formData.type === 'mood' ? 'e.g. Serenity, Starlight' : 'e.g. Spiritual, Coastal'}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-surface text-sm focus:border-nile-blue focus:outline-none dark:border-white/10 dark:bg-black/20"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-surface text-sm focus:border-nile-blue focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1D1C15] dark:text-white mb-1.5 uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-[#1D1C15] mb-1.5 uppercase tracking-wider">
                   Description (Optional)
                 </label>
                 <textarea
@@ -212,11 +212,11 @@ export default function Categories() {
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder="Short note on where this classification applies..."
-                  className="w-full px-3.5 py-2 rounded-xl border border-line bg-surface text-xs focus:border-nile-blue focus:outline-none resize-none dark:border-white/10 dark:bg-black/20"
+                  className="w-full px-3.5 py-2 rounded-xl border border-line bg-surface text-xs focus:border-nile-blue focus:outline-none resize-none"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-line dark:border-white/10">
+              <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-line">
                 <AdminButton type="button" onClick={() => setModalMode(null)} disabled={submitting}>
                   Cancel
                 </AdminButton>
@@ -232,12 +232,12 @@ export default function Categories() {
       {/* Delete Confirmation Modal */}
       {deletingItem && (
         <AdminModal ariaLabel="Delete classification" onClose={() => !submitting && setDeletingItem(null)}>
-          <div className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-xl dark:bg-[#0f3a48]">
-            <h3 className="text-lg font-bold text-[#1D1C15] dark:text-white">
+          <div className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-xl">
+            <h3 className="text-lg font-bold text-[#1D1C15]">
               Delete {deletingItem.type === 'mood' ? 'Mood' : 'Category'}?
             </h3>
             <p className="text-xs text-muted leading-relaxed">
-              Are you sure you want to delete <strong className="text-[#1D1C15] dark:text-white">"{deletingItem.name}"</strong>? Experiences currently tagged with this value will remain intact, but it will be removed from new selection options.
+              Are you sure you want to delete <strong className="text-[#1D1C15]">"{deletingItem.name}"</strong>? Experiences currently tagged with this value will remain intact, but it will be removed from new selection options.
             </p>
 
             {actionError && (
@@ -268,13 +268,13 @@ function ClassificationSection({ title, type, items, onAdd, onEdit, onDelete }) 
   const Icon = type === 'mood' ? Sparkles : Tag;
 
   return (
-    <section className="space-y-4 rounded-2xl border border-line bg-white p-5 shadow-xs dark:border-white/10 dark:bg-[#0f3a48]">
-      <div className="flex items-center justify-between pb-3 border-b border-line dark:border-white/10">
+    <section className="space-y-4 rounded-2xl border border-line bg-white p-5 shadow-xs">
+      <div className="flex items-center justify-between pb-3 border-b border-line">
         <div>
-          <h2 className="text-base font-bold text-[#1D1C15] dark:text-white flex items-center gap-2">
-            <Icon className="size-4 text-[#006375] dark:text-[#ADECFF]" />
+          <h2 className="text-base font-bold text-[#1D1C15] flex items-center gap-2">
+            <Icon className="size-4 text-[#006375]" />
             <span>{title}</span>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#F5EFE6] text-[#446271] dark:bg-white/10 dark:text-white">
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#F5EFE6] text-[#446271]">
               {items.length}
             </span>
           </h2>
@@ -282,7 +282,7 @@ function ClassificationSection({ title, type, items, onAdd, onEdit, onDelete }) 
         <button
           type="button"
           onClick={onAdd}
-          className="text-xs font-semibold text-[#006375] dark:text-[#ADECFF] hover:underline inline-flex items-center gap-1 cursor-pointer"
+          className="text-xs font-semibold text-[#006375] hover:underline inline-flex items-center gap-1 cursor-pointer"
         >
           <Plus size={14} />
           <span>Add</span>
@@ -290,12 +290,12 @@ function ClassificationSection({ title, type, items, onAdd, onEdit, onDelete }) 
       </div>
 
       {items.length ? (
-        <ul className="divide-y divide-line dark:divide-white/10">
+        <ul className="divide-y divide-line">
           {items.map((item) => (
             <li key={item._id || item.name} className="flex min-h-12 items-center justify-between gap-3 py-2.5">
               <div className="flex items-center gap-2.5 truncate">
                 <Icon aria-hidden="true" className="size-4 text-[#006375] shrink-0" />
-                <span className="text-sm font-semibold text-[#1D1C15] dark:text-white truncate">
+                <span className="text-sm font-semibold text-[#1D1C15] truncate">
                   {item.name}
                 </span>
                 {item.description && (

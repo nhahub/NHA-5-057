@@ -8,10 +8,12 @@ const {
     updateMemory,
     deleteMemory,
     getUserMemories,
-    likeMemory
+    likeMemory,
+    moderateMemory,
+    restoreMemory,
 } = require("../controllers/memory.controller");
 
-const { protect } = require("../middleware/auth.middleware");
+const { protect, restrictTo } = require("../middleware/auth.middleware");
 const { uploadSingle } = require("../middleware/upload.middleware");
 
 // Public Routes
@@ -19,10 +21,14 @@ router.get("/", getAllMemories);
 router.get("/user/:userId", getUserMemories);
 router.get("/:id", getMemoryById);
 
-// Protected Routes (Support multipart file upload or JSON)
+// Protected User Routes (Support multipart file upload or JSON)
 router.post("/", protect, uploadSingle("image"), createMemory);
 router.post("/:id/like", protect, likeMemory);
 router.patch("/:id", protect, uploadSingle("image"), updateMemory);
 router.delete("/:id", protect, deleteMemory);
+
+// Admin Moderation Routes
+router.patch("/:id/moderation", protect, restrictTo("admin"), moderateMemory);
+router.patch("/:id/restore", protect, restrictTo("admin"), restoreMemory);
 
 module.exports = router;

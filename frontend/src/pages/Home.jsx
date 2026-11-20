@@ -1,4 +1,3 @@
-import React from 'react';
 import { ArrowRight, Check, CheckCircle2, X } from 'lucide-react';
 import MainLayout from '../layouts/MainLayout';
 import HomeHero from '../components/home/HomeHero';

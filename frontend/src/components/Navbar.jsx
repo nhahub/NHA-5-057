@@ -1,14 +1,34 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import clsx from 'clsx';
 import { Link, useLocation } from 'react-router-dom';
 import { Bookmark, User, Menu, X, ShieldCheck, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { savedManager } from '../services/savedManager';
+import { settingsApi } from '../services/api';
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [savedCount, setSavedCount] = useState(() => savedManager.getTotalCount());
+  const [platformSettings, setPlatformSettings] = useState(null);
   const location = useLocation();
   const { user, token, isAdmin, logout } = useAuth();
+
+  useEffect(() => {
+    let isMounted = true;
+    settingsApi
+      .getPublic()
+      .then((res) => {
+        if (isMounted && res?.data) {
+          setPlatformSettings(res.data);
+        }
+      })
+      .catch(() => {
+        // Safe fallback if server is starting
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     const handleSavedChange = () => {
@@ -40,6 +60,36 @@ const Navbar = () => {
 
   return (
     <header className="w-full bg-[#FFF9EE] border-b border-[#E7E2D7] sticky top-0 z-50">
+      {/* Maintenance Mode Public Notification */}
+      {platformSettings?.maintenanceMode?.enabled && !isAdmin && (
+        <div className="w-full bg-rose-600 px-4 py-2 text-center text-xs font-semibold text-white shadow-xs">
+          ⚠️ {platformSettings.maintenanceMode.message || 'Scheduled platform maintenance is currently in progress.'}
+        </div>
+      )}
+
+      {/* Dynamic Announcement Banner */}
+      {platformSettings?.announcementBanner?.enabled && platformSettings?.announcementBanner?.text && (
+        <div
+          className={clsx(
+            'w-full px-4 py-2 text-center text-xs font-semibold transition-colors flex items-center justify-center gap-2',
+            platformSettings.announcementBanner.type === 'warning' && 'bg-[#D6A84F] text-[#0B2D3A]',
+            platformSettings.announcementBanner.type === 'promotion' && 'bg-[#4F7654] text-white',
+            (!platformSettings.announcementBanner.type || platformSettings.announcementBanner.type === 'info') &&
+              'bg-[#147D92] text-white'
+          )}
+        >
+          <span>{platformSettings.announcementBanner.text}</span>
+          {platformSettings.announcementBanner.link && (
+            <a
+              href={platformSettings.announcementBanner.link}
+              className="underline font-bold hover:opacity-90 inline-flex items-center gap-0.5"
+            >
+              Details →
+            </a>
+          )}
+        </div>
+      )}
+
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 h-[72px] flex items-center justify-between relative">
         
         {/* Left: ECHO Brand Logo */}

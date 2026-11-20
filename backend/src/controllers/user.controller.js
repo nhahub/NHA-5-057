@@ -1,8 +1,10 @@
 const User = require("../models/user.model");
+const Trip = require("../models/trip.model");
+const Memory = require("../models/memory.model");
 const AppError = require("../utils/AppError");
 const catchAsync = require("../utils/catchAsync");
 const { uploadToCloudinary, deleteUploadedImages } = require("../services/cloudinary.service");
-const { cloudinary } = require("../config/cloudinary");
+const cloudinary = require("../config/cloudinary");
 
 const emailRegex = /^\S+@\S+\.\S+$/;
 
@@ -209,7 +211,25 @@ exports.getUserById = catchAsync(async (req, res, next) => {
 });
 
 exports.updateUser = catchAsync(async (req, res, next) => {
-  const user = await User.findByIdAndUpdate(req.params.id, req.body, {
+  // Prevent self-deactivation by admin
+  if (req.user.id.toString() === req.params.id.toString() && req.body.isActive === false) {
+    return next(new AppError("You cannot deactivate your own admin account.", 400));
+  }
+
+  // Explicit field whitelisting to prevent mass assignment / privilege escalation
+  const allowedFields = ["name", "email", "bio", "location", "badge", "dossierNumber", "passportLevel", "isActive"];
+  const updates = {};
+  for (const field of allowedFields) {
+    if (req.body[field] !== undefined) {
+      updates[field] = req.body[field];
+    }
+  }
+
+  if (updates.email && !emailRegex.test(updates.email)) {
+    return next(new AppError("Please provide a valid email address", 400));
+  }
+
+  const user = await User.findByIdAndUpdate(req.params.id, updates, {
     returnDocument: "after",
     runValidators: true,
   });
@@ -224,10 +244,21 @@ exports.updateUser = catchAsync(async (req, res, next) => {
 });
 
 exports.deleteUser = catchAsync(async (req, res, next) => {
+  // Prevent self-deletion by current admin
+  if (req.user.id.toString() === req.params.id.toString()) {
+    return next(new AppError("You cannot delete your own account from the admin dashboard.", 400));
+  }
+
   const user = await User.findByIdAndDelete(req.params.id);
   if (!user) {
     return next(new AppError("User not found", 404));
   }
+
+  // Safeguard against orphaned references
+  await Promise.allSettled([
+    Trip.updateMany({ user: req.params.id }, { isActive: false }),
+    Memory.updateMany({ user: req.params.id }, { isActive: false })
+  ]);
 
   res.status(204).json({
     status: "success",
@@ -240,6 +271,11 @@ exports.updateUserRole = catchAsync(async (req, res, next) => {
 
   if (!role || !["user", "admin"].includes(role)) {
     return next(new AppError("Role must be either 'user' or 'admin'", 400));
+  }
+
+  // Prevent self-demotion by current admin
+  if (req.user.id.toString() === req.params.id.toString() && role !== "admin") {
+    return next(new AppError("You cannot remove your own admin privileges.", 400));
   }
 
   const user = await User.findByIdAndUpdate(

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  Compass, Calendar, MapPin, DollarSign, Plus, 
+import {
+  Compass, Calendar, MapPin, DollarSign, Plus,
   ArrowRight, CheckCircle2, Clock, Sparkles, RefreshCw, AlertCircle
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
@@ -54,7 +54,6 @@ const Trips = () => {
       <main className="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         {/* Breadcrumb / Kicker */}
         <div className="flex items-center gap-2 mb-3">
-          <span className="w-5 h-[1.5px] bg-[#006375]"></span>
           <span className="text-xs font-semibold tracking-[0.2em] text-[#006375] uppercase">
             VOYAGER LOGBOOK • CURATED EXPEDITIONS
           </span>
@@ -113,13 +112,12 @@ const Trips = () => {
 
                     {/* Status Badge */}
                     <div className="absolute top-4 left-4">
-                      <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase backdrop-blur-md shadow-xs ${
-                        isCompleted 
-                          ? 'bg-emerald-500/90 text-white' 
-                          : isOngoing 
-                          ? 'bg-[#936C17]/90 text-white' 
-                          : 'bg-white/90 text-[#006375]'
-                      }`}>
+                      <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase backdrop-blur-md shadow-xs ${isCompleted
+                          ? 'bg-emerald-500/90 text-white'
+                          : isOngoing
+                            ? 'bg-[#936C17]/90 text-white'
+                            : 'bg-white/90 text-[#006375]'
+                        }`}>
                         {isCompleted ? <CheckCircle2 size={12} /> : <Clock size={12} />}
                         <span>{trip.status || 'Planned'}</span>
                       </span>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
 import { CircleCheck, Clock3, Landmark, MapPin, Plus } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AdminButton } from '../../components/admin/AdminModal';
@@ -46,7 +46,7 @@ export default function Experiences() {
   const getCategoryOptions = useCallback(() => adminService.categories.getOptions(), []);
   const { data: categoryResponse } = useAdminResource(getCategoryOptions);
   const categories = categoryResponse?.data?.categories || [];
-  const selectClass = 'h-10 min-w-0 w-full rounded-[10px] border border-line bg-white px-3 text-sm sm:w-auto sm:text-xs dark:border-white/10 dark:bg-nile-navy dark:text-papyrus-sand';
+  const selectClass = 'h-10 min-w-0 w-full rounded-[10px] border border-line bg-white px-3 text-sm sm:w-auto sm:text-xs';
   const rows = records.map(mapExperience);
 
   const mutate = async (id, operation) => {
@@ -86,7 +86,7 @@ export default function Experiences() {
     </div>
     {loading && !response ? <AdminLoading label="Loading experiences…" /> : <AdminTable columns={columns} rows={rows} page={page} onPageChange={setPage} serverPagination serverPageSize={PAGE_SIZE} totalRows={total} totalPages={totalPages} label={`Showing ${rows.length} records on page ${page} of ${totalPages}`} />}
     <AdminDrawer open={Boolean(viewing)} title={viewing?.name} onClose={() => setViewing(null)}>{viewing && <div className="space-y-3"><img src={viewing.images?.[0] || '/images/admin/cairo.png'} alt={viewing.name} className="h-40 w-full rounded-xl object-cover" /><StatusBadge status={viewing.isActive ? 'Active' : 'Inactive'} /><p className="text-muted">{viewing.location} · {viewing.category} · {Number(viewing.price).toLocaleString()} EGP</p><p>{viewing.description}</p><p className="text-xs text-muted">{viewing.duration} hours · Moods: {viewing.moods?.join(', ') || '—'}</p></div>}</AdminDrawer>
-    {deleting && <AdminModal ariaLabel="Delete experience" onClose={() => setDeleting(null)}><div className="space-y-4 rounded-3xl bg-white p-6 shadow-xl dark:bg-nile-navy"><h2 className="text-lg font-bold">Delete experience?</h2><p className="text-sm text-muted">This removes “{deleting.name}” from the active catalog using the backend soft-delete operation.</p><div className="flex justify-end gap-2"><AdminButton onClick={() => setDeleting(null)}>Cancel</AdminButton><AdminButton variant="danger" disabled={Boolean(busyId)} onClick={() => mutate(deleting._id, adminService.experiences.remove)}>{busyId ? 'Deleting…' : 'Delete experience'}</AdminButton></div></div></AdminModal>}
+    {deleting && <AdminModal ariaLabel="Delete experience" onClose={() => setDeleting(null)}><div className="space-y-4 rounded-3xl bg-white p-6 shadow-xl"><h2 className="text-lg font-bold">Delete experience?</h2><p className="text-sm text-muted">This removes “{deleting.name}” from the active catalog using the backend soft-delete operation.</p><div className="flex justify-end gap-2"><AdminButton onClick={() => setDeleting(null)}>Cancel</AdminButton><AdminButton variant="danger" disabled={Boolean(busyId)} onClick={() => mutate(deleting._id, adminService.experiences.remove)}>{busyId ? 'Deleting…' : 'Delete experience'}</AdminButton></div></div></AdminModal>}
   </main>;
 }
 

@@ -77,5 +77,9 @@ const experienceSchema = new mongoose.Schema(
   }
 );
 
+experienceSchema.index({ category: 1, isActive: 1 });
+experienceSchema.index({ price: 1, rating: -1 });
+experienceSchema.index({ createdAt: -1 });
+
 const Experience = mongoose.model("Experience", experienceSchema);
 module.exports = Experience;

@@ -196,6 +196,20 @@ export const adminApi = {
 
   // جلب ومتابعة البلاغات والشكاوى
   getReports: (params = {}) => api.get('/reports', { params }),
+
+  // جلب إعدادات المنصة
+  getSettings: () => api.get('/admin/settings'),
+};
+
+// ============================================================================
+// 6.5 🚩 REPORTS & SETTINGS APIS (البلاغات والإعدادات العامة)
+// ============================================================================
+export const reportsApi = {
+  create: (data) => api.post('/reports', data),
+};
+
+export const settingsApi = {
+  getPublic: () => api.get('/settings/public'),
 };
 
 // ============================================================================

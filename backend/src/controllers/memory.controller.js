@@ -89,13 +89,27 @@ exports.createMemory = catchAsync(async (req, res, next) => {
 
 // 2. Get All Memories (with sorting, optional experience filter, and pagination)
 exports.getAllMemories = catchAsync(async (req, res, next) => {
-    const { experience, user, search } = req.query;
+    const { experience, user, search, moderationStatus, all } = req.query;
     const pageValue = Number.parseInt(req.query.page, 10);
     const limitValue = Number.parseInt(req.query.limit, 10);
     const page = Number.isFinite(pageValue) && pageValue > 0 ? pageValue : 1;
     const limit = Math.min(100, Number.isFinite(limitValue) && limitValue > 0 ? limitValue : 20);
 
-    const filter = { isActive: true };
+    const filter = {};
+    if (all && req.user?.role === "admin") {
+        // Admin requested all records including soft-deleted
+    } else {
+        filter.isActive = true;
+    }
+
+    // Hybrid moderation filter:
+    if (moderationStatus && ["approved", "flagged", "hidden"].includes(moderationStatus)) {
+        filter.moderationStatus = moderationStatus;
+    } else if (!all || req.user?.role !== "admin") {
+        // Public / standard feed excludes explicitly hidden memories
+        filter.moderationStatus = { $ne: "hidden" };
+    }
+
     if (experience) filter.experience = experience;
     if (user) filter.user = user;
     if (search) {
@@ -272,5 +286,59 @@ exports.likeMemory = catchAsync(async (req, res, next) => {
             likesCount: memory.likesCount,
             memory
         }
+    });
+});
+
+// 8. Moderate Memory (Admin Only: approve, flag, or hide)
+exports.moderateMemory = catchAsync(async (req, res, next) => {
+    const { moderationStatus, notes } = req.body;
+
+    if (!moderationStatus || !["approved", "flagged", "hidden"].includes(moderationStatus)) {
+        return next(new AppError("Invalid moderation status. Must be 'approved', 'flagged', or 'hidden'", 400));
+    }
+
+    const memory = await Memory.findByIdAndUpdate(
+        req.params.id,
+        {
+            moderationStatus,
+            moderationNotes: notes !== undefined ? notes : "",
+            moderatedBy: req.user.id,
+            moderatedAt: new Date()
+        },
+        { returnDocument: "after", runValidators: true }
+    )
+        .populate("user", "name image")
+        .populate("experience", "name location");
+
+    if (!memory) return next(new AppError("Memory not found", 404));
+
+    res.status(200).json({
+        status: "success",
+        message: `Memory moderation status updated to '${moderationStatus}'`,
+        data: { memory }
+    });
+});
+
+// 9. Restore Memory (Admin Only: reactivate soft-deleted or hidden memory)
+exports.restoreMemory = catchAsync(async (req, res, next) => {
+    const memory = await Memory.findByIdAndUpdate(
+        req.params.id,
+        {
+            isActive: true,
+            moderationStatus: "approved",
+            moderatedBy: req.user.id,
+            moderatedAt: new Date()
+        },
+        { returnDocument: "after" }
+    )
+        .populate("user", "name image")
+        .populate("experience", "name location");
+
+    if (!memory) return next(new AppError("Memory not found", 404));
+
+    res.status(200).json({
+        status: "success",
+        message: "Memory restored successfully",
+        data: { memory }
     });
 });

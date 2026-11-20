@@ -1,8 +1,8 @@
 import api from './api';
 
 /**
- * Admin-facing API methods. Every method maps to an endpoint mounted by the
- * Express application; resources with no backend API are intentionally absent.
+ * Admin-facing API methods. Every method maps directly to a secured Express
+ * endpoint mounted on the backend.
  */
 const adminService = {
   dashboard: {
@@ -17,8 +17,14 @@ const adminService = {
     toggleStatus: (id) => api.patch(`/experiences/${encodeURIComponent(id)}/status`),
   },
   memories: {
-    getAll: (params = {}) => api.get('/memories', { params }),
+    getAll: (params = {}) => api.get('/memories', { params: { ...params, all: true } }),
     getById: (id) => api.get(`/memories/${encodeURIComponent(id)}`),
+    moderate: (id, status, notes = '') =>
+      api.patch(`/memories/${encodeURIComponent(id)}/moderation`, {
+        moderationStatus: status,
+        notes,
+      }),
+    restore: (id) => api.patch(`/memories/${encodeURIComponent(id)}/restore`),
     remove: (id) => api.delete(`/memories/${encodeURIComponent(id)}`),
   },
   trips: {
@@ -29,6 +35,7 @@ const adminService = {
   users: {
     getAll: (params = {}) => api.get('/users', { params }),
     getById: (id) => api.get(`/users/${encodeURIComponent(id)}`),
+    update: (id, data) => api.patch(`/users/${encodeURIComponent(id)}`, data),
     updateRole: (id, role) => api.patch(`/users/role/${encodeURIComponent(id)}`, { role }),
     remove: (id) => api.delete(`/users/${encodeURIComponent(id)}`),
   },
@@ -37,6 +44,17 @@ const adminService = {
     create: (data) => api.post('/admin/categories', data),
     update: (id, data) => api.patch(`/admin/categories/${encodeURIComponent(id)}`, data),
     remove: (id) => api.delete(`/admin/categories/${encodeURIComponent(id)}`),
+  },
+  reports: {
+    getAll: (params = {}) => api.get('/reports', { params }),
+    getById: (id) => api.get(`/reports/${encodeURIComponent(id)}`),
+    update: (id, data) => api.patch(`/reports/${encodeURIComponent(id)}`, data),
+    remove: (id) => api.delete(`/reports/${encodeURIComponent(id)}`),
+  },
+  settings: {
+    get: () => api.get('/admin/settings'),
+    update: (data) => api.patch('/admin/settings', data),
+    getPublic: () => api.get('/settings/public'),
   },
 };
 

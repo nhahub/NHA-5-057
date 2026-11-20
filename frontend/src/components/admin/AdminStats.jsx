@@ -1,4 +1,4 @@
-export default function AdminStats({ items = [] }) {
+﻿export default function AdminStats({ items = [] }) {
   return (
     <section className="grid gap-3 min-[375px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
       {items.map((item) => {
@@ -6,7 +6,7 @@ export default function AdminStats({ items = [] }) {
         return (
           <article
             key={item.label}
-            className="flex min-h-36 min-w-0 flex-1 flex-col gap-3 rounded-2xl border border-line bg-white p-5 dark:border-white/10 dark:bg-[#0f3a48]"
+            className="flex min-h-36 min-w-0 flex-1 flex-col gap-3 rounded-2xl border border-line bg-white p-5"
           >
             <div className="flex items-start justify-between text-muted">
               <span className="text-xs">{item.label}</span>
@@ -15,7 +15,7 @@ export default function AdminStats({ items = [] }) {
               )}
             </div>
             <div className="flex items-center justify-between">
-              <strong className="text-3xl font-extrabold text-ink dark:text-warm-cream">
+              <strong className="text-3xl font-extrabold text-ink">
                 {item.value}
               </strong>
               {item.trend && (

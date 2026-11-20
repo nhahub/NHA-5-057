@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+﻿import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import AdminSidebar from '../components/admin/AdminSidebar';
 import AdminHeader from '../components/admin/AdminHeader';
@@ -27,10 +27,10 @@ function AdminShell() {
   }, [mobileOpen, setMobileOpen]);
 
   return (
-    <div className="min-h-screen bg-surface dark:bg-nile-navy">
+    <div className="min-h-screen bg-surface">
       <AdminSidebar />
       <div
-        className={`min-w-0 transition-[margin] ${collapsed ? 'lg:ml-[84px]' : 'lg:ml-[228px]'}`}
+        className={`min-w-0 transition-[margin] duration-200 ${collapsed ? 'lg:ml-20' : 'lg:ml-64'}`}
       >
         <AdminHeader />
         <Outlet />

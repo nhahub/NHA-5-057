@@ -3,7 +3,6 @@ import {
   BrowserRouter as Router,
   Routes,
   Route,
-  Navigate,
   useLocation,
 } from 'react-router-dom';
 
@@ -23,19 +22,32 @@ import Explore from './pages/Explore';
 import ExperienceDetails from './pages/ExperienceDetails';
 import SearchResults from './pages/SearchResults';
 
-// Admin Pages & Layouts
-import AdminAccess from './layouts/AdminAccess';
-import AdminLayout from './layouts/AdminLayout';
-import Dashboard from './pages/admin/Dashboard';
-import Experiences from './pages/admin/Experiences';
-import CreateExperience from './pages/admin/CreateExperience';
-import EditExperience from './pages/admin/EditExperience';
-import AdminMemories from './pages/admin/Memories';
-import Users from './pages/admin/Users';
-import AdminTrips from './pages/admin/Trips';
-import Categories from './pages/admin/Categories';
-import Reports from './pages/admin/Reports';
-import SettingsPage from './pages/admin/Settings';
+// Admin Pages & Layouts (Code-split with React.lazy)
+const AdminAccess = React.lazy(() => import('./layouts/AdminAccess'));
+const AdminLayout = React.lazy(() => import('./layouts/AdminLayout'));
+const Dashboard = React.lazy(() => import('./pages/admin/Dashboard'));
+const Experiences = React.lazy(() => import('./pages/admin/Experiences'));
+const CreateExperience = React.lazy(() => import('./pages/admin/CreateExperience'));
+const EditExperience = React.lazy(() => import('./pages/admin/EditExperience'));
+const AdminMemories = React.lazy(() => import('./pages/admin/Memories'));
+const Users = React.lazy(() => import('./pages/admin/Users'));
+const AdminTrips = React.lazy(() => import('./pages/admin/Trips'));
+const Categories = React.lazy(() => import('./pages/admin/Categories'));
+const Reports = React.lazy(() => import('./pages/admin/Reports'));
+const SettingsPage = React.lazy(() => import('./pages/admin/Settings'));
+
+function AdminLoadingFallback() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-surface">
+      <div className="flex flex-col items-center gap-3">
+        <div className="size-9 rounded-full border-3 border-line border-t-nile-blue animate-spin" />
+        <span className="text-xs font-bold text-muted tracking-widest uppercase">
+          ECHO Admin Portal…
+        </span>
+      </div>
+    </div>
+  );
+}
 
 // Protected Route Component
 import ProtectedRoute from './components/ProtectedRoute';
@@ -126,9 +138,11 @@ export default function App() {
         <Route
           path="/admin"
           element={
-            <AdminAccess>
-              <AdminLayout />
-            </AdminAccess>
+            <React.Suspense fallback={<AdminLoadingFallback />}>
+              <AdminAccess>
+                <AdminLayout />
+              </AdminAccess>
+            </React.Suspense>
           }
         >
           <Route index element={<Dashboard />} />

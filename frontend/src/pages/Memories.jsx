@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  Sparkles, Filter, Search, Plus, Compass, 
-  ChevronRight, MapPin, Layers, ArrowUpRight, RefreshCw 
+import {
+  Sparkles, Filter, Search, Plus, Compass,
+  ChevronRight, MapPin, Layers, ArrowUpRight, RefreshCw
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -82,7 +82,6 @@ const Memories = () => {
       <main className="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         {/* Breadcrumb / Kicker */}
         <div className="flex items-center gap-2 mb-3">
-          <span className="w-5 h-[1.5px] bg-[#006375]"></span>
           <span className="text-xs font-semibold tracking-[0.2em] text-[#006375] uppercase">
             VISUAL ARCHIVES • LIVING CHRONICLES
           </span>
@@ -95,7 +94,7 @@ const Memories = () => {
               Curated Egyptian Memories
             </h1>
             <p className="text-sm sm:text-base text-[#446271] mt-2 max-w-2xl leading-relaxed">
-              Explore unfiltered traveler perspectives, visual plates, and personal chronicles 
+              Explore unfiltered traveler perspectives, visual plates, and personal chronicles
               from sacred desert wadis to vibrant coastal alleyways.
             </p>
           </div>
@@ -118,11 +117,10 @@ const Memories = () => {
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-medium transition-all cursor-pointer ${
-                  selectedCategory === cat
-                    ? 'bg-[#006375] text-white shadow-xs'
-                    : 'bg-white hover:bg-[#F3EDE2] text-[#446271] border border-[#EFE8DA]'
-                }`}
+                className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-medium transition-all cursor-pointer ${selectedCategory === cat
+                  ? 'bg-[#006375] text-white shadow-xs'
+                  : 'bg-white hover:bg-[#F3EDE2] text-[#446271] border border-[#EFE8DA]'
+                  }`}
               >
                 {cat}
               </button>
