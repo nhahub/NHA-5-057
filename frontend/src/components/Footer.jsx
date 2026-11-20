@@ -5,15 +5,15 @@ const Footer = () => {
   return (
     <footer className="w-full bg-[#1D1C15] text-[#A39E93] pt-14 pb-10 border-t border-[#2A2923]">
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
-        
+
         {/* Main Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-10 lg:gap-8 pb-12 border-b border-[#2C2A24]">
-          
+
           {/* Column 1: Brand & About (Spans 2 columns on desktop) */}
           <div className="lg:col-span-2 space-y-3">
             <Link to="/" className="inline-block group" title="ECHO Egypt Home">
               <img
-                src="/echo-logo.svg"
+                src="/echo-logo.png"
                 alt="ECHO Egypt Logo"
                 className="h-20 sm:h-24 w-auto object-contain drop-shadow-[0_2px_20px_rgba(223,172,68,0.3)] group-hover:scale-105 transition-transform duration-300"
               />
@@ -127,7 +127,7 @@ const Footer = () => {
         {/* Bottom Bar */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-[#7A756D] gap-4">
           <p className="flex items-center gap-2">
-            <img src="/echo-logo.svg" alt="ECHO Egypt" className="h-5 w-auto object-contain opacity-85" />
+            <img src="/echo-logo.png" alt="ECHO Egypt" className="h-5 w-auto object-contain opacity-85" />
             <span>© ECHO Egypt — Experience Egypt Through Real Memories</span>
           </p>
           <div className="flex items-center gap-6">
