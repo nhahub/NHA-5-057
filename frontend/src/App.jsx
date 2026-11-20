@@ -13,6 +13,7 @@ import Login from './pages/Login';
 import Profile from './pages/Profile';
 import EditProfile from './pages/EditProfile';
 import Memories from './pages/Memories';
+import MemoryDetails from './pages/MemoryDetails';
 import CreateMemory from './pages/CreateMemory';
 import Trips from './pages/Trips';
 import Saved from './pages/Saved';
@@ -55,9 +56,8 @@ function ScrollToTop() {
 export default function App() {
   return (
     <Router>
-      <AuthProvider>
-        <ScrollToTop />
-        <Routes>
+      <ScrollToTop />
+      <Routes>
         {/* Public Routes */}
         <Route path="/" element={<Home />} />
         <Route path="/home" element={<Home />} />
@@ -69,6 +69,7 @@ export default function App() {
         <Route path="/experiences/:id" element={<ExperienceDetails />} />
         <Route path="/saved" element={<Saved />} />
         <Route path="/memories" element={<Memories />} />
+        <Route path="/memories/:id" element={<MemoryDetails />} />
         <Route path="/trips" element={<Trips />} />
 
         {/* Protected User Routes */}
@@ -156,7 +157,6 @@ export default function App() {
           }
         />
       </Routes>
-    </AuthProvider>
-  </Router>
+    </Router>
   );
 }

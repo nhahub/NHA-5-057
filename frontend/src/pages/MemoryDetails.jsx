@@ -26,6 +26,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import MemoryCard from '../components/MemoryCard';
 import { memoriesApi, experiencesApi } from '../services/api';
+import { savedManager } from '../services/savedManager';
 import {
   DEFAULT_FALLBACK_IMAGE,
   sanitizeUrl,
@@ -95,6 +96,23 @@ const createPinIcon = (name) => {
   });
 };
 
+class MapErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch(err) {
+    console.warn('Memory map fallback:', err?.message);
+  }
+  render() {
+    if (this.state.hasError) return this.props.fallback;
+    return this.props.children;
+  }
+}
+
 export default function MemoryDetails() {
   const { id } = useParams();
 
@@ -111,8 +129,26 @@ export default function MemoryDetails() {
   const [liked, setLiked] = useState(false);
   const [likesCount, setLikesCount] = useState(0);
   const [isLiking, setIsLiking] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState(() => savedManager.isMemorySaved(id));
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!id) return;
+    setSaved(savedManager.isMemorySaved(id));
+    const handleSavedChange = (e) => {
+      if (!e.detail?.id || String(e.detail.id) === String(id)) {
+        setSaved(savedManager.isMemorySaved(id));
+      }
+    };
+    window.addEventListener('echo:saved-changed', handleSavedChange);
+    return () => window.removeEventListener('echo:saved-changed', handleSavedChange);
+  }, [id]);
+
+  const handleToggleSave = () => {
+    if (!memory) return;
+    const res = savedManager.toggleSaveMemory(memory);
+    setSaved(res.saved);
+  };
 
   // Community reflection state (user-scoped and client-sanitized)
   const [reflections, setReflections] = useState([
@@ -487,7 +523,7 @@ export default function MemoryDetails() {
               {/* Bookmark Button */}
               <button
                 type="button"
-                onClick={() => setSaved(!saved)}
+                onClick={handleToggleSave}
                 className={`p-2 rounded-full border transition-all cursor-pointer shadow-2xs ${
                   saved
                     ? 'bg-[#E5F3F6] border-[#006375] text-[#006375]'
@@ -775,29 +811,40 @@ export default function MemoryDetails() {
 
               {/* Leaflet Mini Map Container with XSS-sanitized marker */}
               <div className="h-48 rounded-2xl overflow-hidden border border-[#EFE8DA] relative z-0">
-                <MapContainer
-                  center={[mapCoords.lat, mapCoords.lng]}
-                  zoom={11}
-                  scrollWheelZoom={false}
-                  className="w-full h-full"
-                  attributionControl={false}
-                >
-                  <TileLayer
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                    className="echo-map-tiles"
-                  />
-                  <Marker
-                    position={[mapCoords.lat, mapCoords.lng]}
-                    icon={createPinIcon(title)}
-                  >
-                    <Popup>
-                      <div className="p-3 text-xs">
-                        <strong className="block text-[#1D1C15] break-words">{title}</strong>
-                        <span className="text-[#446271]">{location}</span>
+                <MapErrorBoundary
+                  fallback={
+                    <div className="w-full h-full bg-[#F3EDE2] flex items-center justify-center p-4 text-center">
+                      <div className="text-xs text-[#006375] font-semibold flex items-center gap-1.5">
+                        <MapPin size={14} className="text-[#936C17]" />
+                        <span>{location} Sanctuary Territory</span>
                       </div>
-                    </Popup>
-                  </Marker>
-                </MapContainer>
+                    </div>
+                  }
+                >
+                  <MapContainer
+                    center={[Number(mapCoords.lat) || 30.0444, Number(mapCoords.lng) || 31.2357]}
+                    zoom={11}
+                    scrollWheelZoom={false}
+                    className="w-full h-full"
+                    attributionControl={false}
+                  >
+                    <TileLayer
+                      url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                      className="echo-map-tiles"
+                    />
+                    <Marker
+                      position={[Number(mapCoords.lat) || 30.0444, Number(mapCoords.lng) || 31.2357]}
+                      icon={createPinIcon(title)}
+                    >
+                      <Popup>
+                        <div className="p-3 text-xs">
+                          <strong className="block text-[#1D1C15] break-words">{title}</strong>
+                          <span className="text-[#446271]">{location}</span>
+                        </div>
+                      </Popup>
+                    </Marker>
+                  </MapContainer>
+                </MapErrorBoundary>
               </div>
 
               <div className="flex items-center justify-between text-[11px] text-[#446271]">

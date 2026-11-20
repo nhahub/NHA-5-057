@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { MapPin, Heart, MessageCircle, Bookmark, Share2, Check } from 'lucide-react';
+import { MapPin, Heart, Bookmark, Share2, Check } from 'lucide-react';
 import { savedManager } from '../../services/savedManager';
 import { tripManager } from '../../services/tripManager';
 
@@ -120,7 +120,6 @@ export default function HomeStoryEngine({ memory, experience, handleShare, handl
                 <Heart size={15} className={liked ? 'fill-red-500 text-red-500' : ''} />
                 <span className="font-semibold">{likesCount}</span>
               </button>
-              <div className="flex items-center gap-1.5"><MessageCircle size={15} /><span>42</span></div>
             </div>
 
             <div className="flex items-center gap-3">

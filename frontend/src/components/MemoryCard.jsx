@@ -1,11 +1,25 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, MessageSquare, Bookmark, Layers, MapPin } from 'lucide-react';
+import { Heart, Bookmark, Layers, MapPin } from 'lucide-react';
+import { savedManager } from '../services/savedManager';
 
 const MemoryCard = ({ memory }) => {
+  const id = memory._id || memory.id;
   const [liked, setLiked] = useState(false);
-  const [likesCount, setLikesCount] = useState(memory.likes || 0);
-  const [saved, setSaved] = useState(memory.isSaved || false);
+  const [likesCount, setLikesCount] = useState(memory.likes?.length || memory.likes || 0);
+  const [saved, setSaved] = useState(() => savedManager.isMemorySaved(id));
+
+  useEffect(() => {
+    if (!id) return;
+    setSaved(savedManager.isMemorySaved(id));
+    const handleSavedChange = (e) => {
+      if (!e.detail?.id || String(e.detail.id) === String(id)) {
+        setSaved(savedManager.isMemorySaved(id));
+      }
+    };
+    window.addEventListener('echo:saved-changed', handleSavedChange);
+    return () => window.removeEventListener('echo:saved-changed', handleSavedChange);
+  }, [id]);
 
   const handleLike = (e) => {
     e.preventDefault();
@@ -22,10 +36,10 @@ const MemoryCard = ({ memory }) => {
   const handleSave = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    setSaved((prev) => !prev);
+    const res = savedManager.toggleSaveMemory(memory);
+    setSaved(res.saved);
   };
 
-  const id = memory._id || memory.id;
   const title = memory.title || 'Sacred Memory';
   const coverImage = memory.coverImage || memory.images?.[0] || memory.image || 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=1000&q=80';
   const location = memory.location || memory.experience?.location || 'Egypt';
@@ -33,7 +47,7 @@ const MemoryCard = ({ memory }) => {
   const snippet = memory.snippet || memory.description || '';
   const badge = memory.badge || (memory.experience?.name ? memory.experience.name : 'Verified Memory');
   const platesCount = memory.platesCount || memory.images?.length || 1;
-  const authorName = memory.author?.name || memory.user?.name || 'Explorer';
+  const authorName = memory.author?.name || memory.user?.name || memory.authorName || 'Explorer';
   const authorAvatar = memory.author?.avatar || memory.user?.image;
   const authorRole = memory.author?.role || memory.user?.badge || 'Voyager';
 
@@ -122,7 +136,7 @@ const MemoryCard = ({ memory }) => {
             </div>
           </div>
 
-          {/* Engagement Icons */}
+          {/* Engagement Icons (Comment button removed as requested) */}
           <div className="flex items-center gap-3">
             {/* Like Button */}
             <button
@@ -140,25 +154,20 @@ const MemoryCard = ({ memory }) => {
               <span>{likesCount}</span>
             </button>
 
-            {/* Comments Count */}
-            <div className="flex items-center gap-1 text-xs text-[#446271]">
-              <MessageSquare size={15} />
-              <span>{memory.comments || 0}</span>
-            </div>
-
-            {/* Bookmark Action */}
+            {/* Bookmark / Save Action */}
             <button
               type="button"
               onClick={handleSave}
-              className={`p-1 transition-colors cursor-pointer ${
-                saved ? 'text-[#006375]' : 'text-[#446271] hover:text-[#006375]'
+              className={`p-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1 text-xs ${
+                saved ? 'text-[#006375] bg-[#E6F3F5] font-semibold' : 'text-[#446271] hover:text-[#006375] hover:bg-[#F5EFE6]'
               }`}
-              title={saved ? 'Remove from saved' : 'Save memory'}
+              title={saved ? 'Preserved in Saved Chronicles' : 'Save memory to collection'}
             >
               <Bookmark
                 size={16}
                 className={saved ? 'fill-[#006375] text-[#006375]' : 'text-[#446271]'}
               />
+              <span className="hidden sm:inline text-[11px]">{saved ? 'Saved' : 'Save'}</span>
             </button>
           </div>
         </div>
@@ -168,4 +177,3 @@ const MemoryCard = ({ memory }) => {
 };
 
 export default MemoryCard;
-
