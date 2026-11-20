@@ -13,6 +13,7 @@ import Login from './pages/Login';
 import Profile from './pages/Profile';
 import EditProfile from './pages/EditProfile';
 import Memories from './pages/Memories';
+import MemoryDetails from './pages/MemoryDetails';
 import CreateMemory from './pages/CreateMemory';
 import Trips from './pages/Trips';
 import Saved from './pages/Saved';
@@ -68,6 +69,7 @@ export default function App() {
         <Route path="/experiences/:id" element={<ExperienceDetails />} />
         <Route path="/saved" element={<Saved />} />
         <Route path="/memories" element={<Memories />} />
+        <Route path="/memories/:id" element={<MemoryDetails />} />
         <Route path="/trips" element={<Trips />} />
 
         {/* Protected User Routes */}
