@@ -1,65 +1,29 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import React from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { authApi } from '../services/api';
-import { useAuth } from '../context/AuthContext';
 import AuthLayout from '../layouts/AuthLayout';
+import { useAuthForm } from '../hooks/useAuthForm';
 
 export default function Login() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { login, isAuthenticated } = useAuth();
-
-  const [isLogin, setIsLogin] = useState(!location.pathname.includes('/register'));
-  const [formData, setFormData] = useState({ name: '', email: '', password: '', confirmPassword: '' });
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    setIsLogin(!location.pathname.includes('/register'));
-  }, [location.pathname]);
-
-  useEffect(() => {
-    const err = new URLSearchParams(window.location.search).get('error');
-    if (err) setError(decodeURIComponent(err));
-    else if (isAuthenticated) navigate(location.state?.from?.pathname || '/profile', { replace: true });
-  }, [isAuthenticated, navigate, location.state]);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-
-    if (!isLogin) {
-      if (!formData.name.trim() || formData.name.trim().length < 2) return setError('Please enter your full name (at least 2 characters).');
-      if (formData.password.length < 8) return setError('Password must be at least 8 characters long.');
-      if (formData.password !== formData.confirmPassword) return setError('Passwords do not match.');
-    }
-
-    setLoading(true);
-    try {
-      const payload = isLogin
-        ? { email: formData.email.trim(), password: formData.password }
-        : { name: formData.name.trim(), email: formData.email.trim(), password: formData.password };
-
-      const res = isLogin ? await authApi.login(payload) : await authApi.signup(payload);
-      login(res?.token, res?.data?.user || res?.user);
-      navigate(location.state?.from?.pathname || '/profile', { replace: true });
-    } catch (err) {
-      setError(err.message || 'An error occurred during authentication. Please try again.');
-      setLoading(false);
-    }
-  };
-
-  const switchTab = (toLogin) => {
-    setIsLogin(toLogin);
-    setError('');
-    window.history.replaceState(null, '', toLogin ? '/login' : '/register');
-  };
+  const {
+    isLogin,
+    formData,
+    loading,
+    error,
+    handleSubmit,
+    switchTab,
+    handleGoogleLogin,
+    updateField,
+  } = useAuthForm();
 
   const inputCls = "w-full h-10 px-3.5 bg-[#F9F3E8] rounded-xl text-xs sm:text-sm text-[#1D1C15] placeholder-[#8A857C] focus:outline-none focus:ring-2 focus:ring-[#006375] transition-all border-none";
 
   return (
-    <AuthLayout eyebrow="FROM MEMORY TO EXPERIENCE" title="Welcome to ECHO Egypt" subtitle="Sign in to save your stories, or create an account to find your Travel DNA.">
+    <AuthLayout
+      eyebrow="FROM MEMORY TO EXPERIENCE"
+      title="Welcome to ECHO Egypt"
+      subtitle="Sign in to save your stories, or create an account to find your Travel DNA."
+    >
       <div className="flex items-center gap-1.5 mb-3.5">
         {[
           { label: 'Login', active: isLogin, val: true },
@@ -89,24 +53,52 @@ export default function Login() {
         {!isLogin && (
           <div>
             <label className="block text-xs font-medium text-[#1D1C15] mb-1">Full Name</label>
-            <input type="text" required placeholder="e.g. Layla Hassan" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className={inputCls} />
+            <input
+              type="text"
+              required
+              placeholder="e.g. Layla Hassan"
+              value={formData.name}
+              onChange={(e) => updateField('name', e.target.value)}
+              className={inputCls}
+            />
           </div>
         )}
 
         <div>
           <label className="block text-xs font-medium text-[#1D1C15] mb-1">Email Address</label>
-          <input type="email" required placeholder="voyager@echoegypt.com" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className={inputCls} />
+          <input
+            type="email"
+            required
+            placeholder="voyager@echoegypt.com"
+            value={formData.email}
+            onChange={(e) => updateField('email', e.target.value)}
+            className={inputCls}
+          />
         </div>
 
         <div>
           <label className="block text-xs font-medium text-[#1D1C15] mb-1">Password</label>
-          <input type="password" required placeholder="••••••••" value={formData.password} onChange={(e) => setFormData({ ...formData, password: e.target.value })} className={inputCls} />
+          <input
+            type="password"
+            required
+            placeholder="••••••••"
+            value={formData.password}
+            onChange={(e) => updateField('password', e.target.value)}
+            className={inputCls}
+          />
         </div>
 
         {!isLogin && (
           <div>
             <label className="block text-xs font-medium text-[#1D1C15] mb-1">Confirm Password</label>
-            <input type="password" required placeholder="••••••••" value={formData.confirmPassword} onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })} className={inputCls} />
+            <input
+              type="password"
+              required
+              placeholder="••••••••"
+              value={formData.confirmPassword}
+              onChange={(e) => updateField('confirmPassword', e.target.value)}
+              className={inputCls}
+            />
           </div>
         )}
 
@@ -126,7 +118,7 @@ export default function Login() {
 
       <button
         type="button"
-        onClick={() => { window.location.href = 'http://localhost:5000/api/auth/google'; }}
+        onClick={handleGoogleLogin}
         className="w-full h-10 bg-white border border-[#E7E2D7] hover:bg-[#FAF8F5] text-[#1D1C15] text-xs sm:text-sm font-medium rounded-xl flex items-center justify-center gap-2.5 transition-all cursor-pointer shadow-xs"
       >
         <svg className="w-4 h-4" viewBox="0 0 24 24">

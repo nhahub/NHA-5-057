@@ -1,5 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React from 'react';
 import { ArrowRight, Check, CheckCircle2, X } from 'lucide-react';
 import MainLayout from '../layouts/MainLayout';
 import HomeHero from '../components/home/HomeHero';
@@ -8,76 +7,31 @@ import ExperienceCard from '../components/home/ExperienceCard';
 import TravelerStoryCard from '../components/home/TravelerStoryCard';
 import HomeCtaBanner from '../components/home/HomeCtaBanner';
 import MoodSelector from '../components/MoodSelector';
-import { experiencesApi, memoriesApi } from '../services/api';
-import { tripManager } from '../services/tripManager';
-
-const CATEGORIES = ['Sunset', 'Beach', 'Photography', 'Food', 'History', 'Adventure', 'Nature', 'Relaxation'];
+import { useHomeData } from '../hooks/useHomeData';
 
 export default function Home() {
-  const navigate = useNavigate();
-  const [activeCategory, setActiveCategory] = useState('All');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [experiences, setExperiences] = useState([]);
-  const [memories, setMemories] = useState([]);
-  const [showAllExps, setShowAllExps] = useState(false);
-  const [showAllMems, setShowAllMems] = useState(false);
-  const [toast, setToast] = useState({ show: false, msg: '', type: 'trip' });
-
-  useEffect(() => {
-    let active = true;
-    Promise.all([experiencesApi.getExperiences({ limit: 50 }), memoriesApi.getMemories({ limit: 50 })])
-      .then(([expRes, memRes]) => {
-        if (!active) return;
-        setExperiences(expRes?.data?.experiences || expRes?.experiences || expRes?.data?.data?.experiences || []);
-        setMemories(memRes?.data?.memories || memRes?.memories || memRes?.data?.data?.memories || []);
-      })
-      .catch((err) => console.warn('Home sync warning:', err?.message));
-    return () => { active = false; };
-  }, []);
-
-  const triggerToast = (msg, type = 'trip') => {
-    setToast({ show: true, msg, type });
-    setTimeout(() => setToast({ show: false, msg: '', type: 'trip' }), 3200);
-  };
-
-  const handleAddToTrip = async (exp) => {
-    if (!exp) return;
-    const res = await tripManager.addExperienceToTrip(exp);
-    if (res.needAuth) {
-      triggerToast('Please sign in to add sanctuaries to your expedition logbook.', 'trip');
-      setTimeout(() => navigate('/login'), 1800);
-      return res;
-    }
-    triggerToast(res.message, 'trip');
-    return res;
-  };
-
-  const handleShare = async () => {
-    try { await navigator.clipboard.writeText(window.location.href); } catch {}
-    triggerToast('Story link copied to clipboard!', 'share');
-  };
-
-  const isAll = !activeCategory || activeCategory.startsWith('All');
-
-  const filteredExperiences = useMemo(() => {
-    const q = searchQuery.toLowerCase().trim();
-    const cat = isAll ? '' : activeCategory.toLowerCase();
-    return experiences.filter((exp) => {
-      const text = `${exp.name || exp.title || ''} ${exp.description || ''} ${exp.location || ''} ${exp.category || ''} ${(exp.moods || exp.moodTags || []).join(' ')}`.toLowerCase();
-      return (!q || text.includes(q)) && (!cat || text.includes(cat));
-    });
-  }, [experiences, searchQuery, activeCategory, isAll]);
-
-  useEffect(() => {
-    if (searchQuery.trim() || !isAll) setShowAllExps(true);
-  }, [searchQuery, isAll]);
-
-  const storyMemory = memories.find((m) => m.experience) || memories[0] || null;
-  const storyExp = storyMemory?.experience && typeof storyMemory.experience === 'object'
-    ? storyMemory.experience
-    : experiences.find((e) => String(e._id) === String(storyMemory?.experience?._id || storyMemory?.experience)) || experiences[0] || null;
-
-  const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  const {
+    activeCategory,
+    setActiveCategory,
+    searchQuery,
+    setSearchQuery,
+    experiences,
+    memories,
+    showAllExps,
+    setShowAllExps,
+    showAllMems,
+    setShowAllMems,
+    toast,
+    triggerToast,
+    handleAddToTrip,
+    handleShare,
+    isAll,
+    filteredExperiences,
+    storyMemory,
+    storyExp,
+    scrollTo,
+    categories,
+  } = useHomeData();
 
   return (
     <MainLayout>
@@ -95,21 +49,32 @@ export default function Home() {
         setSearchQuery={setSearchQuery}
         activeCategory={activeCategory}
         setActiveCategory={setActiveCategory}
-        categories={[`All (${experiences.length})`, ...CATEGORIES]}
+        categories={categories}
         experiences={experiences}
         onScrollToSection={scrollTo}
       />
 
       {isAll && !searchQuery.trim() && storyMemory && storyExp && (
-        <HomeStoryEngine memory={storyMemory} experience={storyExp} handleShare={handleShare} handleAddToTrip={() => handleAddToTrip(storyExp)} />
+        <HomeStoryEngine
+          memory={storyMemory}
+          experience={storyExp}
+          handleShare={handleShare}
+          handleAddToTrip={() => handleAddToTrip(storyExp)}
+        />
       )}
 
       <section id="curated-experiences" className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-7 scroll-mt-24">
         <div className="bg-white/90 backdrop-blur-md p-4 sm:p-5 rounded-3xl border border-[#E7E2D7] shadow-xs">
           <MoodSelector
             selectedMood={isAll ? null : activeCategory}
-            onSelectMood={(mood) => { setActiveCategory(!mood || mood === activeCategory ? 'All' : mood); setSearchQuery(''); }}
-            onClear={() => { setActiveCategory('All'); setSearchQuery(''); }}
+            onSelectMood={(mood) => {
+              setActiveCategory(!mood || mood === activeCategory ? 'All' : mood);
+              setSearchQuery('');
+            }}
+            onClear={() => {
+              setActiveCategory('All');
+              setSearchQuery('');
+            }}
           />
         </div>
 
@@ -132,16 +97,24 @@ export default function Home() {
                 {!isAll && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1D1C15] text-[#FFF9EE] text-xs font-semibold shadow-xs">
                     <span>{activeCategory}</span>
-                    <button type="button" onClick={() => setActiveCategory('All')} className="hover:text-amber-300 cursor-pointer"><X size={12} /></button>
+                    <button type="button" onClick={() => setActiveCategory('All')} className="hover:text-amber-300 cursor-pointer">
+                      <X size={12} />
+                    </button>
                   </span>
                 )}
                 {searchQuery.trim() && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#006375] text-white text-xs font-semibold shadow-xs">
                     <span>"{searchQuery.trim()}"</span>
-                    <button type="button" onClick={() => setSearchQuery('')} className="hover:text-amber-300 cursor-pointer"><X size={12} /></button>
+                    <button type="button" onClick={() => setSearchQuery('')} className="hover:text-amber-300 cursor-pointer">
+                      <X size={12} />
+                    </button>
                   </span>
                 )}
-                <button type="button" onClick={() => { setActiveCategory('All'); setSearchQuery(''); }} className="text-xs text-[#006375] hover:text-[#004f5e] underline font-semibold cursor-pointer ml-1">
+                <button
+                  type="button"
+                  onClick={() => { setActiveCategory('All'); setSearchQuery(''); }}
+                  className="text-xs text-[#006375] hover:text-[#004f5e] underline font-semibold cursor-pointer ml-1"
+                >
                   Reset all filters (Show {experiences.length})
                 </button>
               </div>
@@ -170,7 +143,11 @@ export default function Home() {
           <div className="text-center py-14 px-6 rounded-2xl bg-white/80 border border-[#E7E2D7] space-y-3">
             <h3 className="text-base font-bold text-[#1D1C15]">No experiences found</h3>
             <p className="text-xs text-[#767367] max-w-md mx-auto">No experiences match your search or filter. Try choosing another category or clearing your query.</p>
-            <button type="button" onClick={() => { setActiveCategory('All'); setSearchQuery(''); }} className="px-5 py-2 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-semibold rounded-full shadow-xs cursor-pointer transition-all">
+            <button
+              type="button"
+              onClick={() => { setActiveCategory('All'); setSearchQuery(''); }}
+              className="px-5 py-2 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-semibold rounded-full shadow-xs cursor-pointer transition-all"
+            >
               Reset to All Experiences
             </button>
           </div>
