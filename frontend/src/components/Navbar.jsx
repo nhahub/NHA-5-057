@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import clsx from 'clsx';
 import { Link, useLocation } from 'react-router-dom';
-import { Bookmark, User, Menu, X, ShieldCheck } from 'lucide-react';
+import { Bookmark, User, Menu, X, ShieldCheck, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { savedManager } from '../services/savedManager';
 
@@ -9,7 +9,7 @@ const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [savedCount, setSavedCount] = useState(() => savedManager.getTotalCount());
   const location = useLocation();
-  const { user, token, isAdmin } = useAuth();
+  const { user, token, isAdmin, logout } = useAuth();
 
   useEffect(() => {
     const handleSavedChange = () => {
@@ -102,15 +102,26 @@ const Navbar = () => {
           <Link
             to={token ? "/profile" : "/login"}
             aria-label="User Profile"
-            title={token ? "My Profile" : "Sign In / Profile"}
+            title={token ? `My Profile (${user?.name || 'Voyager'})` : "Sign In / Profile"}
             className={clsx(
-              "w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer border shadow-2xs",
+              "w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer border shadow-2xs relative",
               location.pathname === '/profile'
                 ? "bg-[#006375] text-white border-[#006375] shadow-xs"
                 : "bg-[#F5EFE6] text-[#1D1C15] border-[#E7E2D7] hover:border-[#006375] hover:text-[#006375] hover:bg-white"
             )}
           >
-            <User size={19} strokeWidth={1.8} />
+            {token && user?.image ? (
+              <img src={user.image} alt={user.name} className="w-full h-full rounded-full object-cover" />
+            ) : token && user?.name ? (
+              <span className="font-bold text-xs font-serif text-[#006375]">
+                {user.name.charAt(0).toUpperCase()}
+              </span>
+            ) : (
+              <User size={19} strokeWidth={1.8} />
+            )}
+            {token && (
+              <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white" />
+            )}
           </Link>
         </div>
 
@@ -148,7 +159,13 @@ const Navbar = () => {
                 : "bg-[#F5EFE6] text-[#1D1C15] border-[#E7E2D7]"
             )}
           >
-            <User size={15} strokeWidth={1.8} />
+            {token && user?.name ? (
+              <span className="font-bold text-[11px] text-[#006375]">
+                {user.name.charAt(0).toUpperCase()}
+              </span>
+            ) : (
+              <User size={15} strokeWidth={1.8} />
+            )}
           </Link>
 
           <button
@@ -191,13 +208,39 @@ const Navbar = () => {
             </Link>
           ))}
           <div className="pt-2 border-t border-[#E7E2D7]">
-            <Link
-              to={token ? "/profile" : "/login"}
-              onClick={() => setMobileMenuOpen(false)}
-              className="block text-[15px] font-semibold text-[#006375] py-1.5"
-            >
-              {token ? "My Profile Dossier" : "Sign In to Journal"}
-            </Link>
+            {token ? (
+              <div className="flex items-center justify-between py-1.5">
+                <Link
+                  to="/profile"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-[14px] font-semibold text-[#006375] flex items-center gap-2"
+                >
+                  <span className="w-6 h-6 rounded-full bg-[#006375] text-white text-xs flex items-center justify-center font-bold">
+                    {user?.name ? user.name[0].toUpperCase() : 'U'}
+                  </span>
+                  <span>{user?.name || 'Voyager Profile'}</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    logout();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="text-xs text-rose-600 hover:text-rose-700 font-semibold flex items-center gap-1 cursor-pointer"
+                >
+                  <LogOut size={13} />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block text-[15px] font-semibold text-[#006375] py-1.5"
+              >
+                Sign In to Journal
+              </Link>
+            )}
           </div>
         </div>
       )}

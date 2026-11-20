@@ -181,18 +181,32 @@ const Trips = () => {
 
         {/* Empty State when 0 trips exist */}
         {!loading && trips.length === 0 && (
-          <div className="bg-white rounded-3xl p-12 text-center border border-[#EFE8DA] max-w-lg mx-auto my-12 space-y-3 shadow-2xs">
-            <Compass size={42} className="text-[#006375] mx-auto opacity-70" />
-            <h3 className="text-lg font-serif font-bold text-[#1D1C15]">No expeditions planned yet</h3>
+          <div className="bg-white rounded-3xl p-12 text-center border border-[#EFE8DA] max-w-lg mx-auto my-12 space-y-4 shadow-2xs">
+            <div className="w-16 h-16 rounded-full bg-[#F5EFE6] text-[#006375] flex items-center justify-center mx-auto">
+              <Compass size={32} />
+            </div>
+            <h3 className="text-xl font-serif font-bold text-[#1D1C15]">
+              {!localStorage.getItem('token') ? 'Guest Voyager Itinerary' : 'No expeditions planned yet'}
+            </h3>
             <p className="text-xs text-[#446271] leading-relaxed max-w-sm mx-auto">
-              Your logbook has no active itineraries recorded yet. Browse our sanctuaries and create your first curated journey.
+              {!localStorage.getItem('token')
+                ? 'Sign in to craft, save, and sync personalized Egyptian itineraries, or explore our sanctuaries to find your story.'
+                : 'Your logbook has no active itineraries recorded yet. Browse our sanctuaries and add your first curated journey.'}
             </p>
-            <div className="pt-2">
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+              {!localStorage.getItem('token') && (
+                <Link
+                  to="/login"
+                  className="px-5 py-2.5 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-semibold rounded-full shadow-xs transition-colors"
+                >
+                  Sign In to Plan
+                </Link>
+              )}
               <Link
                 to="/experiences"
-                className="px-5 py-2.5 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-semibold rounded-full shadow-xs transition-colors inline-flex items-center gap-1.5"
+                className="px-5 py-2.5 bg-white hover:bg-[#F5EFE6] text-[#1D1C15] border border-[#E7E2D7] text-xs font-semibold rounded-full shadow-2xs transition-colors inline-flex items-center gap-1.5"
               >
-                <Compass size={14} />
+                <Compass size={14} className="text-[#006375]" />
                 <span>Browse Experiences</span>
               </Link>
             </div>
