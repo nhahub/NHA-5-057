@@ -7,6 +7,7 @@ import HomeStoryEngine from '../components/home/HomeStoryEngine';
 import ExperienceCard from '../components/home/ExperienceCard';
 import TravelerStoryCard from '../components/home/TravelerStoryCard';
 import HomeCtaBanner from '../components/home/HomeCtaBanner';
+import MoodSelector from '../components/MoodSelector';
 import { experiencesApi, memoriesApi } from '../services/api';
 import { tripManager } from '../services/tripManager';
 
@@ -133,11 +134,15 @@ export default function Home() {
         activeCategory={activeCategory}
         setActiveCategory={setActiveCategory}
         categories={categories}
-        onScrollToSection={(id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })}
+        experiences={experiences}
+        onScrollToSection={(id) => {
+          const el = document.getElementById(id);
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }}
       />
 
-      {/* 2. Story Transformation Engine (Only when both real memory & real experience exist) */}
-      {storyMemory && storyExp && (
+      {/* 2. Story Transformation Engine (Shown only in general overview so filters jump straight to results) */}
+      {isAll && !searchQuery.trim() && storyMemory && storyExp && (
         <HomeStoryEngine
           memory={storyMemory}
           experience={storyExp}
@@ -147,7 +152,26 @@ export default function Home() {
       )}
 
       {/* 3. Curated Experiences Grid */}
-      <section id="curated-experiences" className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8 scroll-mt-10">
+      <section id="curated-experiences" className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-7 scroll-mt-24">
+        {/* Curated Mood Palette directly accessible on Home */}
+        <div className="bg-white/90 backdrop-blur-md p-4 sm:p-5 rounded-3xl border border-[#E7E2D7] shadow-xs">
+          <MoodSelector
+            selectedMood={isAll ? null : activeCategory}
+            onSelectMood={(mood) => {
+              if (!mood || mood === activeCategory) {
+                setActiveCategory('All');
+              } else {
+                setActiveCategory(mood);
+              }
+              setSearchQuery('');
+            }}
+            onClear={() => {
+              setActiveCategory('All');
+              setSearchQuery('');
+            }}
+          />
+        </div>
+
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -199,13 +223,13 @@ export default function Home() {
                   }}
                   className="text-xs text-[#006375] hover:text-[#004f5e] underline font-semibold cursor-pointer ml-1"
                 >
-                  Reset all filters
+                  Reset all filters (Show {experiences.length})
                 </button>
               </div>
             )}
           </div>
 
-          {filteredExperiences.length > 3 && (
+          {isAll && !searchQuery.trim() && filteredExperiences.length > 3 && (
             <button
               type="button"
               onClick={() => setShowAllExps(!showAllExps)}
@@ -219,7 +243,10 @@ export default function Home() {
 
         {filteredExperiences.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {(showAllExps ? filteredExperiences : filteredExperiences.slice(0, 3)).map((exp) => (
+            {(isAll && !searchQuery.trim() && !showAllExps
+              ? filteredExperiences.slice(0, 3)
+              : filteredExperiences
+            ).map((exp) => (
               <ExperienceCard key={exp._id || exp.id} experience={exp} onAddToTrip={() => handleAddToTrip(exp)} />
             ))}
           </div>
