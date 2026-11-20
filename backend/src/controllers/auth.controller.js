@@ -95,8 +95,8 @@ exports.googleLogin = catchAsync(async (req, res, next) => {
       // In dev environment, if invalid token is passed or client ID not set, report clear error
       return next(new AppError(`Invalid Google ID token: ${err.message}`, 401));
     }
-  } else if (req.body.googleId && req.body.email) {
-    // Development / Testing fallback when simulating Google callback
+  } else if (process.env.NODE_ENV === "test" && req.body.googleId && req.body.email) {
+    // Automated testing fallback restricted exclusively to test environment
     googleId = req.body.googleId;
     email = req.body.email;
     name = req.body.name || "Google User";

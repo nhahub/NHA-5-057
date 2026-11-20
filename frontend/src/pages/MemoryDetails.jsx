@@ -247,7 +247,14 @@ export default function MemoryDetails() {
     setIsLiking(true);
 
     try {
-      await memoriesApi.likeMemory(id);
+      const res = await memoriesApi.likeMemory(id);
+      const data = res?.data || res;
+      if (data?.likesCount !== undefined) {
+        setLikesCount(data.likesCount);
+      }
+      if (data?.liked !== undefined) {
+        setLiked(data.liked);
+      }
     } catch (err) {
       console.warn('Failed to like memory:', err?.message);
       setLiked(prevLiked);

@@ -7,7 +7,8 @@ const {
     getMemoryById,
     updateMemory,
     deleteMemory,
-    getUserMemories
+    getUserMemories,
+    likeMemory
 } = require("../controllers/memory.controller");
 
 const { protect } = require("../middleware/auth.middleware");
@@ -20,6 +21,7 @@ router.get("/:id", getMemoryById);
 
 // Protected Routes (Support multipart file upload or JSON)
 router.post("/", protect, uploadSingle("image"), createMemory);
+router.post("/:id/like", protect, likeMemory);
 router.patch("/:id", protect, uploadSingle("image"), updateMemory);
 router.delete("/:id", protect, deleteMemory);
 

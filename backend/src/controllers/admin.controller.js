@@ -4,7 +4,7 @@ const Trip = require("../models/trip.model");
 const Memory = require("../models/memory.model");
 const Category = require("../models/category.model");
 const catchAsync = require("../utils/catchAsync");
-const AppError = require("../utils/appError");
+const AppError = require("../utils/AppError");
 
 const DEFAULT_CATEGORIES = [
   "Adventure", "Historical", "Cultural", "Entertainment", "Food", "Nature", "Relaxation"
