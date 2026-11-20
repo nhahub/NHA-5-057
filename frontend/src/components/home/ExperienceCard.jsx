@@ -1,10 +1,32 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MapPin, CheckCircle2 } from 'lucide-react';
+import { MapPin, CheckCircle2, Check } from 'lucide-react';
+import { tripManager } from '../../services/tripManager';
 
 const ExperienceCard = ({ experience, onAddToTrip }) => {
   const navigate = useNavigate();
   const { id, _id, name, image, images, location, matchPercent = 95, category = 'Cultural', moods = [], description, host = 'Master Archivist Mona El-Sayed' } = experience;
+
+  const expId = _id || id;
+  const [isAdded, setIsAdded] = useState(() => tripManager.isExperienceInTrip(expId));
+
+  useEffect(() => {
+    if (!expId) return;
+    setIsAdded(tripManager.isExperienceInTrip(expId));
+    const handleTripChanged = () => {
+      setIsAdded(tripManager.isExperienceInTrip(expId));
+    };
+    window.addEventListener('echo:trip-changed', handleTripChanged);
+    return () => window.removeEventListener('echo:trip-changed', handleTripChanged);
+  }, [expId]);
+
+  const handleAddClick = async () => {
+    if (isAdded) return;
+    const res = await onAddToTrip?.(experience);
+    if (res?.success) {
+      setIsAdded(true);
+    }
+  };
 
   const displayImage = image || images?.[0] || 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=1000&q=80';
   const displayCategory = moods?.length > 0 ? moods.slice(0, 2).join(' • ').toUpperCase() : category?.toUpperCase();
@@ -46,10 +68,23 @@ const ExperienceCard = ({ experience, onAddToTrip }) => {
             </button>
             <button
               type="button"
-              onClick={() => onAddToTrip?.(experience)}
-              className="px-3 py-2 bg-white hover:bg-[#FFF9EE] border border-[#E7E2D7] text-[#1D1C15] text-xs font-semibold rounded-xl transition-all cursor-pointer"
+              onClick={handleAddClick}
+              disabled={isAdded}
+              title={isAdded ? 'Already added to your expedition' : 'Add to your trip'}
+              className={`px-3.5 py-2 text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 ${
+                isAdded
+                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 shadow-2xs font-bold cursor-default'
+                  : 'bg-white hover:bg-[#FFF9EE] border border-[#E7E2D7] text-[#1D1C15] cursor-pointer'
+              }`}
             >
-              Add To My Trip
+              {isAdded ? (
+                <>
+                  <Check size={13} className="text-emerald-600" />
+                  <span>Added to Trip</span>
+                </>
+              ) : (
+                <span>Add to My Trip</span>
+              )}
             </button>
           </div>
         </div>

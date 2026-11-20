@@ -15,6 +15,7 @@ import {
   Clock,
   DollarSign,
   Check,
+  CheckCircle2,
   Bookmark,
   Share2,
   Plus,
@@ -80,7 +81,7 @@ export default function ExperienceDetails() {
   const [experienceMemories, setExperienceMemories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isSaved, setIsSaved] = useState(() => savedManager.isExperienceSaved(id));
-  const [isAdded, setIsAdded] = useState(false);
+  const [isAdded, setIsAdded] = useState(() => tripManager.isExperienceInTrip(id));
   const [toast, setToast] = useState({ show: false, msg: '' });
   const [, setSelectedPhoto] = useState(null);
   const [milestoneViewMode, setMilestoneViewMode] = useState('map');
@@ -98,20 +99,32 @@ export default function ExperienceDetails() {
   };
 
   const handleAddTrip = async () => {
-    if (!experience) return;
+    if (!experience || isAdded) return;
     const res = await tripManager.addExperienceToTrip(experience);
     if (res.needAuth) {
       triggerToast('Please sign in to add sanctuaries to your expedition logbook.');
       setTimeout(() => navigate('/login'), 1800);
       return;
     }
-    if (res.success) {
+    if (res.success || res.alreadyInTrip) {
       setIsAdded(true);
       triggerToast(res.message);
     } else {
       triggerToast(res.message || 'Unable to update expedition ledger.');
     }
   };
+
+  useEffect(() => {
+    const handleTripChanged = (e) => {
+      const expId = e?.detail?.expId;
+      const targetId = experience?._id || experience?.id || id;
+      if (!expId || String(expId) === String(targetId)) {
+        setIsAdded(tripManager.isExperienceInTrip(targetId));
+      }
+    };
+    window.addEventListener('echo:trip-changed', handleTripChanged);
+    return () => window.removeEventListener('echo:trip-changed', handleTripChanged);
+  }, [id, experience]);
 
   useEffect(() => {
     let isMounted = true;
@@ -124,7 +137,9 @@ export default function ExperienceDetails() {
         if (isMounted) {
           setExperience(resolved);
           if (resolved) {
-            setIsSaved(savedManager.isExperienceSaved(resolved._id || resolved.id || id));
+            const expId = resolved._id || resolved.id || id;
+            setIsSaved(savedManager.isExperienceSaved(expId));
+            setIsAdded(tripManager.isExperienceInTrip(expId));
           }
         }
       } catch (err) {
@@ -900,9 +915,15 @@ export default function ExperienceDetails() {
             <button
               type="button"
               onClick={handleAddTrip}
-              className={clsx('bg-[#f3ede2]', 'hover:bg-[#ebdcc8]', 'text-[#1d1c15]', 'text-[13px]', 'font-semibold', 'px-4', 'py-2.5', 'rounded-[10px]', 'transition-colors', 'flex', 'items-center', 'gap-1.5', 'cursor-pointer')}
+              disabled={isAdded}
+              className={clsx(
+                'text-[13px] font-semibold px-4 py-2.5 rounded-[10px] transition-all flex items-center gap-1.5',
+                isAdded
+                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold cursor-default shadow-2xs'
+                  : 'bg-[#f3ede2] hover:bg-[#ebdcc8] text-[#1d1c15] cursor-pointer'
+              )}
             >
-              {isAdded ? <Check className={clsx('w-4', 'h-4', 'text-[#147d92]')} /> : <Plus className={clsx('w-4', 'h-4')} />}
+              {isAdded ? <Check className="w-4 h-4 text-emerald-600" /> : <Plus className="w-4 h-4" />}
               <span>{isAdded ? 'Added to Trip' : 'Add to My Trip'}</span>
             </button>
 

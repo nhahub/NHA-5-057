@@ -7,18 +7,26 @@ import { tripManager } from '../services/tripManager';
 export default function ExperienceCard({ experience, layout = 'vertical' }) {
   const id = experience?._id || experience?.id;
   const [isSaved, setIsSaved] = useState(() => savedManager.isExperienceSaved(id));
-  const [isAdded, setIsAdded] = useState(false);
+  const [isAdded, setIsAdded] = useState(() => tripManager.isExperienceInTrip(id));
 
   useEffect(() => {
     if (!id) return;
     setIsSaved(savedManager.isExperienceSaved(id));
+    setIsAdded(tripManager.isExperienceInTrip(id));
     const handleSavedChange = (e) => {
       if (!e.detail?.id || String(e.detail.id) === String(id)) {
         setIsSaved(savedManager.isExperienceSaved(id));
       }
     };
+    const handleTripChange = () => {
+      setIsAdded(tripManager.isExperienceInTrip(id));
+    };
     window.addEventListener('echo:saved-changed', handleSavedChange);
-    return () => window.removeEventListener('echo:saved-changed', handleSavedChange);
+    window.addEventListener('echo:trip-changed', handleTripChange);
+    return () => {
+      window.removeEventListener('echo:saved-changed', handleSavedChange);
+      window.removeEventListener('echo:trip-changed', handleTripChange);
+    };
   }, [id]);
 
   if (!experience) return null;
@@ -94,10 +102,15 @@ export default function ExperienceCard({ experience, layout = 'vertical' }) {
               <button
                 type="button"
                 onClick={handleAddToTrip}
-                className="bg-[#f3ede2] hover:bg-[#ede3d2] text-[#1d1c15] text-[12px] font-semibold px-3 py-2 rounded-[10px] transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                disabled={isAdded}
+                className={`text-[12px] font-semibold px-3 py-2 rounded-[10px] transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                  isAdded
+                    ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold cursor-default shadow-2xs'
+                    : 'bg-[#f3ede2] hover:bg-[#ede3d2] text-[#1d1c15] cursor-pointer'
+                }`}
               >
-                {isAdded ? <Check className="w-3.5 h-3.5 text-[#147d92]" /> : <Plus className="w-3.5 h-3.5" />}
-                {isAdded ? 'Added' : 'Add to Trip'}
+                {isAdded ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Plus className="w-3.5 h-3.5" />}
+                {isAdded ? 'Added to Trip' : 'Add to Trip'}
               </button>
 
               <Link
@@ -156,10 +169,15 @@ export default function ExperienceCard({ experience, layout = 'vertical' }) {
             <button
               type="button"
               onClick={handleAddToTrip}
-              className="bg-[#f3ede2] hover:bg-[#ede3d2] text-[#1d1c15] text-[12px] font-semibold px-3 py-2 rounded-[10px] transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+              disabled={isAdded}
+              className={`text-[12px] font-semibold px-3 py-2 rounded-[10px] transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                isAdded
+                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold cursor-default shadow-2xs'
+                  : 'bg-[#f3ede2] hover:bg-[#ede3d2] text-[#1d1c15] cursor-pointer'
+              }`}
             >
-              {isAdded ? <Check className="w-3.5 h-3.5 text-[#147d92]" /> : <Plus className="w-3.5 h-3.5" />}
-              {isAdded ? 'Added' : 'Add to Trip'}
+              {isAdded ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Plus className="w-3.5 h-3.5" />}
+              {isAdded ? 'Added to Trip' : 'Add to Trip'}
             </button>
 
             <Link
@@ -249,9 +267,14 @@ export default function ExperienceCard({ experience, layout = 'vertical' }) {
           <button
             type="button"
             onClick={handleAddToTrip}
-            className="w-full bg-[#f3ede2] hover:bg-[#ebdcc8] text-[#1d1c15] text-[13px] font-semibold py-2 rounded-[10px] transition-colors flex items-center justify-center gap-1.5"
+            disabled={isAdded}
+            className={`w-full text-[13px] font-semibold py-2 rounded-[10px] transition-all flex items-center justify-center gap-1.5 ${
+              isAdded
+                ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold cursor-default shadow-2xs'
+                : 'bg-[#f3ede2] hover:bg-[#ebdcc8] text-[#1d1c15] cursor-pointer'
+            }`}
           >
-            {isAdded ? <Check className="w-4 h-4 text-[#147d92]" /> : <Plus className="w-4 h-4" />}
+            {isAdded ? <Check className="w-4 h-4 text-emerald-600" /> : <Plus className="w-4 h-4" />}
             {isAdded ? 'Added to Trip' : 'Add to My Trip'}
           </button>
 
