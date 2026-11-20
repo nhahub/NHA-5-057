@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import MoodSelector from '../MoodSelector';
 import {
   Sparkles,
   Search,
@@ -193,7 +194,7 @@ export default function HomeHero({
       </button>
 
       {/* Hero Center Text & Actions */}
-      <div className="relative z-10 max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-20 text-center flex flex-col items-center space-y-6">
+      <div className="relative z-10 max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-10 sm:pb-12 text-center flex flex-col items-center space-y-3.5 sm:space-y-4">
         {/* Badges Row */}
         <div className="flex flex-wrap items-center justify-center gap-2.5">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-[#E7E2D7] shadow-xs text-[11px] font-bold tracking-[0.2em] uppercase">
@@ -210,37 +211,41 @@ export default function HomeHero({
         </div>
 
         {/* Headline */}
-        <div className="space-y-3 max-w-4xl">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[68px] font-bold text-[#1D1C15] tracking-tight leading-[1.08]">
+        <div className="space-y-2 max-w-4xl">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[56px] font-bold text-[#1D1C15] tracking-tight leading-[1.1]">
             Don’t Just Visit Egypt. <br className="hidden sm:inline" />
             <span className="text-[#006375] font-serif italic font-normal">Live a Story.</span>
           </h1>
-          <p className="text-sm sm:text-base md:text-lg text-[#1D1C15] font-semibold max-w-2xl mx-auto leading-relaxed">
+          <p className="text-xs sm:text-sm md:text-base text-[#1D1C15] font-semibold max-w-2xl mx-auto leading-relaxed">
             Discover real memories, find experiences that match you, and turn someone else’s story into your own.
           </p>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-3.5 pt-1">
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-0.5">
           <button
             type="button"
             onClick={() => onScrollToSection('curated-experiences')}
-            className="px-7 py-3 bg-[#006375] hover:bg-[#004f5e] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-md transition-all cursor-pointer hover:-translate-y-0.5 inline-flex items-center gap-2"
+            className="px-6 py-2.5 bg-[#006375] hover:bg-[#004f5e] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-md transition-all cursor-pointer hover:-translate-y-0.5 inline-flex items-center gap-2"
           >
-            <Compass size={16} />
+            <Compass size={15} />
             <span>Curated Sanctuaries</span>
           </button>
           <button
             type="button"
-            onClick={() => onScrollToSection('curated-experiences')}
-            className="px-7 py-3 bg-white/90 hover:bg-white text-[#1D1C15] hover:text-[#006375] border border-[#E7E2D7] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-all cursor-pointer"
+            onClick={() => {
+              const el = document.getElementById('hero-mood-selector');
+              if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }}
+            className="px-6 py-2.5 bg-white/90 hover:bg-white text-[#1D1C15] hover:text-[#006375] border border-[#E7E2D7] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-all cursor-pointer inline-flex items-center gap-2"
           >
-            Explore by Mood
+            <Sparkles size={14} className="text-[#B47B10]" />
+            <span>Curated Moods</span>
           </button>
         </div>
 
         {/* Floating Search Bar with Live Suggestions Dropdown */}
-        <div ref={searchContainerRef} className="w-full max-w-xl pt-2 relative z-40">
+        <div ref={searchContainerRef} className="w-full max-w-xl pt-1 relative z-40">
           <form
             onSubmit={handleSearchSubmit}
             className="bg-white/95 backdrop-blur-md rounded-full border border-[#E7E2D7] shadow-xl p-1.5 sm:p-2 flex items-center justify-between transition-all focus-within:ring-2 focus-within:ring-[#006375]/30 relative z-30"
@@ -396,6 +401,30 @@ export default function HomeHero({
 
             </div>
           )}
+        </div>
+
+        {/* 🌟 Curated Mood Selector in Hero - Instant Access on Home */}
+        <div id="hero-mood-selector" className="w-full max-w-2xl pt-1 relative z-20">
+          <div className="bg-white/92 backdrop-blur-md px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl border border-white/80 shadow-md">
+            <MoodSelector
+              selectedMood={activeCategory === 'All' ? null : activeCategory}
+              onSelectMood={(mood) => {
+                if (!mood || mood === activeCategory) {
+                  setActiveCategory('All');
+                } else {
+                  setActiveCategory(mood);
+                }
+                setSearchQuery('');
+                if (onScrollToSection) {
+                  onScrollToSection('curated-experiences');
+                }
+              }}
+              onClear={() => {
+                setActiveCategory('All');
+                setSearchQuery('');
+              }}
+            />
+          </div>
         </div>
 
         {/* Slide Indicators */}
