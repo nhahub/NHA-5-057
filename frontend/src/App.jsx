@@ -55,9 +55,8 @@ function ScrollToTop() {
 export default function App() {
   return (
     <Router>
-      <AuthProvider>
-        <ScrollToTop />
-        <Routes>
+      <ScrollToTop />
+      <Routes>
         {/* Public Routes */}
         <Route path="/" element={<Home />} />
         <Route path="/home" element={<Home />} />
@@ -156,7 +155,6 @@ export default function App() {
           }
         />
       </Routes>
-    </AuthProvider>
-  </Router>
+    </Router>
   );
 }

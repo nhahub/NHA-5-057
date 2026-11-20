@@ -71,6 +71,25 @@ const createMilestonePinIcon = (numberStr) => {
   });
 };
 
+class MapErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch(err) {
+    console.warn('Map rendering caught error, using scenic fallback:', err?.message);
+  }
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback;
+    }
+    return this.props.children;
+  }
+}
+
 export default function ExperienceDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -296,8 +315,8 @@ export default function ExperienceDetails() {
     return item;
   });
 
-  const coordsLat = experience.coordinates?.lat || 30.0444;
-  const coordsLng = experience.coordinates?.lng || 31.2357;
+  const coordsLat = Number(experience?.coordinates?.lat) || 30.0444;
+  const coordsLng = Number(experience?.coordinates?.lng) || 31.2357;
 
   const milestones = (Array.isArray(experience.milestones) && experience.milestones.length > 0)
     ? experience.milestones
@@ -702,44 +721,61 @@ export default function ExperienceDetails() {
 
               {milestoneViewMode === 'map' ? (
                 <div className="w-full h-full min-h-[360px] relative">
-                  <MapContainer
-                    center={[coordsLat, coordsLng]}
-                    zoom={12}
-                    scrollWheelZoom={false}
-                    zoomControl={false}
-                    attributionControl={false}
-                    className="w-full h-full min-h-[360px] z-0"
+                  <MapErrorBoundary
+                    fallback={
+                      <div className="relative w-full h-full min-h-[360px]">
+                        <img
+                          src={heroImage}
+                          alt={title}
+                          className="w-full h-full object-cover opacity-85"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                        <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-[6px] px-3.5 py-2 rounded-[10px] text-[12px] font-bold text-[#1d1c15] shadow-sm flex items-center gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-[#936c17] shrink-0" />
+                          <span>Coordinates: {Number(coordsLat).toFixed(4)}° N, {Number(coordsLng).toFixed(4)}° E • {location} Hub</span>
+                        </div>
+                      </div>
+                    }
                   >
-                    <TileLayer
-                      url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                      attribution=""
-                      className="echo-map-tiles"
-                    />
-                    {milestones
-                      .filter((ms) => ms.lat && ms.lng)
-                      .map((ms) => (
-                        <Marker
-                          key={ms.id}
-                          position={[ms.lat, ms.lng]}
-                          icon={createMilestonePinIcon(ms.id)}
-                        >
-                          <Popup className="echo-custom-popup">
-                            <div className="p-3 w-[220px]">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#147d92] bg-[#c4e4f6]/40 px-2 py-0.5 rounded-full">
-                                Stop {ms.id} • {ms.time}
-                              </span>
-                              <h4 className="text-[13px] font-bold text-[#1d1c15] mt-1.5">
-                                {ms.title}
-                              </h4>
-                              <p className="text-[11px] text-[#6e797c] mt-1 leading-snug">
-                                {ms.desc}
-                              </p>
-                            </div>
-                          </Popup>
-                        </Marker>
-                      ))}
-                  </MapContainer>
-                  <div className="absolute bottom-4 left-4 bg-[#fff9ee]/95 backdrop-blur-[6px] px-3.5 py-2 rounded-[10px] text-[12px] font-bold text-[#1d1c15] shadow-sm z-[400] border border-[#ede8dd] flex items-center gap-1.5">
+                    <MapContainer
+                      center={[coordsLat, coordsLng]}
+                      zoom={12}
+                      scrollWheelZoom={false}
+                      zoomControl={false}
+                      attributionControl={false}
+                      className="w-full h-full min-h-[360px] z-0"
+                    >
+                      <TileLayer
+                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                        attribution=""
+                        className="echo-map-tiles"
+                      />
+                      {milestones
+                        .filter((ms) => ms.lat && ms.lng)
+                        .map((ms) => (
+                          <Marker
+                            key={ms.id}
+                            position={[ms.lat, ms.lng]}
+                            icon={createMilestonePinIcon(ms.id)}
+                          >
+                            <Popup className="echo-custom-popup">
+                              <div className="p-3 w-[220px]">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-[#147d92] bg-[#c4e4f6]/40 px-2 py-0.5 rounded-full">
+                                  Stop {ms.id} • {ms.time}
+                                </span>
+                                <h4 className="text-[13px] font-bold text-[#1d1c15] mt-1.5">
+                                  {ms.title}
+                                </h4>
+                                <p className="text-[11px] text-[#6e797c] mt-1 leading-snug">
+                                  {ms.desc}
+                                </p>
+                              </div>
+                            </Popup>
+                          </Marker>
+                        ))}
+                    </MapContainer>
+                  </MapErrorBoundary>
+                  <div className="absolute bottom-4 left-4 bg-[#fff9ee]/95 backdrop-blur-[6px] px-3.5 py-2 rounded-[10px] text-[12px] font-bold text-[#1d1c15] shadow-sm z-[400] border border-[#ede8dd] flex items-center gap-1.5 pointer-events-none">
                     <MapPin className="w-3.5 h-3.5 text-[#936c17] shrink-0" />
                     <span>{location} Route • {milestones.length} Curated Milestones</span>
                   </div>
@@ -754,7 +790,7 @@ export default function ExperienceDetails() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
                   <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-[6px] px-3.5 py-2 rounded-[10px] text-[12px] font-bold text-[#1d1c15] shadow-sm flex items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5 text-[#936c17] shrink-0" />
-                    <span>Coordinates: {coordsLat.toFixed(4)}° N, {coordsLng.toFixed(4)}° E • {location} Hub</span>
+                    <span>Coordinates: {Number(coordsLat).toFixed(4)}° N, {Number(coordsLng).toFixed(4)}° E • {location} Hub</span>
                   </div>
                 </div>
               )}
