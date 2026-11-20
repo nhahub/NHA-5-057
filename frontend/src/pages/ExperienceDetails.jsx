@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import clsx from 'clsx';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
@@ -334,60 +333,60 @@ export default function ExperienceDetails() {
     : (Array.isArray(experience.memories) ? experience.memories : []);
 
   return (
-    <div className={clsx('min-h-screen', 'bg-[#fff9ee]', 'text-[#1d1c15]', 'selection:bg-[#ffdea6]', 'flex', 'flex-col', 'justify-between', 'font-sans')}>
+    <div className="min-h-screen bg-[#fff9ee] text-[#1d1c15] selection:bg-[#ffdea6] flex flex-col justify-between font-sans">
       <Navbar />
       {/* Main Editorial Content Container */}
-      <div className={clsx('flex-1', 'max-w-[1240px]', 'w-full', 'mx-auto', 'px-4', 'sm:px-6', 'lg:px-8', 'py-6', 'md:py-10', 'flex', 'flex-col', 'gap-8', 'md:gap-14', 'pb-28')}>
+      <div className="flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 flex flex-col gap-8 md:gap-14 pb-28">
 
         {/* Top Breadcrumbs & Back Navigation */}
-        <nav className={clsx('flex', 'items-center', 'justify-between', 'gap-4', 'text-[13px]', 'font-medium', 'text-[#6e797c]', 'border-b', 'border-[#ede8dd]/60', 'pb-4')}>
-          <div className={clsx('flex', 'items-center', 'gap-2', 'overflow-hidden', 'text-ellipsis', 'whitespace-nowrap')}>
-            <Link to="/explore" className={clsx('hover:text-[#147d92]', 'transition-colors')}>
+        <nav className="flex items-center justify-between gap-4 text-[13px] font-medium text-[#6e797c] border-b border-[#ede8dd]/60 pb-4">
+          <div className="flex items-center gap-2 overflow-hidden text-ellipsis whitespace-nowrap">
+            <Link to="/explore" className="hover:text-[#147d92] transition-colors">
               Explore
             </Link>
-            <ChevronRight className={clsx('w-3.5', 'h-3.5', 'text-[#bec8cc]', 'shrink-0')} />
-            <Link to="/search" className={clsx('hover:text-[#147d92]', 'transition-colors')}>
+            <ChevronRight className="w-3.5 h-3.5 text-[#bec8cc] shrink-0" />
+            <Link to="/search" className="hover:text-[#147d92] transition-colors">
               Experiences
             </Link>
-            <ChevronRight className={clsx('w-3.5', 'h-3.5', 'text-[#bec8cc]', 'shrink-0')} />
-            <span className={clsx('text-[#1d1c15]', 'font-semibold', 'truncate', 'max-w-[200px]', 'sm:max-w-[400px]')}>
+            <ChevronRight className="w-3.5 h-3.5 text-[#bec8cc] shrink-0" />
+            <span className="text-[#1d1c15] font-semibold truncate max-w-[200px] sm:max-w-[400px]">
               {title}
             </span>
           </div>
 
           <Link
             to="/explore"
-            className={clsx('flex', 'items-center', 'gap-1.5', 'text-[#147d92]', 'hover:text-[#006375]', 'font-bold', 'text-[13px]', 'transition-colors', 'shrink-0')}
+            className="flex items-center gap-1.5 text-[#147d92] hover:text-[#006375] font-bold text-[13px] transition-colors shrink-0"
           >
             <span>← Back to Explore</span>
           </Link>
         </nav>
 
         {/* Section 01: Hero Cinematic Banner */}
-        <section className={clsx('relative', 'w-full', 'rounded-[24px]', 'overflow-hidden', 'shadow-[0px_20px_25px_-5px_rgba(0,0,0,0.1),0px_8px_10px_-6px_rgba(0,0,0,0.1)]', 'border', 'border-[#ede8dd]')}>
-          <div className={clsx('relative', 'h-[480px]', 'md:h-[540px]', 'w-full', 'flex', 'flex-col', 'justify-end', 'p-6', 'sm:p-10', 'md:p-12')}>
+        <section className="relative w-full rounded-[24px] overflow-hidden shadow-[0px_20px_25px_-5px_rgba(0,0,0,0.1),0px_8px_10px_-6px_rgba(0,0,0,0.1)] border border-[#ede8dd]">
+          <div className="relative h-[480px] md:h-[540px] w-full flex flex-col justify-end p-6 sm:p-10 md:p-12">
             {/* Background Image */}
             <img
               src={heroImage}
               alt={title}
-              className={clsx('absolute', 'inset-0', 'w-full', 'h-full', 'object-cover')}
+              className="absolute inset-0 w-full h-full object-cover"
             />
             {/* Editorial Dark Scrim Gradient (Matching Figma) */}
-            <div className={clsx('absolute', 'inset-0', 'bg-gradient-to-t', 'from-[rgba(50,48,41,0.95)]', 'via-[rgba(50,48,41,0.5)]', 'to-transparent', 'pointer-events-none')} />
+            <div className="absolute inset-0 bg-gradient-to-t from-[rgba(50,48,41,0.95)] via-[rgba(50,48,41,0.5)] to-transparent pointer-events-none" />
 
             {/* Overlaid Metadata Content */}
-            <div className={clsx('relative', 'z-10', 'flex', 'flex-col', 'gap-4', 'max-w-[900px]', 'text-white')}>
+            <div className="relative z-10 flex flex-col gap-4 max-w-[900px] text-white">
               {/* Top Row: Match Pill & Mood Badges */}
-              <div className={clsx('flex', 'flex-wrap', 'items-center', 'gap-2.5')}>
-                <div className={clsx('bg-[#fff9ee]/95', 'backdrop-blur-[6px]', 'text-[#1d1c15]', 'text-[13px]', 'font-bold', 'px-3.5', 'py-1.5', 'rounded-full', 'shadow-md', 'flex', 'items-center', 'gap-1.5')}>
-                  <Sparkles className={clsx('w-4', 'h-4', 'text-[#765400]')} />
+              <div className="flex flex-wrap items-center gap-2.5">
+                <div className="bg-[#fff9ee]/95 backdrop-blur-[6px] text-[#1d1c15] text-[13px] font-bold px-3.5 py-1.5 rounded-full shadow-md flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4 text-[#765400]" />
                   <span>{matchPercentage}% Match For You</span>
                 </div>
 
                 {moodTags.map((tag) => (
                   <span
                     key={tag}
-                    className={clsx('backdrop-blur-[6px]', 'bg-[#fff9ee]/20', 'text-[#fff9ee]', 'text-[12px]', 'font-semibold', 'px-3', 'py-1', 'rounded-full', 'border', 'border-white/10')}
+                    className="backdrop-blur-[6px] bg-[#fff9ee]/20 text-[#fff9ee] text-[12px] font-semibold px-3 py-1 rounded-full border border-white/10"
                   >
                     {tag}
                   </span>
@@ -395,24 +394,24 @@ export default function ExperienceDetails() {
               </div>
 
               {/* Heading 1 - Title */}
-              <h1 className={clsx('text-[38px]', 'sm:text-[52px]', 'md:text-[64px]', 'font-extrabold', 'tracking-tight', 'leading-[1.05]', 'drop-shadow-md', 'text-white')}>
+              <h1 className="text-[38px] sm:text-[52px] md:text-[64px] font-extrabold tracking-tight leading-[1.05] drop-shadow-md text-white">
                 {title}
               </h1>
 
               {/* Geographic Metadata Bar */}
-              <div className={clsx('flex', 'flex-wrap', 'items-center', 'gap-4', 'sm:gap-6', 'text-[#ede8dd]', 'text-[14px]', 'font-semibold', 'pt-1')}>
-                <div className={clsx('flex', 'items-center', 'gap-1.5')}>
-                  <MapPin className={clsx('w-4', 'h-4', 'text-[#ffdea6]')} />
+              <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-[#ede8dd] text-[14px] font-semibold pt-1">
+                <div className="flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4 text-[#ffdea6]" />
                   <span>{location}</span>
                 </div>
                 <span className="text-[#bec8cc]/60">•</span>
-                <div className={clsx('flex', 'items-center', 'gap-1.5')}>
-                  <Clock className={clsx('w-4', 'h-4', 'text-[#ffdea6]')} />
+                <div className="flex items-center gap-1.5">
+                  <Clock className="w-4 h-4 text-[#ffdea6]" />
                   <span>{duration}</span>
                 </div>
                 <span className="text-[#bec8cc]/60">•</span>
-                <div className={clsx('flex', 'items-center', 'gap-1.5')}>
-                  <DollarSign className={clsx('w-4', 'h-4', 'text-[#ffdea6]')} />
+                <div className="flex items-center gap-1.5">
+                  <DollarSign className="w-4 h-4 text-[#ffdea6]" />
                   <span>From {price.toLocaleString()} EGP / traveler</span>
                 </div>
               </div>
@@ -421,33 +420,33 @@ export default function ExperienceDetails() {
         </section>
 
         {/* Section 02 & 03: Dual Essay (Match DNA + Editorial Narrative) */}
-        <section className={clsx('grid', 'grid-cols-1', 'lg:grid-cols-12', 'gap-8', 'items-start')}>
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column (5 cols): Why This Matches You */}
-          <div className={clsx('lg:col-span-5', 'bg-[#f3ede2]', 'rounded-[20px]', 'p-6', 'sm:p-8', 'border', 'border-[#ede8dd]', 'shadow-sm', 'flex', 'flex-col', 'gap-6')}>
-            <div className={clsx('flex', 'items-center', 'justify-between', 'border-b', 'border-[#e7e2d7]', 'pb-4')}>
-              <div className={clsx('flex', 'items-center', 'gap-2')}>
-                <Sparkles className={clsx('w-5', 'h-5', 'text-[#765400]')} />
-                <h2 className={clsx('text-[#1d1c15]', 'text-[20px]', 'md:text-[22px]', 'font-semibold')}>
+          <div className="lg:col-span-5 bg-[#f3ede2] rounded-[20px] p-6 sm:p-8 border border-[#ede8dd] shadow-sm flex flex-col gap-6">
+            <div className="flex items-center justify-between border-b border-[#e7e2d7] pb-4">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-[#765400]" />
+                <h2 className="text-[#1d1c15] text-[20px] md:text-[22px] font-semibold">
                   Why This Matches You
                 </h2>
               </div>
-              <span className={clsx('bg-[#ffdea6]', 'text-[#271900]', 'text-[13px]', 'font-bold', 'px-2.5', 'py-1', 'rounded-[6px]')}>
+              <span className="bg-[#ffdea6] text-[#271900] text-[13px] font-bold px-2.5 py-1 rounded-[6px]">
                 {matchPercentage}%
               </span>
             </div>
 
             {/* Checklist */}
-            <div className={clsx('flex', 'flex-col', 'gap-4')}>
+            <div className="flex flex-col gap-4">
               {matchDna.map((item, idx) => (
-                <div key={idx} className={clsx('flex', 'items-start', 'gap-3')}>
-                  <div className={clsx('w-6', 'h-6', 'rounded-full', 'bg-[#c4e4f6]', 'text-[#006375]', 'flex', 'items-center', 'justify-center', 'shrink-0', 'mt-0.5')}>
-                    <Check className={clsx('w-3.5', 'h-3.5', 'stroke-[3]')} />
+                <div key={idx} className="flex items-start gap-3">
+                  <div className="w-6 h-6 rounded-full bg-[#c4e4f6] text-[#006375] flex items-center justify-center shrink-0 mt-0.5">
+                    <Check className="w-3.5 h-3.5 stroke-[3]" />
                   </div>
                   <div>
-                    <h4 className={clsx('text-[#1d1c15]', 'font-semibold', 'text-[15px]', 'leading-snug')}>
+                    <h4 className="text-[#1d1c15] font-semibold text-[15px] leading-snug">
                       {item.title}
                     </h4>
-                    <p className={clsx('text-[#3e484c]', 'text-[13px]', 'leading-[19px]', 'mt-0.5')}>
+                    <p className="text-[#3e484c] text-[13px] leading-[19px] mt-0.5">
                       {item.desc}
                     </p>
                   </div>
@@ -456,15 +455,15 @@ export default function ExperienceDetails() {
             </div>
 
             {/* Aesthetic Radar / DNA Tag */}
-            <div className={clsx('bg-white/80', 'rounded-[14px]', 'p-4', 'border', 'border-[#ede8dd]', 'flex', 'items-center', 'gap-3', 'mt-2')}>
-              <div className={clsx('w-9', 'h-9', 'rounded-full', 'bg-[#147d92]/10', 'text-[#147d92]', 'flex', 'items-center', 'justify-center', 'shrink-0')}>
-                <Compass className={clsx('w-5', 'h-5')} />
+            <div className="bg-white/80 rounded-[14px] p-4 border border-[#ede8dd] flex items-center gap-3 mt-2">
+              <div className="w-9 h-9 rounded-full bg-[#147d92]/10 text-[#147d92] flex items-center justify-center shrink-0">
+                <Compass className="w-5 h-5" />
               </div>
               <div>
-                <span className={clsx('text-[#1d1c15]', 'text-[13px]', 'font-bold', 'block')}>
+                <span className="text-[#1d1c15] text-[13px] font-bold block">
                   Aesthetic: Bohemian Profile
                 </span>
-                <span className={clsx('text-[#6e797c]', 'text-[11px]')}>
+                <span className="text-[#6e797c] text-[11px]">
                   Applied yesterday from your recent book-marking history.
                 </span>
               </div>
@@ -472,29 +471,29 @@ export default function ExperienceDetails() {
           </div>
 
           {/* Right Column (7 cols): Editorial Narrative */}
-          <div className={clsx('lg:col-span-7', 'flex', 'flex-col', 'gap-6', 'lg:pl-4')}>
+          <div className="lg:col-span-7 flex flex-col gap-6 lg:pl-4">
             <div>
-              <span className={clsx('text-[#765400]', 'text-[12px]', 'font-bold', 'tracking-widest', 'uppercase')}>
+              <span className="text-[#765400] text-[12px] font-bold tracking-widest uppercase">
                 {editorialNarrative?.chapter || 'CHAPTER 1: THE SETTING'}
               </span>
-              <h2 className={clsx('text-[#1d1c15]', 'text-[30px]', 'md:text-[38px]', 'font-semibold', 'tracking-tight', 'leading-[1.15]', 'mt-1')}>
+              <h2 className="text-[#1d1c15] text-[30px] md:text-[38px] font-semibold tracking-tight leading-[1.15] mt-1">
                 {editorialNarrative?.headline || 'Melancholic Romance on the Mediterranean Shore'}
               </h2>
             </div>
 
-            <div className={clsx('text-[#3e484c]', 'text-[16px]', 'md:text-[17px]', 'leading-[29px]', 'flex', 'flex-col', 'gap-4')}>
+            <div className="text-[#3e484c] text-[16px] md:text-[17px] leading-[29px] flex flex-col gap-4">
               <p>{editorialNarrative?.text1}</p>
               <p>{editorialNarrative?.text2}</p>
             </div>
 
             {/* Pull Quote */}
             {editorialNarrative?.quote && (
-              <div className={clsx('bg-[#f9f3e8]', 'border-l-4', 'border-[#147d92]', 'rounded-r-[16px]', 'p-5', 'md:p-6', 'flex', 'flex-col', 'gap-2', 'mt-2')}>
-                <Quote className={clsx('w-6', 'h-6', 'text-[#147d92]/40')} />
-                <p className={clsx('text-[#1d1c15]', 'font-serif', 'italic', 'text-[17px]', 'md:text-[18px]', 'leading-[28px]')}>
+              <div className="bg-[#f9f3e8] border-l-4 border-[#147d92] rounded-r-[16px] p-5 md:p-6 flex flex-col gap-2 mt-2">
+                <Quote className="w-6 h-6 text-[#147d92]/40" />
+                <p className="text-[#1d1c15] font-serif italic text-[17px] md:text-[18px] leading-[28px]">
                   {editorialNarrative.quote}
                 </p>
-                <span className={clsx('text-[#765400]', 'text-[12px]', 'font-semibold', 'tracking-wide')}>
+                <span className="text-[#765400] text-[12px] font-semibold tracking-wide">
                   — {editorialNarrative.quoteAuthor}
                 </span>
               </div>
@@ -503,40 +502,40 @@ export default function ExperienceDetails() {
         </section>
 
         {/* Section 04: What's Included & Quick Details */}
-        <section className={clsx('flex', 'flex-col', 'gap-6')}>
-          <div className={clsx('flex', 'flex-col', 'sm:flex-row', 'sm:items-end', 'justify-between', 'border-b', 'border-[#ede8dd]', 'pb-4', 'gap-2')}>
+        <section className="flex flex-col gap-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between border-b border-[#ede8dd] pb-4 gap-2">
             <div>
-              <span className={clsx('text-[#765400]', 'text-[12px]', 'font-bold', 'tracking-widest', 'uppercase')}>
+              <span className="text-[#765400] text-[12px] font-bold tracking-widest uppercase">
                 CURATED ARCHITECTURE
               </span>
-              <h2 className={clsx('text-[#1d1c15]', 'text-[26px]', 'md:text-[32px]', 'font-semibold', 'tracking-tight', 'mt-1')}>
+              <h2 className="text-[#1d1c15] text-[26px] md:text-[32px] font-semibold tracking-tight mt-1">
                 What Is Included
               </h2>
             </div>
-            <span className={clsx('text-[#6e797c]', 'text-[13px]', 'italic')}>
+            <span className="text-[#6e797c] text-[13px] italic">
               All logistics arranged with verified heritage keepers.
             </span>
           </div>
 
-          <div className={clsx('grid', 'grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-4', 'gap-5')}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {whatsIncluded.map((item, idx) => (
               <div
                 key={idx}
-                className={clsx('bg-white', 'rounded-[16px]', 'p-5', 'border', 'border-[#ede8dd]', 'shadow-sm', 'flex', 'flex-col', 'justify-between', 'gap-4', 'hover:shadow-md', 'transition-shadow')}
+                className="bg-white rounded-[16px] p-5 border border-[#ede8dd] shadow-sm flex flex-col justify-between gap-4 hover:shadow-md transition-shadow"
               >
-                <div className={clsx('flex', 'flex-col', 'gap-3')}>
-                  <div className={clsx('w-10', 'h-10', 'rounded-[12px]', 'bg-[#f3ede2]', 'text-[#147d92]', 'flex', 'items-center', 'justify-center')}>
-                    {idx === 0 && <Hotel className={clsx('w-5', 'h-5')} />}
-                    {idx === 1 && <Coffee className={clsx('w-5', 'h-5')} />}
-                    {idx === 2 && <Camera className={clsx('w-5', 'h-5')} />}
-                    {idx === 3 && <Car className={clsx('w-5', 'h-5')} />}
+                <div className="flex flex-col gap-3">
+                  <div className="w-10 h-10 rounded-[12px] bg-[#f3ede2] text-[#147d92] flex items-center justify-center">
+                    {idx === 0 && <Hotel className="w-5 h-5" />}
+                    {idx === 1 && <Coffee className="w-5 h-5" />}
+                    {idx === 2 && <Camera className="w-5 h-5" />}
+                    {idx === 3 && <Car className="w-5 h-5" />}
                   </div>
-                  <h4 className={clsx('text-[#1d1c15]', 'text-[17px]', 'font-bold')}>{item.title}</h4>
-                  <p className={clsx('text-[#3e484c]', 'text-[13px]', 'leading-[21px]')}>{item.desc}</p>
+                  <h4 className="text-[#1d1c15] text-[17px] font-bold">{item.title}</h4>
+                  <p className="text-[#3e484c] text-[13px] leading-[21px]">{item.desc}</p>
                 </div>
 
-                <div className={clsx('pt-2', 'border-t', 'border-[#f3ede2]')}>
-                  <span className={clsx('text-[#765400]', 'text-[11px]', 'font-semibold')}>
+                <div className="pt-2 border-t border-[#f3ede2]">
+                  <span className="text-[#765400] text-[11px] font-semibold">
                     {item.tag}
                   </span>
                 </div>
@@ -546,13 +545,13 @@ export default function ExperienceDetails() {
         </section>
 
         {/* Section 05: Real Memories From This Journey */}
-        <section className={clsx('flex', 'flex-col', 'gap-6')}>
-          <div className={clsx('flex', 'flex-col', 'sm:flex-row', 'sm:items-end', 'justify-between', 'border-b', 'border-[#ede8dd]', 'pb-4', 'gap-2')}>
+        <section className="flex flex-col gap-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between border-b border-[#ede8dd] pb-4 gap-2">
             <div>
-              <span className={clsx('text-[#936c17]', 'text-[12px]', 'font-bold', 'tracking-widest', 'uppercase')}>
+              <span className="text-[#936c17] text-[12px] font-bold tracking-widest uppercase">
                 VIVID EXPERIENCES
               </span>
-              <h2 className={clsx('text-[#1d1c15]', 'text-[26px]', 'md:text-[32px]', 'font-semibold', 'tracking-tight', 'mt-1')}>
+              <h2 className="text-[#1d1c15] text-[26px] md:text-[32px] font-semibold tracking-tight mt-1">
                 Real Memories From This Journey
               </h2>
             </div>
@@ -560,16 +559,16 @@ export default function ExperienceDetails() {
             {memories.length > 0 && (
               <Link
                 to="/memories"
-                className={clsx('text-[#147d92]', 'hover:text-[#0e5c6b]', 'text-[14px]', 'font-semibold', 'flex', 'items-center', 'gap-1', 'transition-colors')}
+                className="text-[#147d92] hover:text-[#0e5c6b] text-[14px] font-semibold flex items-center gap-1 transition-colors"
               >
                 <span>Explore all {memories.length} {memories.length === 1 ? 'memory' : 'memories'}</span>
-                <ArrowRight className={clsx('w-4', 'h-4')} />
+                <ArrowRight className="w-4 h-4" />
               </Link>
             )}
           </div>
 
           {memories.length > 0 ? (
-            <div className={clsx('grid', 'grid-cols-1', 'md:grid-cols-2', 'gap-6')}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {memories.map((mem) => {
                 const memAuthor = mem.user?.name || mem.authorName || 'Anonymous Voyager';
                 const memAvatar = mem.user?.image || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80';
@@ -580,60 +579,60 @@ export default function ExperienceDetails() {
                 return (
                   <div
                     key={mem._id || mem.id}
-                    className={clsx('bg-white', 'rounded-[18px]', 'p-6', 'border', 'border-[#ede8dd]', 'shadow-sm', 'flex', 'flex-col', 'justify-between', 'gap-5')}
+                    className="bg-white rounded-[18px] p-6 border border-[#ede8dd] shadow-sm flex flex-col justify-between gap-5"
                   >
-                    <div className={clsx('flex', 'flex-col', 'gap-3')}>
-                      <div className={clsx('flex', 'items-center', 'justify-between')}>
-                        <div className={clsx('flex', 'items-center', 'gap-3')}>
+                    <div className="flex flex-col gap-3">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
                           <img
                             src={memAvatar}
                             alt={memAuthor}
-                            className={clsx('w-10', 'h-10', 'rounded-full', 'object-cover', 'border', 'border-[#147d92]')}
+                            className="w-10 h-10 rounded-full object-cover border border-[#147d92]"
                           />
                           <div>
-                            <div className={clsx('text-[#1d1c15]', 'font-bold', 'text-[15px]')}>{memAuthor}</div>
-                            <div className={clsx('text-[#6e797c]', 'text-[12px]')}>{memRole} • {memDate}</div>
+                            <div className="text-[#1d1c15] font-bold text-[15px]">{memAuthor}</div>
+                            <div className="text-[#6e797c] text-[12px]">{memRole} • {memDate}</div>
                           </div>
                         </div>
-                        <span className={clsx('text-[#6e797c]', 'text-[11px]', 'bg-[#f3ede2]', 'px-2.5', 'py-1', 'rounded-full')}>
+                        <span className="text-[#6e797c] text-[11px] bg-[#f3ede2] px-2.5 py-1 rounded-full">
                           {memPhotos.length} {memPhotos.length === 1 ? 'Photo' : 'Photos'} included
                         </span>
                       </div>
 
-                      <p className={clsx('text-[#1d1c15]', 'text-[15px]', 'leading-[26px]', 'italic')}>
+                      <p className="text-[#1d1c15] text-[15px] leading-[26px] italic">
                         “{mem.description || mem.title}”
                       </p>
 
                       {/* Photo Gallery Grid */}
-                      <div className={clsx('grid', 'grid-cols-3', 'gap-2', 'h-[110px]', 'rounded-[10px]', 'overflow-hidden', 'mt-1')}>
+                      <div className="grid grid-cols-3 gap-2 h-[110px] rounded-[10px] overflow-hidden mt-1">
                         {memPhotos.slice(0, 3).map((p, i) => (
                           <div
                             key={i}
                             onClick={() => setSelectedPhoto(p)}
-                            className={clsx('h-full', 'overflow-hidden', 'cursor-pointer')}
+                            className="h-full overflow-hidden cursor-pointer"
                           >
                             <img
                               src={p}
                               alt=""
-                              className={clsx('w-full', 'h-full', 'object-cover', 'hover:scale-105', 'transition-transform')}
+                              className="w-full h-full object-cover hover:scale-105 transition-transform"
                             />
                           </div>
                         ))}
                       </div>
                     </div>
 
-                    <div className={clsx('border-t', 'border-[#f3ede2]', 'pt-3', 'flex', 'items-center', 'justify-between')}>
-                      <span className={clsx('text-[#6e797c]', 'text-[12px]', 'font-semibold', 'flex', 'items-center', 'gap-1.5')}>
-                        <Heart className={clsx('w-3.5', 'h-3.5', 'text-[#e11d48]')} />
+                    <div className="border-t border-[#f3ede2] pt-3 flex items-center justify-between">
+                      <span className="text-[#6e797c] text-[12px] font-semibold flex items-center gap-1.5">
+                        <Heart className="w-3.5 h-3.5 text-[#e11d48]" />
                         {mem.likes?.length || 0} travelers inspired
                       </span>
 
                       <Link
                         to="/create-memory"
-                        className={clsx('text-[#147d92]', 'hover:text-[#0e5c6b]', 'text-[13px]', 'font-semibold', 'border', 'border-[#147d92]/30', 'px-3.5', 'py-1.5', 'rounded-[8px]', 'hover:bg-[#147d92]/5', 'transition-colors', 'flex', 'items-center', 'gap-1.5')}
+                        className="text-[#147d92] hover:text-[#0e5c6b] text-[13px] font-semibold border border-[#147d92]/30 px-3.5 py-1.5 rounded-[8px] hover:bg-[#147d92]/5 transition-colors flex items-center gap-1.5"
                       >
                         <span>Share Memory</span>
-                        <ArrowRight className={clsx('w-3.5', 'h-3.5')} />
+                        <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     </div>
                   </div>
@@ -641,19 +640,19 @@ export default function ExperienceDetails() {
               })}
             </div>
           ) : (
-            <div className={clsx('bg-white/80', 'rounded-[18px]', 'p-8 sm:p-10', 'border', 'border-[#ede8dd]', 'text-center', 'flex', 'flex-col', 'items-center', 'gap-3')}>
-              <div className={clsx('w-12', 'h-12', 'rounded-full', 'bg-[#f3ede2]', 'text-[#936c17]', 'flex', 'items-center', 'justify-center')}>
-                <Quote className={clsx('w-6', 'h-6')} />
+            <div className="bg-white/80 rounded-[18px] p-8 sm:p-10 border border-[#ede8dd] text-center flex flex-col items-center gap-3">
+              <div className="w-12 h-12 rounded-full bg-[#f3ede2] text-[#936c17] flex items-center justify-center">
+                <Quote className="w-6 h-6" />
               </div>
-              <h3 className={clsx('text-lg', 'font-serif', 'font-bold', 'text-[#1d1c15]')}>
+              <h3 className="text-lg font-serif font-bold text-[#1d1c15]">
                 No Traveler Memories Yet
               </h3>
-              <p className={clsx('text-[#6e797c]', 'text-xs sm:text-sm', 'max-w-md', 'leading-relaxed')}>
+              <p className="text-[#6e797c] text-xs sm:text-sm max-w-md leading-relaxed">
                 This sanctuary is waiting for its first slow voyager chronicle. Journey here and be the first to record your living impressions.
               </p>
               <Link
                 to="/create-memory"
-                className={clsx('mt-2', 'bg-[#006375]', 'hover:bg-[#004f5e]', 'text-white', 'text-xs', 'font-semibold', 'px-5', 'py-2.5', 'rounded-full', 'shadow-xs', 'transition-all')}
+                className="mt-2 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-semibold px-5 py-2.5 rounded-full shadow-xs transition-all"
               >
                 Share the First Memory
               </Link>
@@ -662,21 +661,21 @@ export default function ExperienceDetails() {
         </section>
 
         {/* Section 06: Coastline & Curated Milestones */}
-        <section className={clsx('flex', 'flex-col', 'gap-6')}>
+        <section className="flex flex-col gap-6">
           <div>
-            <span className={clsx('text-[#446271]', 'text-[12px]', 'font-bold', 'tracking-widest', 'uppercase')}>
+            <span className="text-[#446271] text-[12px] font-bold tracking-widest uppercase">
               GEOGRAPHY & TERRITORY
             </span>
-            <h2 className={clsx('text-[#1d1c15]', 'text-[26px]', 'md:text-[32px]', 'font-semibold', 'tracking-tight', 'mt-1')}>
+            <h2 className="text-[#1d1c15] text-[26px] md:text-[32px] font-semibold tracking-tight mt-1">
               {location} Route & Curated Milestones
             </h2>
           </div>
 
-          <div className={clsx('grid', 'grid-cols-1', 'lg:grid-cols-12', 'gap-6', 'items-stretch')}>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* Map Preview Canvas */}
-            <div className={clsx('lg:col-span-8', 'bg-[#f3ede2]', 'rounded-[20px]', 'overflow-hidden', 'border', 'border-[#ede8dd]', 'relative', 'min-h-[360px]', 'flex', 'flex-col')}>
+            <div className="lg:col-span-8 bg-[#f3ede2] rounded-[20px] overflow-hidden border border-[#ede8dd] relative min-h-[360px] flex flex-col">
               {/* View toggle */}
-              <div className={clsx('absolute', 'top-4', 'right-4', 'z-[400]', 'flex', 'items-center', 'gap-1', 'bg-[#fff9ee]/95', 'backdrop-blur-[6px]', 'border', 'border-[#ede8dd]', 'rounded-[10px]', 'p-1', 'shadow-sm')}>
+              <div className="absolute top-4 right-4 z-[400] flex items-center gap-1 bg-[#fff9ee]/95 backdrop-blur-[6px] border border-[#ede8dd] rounded-[10px] p-1 shadow-sm">
                 <button
                   type="button"
                   onClick={() => setMilestoneViewMode('map')}
@@ -685,7 +684,7 @@ export default function ExperienceDetails() {
                       : 'text-[#6e797c] hover:text-[#1d1c15]'
                     }`}
                 >
-                  <MapIcon className={clsx('w-3.5', 'h-3.5')} />
+                  <MapIcon className="w-3.5 h-3.5" />
                   <span>Interactive Map</span>
                 </button>
                 <button
@@ -696,20 +695,20 @@ export default function ExperienceDetails() {
                       : 'text-[#6e797c] hover:text-[#1d1c15]'
                     }`}
                 >
-                  <ImageIcon className={clsx('w-3.5', 'h-3.5')} />
+                  <ImageIcon className="w-3.5 h-3.5" />
                   <span>Scenic Photo</span>
                 </button>
               </div>
 
               {milestoneViewMode === 'map' ? (
-                <div className={clsx('w-full', 'h-full', 'min-h-[360px]', 'relative')}>
+                <div className="w-full h-full min-h-[360px] relative">
                   <MapContainer
                     center={[coordsLat, coordsLng]}
                     zoom={12}
                     scrollWheelZoom={false}
                     zoomControl={false}
                     attributionControl={false}
-                    className={clsx('w-full', 'h-full', 'min-h-[360px]', 'z-0')}
+                    className="w-full h-full min-h-[360px] z-0"
                   >
                     <TileLayer
                       url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -725,14 +724,14 @@ export default function ExperienceDetails() {
                           icon={createMilestonePinIcon(ms.id)}
                         >
                           <Popup className="echo-custom-popup">
-                            <div className={clsx('p-3', 'w-[220px]')}>
-                              <span className={clsx('text-[10px]', 'font-bold', 'uppercase', 'tracking-wider', 'text-[#147d92]', 'bg-[#c4e4f6]/40', 'px-2', 'py-0.5', 'rounded-full')}>
+                            <div className="p-3 w-[220px]">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#147d92] bg-[#c4e4f6]/40 px-2 py-0.5 rounded-full">
                                 Stop {ms.id} • {ms.time}
                               </span>
-                              <h4 className={clsx('text-[13px]', 'font-bold', 'text-[#1d1c15]', 'mt-1.5')}>
+                              <h4 className="text-[13px] font-bold text-[#1d1c15] mt-1.5">
                                 {ms.title}
                               </h4>
-                              <p className={clsx('text-[11px]', 'text-[#6e797c]', 'mt-1', 'leading-snug')}>
+                              <p className="text-[11px] text-[#6e797c] mt-1 leading-snug">
                                 {ms.desc}
                               </p>
                             </div>
@@ -740,21 +739,21 @@ export default function ExperienceDetails() {
                         </Marker>
                       ))}
                   </MapContainer>
-                  <div className={clsx('absolute', 'bottom-4', 'left-4', 'bg-[#fff9ee]/95', 'backdrop-blur-[6px]', 'px-3.5', 'py-2', 'rounded-[10px]', 'text-[12px]', 'font-bold', 'text-[#1d1c15]', 'shadow-sm', 'z-[400]', 'border', 'border-[#ede8dd]', 'flex', 'items-center', 'gap-1.5')}>
-                    <MapPin className={clsx('w-3.5', 'h-3.5', 'text-[#936c17]', 'shrink-0')} />
+                  <div className="absolute bottom-4 left-4 bg-[#fff9ee]/95 backdrop-blur-[6px] px-3.5 py-2 rounded-[10px] text-[12px] font-bold text-[#1d1c15] shadow-sm z-[400] border border-[#ede8dd] flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-[#936c17] shrink-0" />
                     <span>{location} Route • {milestones.length} Curated Milestones</span>
                   </div>
                 </div>
               ) : (
-                <div className={clsx('relative', 'w-full', 'h-full', 'min-h-[360px]')}>
+                <div className="relative w-full h-full min-h-[360px]">
                   <img
                     src={heroImage}
                     alt={title}
-                    className={clsx('w-full', 'h-full', 'object-cover', 'opacity-85')}
+                    className="w-full h-full object-cover opacity-85"
                   />
-                  <div className={clsx('absolute', 'inset-0', 'bg-gradient-to-t', 'from-black/50', 'via-transparent', 'to-transparent')} />
-                  <div className={clsx('absolute', 'bottom-4', 'left-4', 'bg-white/90', 'backdrop-blur-[6px]', 'px-3.5', 'py-2', 'rounded-[10px]', 'text-[12px]', 'font-bold', 'text-[#1d1c15]', 'shadow-sm', 'flex', 'items-center', 'gap-1.5')}>
-                    <MapPin className={clsx('w-3.5', 'h-3.5', 'text-[#936c17]', 'shrink-0')} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                  <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-[6px] px-3.5 py-2 rounded-[10px] text-[12px] font-bold text-[#1d1c15] shadow-sm flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-[#936c17] shrink-0" />
                     <span>Coordinates: {coordsLat.toFixed(4)}° N, {coordsLng.toFixed(4)}° E • {location} Hub</span>
                   </div>
                 </div>
@@ -762,30 +761,30 @@ export default function ExperienceDetails() {
             </div>
 
             {/* Milestones Checklist */}
-            <div className={clsx('lg:col-span-4', 'bg-[#f9f3e8]', 'rounded-[20px]', 'p-6', 'border', 'border-[#ede8dd]', 'flex', 'flex-col', 'justify-between', 'gap-4')}>
+            <div className="lg:col-span-4 bg-[#f9f3e8] rounded-[20px] p-6 border border-[#ede8dd] flex flex-col justify-between gap-4">
               <div>
-                <h3 className={clsx('text-[#1d1c15]', 'text-[18px]', 'font-bold')}>{location} Milestones</h3>
-                <p className={clsx('text-[#6e797c]', 'text-[12px]', 'mt-0.5')}>Sequential stops along the private chauffeured itinerary:</p>
+                <h3 className="text-[#1d1c15] text-[18px] font-bold">{location} Milestones</h3>
+                <p className="text-[#6e797c] text-[12px] mt-0.5">Sequential stops along the private chauffeured itinerary:</p>
 
-                <div className={clsx('flex', 'flex-col', 'gap-3.5', 'mt-4')}>
+                <div className="flex flex-col gap-3.5 mt-4">
                   {milestones.map((ms) => (
-                    <div key={ms.id} className={clsx('flex', 'items-start', 'gap-3')}>
-                      <span className={clsx('w-6', 'h-6', 'rounded-full', 'bg-[#147d92]', 'text-white', 'text-[11px]', 'font-bold', 'flex', 'items-center', 'justify-center', 'shrink-0', 'mt-0.5')}>
+                    <div key={ms.id} className="flex items-start gap-3">
+                      <span className="w-6 h-6 rounded-full bg-[#147d92] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                         {ms.id}
                       </span>
                       <div>
-                        <div className={clsx('flex', 'items-center', 'gap-2')}>
-                          <h5 className={clsx('font-bold', 'text-[14px]', 'text-[#1d1c15]')}>{ms.title}</h5>
-                          <span className={clsx('text-[#765400]', 'text-[11px]', 'font-bold')}>{ms.time}</span>
+                        <div className="flex items-center gap-2">
+                          <h5 className="font-bold text-[14px] text-[#1d1c15]">{ms.title}</h5>
+                          <span className="text-[#765400] text-[11px] font-bold">{ms.time}</span>
                         </div>
-                        <p className={clsx('text-[#6e797c]', 'text-[12px]', 'leading-snug', 'mt-0.5')}>{ms.desc}</p>
+                        <p className="text-[#6e797c] text-[12px] leading-snug mt-0.5">{ms.desc}</p>
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className={clsx('pt-3', 'border-t', 'border-[#ede8dd]', 'text-[#147d92]', 'text-[12px]', 'font-semibold', 'flex', 'items-center', 'justify-between')}>
+              <div className="pt-3 border-t border-[#ede8dd] text-[#147d92] text-[12px] font-semibold flex items-center justify-between">
                 <span>Includes digital GPS offline map</span>
                 <span>▲</span>
               </div>
@@ -795,22 +794,22 @@ export default function ExperienceDetails() {
 
         {/* Section 07: Travelers Who Loved This Also Explored */}
         {relatedExperiences.length > 0 && (
-          <section className={clsx('flex', 'flex-col', 'gap-6')}>
-            <div className={clsx('flex', 'items-center', 'justify-between', 'border-b', 'border-[#ede8dd]', 'pb-4')}>
+          <section className="flex flex-col gap-6">
+            <div className="flex items-center justify-between border-b border-[#ede8dd] pb-4">
               <div>
-                <span className={clsx('text-[#765400]', 'text-[12px]', 'font-bold', 'tracking-widest', 'uppercase')}>
+                <span className="text-[#765400] text-[12px] font-bold tracking-widest uppercase">
                   PARALLEL VOYAGES
                 </span>
-                <h2 className={clsx('text-[#1d1c15]', 'text-[26px]', 'md:text-[32px]', 'font-semibold', 'tracking-tight', 'mt-1')}>
+                <h2 className="text-[#1d1c15] text-[26px] md:text-[32px] font-semibold tracking-tight mt-1">
                   Travelers Who Loved This Also Explored
                 </h2>
               </div>
-              <Link to="/explore" className={clsx('text-[#147d92]', 'hover:underline', 'text-[13px]', 'font-semibold')}>
+              <Link to="/explore" className="text-[#147d92] hover:underline text-[13px] font-semibold">
                 View all cultural escapes →
               </Link>
             </div>
 
-            <div className={clsx('grid', 'grid-cols-1', 'md:grid-cols-3', 'gap-6')}>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {relatedExperiences.map((exp) => {
                 const expId = exp._id || exp.id;
                 const expTitle = exp.name || exp.title || 'Curated Escape';
@@ -822,38 +821,38 @@ export default function ExperienceDetails() {
                 return (
                   <div
                     key={expId}
-                    className={clsx('bg-white', 'rounded-[16px]', 'overflow-hidden', 'border', 'border-[#ede8dd]', 'shadow-sm', 'flex', 'flex-col', 'justify-between', 'hover:shadow-md', 'transition-shadow')}
+                    className="bg-white rounded-[16px] overflow-hidden border border-[#ede8dd] shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow"
                   >
                     <div>
-                      <div className={clsx('relative', 'h-[180px]')}>
-                        <img src={expImage} alt={expTitle} className={clsx('w-full', 'h-full', 'object-cover')} />
-                        <span className={clsx('absolute', 'top-2.5', 'left-2.5', 'bg-[#fff9ee]/90', 'text-[#006375]', 'text-[11px]', 'font-bold', 'px-2.5', 'py-0.5', 'rounded-full')}>
+                      <div className="relative h-[180px]">
+                        <img src={expImage} alt={expTitle} className="w-full h-full object-cover" />
+                        <span className="absolute top-2.5 left-2.5 bg-[#fff9ee]/90 text-[#006375] text-[11px] font-bold px-2.5 py-0.5 rounded-full">
                           {expMatch}% Match
                         </span>
                       </div>
-                      <div className={clsx('p-4', 'flex', 'flex-col', 'gap-1.5')}>
-                        <span className={clsx('text-[#6e797c]', 'text-[11px]', 'font-semibold')}>{expLocation}</span>
-                        <h4 className={clsx('text-[#1d1c15]', 'font-bold', 'text-[17px]', 'leading-snug')}>
+                      <div className="p-4 flex flex-col gap-1.5">
+                        <span className="text-[#6e797c] text-[11px] font-semibold">{expLocation}</span>
+                        <h4 className="text-[#1d1c15] font-bold text-[17px] leading-snug">
                           <Link to={`/experiences/${expId}`} className="hover:text-[#147d92]">
                             {expTitle}
                           </Link>
                         </h4>
-                        <p className={clsx('text-[#3e484c]', 'text-[13px]', 'line-clamp-2', 'mt-1')}>
+                        <p className="text-[#3e484c] text-[13px] line-clamp-2 mt-1">
                           {typeof exp.description === 'string' ? exp.description : exp.subtitle || ''}
                         </p>
                       </div>
                     </div>
 
-                    <div className={clsx('p-4', 'pt-0', 'border-t', 'border-[#f3ede2]', 'flex', 'items-center', 'justify-between', 'mt-2')}>
-                      <span className={clsx('text-[#765400]', 'font-bold', 'text-[14px]')}>
+                    <div className="p-4 pt-0 border-t border-[#f3ede2] flex items-center justify-between mt-2">
+                      <span className="text-[#765400] font-bold text-[14px]">
                         {expPrice.toLocaleString()} EGP
                       </span>
                       <Link
                         to={`/experiences/${expId}`}
-                        className={clsx('text-[#147d92]', 'hover:underline', 'text-[13px]', 'font-semibold', 'flex', 'items-center', 'gap-1')}
+                        className="text-[#147d92] hover:underline text-[13px] font-semibold flex items-center gap-1"
                       >
                         <span>Explore</span>
-                        <ChevronRight className={clsx('w-3.5', 'h-3.5')} />
+                        <ChevronRight className="w-3.5 h-3.5" />
                       </Link>
                     </div>
                   </div>
@@ -866,21 +865,21 @@ export default function ExperienceDetails() {
       </div>
 
       {/* Floating Sticky Bottom Booking Bar (Matching Figma) */}
-      <div className={clsx('fixed', 'bottom-0', 'left-0', 'right-0', 'bg-white/95', 'backdrop-blur-[10px]', 'border-t', 'border-[#ede8dd]', 'shadow-[0px_-4px_20px_rgba(0,0,0,0.06)]', 'z-40', 'py-3.5', 'px-4', 'sm:px-8')}>
-        <div className={clsx('max-w-[1240px]', 'mx-auto', 'flex', 'flex-col', 'sm:flex-row', 'items-center', 'justify-between', 'gap-4')}>
+      <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-[10px] border-t border-[#ede8dd] shadow-[0px_-4px_20px_rgba(0,0,0,0.06)] z-40 py-3.5 px-4 sm:px-8">
+        <div className="max-w-[1240px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           {/* Price & Summary */}
-          <div className={clsx('flex', 'items-center', 'gap-4', 'sm:gap-6', 'w-full', 'sm:w-auto', 'justify-between', 'sm:justify-start')}>
+          <div className="flex items-center gap-4 sm:gap-6 w-full sm:w-auto justify-between sm:justify-start">
             <div>
-              <div className={clsx('text-[#1d1c15]', 'text-[22px]', 'md:text-[24px]', 'font-extrabold', 'leading-none')}>
+              <div className="text-[#1d1c15] text-[22px] md:text-[24px] font-extrabold leading-none">
                 {price.toLocaleString()} EGP{' '}
-                <span className={clsx('text-[#6e797c]', 'text-[13px]', 'font-normal')}>/ person</span>
+                <span className="text-[#6e797c] text-[13px] font-normal">/ person</span>
               </div>
-              <div className={clsx('text-[#6e797c]', 'text-[11px]', 'mt-1', 'font-medium')}>
+              <div className="text-[#6e797c] text-[11px] mt-1 font-medium">
                 All inclusive curated itinerary • Best time: Oct–Apr
               </div>
             </div>
 
-            <div className={clsx('hidden', 'lg:flex', 'items-center', 'gap-2', 'pl-4', 'border-l', 'border-[#ede8dd]', 'text-[11px]', 'text-[#6e797c]')}>
+            <div className="hidden lg:flex items-center gap-2 pl-4 border-l border-[#ede8dd] text-[11px] text-[#6e797c]">
               <span>Transport: 650 EGP</span>
               <span>•</span>
               <span>Stay: 300 EGP</span>
@@ -890,11 +889,11 @@ export default function ExperienceDetails() {
           </div>
 
           {/* Action Buttons */}
-          <div className={clsx('flex', 'items-center', 'gap-2.5', 'w-full', 'sm:w-auto', 'justify-end')}>
+          <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
             <button
               type="button"
               onClick={handleToggleSave}
-              className={clsx('p-2.5', 'rounded-[10px]', 'border', 'border-[#ede8dd]', 'hover:bg-[#f3ede2]', 'text-[#3e484c]', 'transition-colors', 'cursor-pointer')}
+              className="p-2.5 rounded-[10px] border border-[#ede8dd] hover:bg-[#f3ede2] text-[#3e484c] transition-colors cursor-pointer"
               title={isSaved ? "Remove from Saved" : "Save Experience"}
             >
               <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-[#765400] text-[#765400]' : ''}`} />
@@ -906,22 +905,17 @@ export default function ExperienceDetails() {
                 navigator.clipboard?.writeText(window.location.href);
                 triggerToast('Experience link copied to clipboard!');
               }}
-              className={clsx('p-2.5', 'rounded-[10px]', 'border', 'border-[#ede8dd]', 'hover:bg-[#f3ede2]', 'text-[#3e484c]', 'transition-colors', 'cursor-pointer')}
+              className="p-2.5 rounded-[10px] border border-[#ede8dd] hover:bg-[#f3ede2] text-[#3e484c] transition-colors cursor-pointer"
               title="Share"
             >
-              <Share2 className={clsx('w-4', 'h-4')} />
+              <Share2 className="w-4 h-4" />
             </button>
 
             <button
               type="button"
               onClick={handleAddTrip}
               disabled={isAdded}
-              className={clsx(
-                'text-[13px] font-semibold px-4 py-2.5 rounded-[10px] transition-all flex items-center gap-1.5',
-                isAdded
-                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold cursor-default shadow-2xs'
-                  : 'bg-[#f3ede2] hover:bg-[#ebdcc8] text-[#1d1c15] cursor-pointer'
-              )}
+              className={`text-[13px] font-semibold px-4 py-2.5 rounded-[10px] transition-all flex items-center gap-1.5 ${isAdded ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold cursor-default shadow-2xs' : 'bg-[#f3ede2] hover:bg-[#ebdcc8] text-[#1d1c15] cursor-pointer'}`}
             >
               {isAdded ? <Check className="w-4 h-4 text-emerald-600" /> : <Plus className="w-4 h-4" />}
               <span>{isAdded ? 'Added to Trip' : 'Add to My Trip'}</span>
@@ -932,10 +926,10 @@ export default function ExperienceDetails() {
               onClick={() => {
                 triggerToast(`Concierge booking initiated for "${title}"!`);
               }}
-              className={clsx('bg-[#147d92]', 'hover:bg-[#0e6374]', 'text-white', 'text-[14px]', 'font-semibold', 'px-6', 'py-2.5', 'rounded-[10px]', 'transition-all', 'flex', 'items-center', 'gap-2', 'shadow-sm', 'shrink-0', 'active:scale-95', 'cursor-pointer')}
+              className="bg-[#147d92] hover:bg-[#0e6374] text-white text-[14px] font-semibold px-6 py-2.5 rounded-[10px] transition-all flex items-center gap-2 shadow-sm shrink-0 active:scale-95 cursor-pointer"
             >
               <span>I Want This Experience</span>
-              <ArrowRight className={clsx('w-4', 'h-4')} />
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </div>

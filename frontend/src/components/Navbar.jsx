@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import clsx from 'clsx';
 import { Link, useLocation } from 'react-router-dom';
 import { Bookmark, User, Menu, X, ShieldCheck, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -104,12 +103,11 @@ const Navbar = () => {
             to={token ? "/profile" : "/login"}
             aria-label="User Profile"
             title={token ? `My Profile (${user?.name || 'Voyager'})` : "Sign In / Profile"}
-            className={clsx(
-              "w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer border shadow-2xs relative",
+            className={`w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer border shadow-2xs relative ${
               location.pathname === '/profile'
                 ? "bg-[#006375] text-white border-[#006375] shadow-xs"
                 : "bg-[#F5EFE6] text-[#1D1C15] border-[#E7E2D7] hover:border-[#006375] hover:text-[#006375] hover:bg-white"
-            )}
+            }`}
           >
             {token && user?.image ? (
               <img src={user.image} alt={user.name} className="w-full h-full rounded-full object-cover" />
@@ -153,12 +151,11 @@ const Navbar = () => {
           <Link
             to={token ? "/profile" : "/login"}
             aria-label="Profile"
-            className={clsx(
-              "w-8 h-8 rounded-full flex items-center justify-center border text-xs",
+            className={`w-8 h-8 rounded-full flex items-center justify-center border text-xs ${
               location.pathname === '/profile'
                 ? "bg-[#006375] text-white border-[#006375]"
                 : "bg-[#F5EFE6] text-[#1D1C15] border-[#E7E2D7]"
-            )}
+            }`}
           >
             {token && user?.name ? (
               <span className="font-bold text-[11px] text-[#006375]">

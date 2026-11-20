@@ -1,0 +1,229 @@
+import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { memoriesApi, experiencesApi, tripsApi, weatherApi } from '../services/api';
+import { TOURISM_CITIES, getWeatherDescription } from '../data/tourismCities';
+import { savedManager } from '../services/savedManager';
+
+export const PROFILE_TABS = [
+  { id: 'overview', label: 'Overview & Highlights' },
+  { id: 'memories', label: 'Memories' },
+  { id: 'experiences', label: 'Experiences Lived' },
+  { id: 'saved', label: 'Saved Sanctuaries' },
+];
+
+export function useProfileData() {
+  const navigate = useNavigate();
+  const { user: authUser, logout } = useAuth();
+
+  const [activeTab, setActiveTab] = useState('overview');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // Selected city & real-time weather
+  const [selectedCity, setSelectedCity] = useState(() => {
+    const cached = localStorage.getItem('selected_tourism_city') || 'alexandria';
+    return TOURISM_CITIES.find((c) => c.id === cached) || TOURISM_CITIES[0];
+  });
+  const [cityDropdownOpen, setCityDropdownOpen] = useState(false);
+  const [weatherLoading, setWeatherLoading] = useState(false);
+  const [weatherData, setWeatherData] = useState({
+    coords: selectedCity.coords,
+    locationName: selectedCity.name,
+    temp: 22,
+    condition: 'Clear Sky',
+    wind: 8,
+  });
+  const cityDropdownRef = useRef(null);
+
+  // Formatted Profile User Model
+  const profileUser = {
+    name: authUser?.name || 'Explorer',
+    email: authUser?.email || '',
+    role: authUser?.role === 'admin' ? 'Administrator' : authUser?.badge || 'Verified Slow Voyager',
+    isAdmin: authUser?.role === 'admin',
+    location: authUser?.location || '',
+    joined: authUser?.createdAt
+      ? `Voyager since ${new Date(authUser.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`
+      : 'Voyager since Nov 2026',
+    bio: authUser?.bio || '',
+    image: authUser?.image || null,
+    dossierNumber: authUser?.dossierNumber || 'VOYAGER DOSSIER #09-6645',
+  };
+
+  const [memories, setMemories] = useState([]);
+  const [experiences, setExperiences] = useState([]);
+  const [rawExperiencesList, setRawExperiencesList] = useState([]);
+  const [tripsCount, setTripsCount] = useState(0);
+  const [savedExperiences, setSavedExperiences] = useState(() => savedManager.getSavedExperiences());
+  const [showCreateMemory, setShowCreateMemory] = useState(false);
+  const createMemoryRef = useRef(null);
+
+  // Saved events listener
+  useEffect(() => {
+    const handleSaved = () => setSavedExperiences(savedManager.getSavedExperiences());
+    window.addEventListener('echo:saved-changed', handleSaved);
+    return () => window.removeEventListener('echo:saved-changed', handleSaved);
+  }, []);
+
+  // Dropdown outside click
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (cityDropdownRef.current && !cityDropdownRef.current.contains(e.target)) {
+        setCityDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
+
+  // Fetch Collections (Memories, Experiences, Trips)
+  useEffect(() => {
+    let active = true;
+    const loadProfileData = async () => {
+      try {
+        setLoading(true);
+        const currentUserId = authUser?._id;
+        const [memRes, expRes, tripRes] = await Promise.all([
+          memoriesApi.getMemories().catch(() => ({ data: { memories: [] } })),
+          experiencesApi.getExperiences().catch(() => ({ data: { experiences: [] } })),
+          tripsApi.getTrips().catch(() => ({ data: { trips: [] } })),
+        ]);
+        if (!active) return;
+
+        const allMems = memRes?.data?.memories || memRes?.memories || [];
+        const myMems = allMems.filter((m) => {
+          const authId = m.user?._id || m.user;
+          return currentUserId && authId && String(authId) === String(currentUserId);
+        });
+
+        setMemories(
+          myMems.map((m) => ({
+            id: m._id,
+            title: m.title,
+            description: m.description,
+            location: m.experience?.location || m.location || 'Egypt',
+            date: m.createdAt ? new Date(m.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'Recent',
+            platesCount: m.images?.length || 1,
+            likes: m.likes?.length || 0,
+            author: { name: m.user?.name || profileUser.name, avatar: m.user?.image || profileUser.image, badge: m.user?.badge },
+            image: m.images?.[0] || 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=600&q=80',
+          }))
+        );
+
+        const rawExps = expRes?.data?.experiences || expRes?.experiences || [];
+        setRawExperiencesList(rawExps);
+        setExperiences(
+          rawExps
+            .filter((e) => myMems.some((m) => String(m.experience?._id || m.experience) === String(e._id)))
+            .map((e) => ({
+              id: e._id,
+              tag: e.category,
+              tagColor: e.category === 'Cultural' ? 'bg-[#C7E7F8] text-[#006375]' : 'bg-[#FFDEA6] text-[#765400]',
+              date: e.duration ? `${e.duration} Days Residency` : 'Curated',
+              title: e.name,
+              host: e.guide?.name || 'Local Guide',
+              snippet: e.description,
+              sector: e.location,
+              coverImage: e.images?.[0],
+            }))
+        );
+
+        const trips = tripRes?.data?.trips || tripRes?.trips || [];
+        setTripsCount(trips.length);
+      } catch (err) {
+        if (active) setError(err.message || 'Failed to sync profile archive.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    loadProfileData();
+    return () => { active = false; };
+  }, [authUser]);
+
+  // Live Weather Sync
+  useEffect(() => {
+    let active = true;
+    const fetchWeather = async () => {
+      try {
+        setWeatherLoading(true);
+        let resData = null;
+        try {
+          const res = await weatherApi.getWeather({ lat: selectedCity.lat, lon: selectedCity.lon });
+          if (res?.data) resData = res.data;
+        } catch {
+          const direct = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${selectedCity.lat}&longitude=${selectedCity.lon}&current=temperature_2m,weather_code,wind_speed_10m`);
+          if (direct.ok) {
+            const json = await direct.json();
+            if (json?.current) resData = { temp: Math.round(json.current.temperature_2m), code: json.current.weather_code, wind: Math.round(json.current.wind_speed_10m) };
+          }
+        }
+        if (active && resData) {
+          setWeatherData({
+            coords: selectedCity.coords,
+            locationName: selectedCity.name,
+            temp: resData.temp ?? 21,
+            condition: getWeatherDescription(resData.code || 0),
+            wind: resData.wind ?? 8,
+          });
+        }
+      } catch {
+        if (active) setWeatherData((prev) => ({ ...prev, temp: 21, condition: 'Clear Sky' }));
+      } finally {
+        if (active) setWeatherLoading(false);
+      }
+    };
+    fetchWeather();
+    return () => { active = false; };
+  }, [selectedCity]);
+
+  const handleSelectCity = (c) => {
+    setSelectedCity(c);
+    localStorage.setItem('selected_tourism_city', c.id);
+    setCityDropdownOpen(false);
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
+  const toggleCreateMemory = () => {
+    setShowCreateMemory((prev) => !prev);
+    if (!showCreateMemory) {
+      setTimeout(() => createMemoryRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
+    }
+  };
+
+  const handleMemoryCreated = (newMem) => {
+    setMemories((prev) => [newMem, ...prev]);
+  };
+
+  return {
+    navigate,
+    authUser,
+    profileUser,
+    activeTab,
+    setActiveTab,
+    loading,
+    error,
+    selectedCity,
+    cityDropdownOpen,
+    setCityDropdownOpen,
+    cityDropdownRef,
+    weatherLoading,
+    weatherData,
+    handleSelectCity,
+    memories,
+    experiences,
+    rawExperiencesList,
+    tripsCount,
+    savedExperiences,
+    showCreateMemory,
+    setShowCreateMemory,
+    createMemoryRef,
+    toggleCreateMemory,
+    handleMemoryCreated,
+    handleLogout,
+  };
+}
