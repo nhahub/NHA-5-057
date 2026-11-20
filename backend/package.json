@@ -8,7 +8,8 @@
     "dev": "nodemon src/server.js",
     "test": "node test-api.js",
     "test:cloudinary": "node scripts/verify-cloudinary-mongodb.js",
-    "seed:experiences": "node src/seed/experiences.seed.js"
+    "seed": "node src/seed/seed-data.js",
+    "seed:experiences": "node src/seed/seed-data.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
