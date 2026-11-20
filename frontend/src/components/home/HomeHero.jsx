@@ -141,7 +141,7 @@ export default function HomeHero({
     const matchesAr = mappedArabic ? (title.includes(mappedArabic) || loc.includes(mappedArabic) || cat.includes(mappedArabic) || moods.some((m) => m.includes(mappedArabic))) : false;
 
     return matchesEn || matchesAr;
-  }).slice(0, 5);
+  }).slice(0, trimmedQ ? 6 : 4);
 
   const matchedMoods = [
     'Sunset', 'Beach', 'Photography', 'Adventure', 'Nature', 'Relaxation', 'History', 'Food', 'Slow Travel', 'Golden Hour', 'Quiet Corners'
@@ -149,27 +149,29 @@ export default function HomeHero({
     if (!trimmedQ) return true;
     const norm = m.toLowerCase();
     return norm.includes(trimmedQ) || (mappedArabic && norm.includes(mappedArabic));
-  }).slice(0, trimmedQ ? 5 : 7);
+  }).slice(0, trimmedQ ? 6 : 8);
 
   return (
     <section 
-      className="relative w-full min-h-[580px] lg:min-h-[660px] flex items-center justify-center overflow-hidden bg-[#FFF9EE]"
+      className="relative w-full min-h-[600px] lg:min-h-[680px] flex items-center justify-center bg-[#FFF9EE] z-20"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      {/* Background Cross-fade Carousel */}
-      {HERO_SLIDES.map((s, idx) => (
-        <div
-          key={s.image}
-          className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out ${idx === currentSlide ? 'opacity-100 z-0' : 'opacity-0 -z-10 pointer-events-none'}`}
-        >
-          <img src={s.image} alt={s.alt} className="w-full h-full object-cover object-center scale-105 transition-transform duration-7000" />
-        </div>
-      ))}
+      {/* Background Cross-fade Carousel (Isolated inside strictly clipped container) */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {HERO_SLIDES.map((s, idx) => (
+          <div
+            key={s.image}
+            className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out ${idx === currentSlide ? 'opacity-100 z-0' : 'opacity-0 -z-10 pointer-events-none'}`}
+          >
+            <img src={s.image} alt={s.alt} className="w-full h-full object-cover object-center scale-105 transition-transform duration-7000" />
+          </div>
+        ))}
 
-      {/* Luminous Overlays */}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#FFF9EE] via-[#FFF9EE]/30 to-black/25 pointer-events-none" />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-[#FFF9EE]/85 pointer-events-none" />
+        {/* Luminous Overlays */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#FFF9EE] via-[#FFF9EE]/30 to-black/25 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-[#FFF9EE]/85 pointer-events-none" />
+      </div>
 
       {/* Arrow Controls */}
       <button
@@ -238,7 +240,7 @@ export default function HomeHero({
         </div>
 
         {/* Floating Search Bar with Live Suggestions Dropdown */}
-        <div ref={searchContainerRef} className="w-full max-w-xl pt-2 relative">
+        <div ref={searchContainerRef} className="w-full max-w-xl pt-2 relative z-40">
           <form
             onSubmit={handleSearchSubmit}
             className="bg-white/95 backdrop-blur-md rounded-full border border-[#E7E2D7] shadow-xl p-1.5 sm:p-2 flex items-center justify-between transition-all focus-within:ring-2 focus-within:ring-[#006375]/30 relative z-30"
@@ -278,7 +280,7 @@ export default function HomeHero({
 
           {/* 🌟 Polished Live Search Suggestions Dropdown */}
           {showSuggestions && (
-            <div className="absolute left-0 right-0 top-full mt-2.5 bg-white/98 backdrop-blur-2xl border border-[#E7E2D7] rounded-3xl shadow-2xl p-4 z-50 text-left animate-in fade-in zoom-in-95 duration-150 space-y-4 max-h-[420px] overflow-hidden flex flex-col">
+            <div className="absolute left-0 right-0 top-full mt-2.5 bg-white/98 backdrop-blur-2xl border border-[#E7E2D7] rounded-3xl shadow-2xl p-4 sm:p-5 z-50 text-left animate-in fade-in zoom-in-95 duration-150 space-y-4 max-h-[min(480px,75vh)] overflow-hidden flex flex-col">
               
               {/* Suggestions Header */}
               <div className="flex items-center justify-between border-b border-[#F3EDE2] pb-2 shrink-0">
@@ -303,9 +305,9 @@ export default function HomeHero({
                           key={mood}
                           type="button"
                           onClick={() => handleSelectMoodSuggestion(mood)}
-                          className="px-3 py-1 rounded-full bg-[#F5EFE6] hover:bg-[#006375] hover:text-white text-[#1D1C15] text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+                          className="px-3 py-1 rounded-full bg-[#F5EFE6] hover:bg-[#006375] hover:text-white text-[#1D1C15] text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 group"
                         >
-                          <IconComp size={12} className="text-[#B47B10] group-hover:text-white" />
+                          <IconComp size={12} className="text-[#B47B10] group-hover:text-white transition-colors" />
                           <span>{mood}</span>
                         </button>
                       );
@@ -315,9 +317,9 @@ export default function HomeHero({
               )}
 
               {/* Matching Sanctuaries / Experiences with Real Thumbnails & Badges */}
-              <div className="space-y-1.5 flex-1 overflow-y-auto pr-1">
-                <span className="text-[10px] font-bold text-[#6E797C] uppercase tracking-wider block sticky top-0 bg-white/95 backdrop-blur-sm py-0.5">
-                  Suggested Egyptian Sanctuaries
+              <div className="space-y-1.5 flex-1 min-h-0 overflow-y-auto pr-1">
+                <span className="text-[10px] font-bold text-[#6E797C] uppercase tracking-wider block sticky top-0 bg-white/95 backdrop-blur-sm py-1 z-10">
+                  {trimmedQ ? `Matching Egyptian Sanctuaries (${matchedExperiences.length})` : 'Suggested Egyptian Sanctuaries'}
                 </span>
                 <div className="space-y-1">
                   {matchedExperiences.map((exp) => {
@@ -327,10 +329,10 @@ export default function HomeHero({
                         key={exp._id || exp.id || exp.name}
                         type="button"
                         onClick={() => handleSelectExperienceSuggestion(exp)}
-                        className="w-full text-left p-2 hover:bg-[#F7F2E7] rounded-2xl transition-all cursor-pointer flex items-center justify-between group"
+                        className="w-full text-left p-2.5 hover:bg-[#F7F2E7] rounded-2xl transition-all cursor-pointer flex items-center justify-between group border border-transparent hover:border-[#E7E2D7]/70"
                       >
                         <div className="flex items-center gap-3 min-w-0 pr-2">
-                          <div className="w-11 h-11 rounded-xl overflow-hidden shrink-0 bg-[#EFE8DA] border border-[#E7E2D7]/80">
+                          <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-[#EFE8DA] border border-[#E7E2D7]">
                             <img
                               src={expImg}
                               alt={exp.name}
@@ -354,19 +356,20 @@ export default function HomeHero({
 
                         <div className="flex items-center gap-2 shrink-0">
                           {exp.price && (
-                            <span className="text-[11px] font-bold text-[#006375] bg-[#E6F3F5] px-2 py-0.5 rounded-lg whitespace-nowrap">
+                            <span className="text-[11px] font-bold text-[#006375] bg-[#E6F3F5] px-2.5 py-1 rounded-lg whitespace-nowrap">
                               {Number(exp.price).toLocaleString()} EGP
                             </span>
                           )}
-                          <ArrowRight size={14} className="text-gray-400 group-hover:text-[#006375] group-hover:translate-x-0.5 transition-all" />
+                          <ArrowRight size={14} className="text-gray-400 group-hover:text-[#006375] group-hover:translate-x-1 transition-all" />
                         </div>
                       </button>
                     );
                   })}
 
                   {matchedExperiences.length === 0 && (
-                    <div className="py-4 text-center text-xs text-gray-500">
-                      No matching sanctuaries found for "{searchQuery}".
+                    <div className="py-6 text-center text-xs text-gray-500 space-y-1">
+                      <p className="font-semibold text-[#1D1C15]">No sanctuaries found for "{searchQuery}"</p>
+                      <p className="text-gray-400 text-[11px]">Try searching by destination (e.g. Dahab, Aswan) or mood (Sunset, Silence)</p>
                     </div>
                   )}
                 </div>
