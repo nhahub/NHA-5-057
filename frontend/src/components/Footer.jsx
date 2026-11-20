@@ -13,7 +13,7 @@ const Footer = () => {
           <div className="lg:col-span-2 space-y-3">
             <Link to="/" className="inline-block group" title="ECHO Egypt Home">
               <img
-                src="/echo-logo.png"
+                src="/echo-logo.svg"
                 alt="ECHO Egypt Logo"
                 className="h-20 sm:h-24 w-auto object-contain drop-shadow-[0_2px_20px_rgba(223,172,68,0.3)] group-hover:scale-105 transition-transform duration-300"
               />
@@ -127,7 +127,7 @@ const Footer = () => {
         {/* Bottom Bar */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-[#7A756D] gap-4">
           <p className="flex items-center gap-2">
-            <img src="/echo-logo.png" alt="ECHO Egypt" className="h-5 w-auto object-contain opacity-85" />
+            <img src="/echo-logo.svg" alt="ECHO Egypt" className="h-5 w-auto object-contain opacity-85" />
             <span>© ECHO Egypt — Experience Egypt Through Real Memories</span>
           </p>
           <div className="flex items-center gap-6">
