@@ -2,9 +2,51 @@ import { tripsApi } from './api';
 
 /**
  * 🗺️ Seamlessly manages adding experiences to user trips,
- * automatically creating or updating the trip in MongoDB Atlas.
+ * automatically creating or updating the trip in MongoDB Atlas,
+ * and maintaining reactive added states across all UI buttons.
  */
 export const tripManager = {
+  isExperienceInTrip(expId) {
+    if (!expId) return false;
+    try {
+      const raw = localStorage.getItem('echo_trip_exp_ids');
+      const list = raw ? JSON.parse(raw) : [];
+      return list.includes(String(expId));
+    } catch {
+      return false;
+    }
+  },
+
+  markExperienceInTrip(expId) {
+    if (!expId) return;
+    try {
+      const raw = localStorage.getItem('echo_trip_exp_ids');
+      const list = raw ? JSON.parse(raw) : [];
+      if (!list.includes(String(expId))) {
+        list.push(String(expId));
+        localStorage.setItem('echo_trip_exp_ids', JSON.stringify(list));
+      }
+      window.dispatchEvent(new CustomEvent('echo:trip-changed', { detail: { expId } }));
+    } catch {}
+  },
+
+  async syncUserTrips() {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+      const res = await tripsApi.getTrips();
+      const trips = res?.data?.trips || res?.trips || [];
+      const ids = new Set();
+      trips.forEach((t) => {
+        (t.experiences || []).forEach((e) => {
+          ids.add(String(e._id || e));
+        });
+      });
+      localStorage.setItem('echo_trip_exp_ids', JSON.stringify([...ids]));
+      window.dispatchEvent(new CustomEvent('echo:trip-changed'));
+    } catch {}
+  },
+
   async addExperienceToTrip(experience) {
     if (!experience) {
       return { success: false, message: 'No experience provided.' };
@@ -39,6 +81,7 @@ export const tripManager = {
         );
 
         if (alreadyIn) {
+          this.markExperienceInTrip(expId);
           return {
             success: true,
             alreadyInTrip: true,
@@ -50,6 +93,7 @@ export const tripManager = {
 
         // Add to trip
         await tripsApi.addExperienceToTrip(activeTrip._id, expId);
+        this.markExperienceInTrip(expId);
 
         return {
           success: true,
@@ -75,6 +119,7 @@ export const tripManager = {
       });
 
       const newTrip = createRes?.data?.trip || createRes?.trip;
+      this.markExperienceInTrip(expId);
 
       return {
         success: true,

@@ -7,6 +7,7 @@ import HomeStoryEngine from '../components/home/HomeStoryEngine';
 import ExperienceCard from '../components/home/ExperienceCard';
 import TravelerStoryCard from '../components/home/TravelerStoryCard';
 import HomeCtaBanner from '../components/home/HomeCtaBanner';
+import MoodSelector from '../components/MoodSelector';
 import { experiencesApi, memoriesApi } from '../services/api';
 import { tripManager } from '../services/tripManager';
 
@@ -56,9 +57,10 @@ export default function Home() {
     if (res.needAuth) {
       triggerToast('Please sign in to add sanctuaries to your expedition logbook.', 'trip');
       setTimeout(() => navigate('/login'), 1800);
-      return;
+      return res;
     }
     triggerToast(res.message, 'trip');
+    return res;
   };
 
   const handleShare = async () => {
@@ -133,11 +135,15 @@ export default function Home() {
         activeCategory={activeCategory}
         setActiveCategory={setActiveCategory}
         categories={categories}
-        onScrollToSection={(id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })}
+        experiences={experiences}
+        onScrollToSection={(id) => {
+          const el = document.getElementById(id);
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }}
       />
 
-      {/* 2. Story Transformation Engine (Only when both real memory & real experience exist) */}
-      {storyMemory && storyExp && (
+      {/* 2. Story Transformation Engine (Shown only in general overview so filters jump straight to results) */}
+      {isAll && !searchQuery.trim() && storyMemory && storyExp && (
         <HomeStoryEngine
           memory={storyMemory}
           experience={storyExp}
@@ -147,15 +153,34 @@ export default function Home() {
       )}
 
       {/* 3. Curated Experiences Grid */}
-      <section id="curated-experiences" className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8 scroll-mt-10">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <section id="curated-experiences" className={clsx('max-w-[1180px]', 'mx-auto', 'px-4', 'sm:px-6', 'lg:px-8', 'py-12', 'sm:py-16', 'space-y-7', 'scroll-mt-24')}>
+        {/* Curated Mood Palette directly accessible on Home */}
+        <div className="bg-white/90 backdrop-blur-md p-4 sm:p-5 rounded-3xl border border-[#E7E2D7] shadow-xs">
+          <MoodSelector
+            selectedMood={isAll ? null : activeCategory}
+            onSelectMood={(mood) => {
+              if (!mood || mood === activeCategory) {
+                setActiveCategory('All');
+              } else {
+                setActiveCategory(mood);
+              }
+              setSearchQuery('');
+            }}
+            onClear={() => {
+              setActiveCategory('All');
+              setSearchQuery('');
+            }}
+          />
+        </div>
+
+        <div className={clsx('flex', 'flex-col', 'sm:flex-row', 'sm:items-end', 'justify-between', 'gap-4')}>
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#006375]" />
-              <span className="text-[11px] font-bold tracking-[0.2em] text-[#006375] uppercase">Curated For You</span>
+            <div className={clsx('flex', 'items-center', 'gap-2')}>
+              <span className={clsx('w-2', 'h-2', 'rounded-full', 'bg-[#006375]')} />
+              <span className={clsx('text-[11px]', 'font-bold', 'tracking-[0.2em]', 'text-[#006375]', 'uppercase')}>Curated For You</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Experiences Made For You</h2>
-            <p className="text-xs sm:text-sm text-[#446271]">
+            <h2 className={clsx('text-2xl', 'sm:text-3xl', 'font-bold', 'tracking-tight')}>Experiences Made For You</h2>
+            <p className={clsx('text-xs', 'sm:text-sm', 'text-[#446271]')}>
               {(!isAll || searchQuery.trim())
                 ? `Found ${filteredExperiences.length} authentic experience${filteredExperiences.length === 1 ? '' : 's'} matching your selection.`
                 : 'Memories aren’t everywhere. The right experience is personal.'}
@@ -163,15 +188,15 @@ export default function Home() {
 
             {/* Active Filters Display */}
             {(!isAll || searchQuery.trim()) && (
-              <div className="flex flex-wrap items-center gap-2 pt-2">
-                <span className="text-xs text-[#767367] font-semibold">Active:</span>
+              <div className={clsx('flex', 'flex-wrap', 'items-center', 'gap-2', 'pt-2')}>
+                <span className={clsx('text-xs', 'text-[#767367]', 'font-semibold')}>Active:</span>
                 {!isAll && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1D1C15] text-[#FFF9EE] text-xs font-semibold shadow-xs">
+                  <span className={clsx('inline-flex', 'items-center', 'gap-1.5', 'px-3', 'py-1', 'rounded-full', 'bg-[#1D1C15]', 'text-[#FFF9EE]', 'text-xs', 'font-semibold', 'shadow-xs')}>
                     <span>{activeCategory}</span>
                     <button
                       type="button"
                       onClick={() => setActiveCategory('All')}
-                      className="hover:text-amber-300 cursor-pointer"
+                      className={clsx('hover:text-amber-300', 'cursor-pointer')}
                       title="Clear category"
                     >
                       <X size={12} />
@@ -179,12 +204,12 @@ export default function Home() {
                   </span>
                 )}
                 {searchQuery.trim() && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#006375] text-white text-xs font-semibold shadow-xs">
+                  <span className={clsx('inline-flex', 'items-center', 'gap-1.5', 'px-3', 'py-1', 'rounded-full', 'bg-[#006375]', 'text-white', 'text-xs', 'font-semibold', 'shadow-xs')}>
                     <span>"{searchQuery.trim()}"</span>
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
-                      className="hover:text-amber-300 cursor-pointer"
+                      className={clsx('hover:text-amber-300', 'cursor-pointer')}
                       title="Clear search"
                     >
                       <X size={12} />
@@ -197,19 +222,19 @@ export default function Home() {
                     setActiveCategory('All');
                     setSearchQuery('');
                   }}
-                  className="text-xs text-[#006375] hover:text-[#004f5e] underline font-semibold cursor-pointer ml-1"
+                  className={clsx('text-xs', 'text-[#006375]', 'hover:text-[#004f5e]', 'underline', 'font-semibold', 'cursor-pointer', 'ml-1')}
                 >
-                  Reset all filters
+                  Reset all filters (Show {experiences.length})
                 </button>
               </div>
             )}
           </div>
 
-          {filteredExperiences.length > 3 && (
+          {isAll && !searchQuery.trim() && filteredExperiences.length > 3 && (
             <button
               type="button"
               onClick={() => setShowAllExps(!showAllExps)}
-              className="text-xs sm:text-sm font-semibold text-[#006375] hover:text-[#004f5e] inline-flex items-center gap-1 group cursor-pointer shrink-0"
+              className={clsx('text-xs', 'sm:text-sm', 'font-semibold', 'text-[#006375]', 'hover:text-[#004f5e]', 'inline-flex', 'items-center', 'gap-1', 'group', 'cursor-pointer', 'shrink-0')}
             >
               <span>{showAllExps ? 'Show Less' : `View All ${filteredExperiences.length} Experiences`}</span>
               <ArrowRight size={14} className={`transition-transform ${showAllExps ? '-rotate-90' : 'group-hover:translate-x-1'}`} />
@@ -218,15 +243,18 @@ export default function Home() {
         </div>
 
         {filteredExperiences.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {(showAllExps ? filteredExperiences : filteredExperiences.slice(0, 3)).map((exp) => (
+          <div className={clsx('grid', 'grid-cols-1', 'md:grid-cols-2', 'lg:grid-cols-3', 'gap-6')}>
+            {(isAll && !searchQuery.trim() && !showAllExps
+              ? filteredExperiences.slice(0, 3)
+              : filteredExperiences
+            ).map((exp) => (
               <ExperienceCard key={exp._id || exp.id} experience={exp} onAddToTrip={() => handleAddToTrip(exp)} />
             ))}
           </div>
         ) : (
-          <div className="text-center py-14 px-6 rounded-2xl bg-white/80 border border-[#E7E2D7] space-y-3">
-            <h3 className="text-base font-bold text-[#1D1C15]">No experiences found</h3>
-            <p className="text-xs text-[#767367] max-w-md mx-auto">
+          <div className={clsx('text-center', 'py-14', 'px-6', 'rounded-2xl', 'bg-white/80', 'border', 'border-[#E7E2D7]', 'space-y-3')}>
+            <h3 className={clsx('text-base', 'font-bold', 'text-[#1D1C15]')}>No experiences found</h3>
+            <p className={clsx('text-xs', 'text-[#767367]', 'max-w-md', 'mx-auto')}>
               No experiences match your search or filter. Try choosing another category or clearing your query.
             </p>
             <button
@@ -235,7 +263,7 @@ export default function Home() {
                 setActiveCategory('All');
                 setSearchQuery('');
               }}
-              className="px-5 py-2 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-semibold rounded-full shadow-xs cursor-pointer transition-all"
+              className={clsx('px-5', 'py-2', 'bg-[#006375]', 'hover:bg-[#004f5e]', 'text-white', 'text-xs', 'font-semibold', 'rounded-full', 'shadow-xs', 'cursor-pointer', 'transition-all')}
             >
               Reset to All Experiences
             </button>
@@ -244,18 +272,18 @@ export default function Home() {
       </section>
 
       {/* 4. Traveler Stories Grid */}
-      <section id="traveler-stories" className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <section id="traveler-stories" className={clsx('max-w-[1180px]', 'mx-auto', 'px-4', 'sm:px-6', 'lg:px-8', 'py-12', 'sm:py-16', 'space-y-8')}>
+        <div className={clsx('flex', 'flex-col', 'sm:flex-row', 'sm:items-end', 'justify-between', 'gap-4')}>
           <div>
-            <span className="text-[11px] font-bold tracking-[0.2em] text-[#936C17] uppercase">Traveler Stories</span>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Real People. Real Memories.</h2>
-            <p className="text-xs sm:text-sm text-[#446271]">Unfiltered journeys documented by travelers who found their story.</p>
+            <span className={clsx('text-[11px]', 'font-bold', 'tracking-[0.2em]', 'text-[#936C17]', 'uppercase')}>Traveler Stories</span>
+            <h2 className={clsx('text-2xl', 'sm:text-3xl', 'font-bold', 'tracking-tight', 'mt-1')}>Real People. Real Memories.</h2>
+            <p className={clsx('text-xs', 'sm:text-sm', 'text-[#446271]')}>Unfiltered journeys documented by travelers who found their story.</p>
           </div>
           {memories.length > 0 && (
             <button
               type="button"
               onClick={() => setShowAllMems(!showAllMems)}
-              className="text-xs sm:text-sm font-semibold text-[#936C17] hover:text-[#765400] inline-flex items-center gap-1 group cursor-pointer"
+              className={clsx('text-xs', 'sm:text-sm', 'font-semibold', 'text-[#936C17]', 'hover:text-[#765400]', 'inline-flex', 'items-center', 'gap-1', 'group', 'cursor-pointer')}
             >
               <span>{showAllMems ? 'Show Less' : `View All ${memories.length} Memories`}</span>
               <ArrowRight size={14} className={`transition-transform ${showAllMems ? '-rotate-90' : 'group-hover:translate-x-1'}`} />
@@ -264,7 +292,7 @@ export default function Home() {
         </div>
 
         {memories.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className={clsx('grid', 'grid-cols-1', 'md:grid-cols-3', 'gap-6')}>
             {(showAllMems ? memories : memories.slice(0, 3)).map((mem) => (
               <TravelerStoryCard
                 key={mem._id || mem.id}
@@ -282,9 +310,9 @@ export default function Home() {
             ))}
           </div>
         ) : (
-          <div className="text-center py-14 px-6 rounded-2xl bg-white/80 border border-[#E7E2D7] space-y-2">
-            <h3 className="text-base font-bold">No traveler memories published yet</h3>
-            <p className="text-xs text-[#767367] max-w-md mx-auto">New travel chronicles published by wayfarers will populate here live.</p>
+          <div className={clsx('text-center', 'py-14', 'px-6', 'rounded-2xl', 'bg-white/80', 'border', 'border-[#E7E2D7]', 'space-y-2')}>
+            <h3 className={clsx('text-base', 'font-bold')}>No traveler memories published yet</h3>
+            <p className={clsx('text-xs', 'text-[#767367]', 'max-w-md', 'mx-auto')}>New travel chronicles published by wayfarers will populate here live.</p>
           </div>
         )}
       </section>
