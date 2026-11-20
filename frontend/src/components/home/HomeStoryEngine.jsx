@@ -1,14 +1,26 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { MapPin, Heart, MessageCircle, Bookmark, Share2 } from 'lucide-react';
+import { savedManager } from '../../services/savedManager';
 
 export default function HomeStoryEngine({ memory, experience, handleShare, handleAddToTrip }) {
   if (!memory || !experience) {
     return null;
   }
 
+  const memoryId = memory?._id || memory?.id;
   const [liked, setLiked] = useState(false);
   const [likesCount, setLikesCount] = useState(memory?.likes?.length || 1);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState(() => savedManager.isMemorySaved(memoryId));
+
+  useEffect(() => {
+    if (!memoryId) return;
+    setSaved(savedManager.isMemorySaved(memoryId));
+  }, [memoryId]);
+
+  const handleToggleSaveMemory = () => {
+    const res = savedManager.toggleSaveMemory(memory);
+    setSaved(res.saved);
+  };
 
   const authorName = memory?.user?.name || memory?.authorName || 'Traveler';
   const memoryTitle = memory?.title || 'Authentic Sanctuary Memory';
@@ -91,9 +103,9 @@ export default function HomeStoryEngine({ memory, experience, handleShare, handl
             </div>
 
             <div className="flex items-center gap-3">
-              <button type="button" onClick={() => setSaved(!saved)} className="flex items-center gap-1 hover:text-[#006375] cursor-pointer">
+              <button type="button" onClick={handleToggleSaveMemory} className="flex items-center gap-1 hover:text-[#006375] cursor-pointer" title={saved ? "Remove from saved" : "Save memory"}>
                 <Bookmark size={15} className={saved ? 'fill-[#006375] text-[#006375]' : ''} />
-                <span>Save</span>
+                <span>{saved ? 'Saved' : 'Save'}</span>
               </button>
               <button type="button" onClick={handleShare} className="flex items-center gap-1 hover:text-[#006375] cursor-pointer">
                 <Share2 size={15} />

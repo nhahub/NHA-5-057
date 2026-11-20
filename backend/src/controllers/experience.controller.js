@@ -1,4 +1,5 @@
 const Experience = require("../models/experience.model.js");
+const User = require("../models/user.model.js");
 const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/AppError");
 const { uploadImagesToCloudinary, deleteUploadedImages } = require("../services/cloudinary.service");
@@ -320,3 +321,57 @@ exports.toggleExperienceStatus = catchAsync(async (req, res, next) => {
         data: { experience }
     });
 });
+
+// Toggle Save / Bookmark Experience
+exports.toggleSaveExperience = catchAsync(async (req, res, next) => {
+    const { id } = req.params;
+    const experience = await Experience.findOne({ _id: id, isActive: true });
+    if (!experience) {
+        return next(new AppError("Experience not found", 404));
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) {
+        return next(new AppError("User not found", 404));
+    }
+
+    if (!user.savedExperiences) {
+        user.savedExperiences = [];
+    }
+
+    const index = user.savedExperiences.findIndex((expId) => String(expId) === String(id));
+    let saved = false;
+    if (index > -1) {
+        user.savedExperiences.splice(index, 1);
+        saved = false;
+    } else {
+        user.savedExperiences.push(id);
+        saved = true;
+    }
+
+    await user.save({ validateBeforeSave: false });
+
+    res.status(200).json({
+        status: "success",
+        saved,
+        message: saved ? "Experience saved to your sanctuary archive" : "Experience removed from saved",
+        data: { savedExperiences: user.savedExperiences }
+    });
+});
+
+// Get User's Saved Experiences
+exports.getSavedExperiences = catchAsync(async (req, res, next) => {
+    const user = await User.findById(req.user.id).populate({
+        path: "savedExperiences",
+        match: { isActive: true },
+    });
+
+    res.status(200).json({
+        status: "success",
+        results: user?.savedExperiences?.length || 0,
+        data: {
+            experiences: user?.savedExperiences || [],
+        }
+    });
+});
+

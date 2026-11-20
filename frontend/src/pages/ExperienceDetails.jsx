@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import clsx from 'clsx';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import api from '../services/api';
+import { savedManager } from '../services/savedManager';
+import { tripManager } from '../services/tripManager';
 import {
   Sparkles,
   MapPin,
@@ -71,15 +73,45 @@ const createMilestonePinIcon = (numberStr) => {
 
 export default function ExperienceDetails() {
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const [experience, setExperience] = useState(null);
   const [relatedExperiences, setRelatedExperiences] = useState([]);
   const [experienceMemories, setExperienceMemories] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [isSaved, setIsSaved] = useState(false);
+  const [isSaved, setIsSaved] = useState(() => savedManager.isExperienceSaved(id));
   const [isAdded, setIsAdded] = useState(false);
+  const [toast, setToast] = useState({ show: false, msg: '' });
   const [, setSelectedPhoto] = useState(null);
   const [milestoneViewMode, setMilestoneViewMode] = useState('map');
+
+  const triggerToast = (msg) => {
+    setToast({ show: true, msg });
+    setTimeout(() => setToast({ show: false, msg: '' }), 3200);
+  };
+
+  const handleToggleSave = () => {
+    if (!experience) return;
+    const res = savedManager.toggleSaveExperience(experience);
+    setIsSaved(res.saved);
+    triggerToast(res.saved ? 'Preserved in your Saved Sanctuaries!' : 'Removed from Saved collection');
+  };
+
+  const handleAddTrip = async () => {
+    if (!experience) return;
+    const res = await tripManager.addExperienceToTrip(experience);
+    if (res.needAuth) {
+      triggerToast('Please sign in to add sanctuaries to your expedition logbook.');
+      setTimeout(() => navigate('/login'), 1800);
+      return;
+    }
+    if (res.success) {
+      setIsAdded(true);
+      triggerToast(res.message);
+    } else {
+      triggerToast(res.message || 'Unable to update expedition ledger.');
+    }
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -89,7 +121,12 @@ export default function ExperienceDetails() {
         const res = await api.get(`/experiences/${id}`);
         const item = res?.data?.experience || res?.experience || res?.data?.data?.experience || res?.data || null;
         const resolved = item?.experience || item;
-        if (isMounted) setExperience(resolved);
+        if (isMounted) {
+          setExperience(resolved);
+          if (resolved) {
+            setIsSaved(savedManager.isExperienceSaved(resolved._id || resolved.id || id));
+          }
+        }
       } catch (err) {
         if (isMounted) setExperience(null);
       } finally {
@@ -841,9 +878,9 @@ export default function ExperienceDetails() {
           <div className={clsx('flex', 'items-center', 'gap-2.5', 'w-full', 'sm:w-auto', 'justify-end')}>
             <button
               type="button"
-              onClick={() => setIsSaved(!isSaved)}
-              className={clsx('p-2.5', 'rounded-[10px]', 'border', 'border-[#ede8dd]', 'hover:bg-[#f3ede2]', 'text-[#3e484c]', 'transition-colors')}
-              title="Save Experience"
+              onClick={handleToggleSave}
+              className={clsx('p-2.5', 'rounded-[10px]', 'border', 'border-[#ede8dd]', 'hover:bg-[#f3ede2]', 'text-[#3e484c]', 'transition-colors', 'cursor-pointer')}
+              title={isSaved ? "Remove from Saved" : "Save Experience"}
             >
               <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-[#765400] text-[#765400]' : ''}`} />
             </button>
@@ -852,9 +889,9 @@ export default function ExperienceDetails() {
               type="button"
               onClick={() => {
                 navigator.clipboard?.writeText(window.location.href);
-                alert('Experience link copied to clipboard!');
+                triggerToast('Experience link copied to clipboard!');
               }}
-              className={clsx('p-2.5', 'rounded-[10px]', 'border', 'border-[#ede8dd]', 'hover:bg-[#f3ede2]', 'text-[#3e484c]', 'transition-colors')}
+              className={clsx('p-2.5', 'rounded-[10px]', 'border', 'border-[#ede8dd]', 'hover:bg-[#f3ede2]', 'text-[#3e484c]', 'transition-colors', 'cursor-pointer')}
               title="Share"
             >
               <Share2 className={clsx('w-4', 'h-4')} />
@@ -862,19 +899,19 @@ export default function ExperienceDetails() {
 
             <button
               type="button"
-              onClick={() => setIsAdded(!isAdded)}
-              className={clsx('bg-[#f3ede2]', 'hover:bg-[#ebdcc8]', 'text-[#1d1c15]', 'text-[13px]', 'font-semibold', 'px-4', 'py-2.5', 'rounded-[10px]', 'transition-colors', 'flex', 'items-center', 'gap-1.5')}
+              onClick={handleAddTrip}
+              className={clsx('bg-[#f3ede2]', 'hover:bg-[#ebdcc8]', 'text-[#1d1c15]', 'text-[13px]', 'font-semibold', 'px-4', 'py-2.5', 'rounded-[10px]', 'transition-colors', 'flex', 'items-center', 'gap-1.5', 'cursor-pointer')}
             >
               {isAdded ? <Check className={clsx('w-4', 'h-4', 'text-[#147d92]')} /> : <Plus className={clsx('w-4', 'h-4')} />}
-              <span>{isAdded ? 'Added' : 'Add to My Trip'}</span>
+              <span>{isAdded ? 'Added to Trip' : 'Add to My Trip'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => {
-                alert(`Booking initiated for "${title}"! Connecting to concierge...`);
+                triggerToast(`Concierge booking initiated for "${title}"!`);
               }}
-              className={clsx('bg-[#147d92]', 'hover:bg-[#0e6374]', 'text-white', 'text-[14px]', 'font-semibold', 'px-6', 'py-2.5', 'rounded-[10px]', 'transition-all', 'flex', 'items-center', 'gap-2', 'shadow-sm', 'shrink-0', 'active:scale-95')}
+              className={clsx('bg-[#147d92]', 'hover:bg-[#0e6374]', 'text-white', 'text-[14px]', 'font-semibold', 'px-6', 'py-2.5', 'rounded-[10px]', 'transition-all', 'flex', 'items-center', 'gap-2', 'shadow-sm', 'shrink-0', 'active:scale-95', 'cursor-pointer')}
             >
               <span>I Want This Experience</span>
               <ArrowRight className={clsx('w-4', 'h-4')} />
@@ -882,6 +919,15 @@ export default function ExperienceDetails() {
           </div>
         </div>
       </div>
+
+      {/* Floating Toast Alert */}
+      {toast.show && (
+        <div className="fixed bottom-24 right-6 z-50 bg-[#1D1C15] text-[#FFDEA6] px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs font-semibold animate-in fade-in slide-in-from-bottom-3 border border-[#E7E2D7]/20">
+          <CheckCircle2 size={16} className="text-emerald-400" />
+          <span>{toast.msg}</span>
+        </div>
+      )}
+
       <Footer />
     </div>
   );

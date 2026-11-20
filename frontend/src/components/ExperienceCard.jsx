@@ -1,14 +1,28 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Bookmark, Sparkles, MessageSquare, ArrowUpRight, Plus, Check } from 'lucide-react';
+import { savedManager } from '../services/savedManager';
+import { tripManager } from '../services/tripManager';
 
 export default function ExperienceCard({ experience, layout = 'vertical' }) {
-  const [isSaved, setIsSaved] = useState(false);
+  const id = experience?._id || experience?.id;
+  const [isSaved, setIsSaved] = useState(() => savedManager.isExperienceSaved(id));
   const [isAdded, setIsAdded] = useState(false);
+
+  useEffect(() => {
+    if (!id) return;
+    setIsSaved(savedManager.isExperienceSaved(id));
+    const handleSavedChange = (e) => {
+      if (!e.detail?.id || String(e.detail.id) === String(id)) {
+        setIsSaved(savedManager.isExperienceSaved(id));
+      }
+    };
+    window.addEventListener('echo:saved-changed', handleSavedChange);
+    return () => window.removeEventListener('echo:saved-changed', handleSavedChange);
+  }, [id]);
 
   if (!experience) return null;
 
-  const id = experience._id || experience.id;
   const title = experience.name || experience.title || 'Egyptian Sanctuary';
   const subtitle = experience.description || experience.subtitle || '';
   const matchPercentage = experience.matchPercentage || 92;
@@ -22,13 +36,21 @@ export default function ExperienceCard({ experience, layout = 'vertical' }) {
   const handleSave = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsSaved(!isSaved);
+    const res = savedManager.toggleSaveExperience(experience);
+    setIsSaved(res.saved);
   };
 
-  const handleAddToTrip = (e) => {
+  const handleAddToTrip = async (e) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsAdded(!isAdded);
+    const res = await tripManager.addExperienceToTrip(experience);
+    if (res.needAuth) {
+      window.location.href = '/login';
+      return;
+    }
+    if (res.success) {
+      setIsAdded(true);
+    }
   };
 
   // Editorial Wide layout (horizontal: image on left, content on right)

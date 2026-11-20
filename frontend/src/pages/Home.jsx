@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Check, CheckCircle2 } from 'lucide-react';
 import MainLayout from '../layouts/MainLayout';
 import HomeHero from '../components/home/HomeHero';
@@ -7,10 +8,12 @@ import ExperienceCard from '../components/home/ExperienceCard';
 import TravelerStoryCard from '../components/home/TravelerStoryCard';
 import HomeCtaBanner from '../components/home/HomeCtaBanner';
 import { experiencesApi, memoriesApi } from '../services/api';
+import { tripManager } from '../services/tripManager';
 
 const CATEGORIES = ['All (12)', 'Sunset', 'Beach', 'Photography', 'Food', 'History', 'Adventure', 'Nature', 'Relaxation'];
 
 export default function Home() {
+  const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState('All (12)');
   const [searchQuery, setSearchQuery] = useState('');
   const [experiences, setExperiences] = useState([]);
@@ -37,7 +40,18 @@ export default function Home() {
 
   const triggerToast = (msg, type = 'trip') => {
     setToast({ show: true, msg, type });
-    setTimeout(() => setToast({ show: false, msg: '', type: 'trip' }), 2800);
+    setTimeout(() => setToast({ show: false, msg: '', type: 'trip' }), 3200);
+  };
+
+  const handleAddToTrip = async (exp) => {
+    if (!exp) return;
+    const res = await tripManager.addExperienceToTrip(exp);
+    if (res.needAuth) {
+      triggerToast('Please sign in to add sanctuaries to your expedition logbook.', 'trip');
+      setTimeout(() => navigate('/login'), 1800);
+      return;
+    }
+    triggerToast(res.message, 'trip');
   };
 
   const handleShare = async () => {
@@ -94,7 +108,7 @@ export default function Home() {
           memory={storyMemory}
           experience={storyExp}
           handleShare={handleShare}
-          handleAddToTrip={(name) => triggerToast(`Added "${name}" to your trip ledger!`)}
+          handleAddToTrip={() => handleAddToTrip(storyExp)}
         />
       )}
 
@@ -121,7 +135,7 @@ export default function Home() {
         {filteredExperiences.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {(showAllExps ? filteredExperiences : filteredExperiences.slice(0, 3)).map((exp) => (
-              <ExperienceCard key={exp._id || exp.id} experience={exp} onAddToTrip={(name) => triggerToast(`Added "${name}" to trip!`)} />
+              <ExperienceCard key={exp._id || exp.id} experience={exp} onAddToTrip={() => handleAddToTrip(exp)} />
             ))}
           </div>
         ) : (

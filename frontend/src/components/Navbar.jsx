@@ -1,13 +1,23 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import clsx from 'clsx';
 import { Link, useLocation } from 'react-router-dom';
 import { Bookmark, User, Menu, X, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { savedManager } from '../services/savedManager';
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [savedCount, setSavedCount] = useState(() => savedManager.getTotalCount());
   const location = useLocation();
   const { user, token, isAdmin } = useAuth();
+
+  useEffect(() => {
+    const handleSavedChange = () => {
+      setSavedCount(savedManager.getTotalCount());
+    };
+    window.addEventListener('echo:saved-changed', handleSavedChange);
+    return () => window.removeEventListener('echo:saved-changed', handleSavedChange);
+  }, []);
 
   const navLinks = [
     { label: 'Home', href: '/' },
@@ -75,12 +85,17 @@ const Navbar = () => {
 
           {/* Saved / Bookmarks Icon */}
           <Link 
-            to="/profile"
-            aria-label="Saved Items"
-            title="Saved Items"
-            className="text-[#1D1C15] hover:text-[#006375] transition-colors p-2 rounded-full hover:bg-[#F5EFE6] cursor-pointer"
+            to="/saved"
+            aria-label="Saved Collection"
+            title="Saved Collection"
+            className="text-[#1D1C15] hover:text-[#006375] transition-colors p-2 rounded-full hover:bg-[#F5EFE6] cursor-pointer relative"
           >
-            <Bookmark size={20} strokeWidth={1.8} />
+            <Bookmark size={20} strokeWidth={1.8} className={location.pathname === '/saved' ? 'fill-[#006375] text-[#006375]' : ''} />
+            {savedCount > 0 && (
+              <span className="absolute top-1 right-1 w-4 h-4 bg-[#936C17] text-white text-[9px] font-bold rounded-full flex items-center justify-center animate-in fade-in zoom-in">
+                {savedCount > 9 ? '9+' : savedCount}
+              </span>
+            )}
           </Link>
 
           {/* Profile Icon */}
@@ -111,11 +126,16 @@ const Navbar = () => {
           )}
 
           <Link 
-            to="/profile"
-            aria-label="Saved Items"
-            className="text-[#1D1C15] p-1.5"
+            to="/saved"
+            aria-label="Saved Collection"
+            className="text-[#1D1C15] p-1.5 relative"
           >
-            <Bookmark size={19} strokeWidth={1.8} />
+            <Bookmark size={19} strokeWidth={1.8} className={location.pathname === '/saved' ? 'fill-[#006375] text-[#006375]' : ''} />
+            {savedCount > 0 && (
+              <span className="absolute top-0.5 right-0.5 w-3.5 h-3.5 bg-[#936C17] text-white text-[8px] font-bold rounded-full flex items-center justify-center">
+                {savedCount > 9 ? '9+' : savedCount}
+              </span>
+            )}
           </Link>
 
           <Link

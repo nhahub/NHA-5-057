@@ -46,7 +46,7 @@ const ExperienceCard = ({ experience, onAddToTrip }) => {
             </button>
             <button
               type="button"
-              onClick={() => onAddToTrip?.(name)}
+              onClick={() => onAddToTrip?.(experience)}
               className="px-3 py-2 bg-white hover:bg-[#FFF9EE] border border-[#E7E2D7] text-[#1D1C15] text-xs font-semibold rounded-xl transition-all cursor-pointer"
             >
               Add To My Trip

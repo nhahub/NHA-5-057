@@ -11,11 +11,13 @@ import ProfileMemoryCreator from '../components/profile/ProfileMemoryCreator';
 import ProfileOverviewTab from '../components/profile/ProfileOverviewTab';
 import ProfileMemoriesTab from '../components/profile/ProfileMemoriesTab';
 import ProfileExperiencesTab from '../components/profile/ProfileExperiencesTab';
+import { savedManager } from '../services/savedManager';
 
 const TABS = [
   { id: 'overview', label: 'Overview & Highlights' },
   { id: 'memories', label: 'Memories' },
   { id: 'experiences', label: 'Experiences Lived' },
+  { id: 'saved', label: 'Saved Sanctuaries' },
 ];
 
 export default function Profile() {
@@ -62,6 +64,13 @@ export default function Profile() {
   const [experiences, setExperiences] = useState([]);
   const [rawExperiencesList, setRawExperiencesList] = useState([]);
   const [tripsCount, setTripsCount] = useState(0);
+  const [savedExperiences, setSavedExperiences] = useState(() => savedManager.getSavedExperiences());
+
+  useEffect(() => {
+    const handleSaved = () => setSavedExperiences(savedManager.getSavedExperiences());
+    window.addEventListener('echo:saved-changed', handleSaved);
+    return () => window.removeEventListener('echo:saved-changed', handleSaved);
+  }, []);
 
   // Memory Creator modal state
   const [showCreateMemory, setShowCreateMemory] = useState(false);
@@ -236,6 +245,8 @@ export default function Profile() {
                   ? `Memories (${memories.length})`
                   : tab.id === 'experiences'
                   ? `Experiences Lived (${experiences.length})`
+                  : tab.id === 'saved'
+                  ? `Saved (${savedExperiences.length})`
                   : tab.label}
               </button>
             ))}
@@ -287,6 +298,51 @@ export default function Profile() {
           <ProfileMemoriesTab memories={memories} />
         ) : activeTab === 'experiences' ? (
           <ProfileExperiencesTab experiences={experiences} />
+        ) : activeTab === 'saved' ? (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E7E2D7]">
+              <div>
+                <h3 className="text-xl font-serif font-bold text-[#1D1C15]">Your Preserved Sanctuaries</h3>
+                <p className="text-xs text-[#446271]">Bookmarked journeys stored in your personal explorer ledger.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/saved')}
+                className="px-4 py-2 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-semibold rounded-xl transition-all shadow-xs cursor-pointer"
+              >
+                View Full Saved Page →
+              </button>
+            </div>
+            {savedExperiences.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {savedExperiences.map((exp) => (
+                  <div key={exp._id || exp.id} className="bg-white rounded-2xl border border-[#EFE8DA] p-4 flex flex-col justify-between hover:shadow-md transition-all group">
+                    <div className="h-40 overflow-hidden rounded-xl mb-3 bg-[#F5EFE6]">
+                      <img src={exp.images?.[0] || exp.image} alt={exp.name || exp.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold text-[#936C17] uppercase">{exp.category}</span>
+                      <h4 className="font-serif font-bold text-[#1D1C15] mt-1 group-hover:text-[#006375] transition-colors">{exp.name || exp.title}</h4>
+                      <p className="text-xs text-[#626053] line-clamp-2 mt-1">{exp.description}</p>
+                    </div>
+                    <div className="pt-3 border-t border-[#EFE8DA] mt-3 flex items-center justify-between">
+                      <span className="text-xs font-bold text-[#006375]">{Number(exp.price).toLocaleString()} EGP</span>
+                      <button onClick={() => navigate(`/experiences/${exp._id || exp.id}`)} className="text-xs font-semibold text-[#006375] hover:underline cursor-pointer">
+                        Details →
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="p-12 text-center bg-white rounded-3xl border border-[#EFE8DA] space-y-3">
+                <p className="text-xs text-[#767367]">No saved sanctuaries in your ledger yet.</p>
+                <button onClick={() => navigate('/experiences')} className="px-5 py-2.5 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-semibold rounded-xl cursor-pointer">
+                  Explore Sanctuaries
+                </button>
+              </div>
+            )}
+          </div>
         ) : (
           <ProfileOverviewTab user={profileUser} memories={memories} tripsCount={tripsCount} experiences={experiences} />
         )}

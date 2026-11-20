@@ -143,6 +143,13 @@ const Trips = () => {
                         {trip.title}
                       </h3>
 
+                      {trip.experiences?.length > 0 && (
+                        <div className="flex items-center gap-1.5 text-xs text-[#006375] font-semibold bg-[#E6F3F5] px-2.5 py-1 rounded-lg w-fit">
+                          <Compass size={12} />
+                          <span>{trip.experiences.length} {trip.experiences.length === 1 ? 'Sanctuary' : 'Sanctuaries'} Attached</span>
+                        </div>
+                      )}
+
                       <p className="text-xs text-[#446271] line-clamp-3 leading-relaxed">
                         {trip.notes || 'A curated cultural residency exploring regional history, slow transport, and local culinary traditions.'}
                       </p>
