@@ -72,58 +72,66 @@ const escapeHtml = (str) => {
 };
 
 // Custom HTML Pin Generator matching ECHO design
-const createPinIcon = (pin, isSelected) => {
-  const isCoast = pin.type === 'Beach' || pin.type === 'Relaxation';
-  const dotBg = isCoast ? '#147d92' : '#936c17';
-  const ringColor = isCoast ? 'rgba(20, 125, 146, 0.25)' : 'rgba(147, 108, 23, 0.25)';
-  const borderColor = isSelected ? (isCoast ? '#147d92' : '#936c17') : '#ede8dd';
-  const activeShadow = isSelected
-    ? `box-shadow: 0 8px 20px -2px ${ringColor}, 0 2px 6px rgba(0,0,0,0.1); transform: scale(1.05);`
-    : 'box-shadow: 0 4px 12px -2px rgba(29, 28, 21, 0.12);';
+function createPinIcon(pin, isSelected) {
+  try {
+    const leafletLib = typeof L !== 'undefined' ? L : (window && window.L ? window.L : null);
+    if (!leafletLib || typeof leafletLib.divIcon !== 'function') return undefined;
 
-  const safeName = escapeHtml(pin.name);
-  const safeMatch = escapeHtml(pin.match);
+    const isCoast = pin.type === 'Beach' || pin.type === 'Relaxation';
+    const dotBg = isCoast ? '#147d92' : '#936c17';
+    const ringColor = isCoast ? 'rgba(20, 125, 146, 0.25)' : 'rgba(147, 108, 23, 0.25)';
+    const borderColor = isSelected ? (isCoast ? '#147d92' : '#936c17') : '#ede8dd';
+    const activeShadow = isSelected
+      ? `box-shadow: 0 8px 20px -2px ${ringColor}, 0 2px 6px rgba(0,0,0,0.1); transform: scale(1.05);`
+      : 'box-shadow: 0 4px 12px -2px rgba(29, 28, 21, 0.12);';
 
-  return L.divIcon({
-    className: 'custom-map-pin',
-    html: `
-      <div style="
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 6px 12px;
-        background: rgba(255, 249, 238, 0.98);
-        border: 1.5px solid ${borderColor};
-        border-radius: 9999px;
-        backdrop-filter: blur(8px);
-        white-space: nowrap;
-        cursor: pointer;
-        transition: all 0.2s ease-in-out;
-        ${activeShadow}
-      ">
-        <span style="
-          width: 9px;
-          height: 9px;
-          border-radius: 50%;
-          background-color: ${dotBg};
-          box-shadow: 0 0 0 3px ${ringColor};
-          flex-shrink: 0;
-        "></span>
-        <div style="display: flex; flex-direction: column; text-align: left; line-height: 1.15;">
-          <span style="font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 700; color: #1d1c15;">
-            ${safeName}
-          </span>
-          <span style="font-family: 'Manrope', sans-serif; font-size: 10px; font-weight: 600; color: #6e797c;">
-            ${safeMatch}
-          </span>
+    const safeName = escapeHtml(pin.name);
+    const safeMatch = escapeHtml(pin.match);
+
+    return leafletLib.divIcon({
+      className: 'custom-map-pin',
+      html: `
+        <div style="
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          padding: 6px 12px;
+          background: rgba(255, 249, 238, 0.98);
+          border: 1.5px solid ${borderColor};
+          border-radius: 9999px;
+          backdrop-filter: blur(8px);
+          white-space: nowrap;
+          cursor: pointer;
+          transition: all 0.2s ease-in-out;
+          ${activeShadow}
+        ">
+          <span style="
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background-color: ${dotBg};
+            box-shadow: 0 0 0 3px ${ringColor};
+            flex-shrink: 0;
+          "></span>
+          <div style="display: flex; flex-direction: column; text-align: left; line-height: 1.15;">
+            <span style="font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 700; color: #1d1c15;">
+              ${safeName}
+            </span>
+            <span style="font-family: 'Manrope', sans-serif; font-size: 10px; font-weight: 600; color: #6e797c;">
+              ${safeMatch}
+            </span>
+          </div>
         </div>
-      </div>
-    `,
-    iconSize: [120, 36],
-    iconAnchor: [60, 18],
-    popupAnchor: [0, -20],
-  });
-};
+      `,
+      iconSize: [120, 36],
+      iconAnchor: [60, 18],
+      popupAnchor: [0, -20],
+    });
+  } catch (err) {
+    console.warn('Map pin icon warning:', err);
+    return undefined;
+  }
+}
 
 export default function MapPreview({ experiences = [] }) {
   const [selectedPinId, setSelectedPinId] = useState(null);

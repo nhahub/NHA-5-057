@@ -11,9 +11,13 @@ const Footer = () => {
           
           {/* Column 1: Brand & About (Spans 2 columns on desktop) */}
           <div className="lg:col-span-2 space-y-3">
-            <h3 className="text-xl md:text-2xl font-serif font-bold text-white tracking-tight">
-              ECHO Egypt
-            </h3>
+            <Link to="/" className="inline-block group" title="ECHO Egypt Home">
+              <img
+                src="/echo-logo.svg"
+                alt="ECHO Egypt Logo"
+                className="h-20 sm:h-24 w-auto object-contain drop-shadow-[0_2px_20px_rgba(223,172,68,0.3)] group-hover:scale-105 transition-transform duration-300"
+              />
+            </Link>
             <p className="text-[11px] font-semibold text-[#C89B3C] tracking-wider uppercase">
               Experience Egypt Through Real Memories
             </p>
@@ -122,8 +126,9 @@ const Footer = () => {
 
         {/* Bottom Bar */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-[#7A756D] gap-4">
-          <p>
-            © ECHO Egypt — Experience Egypt Through Real Memories
+          <p className="flex items-center gap-2">
+            <img src="/echo-logo.svg" alt="ECHO Egypt" className="h-5 w-auto object-contain opacity-85" />
+            <span>© ECHO Egypt — Experience Egypt Through Real Memories</span>
           </p>
           <div className="flex items-center gap-6">
             <Link to="/privacy" className="hover:text-white transition-colors">

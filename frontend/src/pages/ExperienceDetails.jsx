@@ -31,7 +31,7 @@ import {
   Image as ImageIcon,
 } from 'lucide-react';
 
-const escapeHtml = (str) => {
+function escapeHtml(str) {
   if (typeof str !== 'string') return '';
   return str
     .replace(/&/g, '&amp;')
@@ -39,37 +39,45 @@ const escapeHtml = (str) => {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
-};
+}
 
-const createMilestonePinIcon = (numberStr) => {
-  const safeNum = escapeHtml(String(numberStr));
-  return L.divIcon({
-    className: 'custom-milestone-pin',
-    html: `
-      <div style="
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        background: #147d92;
-        color: #ffffff;
-        font-family: Manrope, sans-serif;
-        font-size: 12px;
-        font-weight: 800;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: 2.5px solid #ffffff;
-        box-shadow: 0 4px 12px rgba(20, 125, 146, 0.45);
-        cursor: pointer;
-      ">
-        ${safeNum}
-      </div>
-    `,
-    iconSize: [32, 32],
-    iconAnchor: [16, 16],
-    popupAnchor: [0, -18],
-  });
-};
+function createMilestonePinIcon(numberStr) {
+  try {
+    const safeNum = escapeHtml(String(numberStr));
+    const leafletLib = typeof L !== 'undefined' ? L : (window && window.L ? window.L : null);
+    if (leafletLib && typeof leafletLib.divIcon === 'function') {
+      return leafletLib.divIcon({
+        className: 'custom-milestone-pin',
+        html: `
+          <div style="
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #147d92;
+            color: #ffffff;
+            font-family: Manrope, sans-serif;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 4px 12px rgba(20, 125, 146, 0.45);
+            cursor: pointer;
+          ">
+            ${safeNum}
+          </div>
+        `,
+        iconSize: [32, 32],
+        iconAnchor: [16, 16],
+        popupAnchor: [0, -18],
+      });
+    }
+  } catch (err) {
+    console.warn('Map milestone icon creation warning:', err);
+  }
+  return undefined;
+}
 
 class MapErrorBoundary extends React.Component {
   constructor(props) {
@@ -756,7 +764,7 @@ export default function ExperienceDetails() {
                           <Marker
                             key={ms.id}
                             position={[ms.lat, ms.lng]}
-                            icon={createMilestonePinIcon(ms.id)}
+                            {...(typeof createMilestonePinIcon === 'function' && createMilestonePinIcon(ms.id) ? { icon: createMilestonePinIcon(ms.id) } : {})}
                           >
                             <Popup className="echo-custom-popup">
                               <div className="p-3 w-[220px]">

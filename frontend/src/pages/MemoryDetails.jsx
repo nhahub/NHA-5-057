@@ -60,41 +60,48 @@ function getCoordsForLocation(loc = '') {
 }
 
 // XSS-Safe HTML Pin Generator with full entity escaping
-const createPinIcon = (name) => {
-  const safeName = escapeHtml(safeText(name, 'Sanctuary'));
-
-  return L.divIcon({
-    className: 'custom-map-pin',
-    html: `
-      <div style="
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 6px 12px;
-        background: rgba(255, 249, 238, 0.98);
-        border: 1.5px solid #006375;
-        border-radius: 9999px;
-        backdrop-filter: blur(8px);
-        white-space: nowrap;
-        box-shadow: 0 4px 14px rgba(0, 99, 117, 0.25);
-      ">
-        <span style="
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          background-color: #006375;
-          box-shadow: 0 0 0 3px rgba(0, 99, 117, 0.2);
-          flex-shrink: 0;
-        "></span>
-        <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; font-weight: 700; color: #1d1c15;">
-          ${safeName}
-        </span>
-      </div>
-    `,
-    iconSize: [120, 32],
-    iconAnchor: [60, 16],
-  });
-};
+function createPinIcon(name) {
+  try {
+    const safeName = escapeHtml(safeText(name, 'Sanctuary'));
+    const leafletLib = typeof L !== 'undefined' ? L : (window && window.L ? window.L : null);
+    if (leafletLib && typeof leafletLib.divIcon === 'function') {
+      return leafletLib.divIcon({
+        className: 'custom-map-pin',
+        html: `
+          <div style="
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: rgba(255, 249, 238, 0.98);
+            border: 1.5px solid #006375;
+            border-radius: 9999px;
+            backdrop-filter: blur(8px);
+            white-space: nowrap;
+            box-shadow: 0 4px 14px rgba(0, 99, 117, 0.25);
+          ">
+            <span style="
+              width: 8px;
+              height: 8px;
+              border-radius: 50%;
+              background-color: #006375;
+              box-shadow: 0 0 0 3px rgba(0, 99, 117, 0.2);
+              flex-shrink: 0;
+            "></span>
+            <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; font-weight: 700; color: #1d1c15;">
+              ${safeName}
+            </span>
+          </div>
+        `,
+        iconSize: [120, 32],
+        iconAnchor: [60, 16],
+      });
+    }
+  } catch (err) {
+    console.warn('Memory pin icon creation warning:', err);
+  }
+  return undefined;
+}
 
 class MapErrorBoundary extends Component {
   constructor(props) {
