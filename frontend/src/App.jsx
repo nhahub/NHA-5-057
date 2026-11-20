@@ -15,6 +15,7 @@ import EditProfile from './pages/EditProfile';
 import Memories from './pages/Memories';
 import CreateMemory from './pages/CreateMemory';
 import Trips from './pages/Trips';
+import Saved from './pages/Saved';
 
 // Experiences & Exploration Pages
 import Explore from './pages/Explore';
@@ -66,6 +67,9 @@ export default function App() {
         <Route path="/experiences" element={<Explore />} />
         <Route path="/search" element={<SearchResults />} />
         <Route path="/experiences/:id" element={<ExperienceDetails />} />
+        <Route path="/saved" element={<Saved />} />
+        <Route path="/memories" element={<Memories />} />
+        <Route path="/trips" element={<Trips />} />
 
         {/* Protected User Routes */}
         <Route
@@ -101,14 +105,6 @@ export default function App() {
           }
         />
         <Route
-          path="/memories"
-          element={
-            <ProtectedRoute>
-              <Memories />
-            </ProtectedRoute>
-          }
-        />
-        <Route
           path="/memories/create"
           element={
             <ProtectedRoute>
@@ -121,14 +117,6 @@ export default function App() {
           element={
             <ProtectedRoute>
               <CreateMemory />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/trips"
-          element={
-            <ProtectedRoute>
-              <Trips />
             </ProtectedRoute>
           }
         />

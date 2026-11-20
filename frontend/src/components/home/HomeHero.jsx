@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles, Search, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
+import { Sparkles, Search, ChevronLeft, ChevronRight, MapPin, X } from 'lucide-react';
 
 const HERO_SLIDES = [
   { image: '/hero-nile.jpg', title: 'Nile Felucca at Sunset', location: 'Aswan & Nile Valley', alt: 'Nile Felucca under golden Egyptian sunset' },
@@ -19,6 +19,20 @@ export default function HomeHero({ searchQuery, setSearchQuery, activeCategory, 
   }, [isPaused]);
 
   const slide = HERO_SLIDES[currentSlide];
+
+  const handleSearchSubmit = (e) => {
+    if (e) e.preventDefault();
+    if (onScrollToSection) {
+      onScrollToSection('curated-experiences');
+    }
+  };
+
+  const handleCategoryClick = (cat) => {
+    setActiveCategory(cat);
+    if (onScrollToSection) {
+      onScrollToSection('curated-experiences');
+    }
+  };
 
   return (
     <section 
@@ -107,45 +121,62 @@ export default function HomeHero({ searchQuery, setSearchQuery, activeCategory, 
 
         {/* Floating Search Bar */}
         <div className="w-full max-w-xl pt-2">
-          <div className="bg-white/95 backdrop-blur-md rounded-full border border-[#E7E2D7] shadow-xl p-1.5 sm:p-2 flex items-center justify-between transition-all focus-within:ring-2 focus-within:ring-[#006375]/30">
+          <form
+            onSubmit={handleSearchSubmit}
+            className="bg-white/95 backdrop-blur-md rounded-full border border-[#E7E2D7] shadow-xl p-1.5 sm:p-2 flex items-center justify-between transition-all focus-within:ring-2 focus-within:ring-[#006375]/30"
+          >
             <div className="flex items-center gap-3 pl-3 sm:pl-4 flex-1">
               <Sparkles size={16} className="text-[#936C17] shrink-0" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="What do you want to feel?"
+                placeholder="What do you want to feel? (e.g. Sunset, Dahab, Silence)..."
                 className="w-full text-xs sm:text-sm bg-transparent text-[#1D1C15] placeholder:text-gray-400 focus:outline-none"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="text-gray-400 hover:text-[#1D1C15] p-1 cursor-pointer transition-colors"
+                  aria-label="Clear search"
+                >
+                  <X size={15} />
+                </button>
+              )}
             </div>
             <button
-              type="button"
-              onClick={() => onScrollToSection('curated-experiences')}
-              className="px-5 sm:px-6 py-2.5 bg-[#006375] hover:bg-[#004f5e] text-white text-xs sm:text-sm font-semibold rounded-full shadow-xs inline-flex items-center gap-2 cursor-pointer transition-all"
+              type="submit"
+              className="px-5 sm:px-6 py-2.5 bg-[#006375] hover:bg-[#004f5e] text-white text-xs sm:text-sm font-semibold rounded-full shadow-xs inline-flex items-center gap-2 cursor-pointer transition-all active:scale-95"
             >
               <Search size={14} />
               <span>Search</span>
             </button>
-          </div>
+          </form>
         </div>
 
-        {/* Categories Pills */}
+        {/* Categories / Moods Pills */}
         <div className="w-full max-w-4xl pt-1">
           <div className="flex items-center justify-center gap-2 flex-wrap text-xs">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setActiveCategory(cat)}
-                className={`px-3.5 py-1.5 rounded-full transition-all cursor-pointer font-medium ${
-                  activeCategory === cat
-                    ? 'bg-[#1D1C15] text-[#FFF9EE] shadow-xs'
-                    : 'bg-white/85 hover:bg-white text-[#446271] border border-[#E7E2D7]'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+            {categories.map((cat) => {
+              const isSelected =
+                activeCategory === cat ||
+                (activeCategory?.startsWith('All') && cat.startsWith('All'));
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => handleCategoryClick(cat)}
+                  className={`px-3.5 py-1.5 rounded-full transition-all cursor-pointer font-medium active:scale-95 ${
+                    isSelected
+                      ? 'bg-[#1D1C15] text-[#FFF9EE] shadow-md ring-2 ring-[#1D1C15]/20 font-semibold scale-105'
+                      : 'bg-white/85 hover:bg-white text-[#446271] hover:text-[#1D1C15] border border-[#E7E2D7]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
           </div>
         </div>
 

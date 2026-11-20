@@ -65,6 +65,12 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: "Tier III",
     },
+    savedExperiences: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Experience",
+      },
+    ],
   },
   {
     timestamps: true,

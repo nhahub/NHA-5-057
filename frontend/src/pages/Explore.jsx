@@ -9,7 +9,7 @@ import MoodSelector from '../components/MoodSelector';
 import FilterBar from '../components/FilterBar';
 import MapPreview from '../components/MapPreview';
 import MemoryCard from '../components/MemoryCard';
-import api from '../services/api';
+import api, { experiencesApi, memoriesApi } from '../services/api';
 
 const CITY_COORDINATES = {
   cairo: { lat: 30.0444, lng: 31.2357 },
@@ -45,15 +45,15 @@ export default function Explore() {
       setLoading(true);
       try {
         const [expRes, memRes] = await Promise.all([
-          api.get('/experiences').catch(() => ({ data: { experiences: [] } })),
-          api.get('/memories').catch(() => ({ data: { memories: [] } })),
+          experiencesApi.getExperiences({ limit: 50 }).catch(() => ({ data: { experiences: [] } })),
+          memoriesApi.getMemories({ limit: 50 }).catch(() => ({ data: { memories: [] } })),
         ]);
 
         if (isMounted) {
           const expList = expRes?.data?.experiences || expRes?.experiences || expRes?.data || [];
           const memList = memRes?.data?.memories || memRes?.memories || memRes?.data || [];
-          setExperiences(Array.isArray(expList) ? expList : []);
-          setMemories(Array.isArray(memList) ? memList : []);
+          setExperiences(Array.isArray(expList) ? expList : (expRes?.data?.data?.experiences || []));
+          setMemories(Array.isArray(memList) ? memList : (memRes?.data?.data?.memories || []));
         }
       } catch (err) {
         console.warn('Failed to load MongoDB data in Explore:', err?.message);
@@ -88,18 +88,33 @@ export default function Explore() {
     return experiences.filter((exp) => {
       const title = (exp.name || exp.title || '').toLowerCase();
       const location = (exp.location || '').toLowerCase();
+      const desc = (exp.description || '').toLowerCase();
+      const expCat = (exp.category || '').toLowerCase();
       const moods = (exp.moods || exp.moodTags || []).map((m) => String(m).toLowerCase());
 
       // Search query filter
       if (searchQuery.trim()) {
         const q = searchQuery.trim().toLowerCase();
-        const matchesQuery = title.includes(q) || location.includes(q) || moods.some((m) => m.includes(q));
+        const matchesQuery =
+          title.includes(q) ||
+          location.includes(q) ||
+          desc.includes(q) ||
+          expCat.includes(q) ||
+          moods.some((m) => m.includes(q));
         if (!matchesQuery) return false;
       }
 
       // Mood filter
-      if (selectedMood && !moods.some((m) => m.includes(selectedMood.toLowerCase()))) {
-        return false;
+      if (selectedMood) {
+        const target = selectedMood.toLowerCase().trim();
+        const matchesMood =
+          expCat.includes(target) ||
+          target.includes(expCat) ||
+          moods.some((m) => {
+            const norm = m.toLowerCase().trim();
+            return norm.includes(target) || target.includes(norm);
+          });
+        if (!matchesMood) return false;
       }
 
       // Location filter
@@ -221,7 +236,8 @@ export default function Explore() {
                 </h2>
               </div>
               <p className={clsx('text-[#3e484c]', 'text-[15px]', 'mt-0.5')}>
-                Showing {filteredExperiences.length} authentic experience{filteredExperiences.length === 1 ? '' : 's'}.
+                Showing {filteredExperiences.length} authentic experience{filteredExperiences.length === 1 ? '' : 's'}
+                {selectedMood ? ` matching mood "${selectedMood}"` : ''}.
               </p>
             </div>
 
@@ -230,7 +246,7 @@ export default function Explore() {
                 to="/search"
                 className={clsx('text-[#006375]', 'hover:text-[#004f5e]', 'text-[14px]', 'font-semibold', 'flex', 'items-center', 'gap-1.5', 'transition-colors', 'self-start', 'sm:self-auto')}
               >
-                <span>View all matches</span>
+                <span>View search console</span>
                 <ArrowRight className={clsx('w-4', 'h-4')} />
               </Link>
             )}
@@ -244,10 +260,10 @@ export default function Explore() {
                 Loading experiences...
               </span>
             </div>
-          ) : madeForYouExperiences.length > 0 ? (
+          ) : filteredExperiences.length > 0 ? (
             /* 3-Column Experience Grid */
             <div className={clsx('grid', 'grid-cols-1', 'md:grid-cols-2', 'lg:grid-cols-3', 'gap-6')}>
-              {madeForYouExperiences.map((exp) => (
+              {filteredExperiences.map((exp) => (
                 <ExperienceCard key={exp._id || exp.id} experience={exp} />
               ))}
             </div>

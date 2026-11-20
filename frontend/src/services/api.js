@@ -165,6 +165,9 @@ export const tripsApi = {
   // تعديل خط سير أو تفاصيل رحلة
   updateTrip: (id, tripData) => api.patch(`/trips/${id}`, tripData),
 
+  // إضافة معلم أو تجربة لرحلة محددة
+  addExperienceToTrip: (id, experienceId) => api.patch(`/trips/${id}/experiences`, { experienceId }),
+
   // إلغاء أو حذف رحلة
   deleteTrip: (id) => api.delete(`/trips/${id}`),
 };

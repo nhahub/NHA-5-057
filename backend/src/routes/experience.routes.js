@@ -9,11 +9,17 @@ const {
     getAdminById,
     updateExperience,
     deleteExperience,
-    toggleExperienceStatus
+    toggleExperienceStatus,
+    toggleSaveExperience,
+    getSavedExperiences,
 } = require("../controllers/experience.controller");
 
 const { protect, restrictTo } = require("../middleware/auth.middleware");
 const { uploadMultiple } = require("../middleware/upload.middleware");
+
+// Authenticated User Saved Experiences Routes
+router.get("/user/saved", protect, getSavedExperiences);
+router.post("/:id/save", protect, toggleSaveExperience);
 
 // Public Routes
 router.get("/", getAll);

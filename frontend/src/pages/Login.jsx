@@ -25,9 +25,10 @@ export default function Login() {
     if (errorParam) {
       setError(decodeURIComponent(errorParam));
     } else if (isAuthenticated) {
-      navigate('/profile', { replace: true });
+      const destination = location.state?.from?.pathname || '/profile';
+      navigate(destination, { replace: true });
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, navigate, location.state]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -57,7 +58,8 @@ export default function Login() {
       const user = res?.data?.user || res?.user;
 
       login(token, user);
-      navigate('/profile');
+      const destination = location.state?.from?.pathname || '/profile';
+      navigate(destination, { replace: true });
     } catch (err) {
       setError(err.message || 'An error occurred during authentication. Please try again.');
       setLoading(false);
