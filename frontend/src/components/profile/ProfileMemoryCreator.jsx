@@ -71,12 +71,14 @@ export default function ProfileMemoryCreator({
         payload.append('title', title.trim());
         payload.append('description', desc.trim());
         payload.append('experience', expId);
+        payload.append('rating', rating);
         payload.append('image', imageFile);
       } else {
         payload = {
           title: title.trim(),
           description: desc.trim(),
           experience: expId,
+          rating: Number(rating),
           images: [finalImg],
         };
       }

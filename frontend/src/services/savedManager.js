@@ -29,7 +29,7 @@ export const savedManager = {
     const id = experience._id || experience.id;
     const list = this.getSavedExperiences();
     const index = list.findIndex((item) => String(item._id || item.id) === String(id));
-    let saved = false;
+    let saved;
 
     if (index > -1) {
       list.splice(index, 1);
@@ -82,7 +82,9 @@ export const savedManager = {
     const list = this.getSavedExperiences().filter((item) => String(item._id || item.id) !== String(id));
     try {
       localStorage.setItem(SAVED_EXP_KEY, JSON.stringify(list));
-    } catch {}
+    } catch (e) {
+      void e;
+    }
 
     const token = localStorage.getItem('token');
     if (token && id) {
@@ -118,7 +120,7 @@ export const savedManager = {
     const id = memory._id || memory.id;
     const list = this.getSavedMemories();
     const index = list.findIndex((item) => String(item._id || item.id) === String(id));
-    let saved = false;
+    let saved;
 
     if (index > -1) {
       list.splice(index, 1);
@@ -143,7 +145,9 @@ export const savedManager = {
 
     try {
       localStorage.setItem(SAVED_MEM_KEY, JSON.stringify(list));
-    } catch {}
+    } catch (e) {
+      void e;
+    }
 
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('echo:saved-changed', {
@@ -158,7 +162,9 @@ export const savedManager = {
     const list = this.getSavedMemories().filter((item) => String(item._id || item.id) !== String(id));
     try {
       localStorage.setItem(SAVED_MEM_KEY, JSON.stringify(list));
-    } catch {}
+    } catch (e) {
+      void e;
+    }
 
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('echo:saved-changed', {

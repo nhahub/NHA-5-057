@@ -36,9 +36,15 @@ exports.createMemory = catchAsync(async (req, res, next) => {
     if (!req.file && !req.files?.length && !hasValidImageUrls(providedUrls)) {
         return next(new AppError("Images must be valid HTTP or HTTPS URLs", 400));
     }
-    if (!experience || !title || !description || rating === undefined) {
+    if (!experience || !title || !description) {
         return next(new AppError("Please provide all required fields (experience, title, description, image, rating)", 400));
     }
+
+    const numericRating = rating !== undefined && rating !== null && rating !== "" ? Number(rating) : 5;
+    if (isNaN(numericRating) || numericRating < 1 || numericRating > 5) {
+        return next(new AppError("Rating must be a number between 1 and 5", 400));
+    }
+    rating = numericRating;
 
     const experienceExists = await Experience.findOne({ _id: experience, isActive: true });
     if (!experienceExists) return next(new AppError("Experience not found", 404));
@@ -228,5 +234,43 @@ exports.getUserMemories = catchAsync(async (req, res, next) => {
         status: "success",
         results: memories.length,
         data: { memories }
+    });
+});
+
+// 7. Like / Unlike Memory
+exports.likeMemory = catchAsync(async (req, res, next) => {
+    const { id } = req.params;
+    const userId = req.user.id;
+
+    const memory = await Memory.findOne({ _id: id, isActive: true });
+    if (!memory) {
+        return next(new AppError("Memory not found", 404));
+    }
+
+    if (!Array.isArray(memory.likes)) {
+        memory.likes = [];
+    }
+
+    const alreadyLikedIndex = memory.likes.findIndex((uid) => String(uid) === String(userId));
+    let isLiked = false;
+
+    if (alreadyLikedIndex > -1) {
+        memory.likes.splice(alreadyLikedIndex, 1);
+        isLiked = false;
+    } else {
+        memory.likes.push(userId);
+        isLiked = true;
+    }
+
+    memory.likesCount = memory.likes.length;
+    await memory.save({ validateBeforeSave: false });
+
+    res.status(200).json({
+        status: "success",
+        data: {
+            liked: isLiked,
+            likesCount: memory.likesCount,
+            memory
+        }
     });
 });

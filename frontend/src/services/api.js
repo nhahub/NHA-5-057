@@ -192,7 +192,7 @@ export const adminApi = {
   deleteUser: (id) => api.delete(`/users/${id}`),
 
   // جلب أقسام وتصنيفات السياحة
-  getCategories: () => api.get('/categories'),
+  getCategories: () => api.get('/admin/categories'),
 
   // جلب ومتابعة البلاغات والشكاوى
   getReports: (params = {}) => api.get('/reports', { params }),

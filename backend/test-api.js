@@ -1,3 +1,4 @@
+process.env.NODE_ENV = "test";
 require("dotenv").config();
 const mongoose = require("mongoose");
 const app = require("./src/app");

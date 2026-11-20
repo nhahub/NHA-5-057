@@ -4,16 +4,12 @@ import { savedManager } from '../../services/savedManager';
 import { tripManager } from '../../services/tripManager';
 
 export default function HomeStoryEngine({ memory, experience, handleShare, handleAddToTrip }) {
-  if (!memory || !experience) {
-    return null;
-  }
-
   const memoryId = memory?._id || memory?.id;
   const expId = experience?._id || experience?.id;
   const [liked, setLiked] = useState(false);
   const [likesCount, setLikesCount] = useState(memory?.likes?.length || 1);
-  const [saved, setSaved] = useState(() => savedManager.isMemorySaved(memoryId));
-  const [isAdded, setIsAdded] = useState(() => tripManager.isExperienceInTrip(expId));
+  const [saved, setSaved] = useState(() => (memoryId ? savedManager.isMemorySaved(memoryId) : false));
+  const [isAdded, setIsAdded] = useState(() => (expId ? tripManager.isExperienceInTrip(expId) : false));
 
   useEffect(() => {
     if (!memoryId) return;
@@ -29,6 +25,10 @@ export default function HomeStoryEngine({ memory, experience, handleShare, handl
     window.addEventListener('echo:trip-changed', handleTripChanged);
     return () => window.removeEventListener('echo:trip-changed', handleTripChanged);
   }, [expId]);
+
+  if (!memory || !experience) {
+    return null;
+  }
 
   const handleToggleSaveMemory = () => {
     const res = savedManager.toggleSaveMemory(memory);
