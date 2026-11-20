@@ -28,7 +28,6 @@ export default function Profile() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Selected city & real-time weather
   const [selectedCity, setSelectedCity] = useState(() => {
     const cached = localStorage.getItem('selected_tourism_city') || 'alexandria';
     return TOURISM_CITIES.find((c) => c.id === cached) || TOURISM_CITIES[0];
@@ -36,19 +35,14 @@ export default function Profile() {
   const [cityDropdownOpen, setCityDropdownOpen] = useState(false);
   const [weatherLoading, setWeatherLoading] = useState(false);
   const [weatherData, setWeatherData] = useState({
-    coords: selectedCity.coords,
-    locationName: selectedCity.name,
-    temp: 22,
-    condition: 'Clear Sky',
-    wind: 8,
+    coords: selectedCity.coords, locationName: selectedCity.name, temp: 22, condition: 'Clear Sky', wind: 8,
   });
   const cityDropdownRef = useRef(null);
 
-  // Formatted Profile User Model
   const profileUser = {
     name: authUser?.name || 'Explorer',
     email: authUser?.email || '',
-    role: authUser?.role === 'admin' ? 'Administrator' : (authUser?.badge || 'Verified Slow Voyager'),
+    role: authUser?.role === 'admin' ? 'Administrator' : authUser?.badge || 'Verified Slow Voyager',
     isAdmin: authUser?.role === 'admin',
     location: authUser?.location || '',
     joined: authUser?.createdAt
@@ -59,12 +53,13 @@ export default function Profile() {
     dossierNumber: authUser?.dossierNumber || 'VOYAGER DOSSIER #09-6645',
   };
 
-  // Profile collections
   const [memories, setMemories] = useState([]);
   const [experiences, setExperiences] = useState([]);
   const [rawExperiencesList, setRawExperiencesList] = useState([]);
   const [tripsCount, setTripsCount] = useState(0);
   const [savedExperiences, setSavedExperiences] = useState(() => savedManager.getSavedExperiences());
+  const [showCreateMemory, setShowCreateMemory] = useState(false);
+  const createMemoryRef = useRef(null);
 
   useEffect(() => {
     const handleSaved = () => setSavedExperiences(savedManager.getSavedExperiences());
@@ -72,62 +67,47 @@ export default function Profile() {
     return () => window.removeEventListener('echo:saved-changed', handleSaved);
   }, []);
 
-  // Memory Creator modal state
-  const [showCreateMemory, setShowCreateMemory] = useState(false);
-  const createMemoryRef = useRef(null);
-
-  // Close dropdown on outside click
   useEffect(() => {
     const handleOutside = (e) => {
-      if (cityDropdownRef.current && !cityDropdownRef.current.contains(e.target)) {
-        setCityDropdownOpen(false);
-      }
+      if (cityDropdownRef.current && !cityDropdownRef.current.contains(e.target)) setCityDropdownOpen(false);
     };
     document.addEventListener('mousedown', handleOutside);
     return () => document.removeEventListener('mousedown', handleOutside);
   }, []);
 
-  // 🔄 Fetch Collections (Memories, Experiences, Trips)
   useEffect(() => {
     let active = true;
     const loadProfileData = async () => {
       try {
         setLoading(true);
         const currentUserId = authUser?._id;
-
         const [memRes, expRes, tripRes] = await Promise.all([
           memoriesApi.getMemories().catch(() => ({ data: { memories: [] } })),
           experiencesApi.getExperiences().catch(() => ({ data: { experiences: [] } })),
           tripsApi.getTrips().catch(() => ({ data: { trips: [] } })),
         ]);
-
         if (!active) return;
 
-        // Process Memories
         const allMems = memRes?.data?.memories || memRes?.memories || [];
         const myMems = allMems.filter((m) => {
           const authId = m.user?._id || m.user;
           return currentUserId && authId && String(authId) === String(currentUserId);
         });
 
-        setMemories(
-          myMems.map((m) => ({
-            id: m._id,
-            title: m.title,
-            description: m.description,
-            location: m.experience?.location || m.location || 'Egypt',
-            date: m.createdAt ? new Date(m.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'Recent',
-            platesCount: m.images?.length || 1,
-            likes: m.likes?.length || 0,
-            author: { name: m.user?.name || profileUser.name, avatar: m.user?.image || profileUser.image, badge: m.user?.badge },
-            image: m.images?.[0] || 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=600&q=80',
-          }))
-        );
+        setMemories(myMems.map((m) => ({
+          id: m._id,
+          title: m.title,
+          description: m.description,
+          location: m.experience?.location || m.location || 'Egypt',
+          date: m.createdAt ? new Date(m.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'Recent',
+          platesCount: m.images?.length || 1,
+          likes: m.likes?.length || 0,
+          author: { name: m.user?.name || profileUser.name, avatar: m.user?.image || profileUser.image, badge: m.user?.badge },
+          image: m.images?.[0] || 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=600&q=80',
+        })));
 
-        // Process Experiences
         const rawExps = expRes?.data?.experiences || expRes?.experiences || [];
         setRawExperiencesList(rawExps);
-
         setExperiences(
           rawExps
             .filter((e) => myMems.some((m) => String(m.experience?._id || m.experience) === String(e._id)))
@@ -144,7 +124,6 @@ export default function Profile() {
             }))
         );
 
-        // Process Trips Count
         const trips = tripRes?.data?.trips || tripRes?.trips || [];
         setTripsCount(trips.length);
       } catch (err) {
@@ -153,12 +132,10 @@ export default function Profile() {
         if (active) setLoading(false);
       }
     };
-
     loadProfileData();
     return () => { active = false; };
   }, [authUser]);
 
-  // 🌤️ Live Weather Sync for Selected City
   useEffect(() => {
     let active = true;
     const fetchWeather = async () => {
@@ -169,14 +146,10 @@ export default function Profile() {
           const res = await weatherApi.getWeather({ lat: selectedCity.lat, lon: selectedCity.lon });
           if (res?.data) resData = res.data;
         } catch {
-          const direct = await fetch(
-            `https://api.open-meteo.com/v1/forecast?latitude=${selectedCity.lat}&longitude=${selectedCity.lon}&current=temperature_2m,weather_code,wind_speed_10m`
-          );
+          const direct = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${selectedCity.lat}&longitude=${selectedCity.lon}&current=temperature_2m,weather_code,wind_speed_10m`);
           if (direct.ok) {
             const json = await direct.json();
-            if (json?.current) {
-              resData = { temp: Math.round(json.current.temperature_2m), code: json.current.weather_code, wind: Math.round(json.current.wind_speed_10m) };
-            }
+            if (json?.current) resData = { temp: Math.round(json.current.temperature_2m), code: json.current.weather_code, wind: Math.round(json.current.wind_speed_10m) };
           }
         }
         if (active && resData) {
@@ -194,19 +167,14 @@ export default function Profile() {
         if (active) setWeatherLoading(false);
       }
     };
-
     fetchWeather();
     return () => { active = false; };
   }, [selectedCity]);
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
+  const handleLogout = () => { logout(); navigate('/login'); };
 
   return (
     <MainLayout>
-      {/* 1. Hero & Atmospheric Destination Bar */}
       <ProfileHero
         selectedCity={selectedCity}
         tourismCities={TOURISM_CITIES}
@@ -223,10 +191,8 @@ export default function Profile() {
         dossierNumber={profileUser.dossierNumber}
       />
 
-      {/* 2. Floating User Header */}
       <ProfileHeaderCard user={profileUser} handleLogout={handleLogout} />
 
-      {/* 3. Navigation Tabs & Share Action */}
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4 w-full">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#E7E2D7]">
           <div className="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 scrollbar-none">
@@ -236,18 +202,10 @@ export default function Profile() {
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
                 className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                  activeTab === tab.id
-                    ? 'bg-[#006375] text-white shadow-xs'
-                    : 'text-[#446271] hover:text-[#1D1C15] hover:bg-[#F3EDE2]'
+                  activeTab === tab.id ? 'bg-[#006375] text-white shadow-xs' : 'text-[#446271] hover:text-[#1D1C15] hover:bg-[#F3EDE2]'
                 }`}
               >
-                {tab.id === 'memories'
-                  ? `Memories (${memories.length})`
-                  : tab.id === 'experiences'
-                  ? `Experiences Lived (${experiences.length})`
-                  : tab.id === 'saved'
-                  ? `Saved (${savedExperiences.length})`
-                  : tab.label}
+                {tab.id === 'memories' ? `Memories (${memories.length})` : tab.id === 'experiences' ? `Experiences Lived (${experiences.length})` : tab.id === 'saved' ? `Saved (${savedExperiences.length})` : tab.label}
               </button>
             ))}
           </div>
@@ -256,9 +214,7 @@ export default function Profile() {
             type="button"
             onClick={() => {
               setShowCreateMemory((prev) => !prev);
-              if (!showCreateMemory) {
-                setTimeout(() => createMemoryRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
-              }
+              if (!showCreateMemory) setTimeout(() => createMemoryRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
             }}
             className="self-start sm:self-auto px-5 py-2.5 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-semibold rounded-full shadow-xs transition-all inline-flex items-center gap-2 cursor-pointer"
           >
@@ -268,7 +224,6 @@ export default function Profile() {
         </div>
       </div>
 
-      {/* 4. Active Tab Content */}
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-10 w-full">
         {loading && (
           <div className="p-4 bg-[#F3EDE2] text-[#006375] rounded-xl flex items-center gap-2 text-xs font-medium">
@@ -284,7 +239,6 @@ export default function Profile() {
           </div>
         )}
 
-        {/* Modal / Memory Creator */}
         <ProfileMemoryCreator
           createMemoryRef={createMemoryRef}
           showCreateMemory={showCreateMemory}
