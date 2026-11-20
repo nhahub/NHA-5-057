@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import MoodSelector from '../MoodSelector';
 import {
   Sparkles,
   Search,
@@ -233,14 +232,11 @@ export default function HomeHero({
           </button>
           <button
             type="button"
-            onClick={() => {
-              const el = document.getElementById('hero-mood-selector');
-              if (el) el.scrollIntoView({ behavior: 'smooth' });
-            }}
+            onClick={() => onScrollToSection('curated-experiences')}
             className="px-6 py-2.5 bg-white/90 hover:bg-white text-[#1D1C15] hover:text-[#006375] border border-[#E7E2D7] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-all cursor-pointer inline-flex items-center gap-2"
           >
             <Sparkles size={14} className="text-[#B47B10]" />
-            <span>Curated Moods</span>
+            <span>Explore by Mood</span>
           </button>
         </div>
 
@@ -401,30 +397,6 @@ export default function HomeHero({
 
             </div>
           )}
-        </div>
-
-        {/* 🌟 Curated Mood Selector in Hero - Instant Access on Home */}
-        <div id="hero-mood-selector" className="w-full max-w-2xl pt-1 relative z-20">
-          <div className="bg-white/92 backdrop-blur-md px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl border border-white/80 shadow-md">
-            <MoodSelector
-              selectedMood={activeCategory === 'All' ? null : activeCategory}
-              onSelectMood={(mood) => {
-                if (!mood || mood === activeCategory) {
-                  setActiveCategory('All');
-                } else {
-                  setActiveCategory(mood);
-                }
-                setSearchQuery('');
-                if (onScrollToSection) {
-                  onScrollToSection('curated-experiences');
-                }
-              }}
-              onClear={() => {
-                setActiveCategory('All');
-                setSearchQuery('');
-              }}
-            />
-          </div>
         </div>
 
         {/* Slide Indicators */}
