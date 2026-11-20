@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect, Component } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
@@ -96,7 +96,7 @@ const createPinIcon = (name) => {
   });
 };
 
-class MapErrorBoundary extends React.Component {
+class MapErrorBoundary extends Component {
   constructor(props) {
     super(props);
     this.state = { hasError: false };
