@@ -63,15 +63,6 @@ const MemoryCard = ({ memory }) => {
           loading="lazy"
         />
 
-        {/* Top-Left Category Badge */}
-        {badge && (
-          <div className="absolute top-3 left-3 px-3 py-1 bg-[#FFF9EE]/90 backdrop-blur-xs rounded-full border border-white/40 shadow-xs">
-            <span className="text-[11px] font-semibold tracking-wider text-[#006375] uppercase">
-              {badge}
-            </span>
-          </div>
-        )}
-
         {/* Bottom-Right Plates / Photos Badge */}
         {platesCount > 0 && (
           <div className="absolute bottom-3 right-3 px-2.5 py-1 bg-[#323029]/80 backdrop-blur-xs text-white rounded-md flex items-center gap-1.5 shadow-xs">
