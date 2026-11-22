@@ -18,10 +18,36 @@ export function useAuthForm() {
   }, [location.pathname]);
 
   useEffect(() => {
-    const err = new URLSearchParams(window.location.search).get('error');
-    if (err) setError(decodeURIComponent(err));
-    else if (isAuthenticated) navigate(location.state?.from?.pathname || '/profile', { replace: true });
-  }, [isAuthenticated, navigate, location.state]);
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    const err = params.get('error');
+
+    if (code) {
+      if (window.history?.replaceState) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+      setLoading(true);
+      authApi.exchangeOAuthCode(code)
+        .then((res) => {
+          const authToken = res?.token;
+          const authUser = res?.data?.user || res?.user;
+          if (authToken && authUser) {
+            login(authToken, authUser);
+            navigate(location.state?.from?.pathname || '/profile', { replace: true });
+          }
+        })
+        .catch((exchangeErr) => {
+          setError(exchangeErr.message || 'Failed to complete Google authentication. Please try again.');
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+    } else if (err) {
+      setError(decodeURIComponent(err));
+    } else if (isAuthenticated) {
+      navigate(location.state?.from?.pathname || '/profile', { replace: true });
+    }
+  }, [isAuthenticated, navigate, location.state, login]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -55,7 +81,11 @@ export function useAuthForm() {
   };
 
   const handleGoogleLogin = () => {
-    window.location.href = 'http://localhost:5000/api/auth/google';
+    const apiBase = import.meta.env.VITE_API_BASE_URL || '/api';
+    const fullAuthUrl = apiBase.startsWith('http')
+      ? `${apiBase.replace(/\/$/, '')}/auth/google`
+      : `${window.location.origin}${apiBase.startsWith('/') ? '' : '/'}${apiBase.replace(/\/$/, '')}/auth/google`;
+    window.location.href = fullAuthUrl;
   };
 
   const updateField = (field, value) => {

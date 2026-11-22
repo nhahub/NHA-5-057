@@ -9,6 +9,7 @@ router.post("/login", authController.login);
 router.post("/google", authController.googleLogin);
 router.get("/google", authController.getGoogleAuthUrl);
 router.get("/google/callback", authController.googleCallback);
+router.post("/exchange-code", authController.exchangeOAuthCode);
 
 // Protected Authentication Routes
 router.get("/me", protect, authController.getMe);

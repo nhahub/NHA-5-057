@@ -77,66 +77,102 @@ export function useProfileData() {
     return () => document.removeEventListener('mousedown', handleOutside);
   }, []);
 
-  // Fetch Collections (Memories, Experiences, Trips)
+  // Fetch Collections (Memories, Experiences, Trips) with direct user-scoped endpoints
+  const loadProfileData = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const currentUserId = authUser?._id;
+
+      const [memResult, expResult, tripResult] = await Promise.allSettled([
+        currentUserId ? memoriesApi.getUserMemories(currentUserId) : memoriesApi.getMemories({ limit: 100 }),
+        experiencesApi.getExperiences({ limit: 100 }),
+        tripsApi.getTrips({ limit: 100 }),
+      ]);
+
+      // Check for partial or total failures
+      const errors = [];
+      if (memResult.status === 'rejected') errors.push('memories');
+      if (tripResult.status === 'rejected') errors.push('trips');
+      if (expResult.status === 'rejected') errors.push('experiences');
+
+      if (errors.length === 3) {
+        setError('Failed to sync profile archive. Please check your connection and retry.');
+        return;
+      } else if (errors.length > 0) {
+        setError(`Notice: Could not sync latest ${errors.join(', ')}.`);
+      }
+
+      // Process Memories (user-dedicated list)
+      const memData = memResult.status === 'fulfilled' ? memResult.value : null;
+      const rawUserMemories = memData?.data?.memories || memData?.memories || [];
+      const userMemories = Array.isArray(rawUserMemories) ? rawUserMemories : [];
+
+      setMemories(
+        userMemories.map((m) => ({
+          id: m._id,
+          title: m.title,
+          description: m.description,
+          location: m.experience?.location || m.location || 'Egypt',
+          date: m.createdAt ? new Date(m.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'Recent',
+          platesCount: m.images?.length || 1,
+          likes: m.likes?.length || 0,
+          author: { name: m.user?.name || profileUser.name, avatar: m.user?.image || profileUser.image, badge: m.user?.badge },
+          image: m.images?.[0] || 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=600&q=80',
+          experience: m.experience,
+        }))
+      );
+
+      // Process Experiences & Experiences Lived
+      const expData = expResult.status === 'fulfilled' ? expResult.value : null;
+      const rawExps = expData?.data?.experiences || expData?.experiences || [];
+      const expList = Array.isArray(rawExps) ? rawExps : [];
+      setRawExperiencesList(expList);
+
+      // Map lived experiences from both raw experiences and populated memory references
+      const livedMap = new Map();
+      expList
+        .filter((e) => userMemories.some((m) => String(m.experience?._id || m.experience) === String(e._id)))
+        .forEach((e) => livedMap.set(String(e._id), e));
+
+      userMemories.forEach((m) => {
+        if (m.experience && typeof m.experience === 'object' && m.experience._id) {
+          const expObj = m.experience;
+          if (!livedMap.has(String(expObj._id))) {
+            livedMap.set(String(expObj._id), expObj);
+          }
+        }
+      });
+
+      setExperiences(
+        Array.from(livedMap.values()).map((e) => ({
+          id: e._id,
+          tag: e.category || 'Cultural',
+          tagColor: e.category === 'Cultural' ? 'bg-[#C7E7F8] text-[#006375]' : 'bg-[#FFDEA6] text-[#765400]',
+          date: e.duration ? `${e.duration} Days Residency` : 'Curated',
+          title: e.name,
+          host: e.guide?.name || 'Local Guide',
+          snippet: e.description,
+          sector: e.location,
+          coverImage: e.images?.[0] || e.image,
+        }))
+      );
+
+      // Process Trips with explicit total count
+      const tripsData = tripResult.status === 'fulfilled' ? tripResult.value : null;
+      const tripsList = tripsData?.data?.trips || tripsData?.trips || [];
+      const totalTrips = typeof tripsData?.total === 'number' ? tripsData.total : (Array.isArray(tripsList) ? tripsList.length : 0);
+      setTripsCount(totalTrips);
+
+    } catch (err) {
+      setError(err.message || 'Failed to sync profile archive.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     let active = true;
-    const loadProfileData = async () => {
-      try {
-        setLoading(true);
-        const currentUserId = authUser?._id;
-        const [memRes, expRes, tripRes] = await Promise.all([
-          memoriesApi.getMemories().catch(() => ({ data: { memories: [] } })),
-          experiencesApi.getExperiences().catch(() => ({ data: { experiences: [] } })),
-          tripsApi.getTrips().catch(() => ({ data: { trips: [] } })),
-        ]);
-        if (!active) return;
-
-        const allMems = memRes?.data?.memories || memRes?.memories || [];
-        const myMems = allMems.filter((m) => {
-          const authId = m.user?._id || m.user;
-          return currentUserId && authId && String(authId) === String(currentUserId);
-        });
-
-        setMemories(
-          myMems.map((m) => ({
-            id: m._id,
-            title: m.title,
-            description: m.description,
-            location: m.experience?.location || m.location || 'Egypt',
-            date: m.createdAt ? new Date(m.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'Recent',
-            platesCount: m.images?.length || 1,
-            likes: m.likes?.length || 0,
-            author: { name: m.user?.name || profileUser.name, avatar: m.user?.image || profileUser.image, badge: m.user?.badge },
-            image: m.images?.[0] || 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=600&q=80',
-          }))
-        );
-
-        const rawExps = expRes?.data?.experiences || expRes?.experiences || [];
-        setRawExperiencesList(rawExps);
-        setExperiences(
-          rawExps
-            .filter((e) => myMems.some((m) => String(m.experience?._id || m.experience) === String(e._id)))
-            .map((e) => ({
-              id: e._id,
-              tag: e.category,
-              tagColor: e.category === 'Cultural' ? 'bg-[#C7E7F8] text-[#006375]' : 'bg-[#FFDEA6] text-[#765400]',
-              date: e.duration ? `${e.duration} Days Residency` : 'Curated',
-              title: e.name,
-              host: e.guide?.name || 'Local Guide',
-              snippet: e.description,
-              sector: e.location,
-              coverImage: e.images?.[0],
-            }))
-        );
-
-        const trips = tripRes?.data?.trips || tripRes?.trips || [];
-        setTripsCount(trips.length);
-      } catch (err) {
-        if (active) setError(err.message || 'Failed to sync profile archive.');
-      } finally {
-        if (active) setLoading(false);
-      }
-    };
     loadProfileData();
     return () => { active = false; };
   }, [authUser]);
@@ -225,5 +261,6 @@ export function useProfileData() {
     toggleCreateMemory,
     handleMemoryCreated,
     handleLogout,
+    retryProfileData: loadProfileData,
   };
 }
