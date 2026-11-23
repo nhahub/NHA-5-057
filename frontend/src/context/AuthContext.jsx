@@ -92,6 +92,29 @@ export function AuthProvider({ children }) {
     refreshUser();
   }, [refreshUser]);
 
+  // Handle secure single-use OAuth code exchange if present in URL
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    if (code) {
+      if (window.history?.replaceState) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+      authApi.exchangeOAuthCode(code)
+        .then((res) => {
+          const receivedToken = res?.token;
+          const receivedUser = res?.data?.user || res?.user;
+          if (receivedToken && receivedUser) {
+            login(receivedToken, receivedUser);
+          }
+        })
+        .catch((err) => {
+          console.error('[AuthContext] OAuth exchange error:', err?.message);
+        });
+    }
+  }, [login]);
+
   const login = useCallback((newToken, newUser) => {
     if (newToken) {
       localStorage.setItem('token', newToken);

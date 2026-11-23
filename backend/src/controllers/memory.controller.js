@@ -241,8 +241,8 @@ exports.getUserMemories = catchAsync(async (req, res, next) => {
 
     const memories = await Memory.find({ user: userId, isActive: true })
         .sort({ createdAt: -1 })
-        .populate("user", "name image")
-        .populate("experience", "name location");
+        .populate("user", "name image badge")
+        .populate("experience", "name location images price category duration");
 
     res.status(200).json({
         status: "success",

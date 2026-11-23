@@ -77,6 +77,9 @@ export const authApi = {
     return api.post('/auth/google', payload);
   },
 
+  // تبادل رمز OAuth المؤقت المشفر بالجلسة بأمان
+  exchangeOAuthCode: (code) => api.post('/auth/exchange-code', { code }),
+
   // جلب بيانات المستخدم المسجل حالياً
   getMe: () => api.get('/auth/me'),
 
@@ -135,6 +138,9 @@ export const experiencesApi = {
 export const memoriesApi = {
   // جلب منشورات الذكريات للمجتمع
   getMemories: (params = {}) => api.get('/memories', { params }),
+
+  // جلب كافة ذكريات مستخدم محدد
+  getUserMemories: (userId) => api.get(`/memories/user/${userId}`),
 
   // جلب تفاصيل ذكرى محددة مع التعليقات
   getMemoryById: (id) => api.get(`/memories/${id}`),

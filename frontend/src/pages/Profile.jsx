@@ -36,6 +36,7 @@ export default function Profile() {
     toggleCreateMemory,
     handleMemoryCreated,
     handleLogout,
+    retryProfileData,
   } = useProfileData();
 
   return (
@@ -91,9 +92,20 @@ export default function Profile() {
         )}
 
         {error && (
-          <div className="p-4 bg-amber-50 text-amber-800 rounded-xl flex items-center gap-2 text-xs border border-amber-200">
-            <AlertCircle size={14} />
-            <span>{error}</span>
+          <div className="p-4 bg-amber-50 text-amber-800 rounded-xl flex items-center justify-between gap-4 text-xs border border-amber-200">
+            <div className="flex items-center gap-2">
+              <AlertCircle size={14} className="shrink-0" />
+              <span>{error}</span>
+            </div>
+            {retryProfileData && (
+              <button
+                type="button"
+                onClick={retryProfileData}
+                className="px-3 py-1 bg-amber-200 hover:bg-amber-300 text-amber-900 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0"
+              >
+                Retry
+              </button>
+            )}
           </div>
         )}
 

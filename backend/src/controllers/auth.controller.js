@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
 const { promisify } = require("util");
 const { OAuth2Client } = require("google-auth-library");
 const User = require("../models/user.model");
@@ -6,6 +7,18 @@ const AppError = require("../utils/AppError");
 const catchAsync = require("../utils/catchAsync");
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+// In-memory single-use exchange codes for OAuth callback handoff (60-second TTL)
+const oauthExchangeCodes = new Map();
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [code, entry] of oauthExchangeCodes.entries()) {
+    if (entry.expiresAt < now) {
+      oauthExchangeCodes.delete(code);
+    }
+  }
+}, 30000).unref();
 
 const signToken = (id) =>
   promisify(jwt.sign)({ id }, process.env.JWT_SECRET, {
@@ -63,6 +76,11 @@ exports.login = catchAsync(async (req, res, next) => {
     return next(new AppError("Invalid email or password", 401));
   }
 
+  // Ensure deactivated users cannot authenticate
+  if (user.isActive === false) {
+    return next(new AppError("Your account has been deactivated. Please contact support.", 401));
+  }
+
   const token = await signToken(user._id);
   user.password = undefined;
 
@@ -78,31 +96,25 @@ exports.login = catchAsync(async (req, res, next) => {
  */
 exports.googleLogin = catchAsync(async (req, res, next) => {
   const googleToken = req.body.credential || req.body.token || req.body.idToken;
+
+  if (!googleToken) {
+    return next(new AppError("Please provide a valid Google credential or ID token", 400));
+  }
+
   let googleId, email, name, picture;
 
-  if (googleToken) {
-    try {
-      const ticket = await client.verifyIdToken({
-        idToken: googleToken,
-        audience: process.env.GOOGLE_CLIENT_ID,
-      });
-      const payload = ticket.getPayload();
-      googleId = payload.sub;
-      email = payload.email;
-      name = payload.name;
-      picture = payload.picture;
-    } catch (err) {
-      // In dev environment, if invalid token is passed or client ID not set, report clear error
-      return next(new AppError(`Invalid Google ID token: ${err.message}`, 401));
-    }
-  } else if (process.env.NODE_ENV === "test" && req.body.googleId && req.body.email) {
-    // Automated testing fallback restricted exclusively to test environment
-    googleId = req.body.googleId;
-    email = req.body.email;
-    name = req.body.name || "Google User";
-    picture = req.body.image || null;
-  } else {
-    return next(new AppError("Please provide a Google credential or ID token", 400));
+  try {
+    const ticket = await client.verifyIdToken({
+      idToken: googleToken,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+    const payload = ticket.getPayload();
+    googleId = payload.sub;
+    email = payload.email;
+    name = payload.name;
+    picture = payload.picture;
+  } catch (err) {
+    return next(new AppError(`Invalid or unverified Google ID token: ${err.message}`, 401));
   }
 
   // 1. Check if user with this googleId already exists
@@ -125,6 +137,11 @@ exports.googleLogin = catchAsync(async (req, res, next) => {
         image: picture,
       });
     }
+  }
+
+  // Ensure account is active
+  if (user.isActive === false) {
+    return next(new AppError("Your account has been deactivated. Please contact support.", 401));
   }
 
   // 4. Generate JWT Token
@@ -210,11 +227,51 @@ exports.googleCallback = catchAsync(async (req, res, next) => {
     }
   }
 
+  // Ensure account is active
+  if (user.isActive === false) {
+    return res.redirect(`${frontendUrl}/login?error=${encodeURIComponent("Your account has been deactivated. Please contact support.")}`);
+  }
+
   const token = await signToken(user._id);
   user.password = undefined;
 
-  // Redirect directly to /profile so the user lands authenticated
-  res.redirect(`${frontendUrl}/profile?token=${token}&user=${encodeURIComponent(JSON.stringify(user))}`);
+  // Generate cryptographically secure single-use exchange code (60-second TTL)
+  // Prevents leaking JWT or user personal data in browser URL / server logs
+  const exchangeCode = crypto.randomBytes(32).toString("hex");
+  oauthExchangeCodes.set(exchangeCode, {
+    token,
+    user,
+    expiresAt: Date.now() + 60 * 1000,
+  });
+
+  // Redirect with only the short-lived exchange code
+  res.redirect(`${frontendUrl}/login?code=${exchangeCode}`);
+});
+
+/**
+ * 🔑 Exchange OAuth Code for Token & User Session
+ * POST /api/auth/exchange-code
+ */
+exports.exchangeOAuthCode = catchAsync(async (req, res, next) => {
+  const { code } = req.body;
+  if (!code || typeof code !== "string") {
+    return next(new AppError("Exchange code is required", 400));
+  }
+
+  const entry = oauthExchangeCodes.get(code);
+  if (!entry || entry.expiresAt < Date.now()) {
+    if (entry) oauthExchangeCodes.delete(code);
+    return next(new AppError("Invalid or expired OAuth exchange code", 400));
+  }
+
+  // Immediately consume single-use code
+  oauthExchangeCodes.delete(code);
+
+  res.status(200).json({
+    status: "success",
+    token: entry.token,
+    data: { user: entry.user },
+  });
 });
 
 exports.getMe = catchAsync(async (req, res, next) => {
