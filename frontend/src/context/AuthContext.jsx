@@ -57,6 +57,32 @@ export function AuthProvider({ children }) {
 
   const [loading, setLoading] = useState(true);
 
+  const login = useCallback((newToken, newUser) => {
+    if (newToken) {
+      localStorage.setItem('token', newToken);
+      setToken(newToken);
+    }
+    if (newUser) {
+      localStorage.setItem('user', JSON.stringify(newUser));
+      setUser(newUser);
+    }
+  }, []);
+
+  const logout = useCallback(() => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    setToken(null);
+    setUser(null);
+  }, []);
+
+  const updateUser = useCallback((updates) => {
+    setUser((prev) => {
+      const merged = { ...prev, ...updates };
+      localStorage.setItem('user', JSON.stringify(merged));
+      return merged;
+    });
+  }, []);
+
   // Sync / verify user session with backend
   const refreshUser = useCallback(async () => {
     const currentToken = localStorage.getItem('token');
@@ -114,32 +140,6 @@ export function AuthProvider({ children }) {
         });
     }
   }, [login]);
-
-  const login = useCallback((newToken, newUser) => {
-    if (newToken) {
-      localStorage.setItem('token', newToken);
-      setToken(newToken);
-    }
-    if (newUser) {
-      localStorage.setItem('user', JSON.stringify(newUser));
-      setUser(newUser);
-    }
-  }, []);
-
-  const logout = useCallback(() => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    setToken(null);
-    setUser(null);
-  }, []);
-
-  const updateUser = useCallback((updates) => {
-    setUser((prev) => {
-      const merged = { ...prev, ...updates };
-      localStorage.setItem('user', JSON.stringify(merged));
-      return merged;
-    });
-  }, []);
 
   const isAuthenticated = Boolean(token);
   const isAdmin = user?.role === 'admin';
