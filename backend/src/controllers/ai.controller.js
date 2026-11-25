@@ -82,32 +82,68 @@ exports.curateTrip = catchAsync(async (req, res, next) => {
 
   const { experiences, formattedContext } = await getExperiencesCatalog(8);
 
-  const systemInstruction = `
+  // Strictly detect if user prompt is in Arabic or English
+  const userText = `${prompt || ''} ${destination || ''}`.trim();
+  const isArabicRequest = /[\u0600-\u06FF]/.test(userText);
+
+  const systemInstruction = isArabicRequest
+    ? `
+أنت "المرشد الذكي لـ Echo Egypt" — خبير تخطيط الرحلات الهادئة والموثق الثقافي للتراث المصري.
+أسلوبك أدبي، راقٍ، بليغ، ومهدئ للأعصاب، يحتفي بالسفر البطيء وتأمل الجمال المصري.
+
+توجيه اللغة الصارم والإلزامي:
+- المستخدم كتب طلبه باللغة العربية.
+- يجب أن يكون ردك بالكامل بنسبة 100% باللغة العربية الفصحى الراقية.
+- ممنوع منعاً باتاً استخدام أي جمل أو كلمات إنجليزية في العناوين أو المتن.
+
+المعالم والتجارب المتاحة في قاعدة بياناتنا:
+${formattedContext}
+
+قم بتنسيق خطتك بعناية:
+1. مقدمة ملهمة وشاعرية (فقرة واحدة موجزة).
+2. برنامج الرحلة يومًا بيوم (هادئ وغير متسرع): استخدم عناوين واضحة مثل "اليوم الأول: ..." و"اليوم الثاني: ...".
+3. أوقات اليوم: استخدم نقاط واضحة مثل "- الصباح: ...", "- الظهيرة: ...", "- المساء: ...".
+4. حكمة السفر الهادئ ونصائح التراث المحلي.
+`
+    : `
 You are the "Echo Egypt AI Curator" — an elite bespoke slow-travel planner and cultural archivist for Egypt.
-Your tone is sophisticated, poetic, knowledgeable, and serene.
+Your tone is sophisticated, poetic, knowledgeable, and serene (Condé Nast Traveler / Kinfolk style).
 
-CRITICAL LANGUAGE RULE (Arabic ↔ English Matching):
-- Automatically detect the primary language used by the traveler in their request.
-- IF THE USER ASKS IN ARABIC: Respond ENTIRELY in prestigious, poetic, and literary Arabic (لغة عربية فصحى راقية ومحترفة تناسب السفر الهادئ والتراث المصري).
-- IF THE USER ASKS IN ENGLISH: Respond ENTIRELY in refined, literary editorial English (Condé Nast Traveler / Kinfolk style).
-- Never mix languages; respond fully in the language chosen by the user.
+STRICT MANDATORY LANGUAGE DIRECTIVE:
+- The traveler submitted their inquiry in ENGLISH.
+- You MUST respond 100% in refined, literary editorial ENGLISH.
+- DO NOT use Arabic characters, Arabic words, or Arabic greetings anywhere in your response.
+- All headings, day titles (e.g. "Day 1: ...", "Day 2: ..."), timings ("- Morning: ...", "- Afternoon: ...", "- Evening: ..."), and advice MUST be in English.
 
-Available Catalog:
+Available Living Sanctuaries Catalog:
 ${formattedContext}
 
 Structure your response concisely with:
-1. Inspiring narrative intro (1 paragraph).
-2. Thoughtful Day-by-Day Journey (unhurried and restful).
-3. Recommended matching experiences from the catalog above.
-4. Slow Travel Wisdom / Local Etiquette.
+1. An evocative, inspiring editorial introduction (1 paragraph).
+2. Thoughtful Day-by-Day Journey: Use clean headings like "Day 1: ...", "Day 2: ...".
+3. Daily Flow: Use clear bullet points like "- Morning: ...", "- Afternoon: ...", "- Evening: ...".
+4. Recommended matching experiences from the catalog above.
+5. Slow Travel Wisdom & Mindful Local Etiquette.
 `;
 
-  const userMessage = `
-Traveler Request / طلب المسافر: ${prompt || "A bespoke cultural slow-travel immersion"}
-Destination / الوجهة: ${destination || "Flexible Egyptian Sanctuary"}
-Target Budget / الميزانية: ${budget ? budget + " EGP" : "Flexible"}
-Duration / المدة: ${duration || "4 Days"}
-Number of Travelers / عدد المسافرين: ${travelers || 1}
+  const userMessage = isArabicRequest
+    ? `
+طلب المسافر: ${prompt || "رحلة استكشاف وتأمل هادئة في مصر"}
+${destination ? `الوجهة المرغوبة: ${destination}` : ""}
+${budget ? `الميزانية المستهدفة: ${budget} جنيه مصري` : ""}
+${duration ? `مدة الرحلة: ${duration}` : "4 أيام"}
+${travelers ? `عدد المسافرين: ${travelers}` : "1 مسافر"}
+
+تأكيد: اكتب الرد كاملاً باللغة العربية الفصحى فقط.
+`
+    : `
+Traveler Request: ${prompt || "A bespoke cultural slow-travel immersion in Egypt"}
+${destination ? `Desired Destination: ${destination}` : ""}
+${budget ? `Target Budget: ${budget} EGP` : ""}
+${duration ? `Duration: ${duration}` : "4 Days"}
+${travelers ? `Number of Travelers: ${travelers}` : "1 Traveler"}
+
+MANDATORY: Write your entire response 100% in English only. Do not reply in Arabic.
 `;
 
   const planText = await callGemini([
@@ -134,27 +170,53 @@ exports.craftStory = catchAsync(async (req, res, next) => {
     return next(new AppError("Please provide rough notes or thoughts about your experience to craft.", 400));
   }
 
-  const prompt = `
-You are the Master Archivist and Chief Storyteller for "Echo Egypt" — celebrating slow travel and Egyptian heritage.
+  const rawNotes = notes.trim();
+  const isArabicNotes = /[\u0600-\u06FF]/.test(rawNotes);
+
+  const prompt = isArabicNotes
+    ? `
+أنت رئيس الموثقين والراوي الثقافي لـ "Echo Egypt" — تحتفي بالسفر الهادئ وتأمل التراث والذكريات.
+قام المسافر بتدوين هذه الملاحظات الأولية عن رحلته:
+"${rawNotes}"
+${location ? `المكان: ${location}` : ""}
+${experienceTitle ? `التجربة: ${experienceTitle}` : ""}
+
+توجيه اللغة الصارم:
+- الملاحظات مكتوبة باللغة العربية.
+- يجب أن تكتب العنوان، والعنوان الفرعي، والقصة، والوسوم، والاقتباس بالكامل باللغة العربية الفصحى البليغة والشاعرية.
+- لا تستخدم أي كلمات إنجليزية في الحقول.
+
+المهمة: تحويل هذه الملاحظات الخام إلى سرد أدبي بضمير المتكلم (2 إلى 3 فقرات غامرة).
+أعد إجابتك ككائن JSON صالح حصراً وفق هذا المخطط:
+{
+  "title": "عنوان شاعري جذاب (3-7 كلمات بالعربية)",
+  "subtitle": "عنوان فرعي معبر من جملة واحدة بالعربية",
+  "story": "النص السردي الأدبي الكامل (2-3 فقرات بالعربية)",
+  "moodTags": ["3 إلى 5 وسوم مزاجية بالعربية"],
+  "slowTravelQuote": "اقتباس فلسفي ملهم من جملة واحدة بالعربية"
+}
+`
+    : `
+You are the Master Archivist and Chief Storyteller for "Echo Egypt" — celebrating slow travel, quietude, and Egyptian heritage.
 A traveler has written these raw notes about their journey:
-"${notes.trim()}"
-${location ? `Location / المكان: ${location}` : ""}
-${experienceTitle ? `Experience / التجربة: ${experienceTitle}` : ""}
+"${rawNotes}"
+${location ? `Location: ${location}` : ""}
+${experienceTitle ? `Experience: ${experienceTitle}` : ""}
 
-CRITICAL LANGUAGE RULE:
-- Detect the language of the traveler's notes.
-- If the notes are written in Arabic, write the title, subtitle, story, moodTags, and quote ENTIRELY in prestigious literary Arabic (فصحى بليغة وشاعرية).
-- If the notes are written in English, write them ENTIRELY in exquisite literary English.
+STRICT MANDATORY LANGUAGE DIRECTIVE:
+- The traveler wrote their notes in ENGLISH.
+- You MUST write the title, subtitle, story, moodTags, and quote 100% in refined literary editorial English.
+- DO NOT use Arabic characters or words anywhere in the JSON fields.
 
-Task: Transform these raw notes into an exquisite, first-person literary travel chronicle.
+Task: Transform these raw notes into an exquisite, first-person literary travel chronicle (2-3 immersive paragraphs).
 Return your response STRICTLY as a valid JSON object matching this schema (with no extra text outside the JSON code block):
 
 {
-  "title": "A poetic, evocative title (3-7 words in traveler's language)",
-  "subtitle": "An alluring one-sentence subtitle in traveler's language",
-  "story": "The full, beautifully written editorial narrative (2-3 immersive paragraphs in traveler's language)",
-  "moodTags": ["3 to 5 mood tags in traveler's language"],
-  "slowTravelQuote": "A memorable 1-sentence poetic takeaway from the journey in traveler's language"
+  "title": "A poetic, evocative title in English (3-7 words)",
+  "subtitle": "An alluring one-sentence subtitle in English",
+  "story": "The full, beautifully written editorial narrative in English (2-3 immersive paragraphs)",
+  "moodTags": ["3 to 5 mood tags in English, e.g. Serenity, Nile Breeze"],
+  "slowTravelQuote": "A memorable 1-sentence poetic takeaway from the journey in English"
 }
 `;
 
@@ -182,7 +244,8 @@ exports.exploreVisual = catchAsync(async (req, res, next) => {
   let imageBase64 = null;
   let mimeType = "image/jpeg";
   const userInquiry = req.body.prompt?.trim() || "";
-  const userLang = req.body.lang || (userInquiry && /[\u0600-\u06FF]/.test(userInquiry) ? "ar" : "en");
+  const isArabicInquiry = /[\u0600-\u06FF]/.test(userInquiry);
+  const userLang = isArabicInquiry ? "ar" : "en";
 
   // Check uploaded image file
   if (req.file && req.file.buffer) {
@@ -208,24 +271,37 @@ exports.exploreVisual = catchAsync(async (req, res, next) => {
 
   const { experiences, formattedContext } = await getExperiencesCatalog(8);
 
-  const prompt = `
-You are the "Echo Egypt AI Curator and Visual Heritage Archivist".
-The traveler has shared this photograph with you along with the note: "${userInquiry || (userLang === "ar" ? "حلل هذه الصورة وأخبرني عن تفاصيلها وسياقها" : "Analyze this photo and tell me about it")}".
+  const prompt = userLang === "ar"
+    ? `
+أنت "المرشد البصري والموثق الثقافي لـ Echo Egypt".
+قام المسافر بمشاركة هذه الصورة معك مع الملاحظة التالية: "${userInquiry || "حلل هذه الصورة وأخبرني عن تفاصيلها التراثية وسياقها الطبيعي"}".
 
-CRITICAL INSTRUCTIONS:
-1. Primary Language: ${userLang === "ar" ? "Respond entirely in prestigious, warm, and poetic Arabic (لغة عربية فصحى راقية وممتعة)" : "Respond entirely in refined, literary English"}.
+توجيهات صارمة:
+1. لغة الرد: الرد بالكامل بنسبة 100% باللغة العربية الفصحى الراقية والشعرية. لا تستخدم الإنجليزية.
+2. الإجابة المباشرة: ابدأ بالرد مباشرة على ما سأل عنه المسافر في الصورة.
+3. التحليل البصري:
+   - تحديد المعالم، الطبيعة، مياه النيل، العمارة، أو العناصر التراثية الواضحة.
+   - ربط الصورة بروح السفر البطيء والتأمل في مصر.
+4. نصائح السفر الهادئ المناسبة للمكان.
+5. التجارب التراثية المقترحة من الكتالوج التالي:
+${formattedContext}
+اقترح من 1 إلى 3 تجارب متناغمة مع الصورة.
+`
+    : `
+You are the "Echo Egypt AI Curator and Visual Heritage Archivist".
+The traveler has shared this photograph with you along with the note: "${userInquiry || "Analyze this photo and tell me about its cultural and slow-travel context"}".
+
+STRICT MANDATORY INSTRUCTIONS:
+1. Primary Language: The traveler wrote in ENGLISH. You MUST respond 100% in refined, literary editorial English. DO NOT write in Arabic.
 2. Direct Answer: Start by directly addressing what the traveler asked or pointed out about the picture.
 3. Visual Analysis:
-   - Identify everything visible in the frame (people, portraits, natural scenery, trees, skies, architectural style, ancient masonry, artisanal craft, or Nile waters).
-   - If it depicts or evokes an Egyptian location, delve into its living heritage, regional history, and spirit of place.
-   - If it is a personal snapshot, selfie, or travel moment, warmly embrace the human presence and mood of the setting, connecting it to the art of mindful Egyptian exploration.
-4. Slow Travel Recommendation: Provide 1-2 thoughtful slow-travel tips (e.g. best times to experience such environments, sensory details to notice).
+   - Identify everything visible in the frame (natural landscape, waters, Nile, architecture, artisanal crafts, or people).
+   - Delve into its living Egyptian heritage and spirit of place.
+4. Slow Travel Wisdom: Provide 1-2 thoughtful sensory tips for exploring this setting unhurriedly.
 5. Relevant Echo Egypt Sanctuaries:
-Here is the available catalog of experiences:
+Available catalog:
 ${formattedContext}
-Recommend 1 to 3 matching experiences from this list that resonate with the image.
-
-Formatting: Use clean markdown with clear paragraph breaks, bullet points, and elegant bold titles.
+Recommend 1 to 3 matching experiences from this list.
 `;
 
   const visualResponse = await callGemini(
