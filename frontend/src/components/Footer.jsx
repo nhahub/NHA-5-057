@@ -130,8 +130,18 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
+                <Link to="/reports" className="hover:text-white transition-colors">
+                  Traveler Reports
+                </Link>
+              </li>
+              <li>
                 <Link to="/profile" className="hover:text-white transition-colors">
                   Voyager Codex
+                </Link>
+              </li>
+              <li>
+                <Link to="/reports" className="hover:text-white transition-colors">
+                  Traveler Reports
                 </Link>
               </li>
             </ul>

@@ -1,15 +1,32 @@
 import { tripsApi } from './api';
 
+function getUserId() {
+  try {
+    const raw = localStorage.getItem('user');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed._id || parsed.id || null;
+  } catch {
+    return null;
+  }
+}
+
+function getTripStorageKey() {
+  const uid = getUserId();
+  return uid ? `echo_trip_exp_ids_${uid}` : 'echo_trip_exp_ids_guest';
+}
+
 /**
  * 🗺️ Seamlessly manages adding experiences to user trips,
  * automatically creating or updating the trip in MongoDB Atlas,
- * and maintaining reactive added states across all UI buttons.
+ * and maintaining reactive added states strictly scoped to the active user.
  */
 export const tripManager = {
   isExperienceInTrip(expId) {
     if (!expId) return false;
     try {
-      const raw = localStorage.getItem('echo_trip_exp_ids');
+      const key = getTripStorageKey();
+      const raw = localStorage.getItem(key);
       const list = raw ? JSON.parse(raw) : [];
       return list.includes(String(expId));
     } catch {
@@ -20,11 +37,12 @@ export const tripManager = {
   markExperienceInTrip(expId) {
     if (!expId) return;
     try {
-      const raw = localStorage.getItem('echo_trip_exp_ids');
+      const key = getTripStorageKey();
+      const raw = localStorage.getItem(key);
       const list = raw ? JSON.parse(raw) : [];
       if (!list.includes(String(expId))) {
         list.push(String(expId));
-        localStorage.setItem('echo_trip_exp_ids', JSON.stringify(list));
+        localStorage.setItem(key, JSON.stringify(list));
       }
       window.dispatchEvent(new CustomEvent('echo:trip-changed', { detail: { expId } }));
     } catch {}
@@ -33,18 +51,31 @@ export const tripManager = {
   async syncUserTrips() {
     try {
       const token = localStorage.getItem('token');
-      if (!token) return;
+      const uid = getUserId();
+      if (!token || !uid) {
+        localStorage.removeItem('echo_trip_exp_ids_guest');
+        localStorage.removeItem('echo_trip_exp_ids');
+        window.dispatchEvent(new CustomEvent('echo:trip-changed'));
+        return;
+      }
       const res = await tripsApi.getTrips();
-      const trips = res?.data?.trips || res?.trips || [];
+      const trips = res?.data?.trips || res?.trips || res?.data || [];
       const ids = new Set();
-      trips.forEach((t) => {
-        (t.experiences || []).forEach((e) => {
-          ids.add(String(e._id || e));
+      if (Array.isArray(trips)) {
+        trips.forEach((t) => {
+          (t.experiences || []).forEach((e) => {
+            const idVal = e._id || e.id || e;
+            if (idVal) ids.add(String(idVal));
+          });
         });
-      });
-      localStorage.setItem('echo_trip_exp_ids', JSON.stringify([...ids]));
+      }
+      const key = `echo_trip_exp_ids_${uid}`;
+      localStorage.setItem(key, JSON.stringify([...ids]));
+      localStorage.removeItem('echo_trip_exp_ids');
       window.dispatchEvent(new CustomEvent('echo:trip-changed'));
-    } catch {}
+    } catch (err) {
+      console.warn('syncUserTrips error:', err);
+    }
   },
 
   async addExperienceToTrip(experience) {

@@ -8,6 +8,10 @@ import Footer from '../components/Footer';
 import api from '../services/api';
 import { savedManager } from '../services/savedManager';
 import { tripManager } from '../services/tripManager';
+import ReportModal from '../components/reports/ReportModal';
+import PreferencesModal from '../components/trip-planner/PreferencesModal';
+import ConciergeBookingModal from '../components/ConciergeBookingModal';
+import { tripsStorage } from '../services/tripsStorage';
 import {
   Sparkles,
   MapPin,
@@ -17,6 +21,7 @@ import {
   CheckCircle2,
   Bookmark,
   Share2,
+  Flag,
   Plus,
   Compass,
   ArrowRight,
@@ -108,6 +113,9 @@ export default function ExperienceDetails() {
   const [loading, setLoading] = useState(true);
   const [isSaved, setIsSaved] = useState(() => savedManager.isExperienceSaved(id));
   const [isAdded, setIsAdded] = useState(() => tripManager.isExperienceInTrip(id));
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [isPreferencesModalOpen, setIsPreferencesModalOpen] = useState(false);
+  const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
   const [toast, setToast] = useState({ show: false, msg: '' });
   const [, setSelectedPhoto] = useState(null);
   const [milestoneViewMode, setMilestoneViewMode] = useState('map');
@@ -124,19 +132,24 @@ export default function ExperienceDetails() {
     triggerToast(res.saved ? 'Preserved in your Saved Sanctuaries!' : 'Removed from Saved collection');
   };
 
-  const handleAddTrip = async () => {
-    if (!experience || isAdded) return;
-    const res = await tripManager.addExperienceToTrip(experience);
-    if (res.needAuth) {
-      triggerToast('Please sign in to add sanctuaries to your expedition logbook.');
-      setTimeout(() => navigate('/login'), 1800);
-      return;
+  const handleAddTrip = () => {
+    if (!experience) return;
+    setIsPreferencesModalOpen(true);
+  };
+
+  const handlePlanCreated = async (newTrip) => {
+    try {
+      await tripManager.addExperienceToTrip(experience);
+    } catch {
+      // non-blocking if offline
     }
-    if (res.success || res.alreadyInTrip) {
-      setIsAdded(true);
-      triggerToast(res.message);
-    } else {
-      triggerToast(res.message || 'Unable to update expedition ledger.');
+    setIsAdded(true);
+    triggerToast('Expedition scheduled! Opening your Trip Progress...');
+    const targetId = newTrip?.id || newTrip?._id;
+    if (targetId) {
+      setTimeout(() => {
+        navigate(`/trips/${targetId}/progress`);
+      }, 900);
     }
   };
 
@@ -381,12 +394,24 @@ export default function ExperienceDetails() {
             </span>
           </div>
 
-          <Link
-            to="/explore"
-            className="flex items-center gap-1.5 text-[#147d92] hover:text-[#006375] font-bold text-[13px] transition-colors shrink-0"
-          >
-            <span>← Back to Explore</span>
-          </Link>
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsReportModalOpen(true)}
+              className="flex items-center gap-1.5 text-xs font-semibold text-[#888577] hover:text-[#936c17] transition-colors py-1 px-2.5 rounded-full border border-[#ede8dd] hover:bg-[#f3ede2] cursor-pointer"
+              title="Report this experience"
+            >
+              <Flag className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Report</span>
+            </button>
+
+            <Link
+              to="/explore"
+              className="flex items-center gap-1.5 text-[#147d92] hover:text-[#006375] font-bold text-[13px] transition-colors"
+            >
+              <span>← Back to Explore</span>
+            </Link>
+          </div>
         </nav>
 
         {/* Section 01: Hero Cinematic Banner */}
@@ -957,19 +982,16 @@ export default function ExperienceDetails() {
 
             <button
               type="button"
-              onClick={handleAddTrip}
-              disabled={isAdded}
-              className={`text-[13px] font-semibold px-4 py-2.5 rounded-[10px] transition-all flex items-center gap-1.5 ${isAdded ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold cursor-default shadow-2xs' : 'bg-[#f3ede2] hover:bg-[#ebdcc8] text-[#1d1c15] cursor-pointer'}`}
+              onClick={() => setIsReportModalOpen(true)}
+              className="p-2.5 rounded-[10px] border border-[#ede8dd] hover:bg-[#f3ede2] text-[#3e484c] hover:text-[#936c17] transition-colors cursor-pointer"
+              title="Report an issue with this experience"
             >
-              {isAdded ? <Check className="w-4 h-4 text-emerald-600" /> : <Plus className="w-4 h-4" />}
-              <span>{isAdded ? 'Added to Trip' : 'Add to My Trip'}</span>
+              <Flag className="w-4 h-4" />
             </button>
 
             <button
               type="button"
-              onClick={() => {
-                triggerToast(`Concierge booking initiated for "${title}"!`);
-              }}
+              onClick={() => setIsBookingModalOpen(true)}
               className="bg-[#147d92] hover:bg-[#0e6374] text-white text-[14px] font-semibold px-6 py-2.5 rounded-[10px] transition-all flex items-center gap-2 shadow-sm shrink-0 active:scale-95 cursor-pointer"
             >
               <span>I Want This Experience</span>
@@ -986,6 +1008,57 @@ export default function ExperienceDetails() {
           <span>{toast.msg}</span>
         </div>
       )}
+
+      {/* Report Modal */}
+      <ReportModal
+        isOpen={isReportModalOpen}
+        onClose={() => setIsReportModalOpen(false)}
+        experienceTitle={title}
+        experienceLocation={location}
+      />
+
+      {/* Trip Preferences Modal */}
+      <PreferencesModal
+        isOpen={isPreferencesModalOpen}
+        onClose={() => setIsPreferencesModalOpen(false)}
+        experienceData={{
+          title,
+          location,
+          image: heroImage,
+          price,
+          duration,
+          itinerary: experience.itinerary || {
+            places: milestones.map((m, idx) => ({
+              order: idx + 1,
+              name: m.title,
+              address: `${location} • Stop ${idx + 1}`,
+              duration: '2.5 Hours',
+              timeSlot: m.time || '10:00 AM',
+              photos: [heroImage],
+            })),
+          },
+        }}
+        onPlanCreated={handlePlanCreated}
+      />
+
+      {/* Concierge Booking & Custom Trip Planning Modal */}
+      <ConciergeBookingModal
+        isOpen={isBookingModalOpen}
+        onClose={() => setIsBookingModalOpen(false)}
+        experience={{
+          ...experience,
+          title,
+          location,
+          heroImage,
+          price,
+          duration,
+          milestones,
+        }}
+        onBookingConfirmed={() => {
+          setIsAdded(true);
+          triggerToast(`Expedition scheduled for "${title}"!`);
+        }}
+      />
 
       <Footer />
     </div>

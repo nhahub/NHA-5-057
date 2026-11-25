@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { authApi } from '../services/api';
+import { tripManager } from '../services/tripManager';
 
 const defaultAuth = {
   user: null,
@@ -57,6 +58,41 @@ export function AuthProvider({ children }) {
 
   const [loading, setLoading] = useState(true);
 
+  const login = useCallback((newToken, newUser) => {
+    if (newToken) {
+      localStorage.setItem('token', newToken);
+      setToken(newToken);
+    }
+    if (newUser) {
+      localStorage.setItem('user', JSON.stringify(newUser));
+      setUser(newUser);
+    }
+    // Clean legacy/guest state and sync user-specific trips
+    localStorage.removeItem('echo_trip_exp_ids_guest');
+    localStorage.removeItem('echo_trip_exp_ids');
+    tripManager.syncUserTrips();
+    window.dispatchEvent(new CustomEvent('echo:saved-changed'));
+  }, []);
+
+  const logout = useCallback(() => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    localStorage.removeItem('echo_trip_exp_ids_guest');
+    localStorage.removeItem('echo_trip_exp_ids');
+    setToken(null);
+    setUser(null);
+    window.dispatchEvent(new CustomEvent('echo:trip-changed'));
+    window.dispatchEvent(new CustomEvent('echo:saved-changed'));
+  }, []);
+
+  const updateUser = useCallback((updates) => {
+    setUser((prev) => {
+      const merged = { ...prev, ...updates };
+      localStorage.setItem('user', JSON.stringify(merged));
+      return merged;
+    });
+  }, []);
+
   // Sync / verify user session with backend
   const refreshUser = useCallback(async () => {
     const currentToken = localStorage.getItem('token');
@@ -72,25 +108,29 @@ export function AuthProvider({ children }) {
       if (dbUser) {
         setUser(dbUser);
         localStorage.setItem('user', JSON.stringify(dbUser));
+        tripManager.syncUserTrips();
         return dbUser;
       }
     } catch (err) {
       console.warn('[AuthContext] Verification failed:', err?.message);
       if (err?.message?.includes('401') || err?.response?.status === 401) {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        setToken(null);
-        setUser(null);
+        logout();
       }
     } finally {
       setLoading(false);
     }
     return null;
-  }, []);
+  }, [logout]);
 
   useEffect(() => {
     refreshUser();
-  }, [refreshUser]);
+
+    const handleAuthExpired = () => {
+      logout();
+    };
+    window.addEventListener('echo:auth-expired', handleAuthExpired);
+    return () => window.removeEventListener('echo:auth-expired', handleAuthExpired);
+  }, [refreshUser, logout]);
 
   // Handle secure single-use OAuth code exchange if present in URL
   useEffect(() => {
@@ -114,32 +154,6 @@ export function AuthProvider({ children }) {
         });
     }
   }, [login]);
-
-  const login = useCallback((newToken, newUser) => {
-    if (newToken) {
-      localStorage.setItem('token', newToken);
-      setToken(newToken);
-    }
-    if (newUser) {
-      localStorage.setItem('user', JSON.stringify(newUser));
-      setUser(newUser);
-    }
-  }, []);
-
-  const logout = useCallback(() => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    setToken(null);
-    setUser(null);
-  }, []);
-
-  const updateUser = useCallback((updates) => {
-    setUser((prev) => {
-      const merged = { ...prev, ...updates };
-      localStorage.setItem('user', JSON.stringify(merged));
-      return merged;
-    });
-  }, []);
 
   const isAuthenticated = Boolean(token);
   const isAdmin = user?.role === 'admin';

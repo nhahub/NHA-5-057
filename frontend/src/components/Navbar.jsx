@@ -7,8 +7,13 @@ import { savedManager } from '../services/savedManager';
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [savedCount, setSavedCount] = useState(() => savedManager.getTotalCount());
+  const [avatarError, setAvatarError] = useState(false);
   const location = useLocation();
   const { user, token, isAdmin, logout } = useAuth();
+
+  useEffect(() => {
+    setAvatarError(false);
+  }, [user?.image]);
 
   useEffect(() => {
     const handleSavedChange = () => {
@@ -23,6 +28,7 @@ const Navbar = () => {
     { label: 'Experiences', href: '/experiences' },
     { label: 'Memories', href: '/memories' },
     { label: 'Trips', href: '/trips' },
+    { label: 'Reports', href: '/reports' },
   ];
 
   const handleLinkClick = (href, e) => {
@@ -109,8 +115,14 @@ const Navbar = () => {
                 : "bg-[#F5EFE6] text-[#1D1C15] border-[#E7E2D7] hover:border-[#006375] hover:text-[#006375] hover:bg-white"
             }`}
           >
-            {token && user?.image ? (
-              <img src={user.image} alt={user.name} className="w-full h-full rounded-full object-cover" />
+            {token && user?.image && !avatarError ? (
+              <img
+                src={user.image}
+                alt={user.name}
+                referrerPolicy="no-referrer"
+                onError={() => setAvatarError(true)}
+                className="w-full h-full rounded-full object-cover"
+              />
             ) : token && user?.name ? (
               <span className="font-bold text-xs font-serif text-[#006375]">
                 {user.name.charAt(0).toUpperCase()}
@@ -213,8 +225,18 @@ const Navbar = () => {
                   onClick={() => setMobileMenuOpen(false)}
                   className="text-[14px] font-semibold text-[#006375] flex items-center gap-2"
                 >
-                  <span className="w-6 h-6 rounded-full bg-[#006375] text-white text-xs flex items-center justify-center font-bold">
-                    {user?.name ? user.name[0].toUpperCase() : 'U'}
+                  <span className="w-6 h-6 rounded-full bg-[#006375] text-white text-xs flex items-center justify-center font-bold overflow-hidden">
+                    {user?.image && !avatarError ? (
+                      <img
+                        src={user.image}
+                        alt={user.name}
+                        referrerPolicy="no-referrer"
+                        onError={() => setAvatarError(true)}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      user?.name ? user.name[0].toUpperCase() : 'U'
+                    )}
                   </span>
                   <span>{user?.name || 'Voyager Profile'}</span>
                 </Link>

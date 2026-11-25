@@ -4,15 +4,18 @@ import { Camera, ArrowLeft, Check, AlertCircle, Save, User, MapPin, Mail, Sparkl
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { authApi, userApi } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 export default function EditProfile() {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
+  const { updateUser, refreshUser } = useAuth();
 
   // Form & Image states
   const [form, setForm] = useState({ name: '', email: '', location: '', bio: '' });
   const [imagePreview, setImagePreview] = useState(null);
   const [imageFile, setImageFile] = useState(null);
+  const [imageRemoved, setImageRemoved] = useState(false);
 
   // Status feedback states
   const [fetching, setFetching] = useState(true);
@@ -52,6 +55,7 @@ export default function EditProfile() {
     if (file.size > 8 * 1024 * 1024) return setErrorMsg('Image size must be less than 8MB.');
     setImageFile(file);
     setImagePreview(URL.createObjectURL(file));
+    setImageRemoved(false);
     setErrorMsg('');
   };
 
@@ -75,6 +79,9 @@ export default function EditProfile() {
         formData.append('image', imageFile);
         const imgRes = await userApi.updateProfileImage(formData);
         updatedUser = imgRes?.data?.user;
+      } else if (imageRemoved) {
+        const removeRes = await userApi.updateProfileImage({ removeImage: true, image: null });
+        updatedUser = removeRes?.data?.user;
       }
 
       // 2. Update bio, name, location
@@ -86,7 +93,9 @@ export default function EditProfile() {
       updatedUser = profRes?.data?.user || updatedUser;
 
       if (updatedUser) {
+        updateUser(updatedUser);
         localStorage.setItem('user', JSON.stringify(updatedUser));
+        await refreshUser();
       }
 
       setSuccessMsg('Profile updated successfully!');
@@ -151,7 +160,13 @@ export default function EditProfile() {
               <div className="flex flex-col sm:flex-row items-center gap-6">
                 <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-3xl overflow-hidden border-2 border-[#E7E2D7] bg-[#F9F3E8] shrink-0 shadow-xs flex items-center justify-center text-4xl font-serif text-[#006375]">
                   {imagePreview ? (
-                    <img src={imagePreview} alt="Portrait" className="w-full h-full object-cover" />
+                    <img
+                      src={imagePreview}
+                      alt="Portrait"
+                      referrerPolicy="no-referrer"
+                      onError={() => setImagePreview(null)}
+                      className="w-full h-full object-cover"
+                    />
                   ) : (
                     <span>{form.name?.charAt(0)?.toUpperCase() || 'U'}</span>
                   )}
@@ -179,7 +194,11 @@ export default function EditProfile() {
                     {imagePreview && (
                       <button
                         type="button"
-                        onClick={() => { setImageFile(null); setImagePreview(null); }}
+                        onClick={() => {
+                          setImageFile(null);
+                          setImagePreview(null);
+                          setImageRemoved(true);
+                        }}
                         className="px-3.5 py-2 bg-[#F3EDE2] hover:bg-red-50 hover:text-red-600 text-[#446271] text-xs font-medium rounded-xl border border-[#E7E2D7] transition-all inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <X size={14} />

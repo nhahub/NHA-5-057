@@ -41,11 +41,8 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      if (
-        typeof window !== 'undefined' &&
-        !window.location.pathname.includes('/login')
-      ) {
-        window.location.href = '/login';
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('echo:auth-expired'));
       }
     }
 
@@ -150,6 +147,12 @@ export const memoriesApi = {
 
   // الإعجاب / إلغاء الإعجاب بذكرى
   likeMemory: (id) => api.post(`/memories/${id}/like`),
+
+  // إضافة تعليق / تأمل على ذكرى
+  addComment: (id, data) => api.post(`/memories/${id}/comments`, data),
+
+  // حذف تعليق من ذكرى
+  deleteComment: (id, commentId) => api.delete(`/memories/${id}/comments/${commentId}`),
 
   // حذف منشور ذكرى
   deleteMemory: (id) => api.delete(`/memories/${id}`),

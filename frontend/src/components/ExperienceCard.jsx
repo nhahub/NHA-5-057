@@ -1,31 +1,23 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Bookmark, Sparkles, MessageSquare, ArrowUpRight, Plus, Check } from 'lucide-react';
+import { Bookmark, Sparkles, MessageSquare, ArrowUpRight } from 'lucide-react';
 import { savedManager } from '../services/savedManager';
-import { tripManager } from '../services/tripManager';
 
 export default function ExperienceCard({ experience, layout = 'vertical' }) {
   const id = experience?._id || experience?.id;
   const [isSaved, setIsSaved] = useState(() => savedManager.isExperienceSaved(id));
-  const [isAdded, setIsAdded] = useState(() => tripManager.isExperienceInTrip(id));
 
   useEffect(() => {
     if (!id) return;
     setIsSaved(savedManager.isExperienceSaved(id));
-    setIsAdded(tripManager.isExperienceInTrip(id));
     const handleSavedChange = (e) => {
       if (!e.detail?.id || String(e.detail.id) === String(id)) {
         setIsSaved(savedManager.isExperienceSaved(id));
       }
     };
-    const handleTripChange = () => {
-      setIsAdded(tripManager.isExperienceInTrip(id));
-    };
     window.addEventListener('echo:saved-changed', handleSavedChange);
-    window.addEventListener('echo:trip-changed', handleTripChange);
     return () => {
       window.removeEventListener('echo:saved-changed', handleSavedChange);
-      window.removeEventListener('echo:trip-changed', handleTripChange);
     };
   }, [id]);
 
@@ -46,19 +38,6 @@ export default function ExperienceCard({ experience, layout = 'vertical' }) {
     e.stopPropagation();
     const res = savedManager.toggleSaveExperience(experience);
     setIsSaved(res.saved);
-  };
-
-  const handleAddToTrip = async (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const res = await tripManager.addExperienceToTrip(experience);
-    if (res.needAuth) {
-      window.location.href = '/login';
-      return;
-    }
-    if (res.success) {
-      setIsAdded(true);
-    }
   };
 
   // Editorial Wide layout (horizontal: image on left, content on right)
@@ -98,29 +77,13 @@ export default function ExperienceCard({ experience, layout = 'vertical' }) {
               {price.toLocaleString()} EGP <span className="text-[#6e797c] font-normal text-[12px]">/ {priceUnit}</span>
             </span>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={handleAddToTrip}
-                disabled={isAdded}
-                className={`text-[12px] font-semibold px-3 py-2 rounded-[10px] transition-all flex items-center gap-1.5 whitespace-nowrap ${
-                  isAdded
-                    ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold cursor-default shadow-2xs'
-                    : 'bg-[#f3ede2] hover:bg-[#ede3d2] text-[#1d1c15] cursor-pointer'
-                }`}
-              >
-                {isAdded ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Plus className="w-3.5 h-3.5" />}
-                {isAdded ? 'Added to Trip' : 'Add to Trip'}
-              </button>
-
-              <Link
-                to={`/experiences/${id}`}
-                className="bg-[#147d92] hover:bg-[#0f6778] text-white text-[12px] font-semibold px-3 py-2 rounded-[10px] transition-colors flex items-center gap-1.5 whitespace-nowrap"
-              >
-                <span>View Route</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
+            <Link
+              to={`/experiences/${id}`}
+              className="bg-[#147d92] hover:bg-[#0f6778] text-white text-[12.5px] font-semibold px-4 py-2 rounded-[10px] transition-colors flex items-center gap-1.5 whitespace-nowrap shadow-sm"
+            >
+              <span>Explore Experience</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
         </div>
       </div>
@@ -165,29 +128,13 @@ export default function ExperienceCard({ experience, layout = 'vertical' }) {
             {price.toLocaleString()} EGP <span className="text-[#6e797c] font-normal text-[12px]">/ {priceUnit}</span>
           </span>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={handleAddToTrip}
-              disabled={isAdded}
-              className={`text-[12px] font-semibold px-3 py-2 rounded-[10px] transition-all flex items-center gap-1.5 whitespace-nowrap ${
-                isAdded
-                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold cursor-default shadow-2xs'
-                  : 'bg-[#f3ede2] hover:bg-[#ede3d2] text-[#1d1c15] cursor-pointer'
-              }`}
-            >
-              {isAdded ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Plus className="w-3.5 h-3.5" />}
-              {isAdded ? 'Added to Trip' : 'Add to Trip'}
-            </button>
-
-            <Link
-              to={`/experiences/${id}`}
-              className="bg-[#147d92] hover:bg-[#0f6778] text-white text-[12px] font-semibold px-3 py-2 rounded-[10px] transition-colors flex items-center gap-1.5 whitespace-nowrap"
-            >
-              <span>View Route</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
+          <Link
+            to={`/experiences/${id}`}
+            className="bg-[#147d92] hover:bg-[#0f6778] text-white text-[12.5px] font-semibold px-4 py-2 rounded-[10px] transition-colors flex items-center gap-1.5 whitespace-nowrap shadow-sm shrink-0"
+          >
+            <span>Explore Experience</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
       </div>
     );
@@ -263,29 +210,13 @@ export default function ExperienceCard({ experience, layout = 'vertical' }) {
           </div>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <button
-            type="button"
-            onClick={handleAddToTrip}
-            disabled={isAdded}
-            className={`w-full text-[13px] font-semibold py-2 rounded-[10px] transition-all flex items-center justify-center gap-1.5 ${
-              isAdded
-                ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold cursor-default shadow-2xs'
-                : 'bg-[#f3ede2] hover:bg-[#ebdcc8] text-[#1d1c15] cursor-pointer'
-            }`}
-          >
-            {isAdded ? <Check className="w-4 h-4 text-emerald-600" /> : <Plus className="w-4 h-4" />}
-            {isAdded ? 'Added to Trip' : 'Add to My Trip'}
-          </button>
-
-          <Link
-            to={`/experiences/${id}`}
-            className="w-full bg-[#147d92] hover:bg-[#0f6778] text-white text-[13px] font-semibold py-2.5 rounded-[10px] transition-colors flex items-center justify-center gap-1.5 shadow-sm"
-          >
-            Explore Experience
-            <ArrowUpRight className="w-4 h-4" />
-          </Link>
-        </div>
+        <Link
+          to={`/experiences/${id}`}
+          className="w-full bg-[#147d92] hover:bg-[#0f6778] text-white text-[13.5px] font-semibold py-2.5 rounded-[10px] transition-all flex items-center justify-center gap-1.5 shadow-sm hover:shadow active:scale-[0.99]"
+        >
+          Explore Experience
+          <ArrowUpRight className="w-4 h-4" />
+        </Link>
       </div>
     </article>
   );

@@ -8,6 +8,8 @@ const MemoryCard = ({ memory }) => {
   const [liked, setLiked] = useState(false);
   const [likesCount, setLikesCount] = useState(memory.likes?.length || memory.likes || 0);
   const [saved, setSaved] = useState(() => savedManager.isMemorySaved(id));
+  const [coverError, setCoverError] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -57,8 +59,10 @@ const MemoryCard = ({ memory }) => {
       <div className="relative w-full h-64 sm:h-[272px] bg-[#F3EDE2] overflow-hidden">
         {/* Memory Cover Image */}
         <img
-          src={coverImage}
+          src={coverError ? 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=1000&q=80' : coverImage}
           alt={title}
+          referrerPolicy="no-referrer"
+          onError={() => setCoverError(true)}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
           loading="lazy"
         />
@@ -107,14 +111,16 @@ const MemoryCard = ({ memory }) => {
           {/* Author Meta */}
           <div className="flex items-center gap-2.5">
             <div className="w-7 h-7 rounded-full bg-[#006375] text-white flex items-center justify-center text-xs font-bold overflow-hidden">
-              {authorAvatar ? (
+              {authorAvatar && !avatarError ? (
                 <img
                   src={authorAvatar}
                   alt={authorName}
+                  referrerPolicy="no-referrer"
+                  onError={() => setAvatarError(true)}
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <span>{authorName.charAt(0) || 'E'}</span>
+                <span>{(authorName.charAt(0) || 'E').toUpperCase()}</span>
               )}
             </div>
             <div>

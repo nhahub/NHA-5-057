@@ -1,6 +1,29 @@
 
 const mongoose = require("mongoose");
 
+const commentSchema = new mongoose.Schema(
+    {
+        user: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            required: true,
+        },
+        text: {
+            type: String,
+            required: [true, "Comment text is required"],
+            trim: true,
+            maxlength: [500, "Comment cannot exceed 500 characters"],
+        },
+        createdAt: {
+            type: Date,
+            default: Date.now,
+        },
+    },
+    {
+        timestamps: true,
+    }
+);
+
 const memorySchema = new mongoose.Schema({
     user: {
         type: mongoose.Schema.Types.ObjectId,
@@ -51,6 +74,10 @@ const memorySchema = new mongoose.Schema({
     isActive: {
         type: Boolean,
         default: true
+    },
+    comments: {
+        type: [commentSchema],
+        default: []
     }
 }, {
     timestamps: true,

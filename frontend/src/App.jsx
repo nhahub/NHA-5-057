@@ -22,6 +22,8 @@ import Saved from './pages/Saved';
 import Explore from './pages/Explore';
 import ExperienceDetails from './pages/ExperienceDetails';
 import SearchResults from './pages/SearchResults';
+import TripProgress from './pages/TripProgress';
+import UserReports from './pages/Reports';
 
 // Admin Pages & Layouts
 import AdminAccess from './layouts/AdminAccess';
@@ -71,6 +73,11 @@ export default function App() {
         <Route path="/memories" element={<Memories />} />
         <Route path="/memories/:id" element={<MemoryDetails />} />
         <Route path="/trips" element={<Trips />} />
+        <Route path="/trips/:tripId/progress" element={<TripProgress />} />
+        <Route path="/trips/:tripId" element={<TripProgress />} />
+        <Route path="/reports" element={<UserReports />} />
+        <Route path="/reports/new" element={<UserReports />} />
+        <Route path="/reports/:reportId" element={<UserReports />} />
 
         {/* Protected User Routes */}
         <Route
