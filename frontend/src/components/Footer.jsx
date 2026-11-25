@@ -5,9 +5,10 @@ const Footer = () => {
   return (
     <footer className="w-full bg-[#1D1C15] text-[#A39E93] pt-8 sm:pt-10 pb-6 border-t border-[#2A2923]">
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
-
+        
         {/* Main Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-8 lg:gap-8 pb-6 sm:pb-8 border-b border-[#2C2A24] items-start">
+          
           {/* Column 1: Brand & About (Spans 2 columns on desktop) */}
           <div className="lg:col-span-2 flex flex-col items-center text-center space-y-2.5">
             <Link 
@@ -129,8 +130,18 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
+                <Link to="/reports" className="hover:text-white transition-colors">
+                  Traveler Reports
+                </Link>
+              </li>
+              <li>
                 <Link to="/profile" className="hover:text-white transition-colors">
                   Voyager Codex
+                </Link>
+              </li>
+              <li>
+                <Link to="/reports" className="hover:text-white transition-colors">
+                  Traveler Reports
                 </Link>
               </li>
             </ul>

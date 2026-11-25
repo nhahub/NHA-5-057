@@ -1,17 +1,40 @@
 import api from './api';
 
-const SAVED_EXP_KEY = 'echo_saved_experiences';
-const SAVED_MEM_KEY = 'echo_saved_memories';
+function getUserId() {
+  try {
+    const raw = localStorage.getItem('user');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed._id || parsed.id || null;
+  } catch {
+    return null;
+  }
+}
+
+function getSavedExpKey() {
+  const uid = getUserId();
+  return uid ? `echo_saved_experiences_${uid}` : 'echo_saved_experiences_guest';
+}
+
+function getSavedMemKey() {
+  const uid = getUserId();
+  return uid ? `echo_saved_memories_${uid}` : 'echo_saved_memories_guest';
+}
 
 /**
  * 💾 Manages saved experiences & memories with seamless localStorage persistence
- * and background synchronization with the MongoDB backend.
+ * strictly scoped to each user account, and background synchronization with the backend.
  */
 export const savedManager = {
   // --- Experiences ---
   getSavedExperiences() {
     try {
-      const data = localStorage.getItem(SAVED_EXP_KEY);
+      const key = getSavedExpKey();
+      let data = localStorage.getItem(key);
+      if (!data && key.endsWith('_guest')) {
+        const legacy = localStorage.getItem('echo_saved_experiences');
+        if (legacy) data = legacy;
+      }
       return data ? JSON.parse(data) : [];
     } catch {
       return [];
@@ -57,7 +80,8 @@ export const savedManager = {
     }
 
     try {
-      localStorage.setItem(SAVED_EXP_KEY, JSON.stringify(list));
+      localStorage.setItem(getSavedExpKey(), JSON.stringify(list));
+      localStorage.removeItem('echo_saved_experiences');
     } catch (e) {
       console.warn('LocalStorage error saving experience:', e);
     }
@@ -81,7 +105,8 @@ export const savedManager = {
   removeSavedExperience(id) {
     const list = this.getSavedExperiences().filter((item) => String(item._id || item.id) !== String(id));
     try {
-      localStorage.setItem(SAVED_EXP_KEY, JSON.stringify(list));
+      localStorage.setItem(getSavedExpKey(), JSON.stringify(list));
+      localStorage.removeItem('echo_saved_experiences');
     } catch (e) {
       void e;
     }
@@ -102,7 +127,12 @@ export const savedManager = {
   // --- Memories ---
   getSavedMemories() {
     try {
-      const data = localStorage.getItem(SAVED_MEM_KEY);
+      const key = getSavedMemKey();
+      let data = localStorage.getItem(key);
+      if (!data && key.endsWith('_guest')) {
+        const legacy = localStorage.getItem('echo_saved_memories');
+        if (legacy) data = legacy;
+      }
       return data ? JSON.parse(data) : [];
     } catch {
       return [];
@@ -144,7 +174,8 @@ export const savedManager = {
     }
 
     try {
-      localStorage.setItem(SAVED_MEM_KEY, JSON.stringify(list));
+      localStorage.setItem(getSavedMemKey(), JSON.stringify(list));
+      localStorage.removeItem('echo_saved_memories');
     } catch (e) {
       void e;
     }
@@ -161,7 +192,8 @@ export const savedManager = {
   removeSavedMemory(id) {
     const list = this.getSavedMemories().filter((item) => String(item._id || item.id) !== String(id));
     try {
-      localStorage.setItem(SAVED_MEM_KEY, JSON.stringify(list));
+      localStorage.setItem(getSavedMemKey(), JSON.stringify(list));
+      localStorage.removeItem('echo_saved_memories');
     } catch (e) {
       void e;
     }

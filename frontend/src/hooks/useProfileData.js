@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { memoriesApi, experiencesApi, tripsApi, weatherApi } from '../services/api';
 import { TOURISM_CITIES, getWeatherDescription } from '../data/tourismCities';
 import { savedManager } from '../services/savedManager';
+import { tripsStorage } from '../services/tripsStorage';
 
 export const PROFILE_TABS = [
   { id: 'overview', label: 'Overview & Highlights' },
@@ -82,7 +83,7 @@ export function useProfileData() {
     try {
       setLoading(true);
       setError(null);
-      const currentUserId = authUser?._id;
+      const currentUserId = authUser?._id || authUser?.id;
 
       const [memResult, expResult, tripResult] = await Promise.allSettled([
         currentUserId ? memoriesApi.getUserMemories(currentUserId) : memoriesApi.getMemories({ limit: 100 }),
@@ -158,11 +159,17 @@ export function useProfileData() {
         }))
       );
 
-      // Process Trips with explicit total count
+      // Process Trips with combined total count
       const tripsData = tripResult.status === 'fulfilled' ? tripResult.value : null;
       const tripsList = tripsData?.data?.trips || tripsData?.trips || [];
-      const totalTrips = typeof tripsData?.total === 'number' ? tripsData.total : (Array.isArray(tripsList) ? tripsList.length : 0);
-      setTripsCount(totalTrips);
+      const backendTotal = typeof tripsData?.total === 'number' ? tripsData.total : (Array.isArray(tripsList) ? tripsList.length : 0);
+
+      const localTrips = tripsStorage.getAllTrips() || [];
+      const uniqueTrips = new Set();
+      (Array.isArray(tripsList) ? tripsList : []).forEach((t) => uniqueTrips.add(t._id || t.id || t.title));
+      localTrips.forEach((t) => uniqueTrips.add(t.id || t.title));
+
+      setTripsCount(uniqueTrips.size || backendTotal);
 
     } catch (err) {
       setError(err.message || 'Failed to sync profile archive.');

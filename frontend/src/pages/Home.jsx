@@ -1,3 +1,4 @@
+import React from 'react';
 import { ArrowRight, Check, CheckCircle2, X } from 'lucide-react';
 import MainLayout from '../layouts/MainLayout';
 import HomeHero from '../components/home/HomeHero';
@@ -58,7 +59,6 @@ export default function Home() {
           memory={storyMemory}
           experience={storyExp}
           handleShare={handleShare}
-          handleAddToTrip={() => handleAddToTrip(storyExp)}
         />
       )}
 
@@ -135,7 +135,7 @@ export default function Home() {
         {filteredExperiences.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {(isAll && !searchQuery.trim() && !showAllExps ? filteredExperiences.slice(0, 3) : filteredExperiences).map((exp) => (
-              <ExperienceCard key={exp._id || exp.id} experience={exp} onAddToTrip={() => handleAddToTrip(exp)} />
+              <ExperienceCard key={exp._id || exp.id} experience={exp} />
             ))}
           </div>
         ) : (

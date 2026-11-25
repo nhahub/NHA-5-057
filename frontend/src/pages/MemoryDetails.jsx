@@ -1,5 +1,5 @@
 import React, { useState, useEffect, Component } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -21,12 +21,14 @@ import {
   Quote,
   Send,
   Camera,
+  Trash2,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import MemoryCard from '../components/MemoryCard';
 import { memoriesApi, experiencesApi } from '../services/api';
 import { savedManager } from '../services/savedManager';
+import { useAuth } from '../context/AuthContext';
 import {
   DEFAULT_FALLBACK_IMAGE,
   sanitizeUrl,
@@ -122,6 +124,8 @@ class MapErrorBoundary extends Component {
 
 export default function MemoryDetails() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { user: currentUser, isAuthenticated, isAdmin } = useAuth();
 
   const [memory, setMemory] = useState(null);
   const [associatedExperience, setAssociatedExperience] = useState(null);
@@ -157,17 +161,11 @@ export default function MemoryDetails() {
     setSaved(res.saved);
   };
 
-  // Community reflection state (user-scoped and client-sanitized)
-  const [reflections, setReflections] = useState([
-    {
-      id: 'r-1',
-      author: 'Karim Mansour',
-      role: 'Fellow Wayfarer',
-      text: 'This memory captures the exact serenity of the sunset. Reading this brings back all the stillness we felt.',
-      date: '2 days ago',
-    },
-  ]);
+  // Community reflection state (real backend-persisted comments)
+  const [reflections, setReflections] = useState([]);
   const [newReflectionText, setNewReflectionText] = useState('');
+  const [isSubmittingReflection, setIsSubmittingReflection] = useState(false);
+  const [reflectionError, setReflectionError] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -187,6 +185,9 @@ export default function MemoryDetails() {
 
         if (isMounted) {
           setMemory(memData);
+          if (Array.isArray(memData.comments)) {
+            setReflections(memData.comments);
+          }
           const initialLikes = Array.isArray(memData.likes)
             ? memData.likes.length
             : Number(memData.likes ?? memData.likesCount ?? 0) || 0;
@@ -283,21 +284,48 @@ export default function MemoryDetails() {
     }
   };
 
-  const handleAddReflection = (e) => {
+  const handleAddReflection = async (e) => {
     e.preventDefault();
     const cleanText = newReflectionText.trim().slice(0, 500);
-    if (!cleanText) return;
+    if (!cleanText || !id) return;
 
-    const newRef = {
-      id: `r-${Date.now()}`,
-      author: 'You (Explorer)',
-      role: 'Recent Reader',
-      text: cleanText,
-      date: 'Just now',
-    };
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
 
-    setReflections((prev) => [newRef, ...prev]);
-    setNewReflectionText('');
+    setIsSubmittingReflection(true);
+    setReflectionError(null);
+
+    try {
+      const res = await memoriesApi.addComment(id, { text: cleanText });
+      const data = res?.data || res;
+      if (Array.isArray(data?.comments)) {
+        setReflections(data.comments);
+      } else if (data?.comment) {
+        setReflections((prev) => [data.comment, ...prev]);
+      }
+      setNewReflectionText('');
+    } catch (err) {
+      setReflectionError(err.message || 'Could not post reflection. Please try again.');
+    } finally {
+      setIsSubmittingReflection(false);
+    }
+  };
+
+  const handleDeleteReflection = async (commentId) => {
+    if (!commentId || !id) return;
+    try {
+      const res = await memoriesApi.deleteComment(id, commentId);
+      const data = res?.data || res;
+      if (Array.isArray(data?.comments)) {
+        setReflections(data.comments);
+      } else {
+        setReflections((prev) => prev.filter((c) => String(c._id || c.id) !== String(commentId)));
+      }
+    } catch (err) {
+      console.warn('Failed to delete comment:', err?.message);
+    }
   };
 
   // Loading State
@@ -679,50 +707,140 @@ export default function MemoryDetails() {
                 <span className="text-xs text-[#446271]">Community Ledger</span>
               </div>
 
-              {/* New Reflection Input */}
-              <form onSubmit={handleAddReflection} className="space-y-3">
-                <textarea
-                  rows={3}
-                  maxLength={500}
-                  value={newReflectionText}
-                  onChange={(e) => setNewReflectionText(e.target.value)}
-                  placeholder="Share a thoughtful note or question about this Egyptian sanctuary..."
-                  className="w-full px-4 py-3 bg-[#F9F3E8] border border-[#E7E2D7] focus:border-[#006375] focus:bg-white focus:outline-none rounded-2xl text-xs sm:text-sm text-[#1D1C15] leading-relaxed transition-all resize-none"
-                />
-                <div className="flex justify-between items-center text-[11px] text-[#8A857C]">
-                  <span>{500 - newReflectionText.length} characters left</span>
-                  <button
-                    type="submit"
-                    disabled={!newReflectionText.trim()}
-                    className="px-5 py-2.5 bg-[#006375] hover:bg-[#004f5e] disabled:opacity-50 text-white text-xs font-semibold rounded-full shadow-xs transition-colors inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Send size={13} />
-                    <span>Post Note</span>
-                  </button>
-                </div>
-              </form>
-
-              {/* Reflections List (Safe React text rendering) */}
-              <div className="space-y-4 pt-2">
-                {reflections.map((ref) => (
-                  <div
-                    key={ref.id}
-                    className="p-4 bg-[#FFF9EE] rounded-2xl border border-[#EFE8DA] space-y-1.5"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-[#1D1C15]">{ref.author}</span>
-                        <span className="text-[10px] text-[#006375] bg-[#E5F3F6] px-2 py-0.5 rounded-full font-medium">
-                          {ref.role}
-                        </span>
-                      </div>
-                      <span className="text-[11px] text-gray-400">{ref.date}</span>
-                    </div>
-                    <p className="text-xs sm:text-sm text-[#446271] leading-relaxed break-words">
-                      {ref.text}
-                    </p>
+              {/* New Reflection Input or Auth prompt */}
+              {!isAuthenticated ? (
+                <div className="p-4 sm:p-5 bg-[#FFF9EE] rounded-2xl border border-[#E7E2D7] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
+                  <div className="space-y-0.5">
+                    <p className="text-xs font-bold text-[#1D1C15]">Join the Living Chronicle</p>
+                    <p className="text-[11px] text-[#446271]">Sign in with your traveler passport to contribute real notes and reflections.</p>
                   </div>
-                ))}
+                  <Link
+                    to="/login"
+                    className="px-4 py-2 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-semibold rounded-full shadow-xs transition-all whitespace-nowrap cursor-pointer shrink-0"
+                  >
+                    Sign In to Note
+                  </Link>
+                </div>
+              ) : (
+                <form onSubmit={handleAddReflection} className="space-y-3">
+                  {reflectionError && (
+                    <div className="p-3 bg-red-50 text-red-700 text-xs rounded-xl border border-red-100 flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
+                      <span>{reflectionError}</span>
+                    </div>
+                  )}
+                  <textarea
+                    rows={3}
+                    maxLength={500}
+                    value={newReflectionText}
+                    onChange={(e) => setNewReflectionText(e.target.value)}
+                    placeholder={`Write your thoughtful reflection as ${currentUser?.name || 'Voyager'}...`}
+                    className="w-full px-4 py-3 bg-[#F9F3E8] border border-[#E7E2D7] focus:border-[#006375] focus:bg-white focus:outline-none rounded-2xl text-xs sm:text-sm text-[#1D1C15] leading-relaxed transition-all resize-none shadow-2xs"
+                  />
+                  <div className="flex justify-between items-center text-[11px] text-[#8A857C]">
+                    <span>{500 - newReflectionText.length} characters left</span>
+                    <button
+                      type="submit"
+                      disabled={!newReflectionText.trim() || isSubmittingReflection}
+                      className="px-5 py-2.5 bg-[#006375] hover:bg-[#004f5e] disabled:opacity-50 text-white text-xs font-semibold rounded-full shadow-xs transition-all inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      {isSubmittingReflection ? (
+                        <>
+                          <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          <span>Posting...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Send size={13} />
+                          <span>Post Note</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {/* Real Reflections List */}
+              <div className="space-y-3.5 pt-2">
+                {reflections.length === 0 ? (
+                  <div className="text-center py-8 px-4 bg-[#FFF9EE] rounded-2xl border border-dashed border-[#E7E2D7] space-y-2">
+                    <MessageCircle size={28} className="text-[#006375]/40 mx-auto" />
+                    <p className="text-xs font-bold text-[#1D1C15]">No wayfarer notes recorded yet</p>
+                    <p className="text-[11px] text-[#8A857C]">Be the first traveler to write your reflection on this sacred memory.</p>
+                  </div>
+                ) : (
+                  reflections.map((ref) => {
+                    const commentUser = ref.user || {};
+                    const commenterName = commentUser.name || ref.author || 'Voyager';
+                    const commenterAvatar = commentUser.image || null;
+                    const commenterBadge = commentUser.role === 'admin' ? 'Chief Curator' : (commentUser.badge || ref.role || 'Verified Voyager');
+                    const canDelete = currentUser && (
+                      String(commentUser._id || commentUser.id || ref.user) === String(currentUser._id || currentUser.id) ||
+                      isAdmin
+                    );
+                    const formattedDate = ref.createdAt
+                      ? formatSafeDate(ref.createdAt, { month: 'short', day: 'numeric', year: 'numeric' })
+                      : (ref.date || 'Recent');
+
+                    return (
+                      <div
+                        key={ref._id || ref.id}
+                        className="p-4 bg-[#FFF9EE] rounded-2xl border border-[#EFE8DA] space-y-2 transition-all hover:border-[#006375]/30 group"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5">
+                            {/* Avatar */}
+                            <div className="w-8 h-8 rounded-full bg-[#006375] text-white flex items-center justify-center font-bold text-xs overflow-hidden shrink-0 shadow-2xs">
+                              {commenterAvatar ? (
+                                <img
+                                  src={commenterAvatar}
+                                  alt={commenterName}
+                                  referrerPolicy="no-referrer"
+                                  onError={(e) => {
+                                    e.currentTarget.style.display = 'none';
+                                  }}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <span>{(commenterName.charAt(0) || 'W').toUpperCase()}</span>
+                              )}
+                            </div>
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs font-bold text-[#1D1C15]">{commenterName}</span>
+                                <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
+                                  commentUser.role === 'admin'
+                                    ? 'bg-[#936C17]/15 text-[#936C17]'
+                                    : 'bg-[#E5F3F6] text-[#006375]'
+                                }`}>
+                                  {commenterBadge}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <span className="text-[11px] text-[#8A857C]">{formattedDate}</span>
+                            {canDelete && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteReflection(ref._id || ref.id)}
+                                className="opacity-0 group-hover:opacity-100 p-1 text-gray-400 hover:text-red-600 transition-all cursor-pointer rounded-md hover:bg-red-50"
+                                title="Delete reflection"
+                              >
+                                <Trash2 size={13} />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        <p className="text-xs sm:text-sm text-[#3E484C] leading-relaxed break-words pl-10.5">
+                          {ref.text}
+                        </p>
+                      </div>
+                    );
+                  })
+                )}
               </div>
             </section>
           </div>

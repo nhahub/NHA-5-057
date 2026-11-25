@@ -1,30 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { MapPin, Heart, Bookmark, Share2, Check } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { MapPin, Heart, Bookmark, Share2, ArrowRight } from 'lucide-react';
 import { savedManager } from '../../services/savedManager';
-import { tripManager } from '../../services/tripManager';
 
-export default function HomeStoryEngine({ memory, experience, handleShare, handleAddToTrip }) {
+export default function HomeStoryEngine({ memory, experience, handleShare }) {
+  const navigate = useNavigate();
   const memoryId = memory?._id || memory?.id;
   const expId = experience?._id || experience?.id;
   const [liked, setLiked] = useState(false);
   const [likesCount, setLikesCount] = useState(memory?.likes?.length || 1);
   const [saved, setSaved] = useState(() => (memoryId ? savedManager.isMemorySaved(memoryId) : false));
-  const [isAdded, setIsAdded] = useState(() => (expId ? tripManager.isExperienceInTrip(expId) : false));
 
   useEffect(() => {
     if (!memoryId) return;
     setSaved(savedManager.isMemorySaved(memoryId));
   }, [memoryId]);
-
-  useEffect(() => {
-    if (!expId) return;
-    setIsAdded(tripManager.isExperienceInTrip(expId));
-    const handleTripChanged = () => {
-      setIsAdded(tripManager.isExperienceInTrip(expId));
-    };
-    window.addEventListener('echo:trip-changed', handleTripChanged);
-    return () => window.removeEventListener('echo:trip-changed', handleTripChanged);
-  }, [expId]);
 
   if (!memory || !experience) {
     return null;
@@ -33,14 +23,6 @@ export default function HomeStoryEngine({ memory, experience, handleShare, handl
   const handleToggleSaveMemory = () => {
     const res = savedManager.toggleSaveMemory(memory);
     setSaved(res.saved);
-  };
-
-  const handleAddClick = async () => {
-    if (isAdded) return;
-    const res = await handleAddToTrip?.(experience);
-    if (res?.success) {
-      setIsAdded(true);
-    }
   };
 
   const authorName = memory?.user?.name || memory?.authorName || 'Traveler';
@@ -179,34 +161,19 @@ export default function HomeStoryEngine({ memory, experience, handleShare, handl
             ))}
           </div>
 
-          {/* Action Buttons */}
-          <div className="pt-2 flex flex-col sm:flex-row items-center gap-2.5">
+          {/* Action Button */}
+          <div className="pt-2">
             <button
               type="button"
-              onClick={handleAddClick}
-              className="w-full sm:flex-1 py-3 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer"
+              onClick={() => {
+                if (expId) {
+                  navigate(`/experiences/${expId}`);
+                }
+              }}
+              className="w-full py-3 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5"
             >
-              Book This Experience
-            </button>
-            <button
-              type="button"
-              onClick={handleAddClick}
-              disabled={isAdded}
-              title={isAdded ? 'Already added to your expedition' : 'Add to your trip'}
-              className={`w-full sm:w-auto px-5 py-3 text-xs font-semibold rounded-xl transition-all flex items-center justify-center gap-1.5 ${
-                isAdded
-                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 shadow-2xs font-bold cursor-default'
-                  : 'bg-white hover:bg-[#FFF9EE] text-[#1D1C15] border border-[#E7E2D7] cursor-pointer'
-              }`}
-            >
-              {isAdded ? (
-                <>
-                  <Check size={14} className="text-emerald-600" />
-                  <span>Added to Trip</span>
-                </>
-              ) : (
-                <span>Add to My Trip</span>
-              )}
+              <span>Explore & Book This Experience</span>
+              <ArrowRight size={14} />
             </button>
           </div>
         </div>

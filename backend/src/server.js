@@ -7,7 +7,7 @@ const connectDB = require("./config/database");
 async function startServer() {
     await connectDB();
     const port = process.env.PORT || 5000;
-    return app.listen(port, () => {
+    return app.listen(port, '0.0.0.0', () => {
         console.log(chalk.bgGreen(`Server is running at: http://127.0.0.1:${port}`));
     });
 }
