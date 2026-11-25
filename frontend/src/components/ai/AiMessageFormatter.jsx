@@ -12,6 +12,7 @@ function cleanHashes(str) {
   return str
     .replace(/^(\*{1,2})?\s*#{1,6}\s*(\*{1,2})?/, '')
     .replace(/(\*{1,2})?\s*#{1,6}\s*(\*{1,2})?$/, '')
+    .replace(/\*{1,2}/g, '')
     .trim();
 }
 
@@ -21,13 +22,47 @@ function isDayHeader(str) {
   return /^(اليوم|Day)\b/i.test(clean);
 }
 
+// Preprocess text to ensure Day headers and time periods (Morning, Afternoon, Evening) are on separate lines
+function preprocessMessageText(raw) {
+  if (!raw) return '';
+  let cleaned = raw;
+
+  // Split daily periods onto their own lines if combined with hyphens or spaces
+  cleaned = cleaned.replace(
+    /\s*([–—-])\s*(\*{1,2})?\s*(Morning|Afternoon|Evening|Night|الصباح|الظهيرة|المساء)\s*(\*{1,2})?\s*:\s*(\*{1,2})?\s*/gi,
+    (match, dash, s1, period) => `\n- **${period}:** `
+  );
+
+  return cleaned;
+}
+
+// Render inline text, converting **bold** into styled tags and stripping raw asterisks
+function renderInlineContent(rawText) {
+  if (!rawText) return null;
+  const parts = rawText.split(/(\*\*.*?\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={idx} className="font-bold text-[#006375]">
+          {part.slice(2, -2).replace(/\*/g, '')}
+        </strong>
+      );
+    }
+    // Clean any orphan asterisks
+    return part.replace(/\*\*/g, '');
+  });
+}
+
 // Render formatted editorial markdown content
 export default function FormattedMessage({ text }) {
   if (!text) return null;
   const isRtl = isArabic(text);
 
+  // Preprocess text to ensure clean day separation
+  const formattedText = preprocessMessageText(text);
+
   // Split text by markdown paragraphs
-  const paragraphs = text.split(/\n\s*\n/);
+  const paragraphs = formattedText.split(/\n\s*\n/);
 
   return (
     <div dir={isRtl ? 'rtl' : 'ltr'} className={`space-y-4 text-xs sm:text-sm leading-relaxed ${isRtl ? 'text-right font-sans' : 'text-left'}`}>
@@ -72,7 +107,7 @@ export default function FormattedMessage({ text }) {
         if (trimmed.startsWith('> ')) {
           return (
             <blockquote key={pIdx} className={`my-2 p-3.5 rounded-xl bg-[#FAF6EE] text-[#626053] italic text-xs sm:text-sm ${isRtl ? 'border-r-3 border-[#006375] pr-3.5' : 'border-l-3 border-[#006375] pl-3.5'}`}>
-              {trimmed.replace(/^>\s+/, '')}
+              {trimmed.replace(/^>\s+/, '').replace(/\*\*/g, '')}
             </blockquote>
           );
         }
@@ -110,19 +145,7 @@ export default function FormattedMessage({ text }) {
               // Bullet points
               const isBullet = lineTrimmed.startsWith('- ') || lineTrimmed.startsWith('* ');
               const cleanBulletLine = isBullet ? lineTrimmed.substring(2) : lineTrimmed;
-
-              // Parse bold tokens
-              const parts = cleanBulletLine.split(/(\*\*.*?\*\*)/g);
-              const renderedContent = parts.map((part, partIdx) => {
-                if (part.startsWith('**') && part.endsWith('**')) {
-                  return (
-                    <strong key={partIdx} className="font-bold text-[#006375]">
-                      {part.slice(2, -2)}
-                    </strong>
-                  );
-                }
-                return part;
-              });
+              const renderedContent = renderInlineContent(cleanBulletLine);
 
               if (isBullet) {
                 return (
@@ -135,7 +158,7 @@ export default function FormattedMessage({ text }) {
 
               return (
                 <p key={lIdx} className="leading-relaxed">
-                  {renderedContent}
+                  {renderInlineContent(lineTrimmed)}
                 </p>
               );
             })}

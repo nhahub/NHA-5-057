@@ -101,8 +101,15 @@ ${formattedContext}
 
 قم بتنسيق خطتك بعناية:
 1. مقدمة ملهمة وشاعرية (فقرة واحدة موجزة).
-2. برنامج الرحلة يومًا بيوم (هادئ وغير متسرع): استخدم عناوين واضحة مثل "اليوم الأول: ..." و"اليوم الثاني: ...".
-3. أوقات اليوم: استخدم نقاط واضحة مثل "- الصباح: ...", "- الظهيرة: ...", "- المساء: ...".
+2. برنامج الرحلة يومًا بيوم (هادئ وغير متسرع):
+   قاعدة التنسيق الصارمة:
+   - اجعل عنوان اليوم في سطر منفصل تماماً (مثلاً: اليوم الأول: عنوان اليوم).
+   - ضع أوقات اليوم دائماً في أسطر منفصلة مستقلة كنقاط:
+     - الصباح: تفاصيل نشاط الصباح...
+     - الظهيرة: تفاصيل نشاط الظهيرة...
+     - المساء: تفاصيل نشاط المساء...
+   - ممنوع منعاً باتاً دمج الصباح أو الظهيرة أو المساء في نفس سطر عنوان اليوم.
+3. تجارب مقترحة من الكتالوج أعلاه.
 4. حكمة السفر الهادئ ونصائح التراث المحلي.
 `
     : `
@@ -120,10 +127,16 @@ ${formattedContext}
 
 Structure your response concisely with:
 1. An evocative, inspiring editorial introduction (1 paragraph).
-2. Thoughtful Day-by-Day Journey: Use clean headings like "Day 1: ...", "Day 2: ...".
-3. Daily Flow: Use clear bullet points like "- Morning: ...", "- Afternoon: ...", "- Evening: ...".
-4. Recommended matching experiences from the catalog above.
-5. Slow Travel Wisdom & Mindful Local Etiquette.
+2. Thoughtful Day-by-Day Journey:
+   CRITICAL FORMATTING RULE:
+   - Every Day title MUST be on its own separate line (e.g. "Day 1: Title of the Day").
+   - ALWAYS put Morning, Afternoon, and Evening on new separate lines as bullet points:
+     - Morning: Activity details...
+     - Afternoon: Activity details...
+     - Evening: Activity details...
+   - NEVER combine Morning, Afternoon, or Evening on the same line as the Day title.
+3. Recommended matching experiences from the catalog above.
+4. Slow Travel Wisdom & Mindful Local Etiquette.
 `;
 
   const userMessage = isArabicRequest
