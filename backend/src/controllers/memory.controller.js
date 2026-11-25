@@ -4,6 +4,7 @@ const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/AppError");
 const { logAudit } = require("../utils/audit");
 const { uploadToCloudinary, deleteUploadedImages } = require("../services/cloudinary.service");
+const { isMemoryStaff, buildMemoryListFilter, canViewMemory } = require("../utils/memory-visibility");
 
 const parseImages = (images) => {
     if (Array.isArray(images)) return images;
@@ -89,26 +90,19 @@ exports.createMemory = catchAsync(async (req, res, next) => {
 });
 
 // 2. Get All Memories (with sorting, optional experience filter, and pagination)
-exports.getAllMemories = catchAsync(async (req, res, next) => {
+async function listMemories(req, res, next, { staffModerationView = false } = {}) {
     const { experience, user, search, moderationStatus, all } = req.query;
     const pageValue = Number.parseInt(req.query.page, 10);
     const limitValue = Number.parseInt(req.query.limit, 10);
     const page = Number.isFinite(pageValue) && pageValue > 0 ? pageValue : 1;
     const limit = Math.min(100, Number.isFinite(limitValue) && limitValue > 0 ? limitValue : 20);
 
-    const filter = {};
-    if (all && ["admin", "reports_manager"].includes(req.user?.role)) {
-        // Staff requested all records including soft-deleted / unmoderated
-    } else {
-        filter.isActive = true;
-    }
+    const staffAll = (staffModerationView || Boolean(all)) && isMemoryStaff(req.user?.role);
+    const filter = buildMemoryListFilter(req.user?.role, staffAll, staffModerationView);
 
     // Hybrid moderation filter:
-    if (moderationStatus && ["approved", "flagged", "hidden"].includes(moderationStatus)) {
+    if (staffAll && moderationStatus && ["approved", "flagged", "hidden"].includes(moderationStatus)) {
         filter.moderationStatus = moderationStatus;
-    } else if (!all || !["admin", "reports_manager"].includes(req.user?.role)) {
-        // Public / standard feed excludes explicitly hidden memories
-        filter.moderationStatus = { $ne: "hidden" };
     }
 
     if (experience) filter.experience = experience;
@@ -141,6 +135,16 @@ exports.getAllMemories = catchAsync(async (req, res, next) => {
         totalPages: Math.ceil(total / limit),
         data: { memories }
     });
+}
+
+exports.getAllMemories = catchAsync(async (req, res, next) => {
+    // Public GETs never return soft-deactivated records, regardless of `all=true`.
+    await listMemories(req, res, next);
+});
+
+exports.getAdminAllMemories = catchAsync(async (req, res, next) => {
+    // Preserve the staff moderation view behind authentication and role checks.
+    await listMemories(req, res, next, { staffModerationView: true });
 });
 
 // 3. Get Memory By ID
@@ -152,7 +156,7 @@ exports.getMemoryById = catchAsync(async (req, res, next) => {
         .populate("experience", "name location images price category duration")
         .populate("comments.user", "name image badge role");
 
-    if (!memory) return next(new AppError("Memory not found", 404));
+    if (!canViewMemory(memory, req.user?.role)) return next(new AppError("Memory not found", 404));
 
     res.status(200).json({
         status: "success",
@@ -251,7 +255,10 @@ exports.deleteMemory = catchAsync(async (req, res, next) => {
 exports.getUserMemories = catchAsync(async (req, res, next) => {
     const { userId } = req.params;
 
-    const memories = await Memory.find({ user: userId, isActive: true })
+    const memories = await Memory.find({
+        user: userId,
+        ...buildMemoryListFilter(req.user?.role, false),
+    })
         .sort({ createdAt: -1 })
         .populate("user", "name image badge")
         .populate("experience", "name location images price category duration");
@@ -269,7 +276,7 @@ exports.likeMemory = catchAsync(async (req, res, next) => {
     const userId = req.user.id;
 
     const memory = await Memory.findOne({ _id: id, isActive: true });
-    if (!memory) {
+    if (!canViewMemory(memory, req.user?.role)) {
         return next(new AppError("Memory not found", 404));
     }
 
@@ -316,7 +323,7 @@ exports.addComment = catchAsync(async (req, res, next) => {
     }
 
     const memory = await Memory.findOne({ _id: id, isActive: true });
-    if (!memory) {
+    if (!canViewMemory(memory, req.user?.role)) {
         return next(new AppError("Memory not found", 404));
     }
 
@@ -351,7 +358,7 @@ exports.deleteComment = catchAsync(async (req, res, next) => {
     const { id, commentId } = req.params;
 
     const memory = await Memory.findOne({ _id: id, isActive: true });
-    if (!memory) {
+    if (!canViewMemory(memory, req.user?.role)) {
         return next(new AppError("Memory not found", 404));
     }
 

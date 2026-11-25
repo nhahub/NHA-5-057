@@ -9,6 +9,11 @@ const placeSchema = new mongoose.Schema(
       maxlength: [120, "Place name cannot exceed 120 characters"],
       required: [true, "Place name is required for place reports"],
     },
+    governorate: {
+      type: String,
+      trim: true,
+      maxlength: [80, "Governorate cannot exceed 80 characters"],
+    },
     experience: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Experience",

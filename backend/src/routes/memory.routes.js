@@ -4,6 +4,7 @@ const router = express.Router();
 const {
     createMemory,
     getAllMemories,
+    getAdminAllMemories,
     getMemoryById,
     updateMemory,
     deleteMemory,
@@ -15,13 +16,14 @@ const {
     restoreMemory,
 } = require("../controllers/memory.controller");
 
-const { protect, restrictTo } = require("../middleware/auth.middleware");
+const { protect, optionalAuth, restrictTo } = require("../middleware/auth.middleware");
 const { uploadSingle } = require("../middleware/upload.middleware");
 
 // Public Routes
-router.get("/", getAllMemories);
-router.get("/user/:userId", getUserMemories);
-router.get("/:id", getMemoryById);
+router.get("/", optionalAuth, getAllMemories);
+router.get("/admin", protect, restrictTo("admin", "reports_manager"), getAdminAllMemories);
+router.get("/user/:userId", optionalAuth, getUserMemories);
+router.get("/:id", optionalAuth, getMemoryById);
 
 // Protected User Routes (Support multipart file upload or JSON)
 router.post("/", protect, uploadSingle("image"), createMemory);

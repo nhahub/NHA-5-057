@@ -2,12 +2,14 @@ const Report = require("../models/report.model");
 const Memory = require("../models/memory.model");
 const User = require("../models/user.model");
 const Experience = require("../models/experience.model");
+const mongoose = require("mongoose");
 const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/AppError");
 const {
   validateResolutionAction,
   sanitizeReportForRole,
   validatePlaceCoordinates,
+  toPublicReportView,
 } = require("../utils/report-helpers");
 const { logAudit } = require("../utils/audit");
 
@@ -19,7 +21,8 @@ const TARGET_MODEL_MAP = {
 
 // 1. Create Report (Authenticated User - supports memory, user, experience, and place)
 exports.createReport = catchAsync(async (req, res, next) => {
-  const { targetType, targetId, reason, details, place, category, photo, priority } = req.body;
+  const { targetType, targetId, reason, details, description, place, category, photo, priority } = req.body;
+  const reportDetails = description !== undefined ? description : details;
 
     if (!targetType) {
       return next(new AppError("Target type is required", 400));
@@ -51,6 +54,12 @@ exports.createReport = catchAsync(async (req, res, next) => {
         );
       }
 
+      if (place.governorate !== undefined && (
+        typeof place.governorate !== "string" || place.governorate.trim().length > 80
+      )) {
+        return next(new AppError("Governorate must be a string of at most 80 characters", 400));
+      }
+
       const cleanCoords = place.coordinates
         ? validatePlaceCoordinates(place.coordinates)
         : undefined;
@@ -60,6 +69,7 @@ exports.createReport = catchAsync(async (req, res, next) => {
         targetType: "place",
         place: {
           name: place.name.trim(),
+          ...(place.governorate !== undefined && { governorate: String(place.governorate).trim() }),
           experience: place.experience || undefined,
           stopId: place.stopId || undefined,
           coordinates: cleanCoords,
@@ -69,7 +79,7 @@ exports.createReport = catchAsync(async (req, res, next) => {
         reason: reason && ["spam", "inappropriate", "harassment", "misinformation", "copyright", "other"].includes(reason)
           ? reason
           : "other",
-        details: details ? String(details).trim().slice(0, 1000) : "",
+        details: reportDetails ? String(reportDetails).trim().slice(0, 1000) : "",
         priority: priority && ["low", "medium", "high", "urgent"].includes(priority) ? priority : "medium",
         statusHistory: [
           {
@@ -84,7 +94,7 @@ exports.createReport = catchAsync(async (req, res, next) => {
       return res.status(201).json({
         status: "success",
         message: "Report submitted successfully. Our trust & safety team will review it.",
-        data: { report: sanitizeReportForRole(report, req.user?.role) },
+        data: { report: toPublicReportView(report) },
       });
     }
 
@@ -131,7 +141,7 @@ exports.createReport = catchAsync(async (req, res, next) => {
         targetId,
         targetModel,
         reason,
-        details: details ? String(details).trim().slice(0, 1000) : "",
+        details: reportDetails ? String(reportDetails).trim().slice(0, 1000) : "",
         priority: priority && ["low", "medium", "high", "urgent"].includes(priority) ? priority : "medium",
         statusHistory: [
           {
@@ -156,11 +166,57 @@ exports.createReport = catchAsync(async (req, res, next) => {
         res.status(201).json({
           status: "success",
           message: "Report submitted successfully. Our trust & safety team will review it.",
-          data: { report: sanitizeReportForRole(report, req.user?.role) },
+          data: { report: toPublicReportView(report) },
         });
       });
 
-// 2. Get All Reports (Staff: Admin + Reports Manager)
+// 2. Get the authenticated reporter's own reports (never expose staff-only fields)
+exports.getMyReports = catchAsync(async (req, res, next) => {
+  const validStatuses = ["pending", "under_review", "assigned", "in_progress", "resolved", "dismissed"];
+  const { status } = req.query;
+  if (status && !validStatuses.includes(status)) {
+    return next(new AppError(`Invalid status. Must be one of: ${validStatuses.join(", ")}`, 400));
+  }
+
+  const requestedPage = Number.parseInt(req.query.page, 10);
+  const requestedLimit = Number.parseInt(req.query.limit, 10);
+  const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const limit = Math.min(50, Number.isFinite(requestedLimit) && requestedLimit > 0 ? requestedLimit : 20);
+  const filter = { reporter: req.user.id };
+  if (status) filter.status = status;
+
+  const [reports, total] = await Promise.all([
+    Report.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+    Report.countDocuments(filter),
+  ]);
+  const publicReports = reports.map(toPublicReportView);
+
+  res.status(200).json({
+    status: "success",
+    results: publicReports.length,
+    total,
+    page,
+    limit,
+    totalPages: Math.ceil(total / limit),
+    data: { reports: publicReports },
+  });
+});
+
+exports.getMyReportById = catchAsync(async (req, res, next) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return next(new AppError("Report not found", 404));
+  }
+
+  const report = await Report.findOne({ _id: req.params.id, reporter: req.user.id }).lean();
+  if (!report) return next(new AppError("Report not found", 404));
+
+  res.status(200).json({
+    status: "success",
+    data: { report: toPublicReportView(report) },
+  });
+});
+
+// 3. Get All Reports (Staff: Admin + Reports Manager)
 exports.getAllReports = catchAsync(async (req, res, next) => {
   const { status, targetType, priority, category, assignedTo, search, sort } = req.query;
   const pageValue = Number.parseInt(req.query.page, 10);

@@ -13,6 +13,75 @@ function buildReportCode(id) {
   return "REP-" + str.slice(-6).toUpperCase();
 }
 
+const REPORT_DISPLAY_STATUSES = Object.freeze({
+  pending: "Received",
+  under_review: "Under review",
+  assigned: "Assigned",
+  in_progress: "In progress",
+  resolved: "Resolved",
+  dismissed: "Dismissed",
+});
+
+function getDisplayStatus(status) {
+  return REPORT_DISPLAY_STATUSES[status] || String(status || "");
+}
+
+function referenceId(value) {
+  if (value == null) return undefined;
+  if (typeof value === "object") return value._id ? String(value._id) : undefined;
+  return String(value);
+}
+
+/** Public-facing allowlist for a reporter's own report; never return staff-only fields. */
+function toPublicReportView(report) {
+  if (!report) return null;
+  const source = typeof report.toObject === "function"
+    ? report.toObject({ virtuals: false })
+    : { ...report };
+  const id = source._id || source.id;
+  const place = source.place && {
+    ...(source.place.name !== undefined && { name: source.place.name }),
+    ...(source.place.governorate !== undefined && { governorate: source.place.governorate }),
+    ...(source.place.coordinates && {
+      coordinates: {
+        ...(source.place.coordinates.lat !== undefined && { lat: source.place.coordinates.lat }),
+        ...(source.place.coordinates.lng !== undefined && { lng: source.place.coordinates.lng }),
+      },
+    }),
+    ...(referenceId(source.place.experience) && { experience: referenceId(source.place.experience) }),
+    ...(referenceId(source.place.stopId) && { stopId: referenceId(source.place.stopId) }),
+  };
+  const photo = source.photo && {
+    ...(source.photo.url !== undefined && { url: source.photo.url }),
+    ...(source.photo.publicId !== undefined && { publicId: source.photo.publicId }),
+  };
+  const timeline = Array.isArray(source.statusHistory)
+    ? source.statusHistory.map(({ status, changedAt }) => ({
+      status,
+      displayStatus: getDisplayStatus(status),
+      changedAt,
+    }))
+    : [];
+
+  return {
+    _id: id,
+    reportCode: source.reportCode || buildReportCode(id),
+    targetType: source.targetType,
+    ...(source.category !== undefined && { category: source.category }),
+    ...(source.reason !== undefined && { reason: source.reason }),
+    description: source.description ?? source.details ?? "",
+    ...(place && { place }),
+    ...(photo && { photo }),
+    status: source.status,
+    displayStatus: getDisplayStatus(source.status),
+    publicReply: source.publicReply || "",
+    ...(source.publicReplyAt !== undefined && { publicReplyAt: source.publicReplyAt }),
+    createdAt: source.createdAt,
+    updatedAt: source.updatedAt,
+    timeline,
+  };
+}
+
 /**
  * Enforces permission rules for report resolution actions.
  * reports_manager may ONLY execute content-moderation actions on MEMORY targets (hide / restore).
@@ -112,6 +181,8 @@ module.exports = {
   STAFF_ROLES,
   isStaffRole,
   buildReportCode,
+  getDisplayStatus,
+  toPublicReportView,
   validateResolutionAction,
   sanitizeReportForRole,
   validatePlaceCoordinates,
