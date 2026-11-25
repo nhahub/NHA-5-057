@@ -16,6 +16,10 @@ const adminService = {
     remove: (id) => api.delete(`/experiences/${encodeURIComponent(id)}`),
     toggleStatus: (id) => api.patch(`/experiences/${encodeURIComponent(id)}/status`),
   },
+  uploads: {
+    single: (formData) => api.post('/upload/single', formData),
+    multiple: (formData) => api.post('/upload/multiple', formData),
+  },
   memories: {
     getAll: (params = {}) => api.get('/memories', { params: { ...params, all: true } }),
     getById: (id) => api.get(`/memories/${encodeURIComponent(id)}`),
