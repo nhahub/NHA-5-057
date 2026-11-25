@@ -11,7 +11,7 @@ const Navbar = () => {
   const [savedCount, setSavedCount] = useState(() => savedManager.getTotalCount());
   const [platformSettings, setPlatformSettings] = useState(null);
   const location = useLocation();
-  const { user, token, isAdmin, logout } = useAuth();
+  const { user, token, isAdmin, isReportsManager, logout } = useAuth();
 
   useEffect(() => {
     let isMounted = true;
@@ -75,7 +75,7 @@ const Navbar = () => {
             platformSettings.announcementBanner.type === 'warning' && 'bg-[#D6A84F] text-[#0B2D3A]',
             platformSettings.announcementBanner.type === 'promotion' && 'bg-[#4F7654] text-white',
             (!platformSettings.announcementBanner.type || platformSettings.announcementBanner.type === 'info') &&
-              'bg-[#147D92] text-white'
+            'bg-[#147D92] text-white'
           )}
         >
           <span>{platformSettings.announcementBanner.text}</span>
@@ -91,11 +91,11 @@ const Navbar = () => {
       )}
 
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 h-[72px] flex items-center justify-between relative">
-        
+
         {/* Left: ECHO Brand Logo */}
         <div className="flex items-center">
-          <Link 
-            to="/" 
+          <Link
+            to="/"
             className="text-3xl sm:text-[34px] font-serif italic font-bold tracking-wider hover:opacity-90 transition-all inline-flex items-center select-none"
           >
             <span className="text-[#1D1C15]">EC</span>
@@ -110,18 +110,17 @@ const Navbar = () => {
               key={link.label}
               to={link.href}
               onClick={(e) => handleLinkClick(link.href, e)}
-              className={`text-[14px] font-medium transition-colors ${
-                location.pathname === link.href
+              className={`text-[14px] font-medium transition-colors ${location.pathname === link.href
                   ? 'text-[#006375] font-semibold'
                   : 'text-[#1D1C15] hover:text-[#006375]'
-              }`}
+                }`}
             >
               {link.label}
             </Link>
           ))}
         </nav>
 
-        {/* Right: Admin Portal + Saved Icon + Profile Icon */}
+        {/* Right: Admin / Reports Portal + Saved Icon + Profile Icon */}
         <div className="hidden md:flex items-center gap-3.5">
           {isAdmin && (
             <Link
@@ -133,8 +132,18 @@ const Navbar = () => {
             </Link>
           )}
 
+          {isReportsManager && (
+            <Link
+              to="/admin"
+              className="px-3.5 py-1.5 bg-[#936C17] hover:bg-[#765400] text-white text-xs font-semibold rounded-full shadow-2xs transition-all inline-flex items-center gap-1.5"
+            >
+              <ShieldCheck size={14} />
+              <span>Reports Portal</span>
+            </Link>
+          )}
+
           {/* Saved / Bookmarks Icon */}
-          <Link 
+          <Link
             to="/saved"
             aria-label="Saved Collection"
             title="Saved Collection"
@@ -153,11 +162,10 @@ const Navbar = () => {
             to={token ? "/profile" : "/login"}
             aria-label="User Profile"
             title={token ? `My Profile (${user?.name || 'Voyager'})` : "Sign In / Profile"}
-            className={`w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer border shadow-2xs relative ${
-              location.pathname === '/profile'
+            className={`w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer border shadow-2xs relative ${location.pathname === '/profile'
                 ? "bg-[#006375] text-white border-[#006375] shadow-xs"
                 : "bg-[#F5EFE6] text-[#1D1C15] border-[#E7E2D7] hover:border-[#006375] hover:text-[#006375] hover:bg-white"
-            }`}
+              }`}
           >
             {token && user?.image ? (
               <img src={user.image} alt={user.name} className="w-full h-full rounded-full object-cover" />
@@ -184,8 +192,16 @@ const Navbar = () => {
               Admin
             </Link>
           )}
+          {isReportsManager && (
+            <Link
+              to="/admin"
+              className="px-2.5 py-1 bg-[#936C17] text-white text-[11px] font-bold rounded-md"
+            >
+              Reports
+            </Link>
+          )}
 
-          <Link 
+          <Link
             to="/saved"
             aria-label="Saved Collection"
             className="text-[#1D1C15] p-1.5 relative"
@@ -201,11 +217,10 @@ const Navbar = () => {
           <Link
             to={token ? "/profile" : "/login"}
             aria-label="Profile"
-            className={`w-8 h-8 rounded-full flex items-center justify-center border text-xs ${
-              location.pathname === '/profile'
+            className={`w-8 h-8 rounded-full flex items-center justify-center border text-xs ${location.pathname === '/profile'
                 ? "bg-[#006375] text-white border-[#006375]"
                 : "bg-[#F5EFE6] text-[#1D1C15] border-[#E7E2D7]"
-            }`}
+              }`}
           >
             {token && user?.name ? (
               <span className="font-bold text-[11px] text-[#006375]">
@@ -239,6 +254,17 @@ const Navbar = () => {
             >
               <ShieldCheck size={16} />
               <span>Admin Portal</span>
+            </Link>
+          )}
+
+          {isReportsManager && (
+            <Link
+              to="/admin"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-2 px-3 bg-[#936C17]/10 text-[#936C17] font-semibold text-sm rounded-xl flex items-center gap-2"
+            >
+              <ShieldCheck size={16} />
+              <span>Reports Portal</span>
             </Link>
           )}
 
