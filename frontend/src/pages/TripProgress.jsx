@@ -29,7 +29,7 @@ import {
   Flag
 } from 'lucide-react';
 import { tripsStorage } from '../services/tripsStorage';
-import ReportModal from '../components/reports/ReportModal';
+import ReportModal from '../components/ReportModal';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 

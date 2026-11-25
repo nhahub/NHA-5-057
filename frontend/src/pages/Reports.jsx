@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { REPORT_CATEGORIES } from '../services/reportsStorage';
 import { reportService, toUserReport } from '../services/report.service';
-import ReportModal from '../components/reports/ReportModal';
+import ReportModal from '../components/ReportModal';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ProtectedRoute from '../components/ProtectedRoute';

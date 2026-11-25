@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { X, CalendarRange, Clock, AlertTriangle } from 'lucide-react';
-import { tripsStorage } from '../../services/tripsStorage';
+import { tripsStorage } from '../services/tripsStorage';
 
 // Format date string as "MMM DD" e.g. "Nov 24"
 function fmtDate(iso) {
@@ -22,13 +22,13 @@ export default function PreferencesModal({ isOpen, onClose, experienceData = {},
   const [travelType, setTravelType] = useState('Couple');
   const [duration, setDuration] = useState('2 days');
 
-  // ── Date & Time fields ───────────────────────────────────────────
+  // Date and time fields
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [startTime, setStartTime] = useState('09:00');
   const [endTime, setEndTime] = useState('20:00');
 
-  // ── Conflict error ───────────────────────────────────────────────
+  // Conflict error
   const [conflictError, setConflictError] = useState(null);
 
   const travelTypes = ['Solo', 'Couple', 'Friends', 'Family'];
@@ -76,7 +76,7 @@ export default function PreferencesModal({ isOpen, onClose, experienceData = {},
     e.preventDefault();
     setConflictError(null);
 
-    // ── Date validation ──────────────────────────────────────────
+    // Date validation
     if (!startDate) {
       setConflictError('Please choose a start date for your trip.');
       return;
@@ -90,7 +90,7 @@ export default function PreferencesModal({ isOpen, onClose, experienceData = {},
       return;
     }
 
-    // ── Conflict check ───────────────────────────────────────────
+    // Conflict check
     const conflict = tripsStorage.findDateConflict(startDate, startTime, endDate, endTime);
     if (conflict) {
       setConflictError(
@@ -99,7 +99,7 @@ export default function PreferencesModal({ isOpen, onClose, experienceData = {},
       return;
     }
 
-    // ── Build dateRange label ────────────────────────────────────
+    // Build dateRange label
     const dateRangeLabel = startDate === endDate
       ? fmtDate(startDate)
       : `${fmtDate(startDate)} – ${fmtDate(endDate)}`;
@@ -169,7 +169,7 @@ export default function PreferencesModal({ isOpen, onClose, experienceData = {},
 
         <form onSubmit={handleGeneratePlan} className="space-y-5">
 
-          {/* ── Date & Time ──────────────────────────────────────── */}
+          {/* Date and time */}
           <div className="bg-[#F5EFE6]/50 border border-[#E7E2D7] rounded-2xl p-4 space-y-4">
             <div className="flex items-center gap-2 mb-1">
               <CalendarRange size={15} className="text-[#006375]" />

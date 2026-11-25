@@ -8,8 +8,8 @@ import Footer from '../components/Footer';
 import api from '../services/api';
 import { savedManager } from '../services/savedManager';
 import { tripManager } from '../services/tripManager';
-import ReportModal from '../components/reports/ReportModal';
-import PreferencesModal from '../components/trip-planner/PreferencesModal';
+import ReportModal from '../components/ReportModal';
+import PreferencesModal from '../components/PreferencesModal';
 import ConciergeBookingModal from '../components/ConciergeBookingModal';
 import { tripsStorage } from '../services/tripsStorage';
 import {
@@ -778,9 +778,11 @@ export default function ExperienceDetails() {
                       attributionControl={false}
                       className="w-full h-full min-h-[360px] z-0"
                     >
+                      {/* CARTO Voyager Tile Layer */}
                       <TileLayer
-                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                        attribution=""
+                        url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+                        subdomains="abcd"
+                        maxZoom={20}
                         className="echo-map-tiles"
                       />
                       {milestones

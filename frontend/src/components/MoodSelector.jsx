@@ -51,8 +51,8 @@ export default function MoodSelector({ selectedMood, onSelectMood, onClear }) {
         )}
       </div>
 
-      {/* Mood Chips Horizontal Scroll */}
-      <div className="flex gap-2.5 items-center overflow-x-auto pb-1 scrollbar-none">
+      {/* Mood Chips Palette - Wrapped gracefully so all moods are visible without overflow */}
+      <div className="flex flex-wrap gap-2 sm:gap-2.5 items-center pt-1">
         {MOOD_OPTIONS.map((mood) => {
           const isSelected =
             selectedMood?.toLowerCase() === mood.label.toLowerCase() ||
@@ -64,7 +64,7 @@ export default function MoodSelector({ selectedMood, onSelectMood, onClear }) {
               key={mood.id}
               type="button"
               onClick={() => onSelectMood(isSelected ? null : mood.label)}
-              className={`px-3.5 py-2 rounded-full text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-2 shrink-0 active:scale-95 cursor-pointer ${
+              className={`px-3.5 py-1.5 sm:py-2 rounded-full text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-2 shrink-0 active:scale-95 cursor-pointer ${
                 isSelected
                   ? 'bg-[#006375] text-white shadow-md ring-2 ring-[#006375]/30 scale-105'
                   : 'bg-[#f3ede2] hover:bg-[#eae1d2] text-[#1d1c15]'

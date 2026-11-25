@@ -21,10 +21,7 @@ function getSavedMemKey() {
   return uid ? `echo_saved_memories_${uid}` : 'echo_saved_memories_guest';
 }
 
-/**
- * 💾 Manages saved experiences & memories with seamless localStorage persistence
- * strictly scoped to each user account, and background synchronization with the backend.
- */
+// 💾 Manages saved experiences & memories with seamless localStorage persistence
 export const savedManager = {
   // --- Experiences ---
   getSavedExperiences() {

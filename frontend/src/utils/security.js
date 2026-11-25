@@ -1,15 +1,9 @@
-/**
- * 🛡️ ECHO Egypt - Frontend Security & Defensive Utilities
- * Protects against XSS, malicious URLs, invalid dates, and malformed API data.
- */
+// 🛡️ ECHO Egypt - Frontend Security & Defensive Utilities Protects against XSS, malicious URLs, invalid dates, and malformed API data.
 
 export const DEFAULT_FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=1200&q=80';
 
-/**
- * Validates and sanitizes URLs to prevent XSS (e.g. javascript: schemes).
- * Only allows http:, https:, relative paths, and safe image blobs/data URIs.
- */
+// Validates and sanitizes URLs to prevent XSS (e.g. javascript: schemes). Only allows http:, https:, relative paths, and safe image blobs/data URIs.
 export function sanitizeUrl(url, fallback = DEFAULT_FALLBACK_IMAGE) {
   if (!url || typeof url !== 'string') return fallback;
 
@@ -44,9 +38,7 @@ export function sanitizeUrl(url, fallback = DEFAULT_FALLBACK_IMAGE) {
   return fallback;
 }
 
-/**
- * HTML Escape helper for any content rendered in innerHTML (such as Leaflet custom HTML markers).
- */
+// HTML Escape helper for any content rendered in innerHTML (such as Leaflet custom HTML markers).
 export function escapeHtml(str) {
   if (typeof str !== 'string') {
     if (str === null || str === undefined) return '';
@@ -61,9 +53,7 @@ export function escapeHtml(str) {
     .replace(/`/g, '&#x60;');
 }
 
-/**
- * Safely parses and formats a date string, avoiding "Invalid Date" or NaN.
- */
+// Safely parses and formats a date string, avoiding "Invalid Date" or NaN.
 export function formatSafeDate(dateInput, options = { month: 'short', day: 'numeric', year: 'numeric' }, fallback = '') {
   if (!dateInput) return fallback;
   const parsed = new Date(dateInput);
@@ -75,9 +65,7 @@ export function formatSafeDate(dateInput, options = { month: 'short', day: 'nume
   }
 }
 
-/**
- * Safely sanitizes user-provided or API rating numbers (1 to 5).
- */
+// Safely sanitizes user-provided or API rating numbers (1 to 5).
 export function sanitizeRating(rating, defaultRating = 5) {
   const num = Number(rating);
   if (isNaN(num) || num < 1 || num > 5) {
@@ -86,9 +74,7 @@ export function sanitizeRating(rating, defaultRating = 5) {
   return num;
 }
 
-/**
- * Filters and sanitizes an array of image URLs.
- */
+// Filters and sanitizes an array of image URLs.
 export function sanitizeImagesArray(images, fallback = DEFAULT_FALLBACK_IMAGE) {
   if (typeof images === 'string') {
     const single = sanitizeUrl(images, fallback);
@@ -105,9 +91,7 @@ export function sanitizeImagesArray(images, fallback = DEFAULT_FALLBACK_IMAGE) {
   return cleanList.length > 0 ? cleanList : [fallback];
 }
 
-/**
- * Safe text getter that prevents displaying null, undefined, or [object Object].
- */
+// Safe text getter that prevents displaying null, undefined, or [object Object].
 export function safeText(value, fallback = '') {
   if (value === null || value === undefined) return fallback;
   if (typeof value === 'object') return fallback;

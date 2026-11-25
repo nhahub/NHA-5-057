@@ -8,10 +8,10 @@ import {
   AlertCircle, 
   Info,
 } from 'lucide-react';
-import { REPORT_CATEGORIES } from '../../services/reportsStorage';
-import { tripsStorage } from '../../services/tripsStorage';
-import { formatReportDescription, reportService } from '../../services/report.service';
-import { useAuth } from '../../context/AuthContext';
+import { REPORT_CATEGORIES } from '../services/reportsStorage';
+import { tripsStorage } from '../services/tripsStorage';
+import { formatReportDescription, reportService } from '../services/report.service';
+import { useAuth } from '../context/AuthContext';
 
 // Supported image MIME types
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];

@@ -278,9 +278,7 @@ exports.getStats = catchAsync(async (req, res, next) => {
   });
 });
 
-/**
- * 🏷️ Get available categories and moods
- */
+// 🏷️ Get available categories and moods
 exports.getCategories = catchAsync(async (req, res, next) => {
   await seedDefaultCategoriesIfEmpty();
   const all = await Category.find().sort({ name: 1 });
@@ -298,9 +296,7 @@ exports.getCategories = catchAsync(async (req, res, next) => {
   });
 });
 
-/**
- * ➕ Create a new category or mood
- */
+// ➕ Create a new category or mood
 exports.createCategory = catchAsync(async (req, res, next) => {
   const { name, type = "category", description = "" } = req.body;
   if (!name || typeof name !== "string" || !name.trim()) {
@@ -335,9 +331,7 @@ exports.createCategory = catchAsync(async (req, res, next) => {
   });
 });
 
-/**
- * ✏️ Update a category or mood
- */
+// ✏️ Update a category or mood
 exports.updateCategory = catchAsync(async (req, res, next) => {
   const { id } = req.params;
   const { name, description, isActive } = req.body;
@@ -391,9 +385,7 @@ exports.updateCategory = catchAsync(async (req, res, next) => {
   });
 });
 
-/**
- * 🗑️ Delete a category or mood
- */
+// 🗑️ Delete a category or mood
 exports.deleteCategory = catchAsync(async (req, res, next) => {
   const { id } = req.params;
   const item = await Category.findByIdAndDelete(id);

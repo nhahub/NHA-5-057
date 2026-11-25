@@ -960,8 +960,11 @@ export default function MemoryDetails() {
                     className="w-full h-full"
                     attributionControl={false}
                   >
+                    {/* CARTO Voyager Tile Layer */}
                     <TileLayer
-                      url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                      url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+                      subdomains="abcd"
+                      maxZoom={20}
                       className="echo-map-tiles"
                     />
                     <Marker
