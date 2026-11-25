@@ -100,7 +100,7 @@ function validatePlaceCoordinates(coordinates) {
 
   if (!isWithinEgypt(lat, lng)) {
     throw new AppError(
-      `Place coordinates (${lat}, ${lng}) fall outside Egypt bounds [22.0°-31.7° N, 24.7°-36.9° E]`,
+      `Place coordinates (${lat}, ${lng}) fall outside Egypt bounds [${EGYPT_BOUNDS.latMin.toFixed(1)}°-${EGYPT_BOUNDS.latMax.toFixed(1)}° N, ${EGYPT_BOUNDS.lngMin.toFixed(1)}°-${EGYPT_BOUNDS.lngMax.toFixed(1)}° E]`,
       400
     );
   }

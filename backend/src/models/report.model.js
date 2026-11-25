@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { isWithinEgypt } = require("../utils/egypt-bounds");
+const { isWithinEgypt, EGYPT_BOUNDS } = require("../utils/egypt-bounds");
 
 const placeSchema = new mongoose.Schema(
   {
@@ -28,7 +28,7 @@ const placeSchema = new mongoose.Schema(
           if (!coords || coords.lat == null || coords.lng == null) return true;
           return isWithinEgypt(coords.lat, coords.lng);
         },
-        message: "Place coordinates must fall within Egypt bounds [22.0°-31.7° N, 24.7°-36.9° E]",
+        message: `Place coordinates must fall within Egypt bounds [${EGYPT_BOUNDS.latMin.toFixed(1)}°-${EGYPT_BOUNDS.latMax.toFixed(1)}° N, ${EGYPT_BOUNDS.lngMin.toFixed(1)}°-${EGYPT_BOUNDS.lngMax.toFixed(1)}° E]`,
       },
     },
   },

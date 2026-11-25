@@ -190,6 +190,7 @@ describe("Route-Guard Security Matrix (HTTP live server without database)", () =
   const userToken = jwt.sign({ id: "regular-user-id" }, process.env.JWT_SECRET);
 
   let origReportAggregate, origReportFind, origReportCount, origMemoryFindById, origSettingGetSettings;
+  let origAuditLogFind, origAuditLogCount, origAuditLogDistinct;
 
   before(async () => {
     // Stub User.findById used by protect middleware
@@ -251,6 +252,23 @@ describe("Route-Guard Security Matrix (HTTP live server without database)", () =
       save: () => Promise.resolve(),
     });
 
+    const AuditLog = require("../src/models/audit-log.model");
+    origAuditLogFind = AuditLog.find;
+    origAuditLogCount = AuditLog.countDocuments;
+    origAuditLogDistinct = AuditLog.distinct;
+
+    AuditLog.find = () => ({
+      sort: () => ({
+        skip: () => ({
+          limit: () => ({
+            populate: () => Promise.resolve([]),
+          }),
+        }),
+      }),
+    });
+    AuditLog.countDocuments = () => Promise.resolve(0);
+    AuditLog.distinct = () => Promise.resolve(["experience.create", "user.deactivate"]);
+
     // Load Express app without connecting to DB
     const app = require("../src/app");
     server = http.createServer(app);
@@ -266,6 +284,10 @@ describe("Route-Guard Security Matrix (HTTP live server without database)", () =
     if (origReportCount) Report.countDocuments = origReportCount;
     if (origMemoryFindById) require("../src/models/memory.model").findById = origMemoryFindById;
     if (origSettingGetSettings) require("../src/models/setting.model").getSettings = origSettingGetSettings;
+    const AuditLog = require("../src/models/audit-log.model");
+    if (origAuditLogFind) AuditLog.find = origAuditLogFind;
+    if (origAuditLogCount) AuditLog.countDocuments = origAuditLogCount;
+    if (origAuditLogDistinct) AuditLog.distinct = origAuditLogDistinct;
     if (server) {
       await new Promise((resolve) => server.close(resolve));
     }
@@ -284,6 +306,9 @@ describe("Route-Guard Security Matrix (HTTP live server without database)", () =
     assert.equal(await checkRoute("GET", "/api/admin/stats", null), 401);
     assert.equal(await checkRoute("GET", "/api/users", null), 401);
     assert.equal(await checkRoute("GET", "/api/experiences/admin", null), 401);
+    // Phase E: audit-log endpoints require authentication
+    assert.equal(await checkRoute("GET", "/api/admin/audit-logs", null), 401);
+    assert.equal(await checkRoute("GET", "/api/admin/audit-logs/actions", null), 401);
   });
 
   test("Regular users (role: 'user') get 403 on staff and admin routes", async () => {
@@ -293,6 +318,9 @@ describe("Route-Guard Security Matrix (HTTP live server without database)", () =
     assert.equal(await checkRoute("GET", "/api/users", userToken), 403);
     assert.equal(await checkRoute("GET", "/api/experiences/admin", userToken), 403);
     assert.equal(await checkRoute("PATCH", "/api/memories/65a1b2c3d4e5f67890123456/moderation", userToken), 403);
+    // Phase E: audit-log endpoints are admin-only
+    assert.equal(await checkRoute("GET", "/api/admin/audit-logs", userToken), 403);
+    assert.equal(await checkRoute("GET", "/api/admin/audit-logs/actions", userToken), 403);
   });
 
   test("reports_manager gets 403 on strictly forbidden admin routes", async () => {
@@ -311,6 +339,17 @@ describe("Route-Guard Security Matrix (HTTP live server without database)", () =
     assert.equal(await checkRoute("DELETE", "/api/users/65a1b2c3d4e5f67890123456", managerToken), 403);
     // 5. Cannot delete images
     assert.equal(await checkRoute("DELETE", "/api/upload", managerToken), 403);
+    // 6. Cannot access audit log endpoints
+    assert.equal(await checkRoute("GET", "/api/admin/audit-logs", managerToken), 403);
+    assert.equal(await checkRoute("GET", "/api/admin/audit-logs/actions", managerToken), 403);
+  });
+
+  test("Admin request reaches audit log endpoints successfully", async () => {
+    const logsStatus = await checkRoute("GET", "/api/admin/audit-logs", adminToken);
+    assert.equal(logsStatus, 200);
+
+    const actionsStatus = await checkRoute("GET", "/api/admin/audit-logs/actions", adminToken);
+    assert.equal(actionsStatus, 200);
   });
 
   test("reports_manager is ALLOWED (not 401 and not 403) on permitted routes", async () => {

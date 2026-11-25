@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CircleCheck, Clock3, Landmark, MapPin, Plus, MapPinOff, Compass, ExternalLink } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AdminButton } from '../../components/admin/AdminModal';
 import AdminModal from '../../components/admin/AdminModal';
 import AdminDrawer from '../../components/admin/AdminDrawer';
@@ -17,16 +17,46 @@ const PAGE_SIZE = 10;
 
 export default function Experiences() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const urlMissing = searchParams.get('missingCoordinates') === 'true';
+  const urlStatusRaw = searchParams.get('status') || '';
+  const urlStatus =
+    urlStatusRaw.toLowerCase() === 'active'
+      ? 'Active'
+      : urlStatusRaw.toLowerCase() === 'inactive'
+        ? 'Inactive'
+        : '';
+
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
-  const [status, setStatus] = useState('');
-  const [missingCoordinates, setMissingCoordinates] = useState(false);
+  const [status, setStatus] = useState(urlStatus);
+  const [missingCoordinates, setMissingCoordinates] = useState(urlMissing);
   const [page, setPage] = useState(1);
   const [viewing, setViewing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [mutationError, setMutationError] = useState('');
   const [busyId, setBusyId] = useState('');
+
+  // Handle URL changes while the page remains mounted (e.g. attention card links or back/forward)
+  useEffect(() => {
+    const hasMissing = searchParams.get('missingCoordinates') === 'true';
+    const rawSt = searchParams.get('status') || '';
+    const normSt =
+      rawSt.toLowerCase() === 'active'
+        ? 'Active'
+        : rawSt.toLowerCase() === 'inactive'
+          ? 'Inactive'
+          : '';
+
+    const timer = setTimeout(() => {
+      setMissingCoordinates(hasMissing);
+      setStatus(normSt);
+      setPage(1);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [searchParams]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -269,8 +299,15 @@ export default function Experiences() {
           className={selectClass}
           value={status}
           onChange={(event) => {
-            setStatus(event.target.value);
+            const val = event.target.value;
+            setStatus(val);
             setPage(1);
+            setSearchParams((prev) => {
+              const next = new URLSearchParams(prev);
+              if (val) next.set('status', val.toLowerCase());
+              else next.delete('status');
+              return next;
+            }, { replace: true });
           }}
         >
           <option value="">All statuses</option>
@@ -282,8 +319,15 @@ export default function Experiences() {
             type="checkbox"
             checked={missingCoordinates}
             onChange={(e) => {
-              setMissingCoordinates(e.target.checked);
+              const checked = e.target.checked;
+              setMissingCoordinates(checked);
               setPage(1);
+              setSearchParams((prev) => {
+                const next = new URLSearchParams(prev);
+                if (checked) next.set('missingCoordinates', 'true');
+                else next.delete('missingCoordinates');
+                return next;
+              }, { replace: true });
             }}
             className="size-3.5 rounded text-nile-blue"
           />
@@ -297,6 +341,7 @@ export default function Experiences() {
             setStatus('');
             setMissingCoordinates(false);
             setPage(1);
+            setSearchParams({}, { replace: true });
           }}
         >
           Reset
