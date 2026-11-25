@@ -13,6 +13,7 @@ const uploadRoutes = require("./routes/upload.routes");
 const weatherRoutes = require("./routes/weather.routes");
 const settingRoutes = require("./routes/setting.routes");
 const reportRoutes = require("./routes/report.routes");
+const aiRoutes = require("./routes/ai.routes");
 
 const AppError = require("./utils/AppError");
 const globalErrorHandler = require("./middleware/error.middleware");
@@ -42,6 +43,7 @@ app.use("/api/upload", uploadRoutes);
 app.use("/api/weather", weatherRoutes);
 app.use("/api/settings", settingRoutes);
 app.use("/api/reports", reportRoutes);
+app.use("/api/ai", aiRoutes);
 
 // Not Found Handler
 app.use((req, res, next) => {

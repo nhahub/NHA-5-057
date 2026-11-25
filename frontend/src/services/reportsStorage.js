@@ -1,9 +1,4 @@
-/**
- * reportsStorage.js
- * Centralized service for traveler reports and feedback management using localStorage.
- * Keeps reports persistent, independent from trip progress and expenses,
- * and handles seed persistence, editing, and photo storage quota safely.
- */
+// reportsStorage.js
 
 const REPORTS_COLLECTION_KEY = 'echo_reports_collection';
 const REPORTS_INIT_KEY = 'echo_reports_initialized';
@@ -27,9 +22,7 @@ export const REPORT_STATUSES = [
 // Default reports list starts empty without fake seed data
 const INITIAL_REPORTS = [];
 
-/**
- * Detect browser local storage quota exceeded errors
- */
+// Detect browser local storage quota exceeded errors
 function isQuotaExceededError(err) {
   return (
     err instanceof DOMException &&
@@ -41,12 +34,7 @@ function isQuotaExceededError(err) {
 }
 
 export const reportsStorage = {
-  /**
-   * Safely retrieve all reports from localStorage.
-   * Ensures seed reports are initialized ONLY ONCE.
-   * Deleted seed reports will NEVER reappear upon refresh.
-   * @returns {Array} List of all reports
-   */
+  // Safely retrieve all reports from localStorage.
   getAllReports() {
     try {
       if (typeof window === 'undefined') return INITIAL_REPORTS;
@@ -116,11 +104,7 @@ export const reportsStorage = {
     }
   },
 
-  /**
-   * Save the entire array of reports safely with quota detection
-   * @param {Array} reports 
-   * @returns {{ success: boolean, error?: string, message?: string }}
-   */
+  // Save the entire array of reports safely with quota detection
   saveAllReports(reports) {
     try {
       if (typeof window === 'undefined') return { success: true };
@@ -144,21 +128,13 @@ export const reportsStorage = {
     }
   },
 
-  /**
-   * Get a single report by ID
-   * @param {string} id 
-   * @returns {Object|null}
-   */
+  // Get a single report by ID
   getReportById(id) {
     const reports = this.getAllReports();
     return reports.find((r) => r.id === id) || null;
   },
 
-  /**
-   * Submit a new report
-   * @param {Object} reportData 
-   * @returns {{ success: boolean, report?: Object, error?: string, message?: string }}
-   */
+  // Submit a new report
   createReport(reportData = {}) {
     const reports = this.getAllReports();
     const newReport = {
@@ -186,12 +162,7 @@ export const reportsStorage = {
     return { success: true, report: newReport };
   },
 
-  /**
-   * Update an existing report while strictly preserving id and submittedAt
-   * @param {string} id 
-   * @param {Object} updates 
-   * @returns {{ success: boolean, report?: Object, error?: string, message?: string }}
-   */
+  // Update an existing report while strictly preserving id and submittedAt
   updateReport(id, updates = {}) {
     const reports = this.getAllReports();
     const idx = reports.findIndex((r) => r.id === id);
@@ -230,11 +201,7 @@ export const reportsStorage = {
     return { success: true, report: updated };
   },
 
-  /**
-   * Delete a report from the collection
-   * @param {string} id 
-   * @returns {boolean}
-   */
+  // Delete a report from the collection
   deleteReport(id) {
     const reports = this.getAllReports();
     const nextReports = reports.filter((r) => r.id !== id);

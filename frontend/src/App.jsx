@@ -16,6 +16,7 @@ import MemoryDetails from './pages/MemoryDetails';
 import CreateMemory from './pages/CreateMemory';
 import Trips from './pages/Trips';
 import Saved from './pages/Saved';
+import AiCurator from './pages/AiCurator';
 
 // Experiences & Exploration Pages
 import Explore from './pages/Explore';
@@ -98,6 +99,7 @@ export default function App() {
           <Route path="/reports" element={<UserReports />} />
           <Route path="/reports/new" element={<UserReports />} />
           <Route path="/reports/:reportId" element={<UserReports />} />
+          <Route path="/ai-curator" element={<AiCurator />} />
 
           {/* Protected User Routes */}
           <Route

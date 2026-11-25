@@ -20,7 +20,7 @@ import {
   Edit3
 } from 'lucide-react';
 import { reportsStorage, REPORT_CATEGORIES, REPORT_STATUSES } from '../services/reportsStorage';
-import ReportModal from '../components/reports/ReportModal';
+import ReportModal from '../components/ReportModal';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 

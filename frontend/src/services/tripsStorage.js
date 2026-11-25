@@ -1,9 +1,4 @@
-/**
- * tripsStorage.js
- * Centralized service for persistent trip management using localStorage.
- * Supports multiple saved trips, prevention of accidental duplicates,
- * resilient error handling, and extensible for future backend integration.
- */
+// tripsStorage.js
 
 export const TRIPS_COLLECTION_KEY = 'echo_trips_collection';
 export const ACTIVE_TRIP_ID_KEY = 'echo_active_trip_id';
@@ -33,10 +28,7 @@ function getActiveTripIdKey() {
 const INITIAL_TRIPS = [];
 
 export const tripsStorage = {
-  /**
-   * Safely retrieve all trips from localStorage
-   * @returns {Array} List of all saved trips
-   */
+  // Safely retrieve all trips from localStorage
   getAllTrips() {
     try {
       if (typeof window === 'undefined') return INITIAL_TRIPS;
@@ -125,10 +117,7 @@ export const tripsStorage = {
     }
   },
 
-  /**
-   * Save the entire collection of trips safely
-   * @param {Array} trips 
-   */
+  // Save the entire collection of trips safely
   saveAllTrips(trips) {
     try {
       if (typeof window === 'undefined') return;
@@ -139,10 +128,7 @@ export const tripsStorage = {
     }
   },
 
-  /**
-   * Get active trip ID
-   * @returns {string} ID of active trip
-   */
+  // Get active trip ID
   getActiveTripId() {
     try {
       if (typeof window === 'undefined') return null;
@@ -154,10 +140,7 @@ export const tripsStorage = {
     }
   },
 
-  /**
-   * Set active trip ID
-   * @param {string} id 
-   */
+  // Set active trip ID
   setActiveTripId(id) {
     try {
       if (typeof window === 'undefined') return;
@@ -168,10 +151,7 @@ export const tripsStorage = {
     }
   },
 
-  /**
-   * Get currently active trip object with fallback
-   * @returns {Object} Active trip
-   */
+  // Get currently active trip object with fallback
   getActiveTrip() {
     const trips = this.getAllTrips();
     const activeId = this.getActiveTripId();
@@ -187,25 +167,13 @@ export const tripsStorage = {
     return trip || null;
   },
 
-  /**
-   * Get a trip by ID
-   * @param {string} id 
-   * @returns {Object|null}
-   */
+  // Get a trip by ID
   getTripById(id) {
     const trips = this.getAllTrips();
     return trips.find((t) => t.id === id) || null;
   },
 
-  /**
-   * Check whether a proposed date/time range overlaps with any existing trip.
-   * Overlap logic: two trips conflict when their date+time ranges intersect.
-   * @param {string} startDate  YYYY-MM-DD
-   * @param {string} startTime  HH:MM  (24h)
-   * @param {string} endDate    YYYY-MM-DD
-   * @param {string} endTime    HH:MM  (24h)
-   * @returns {Object|null}  the conflicting trip, or null if none
-   */
+  // Check whether a proposed date/time range overlaps with any existing trip.
   findDateConflict(startDate, startTime, endDate, endTime) {
     if (!startDate || !endDate) return null;
     try {
@@ -226,13 +194,7 @@ export const tripsStorage = {
     }
   },
 
-  /**
-   * Create or retrieve an existing in-progress trip for an experience.
-   * Prevents accidental duplicates if user clicks "Add to My Trip" multiple times.
-   * @param {Object} experienceData - details of experience
-   * @param {Object} preferences - optional custom budget, days, travelType, startDate, endDate, startTime, endTime
-   * @returns {Object} { trip, isNew }
-   */
+  // Create or retrieve an existing in-progress trip for an experience.
   createOrGetInProgressTrip(experienceData = {}, preferences = {}) {
     const trips = this.getAllTrips();
     const experienceTitle = (experienceData?.title || experienceData?.name || 'Curated Expedition').trim();
@@ -346,10 +308,7 @@ export const tripsStorage = {
     return { trip: newTrip, isNew: true };
   },
 
-  /**
-   * Save or update an existing trip object
-   * @param {Object} updatedTrip 
-   */
+  // Save or update an existing trip object
   saveTrip(updatedTrip) {
     if (!updatedTrip || !updatedTrip.id) return;
     const trips = this.getAllTrips();
@@ -373,10 +332,7 @@ export const tripsStorage = {
     return tripWithTimestamp;
   },
 
-  /**
-   * Update active trip with partial changes
-   * @param {Object} updates 
-   */
+  // Update active trip with partial changes
   updateActiveTrip(updates = {}) {
     const active = this.getActiveTrip();
     if (!active) return null;
@@ -390,12 +346,7 @@ export const tripsStorage = {
     return this.saveTrip(merged);
   },
 
-  /**
-   * Update a specific trip by its unique ID
-   * @param {string} id 
-   * @param {Object} updates 
-   * @returns {Object|null}
-   */
+  // Update a specific trip by its unique ID
   updateTripById(id, updates = {}) {
     const trip = this.getTripById(id);
     if (!trip) return null;
@@ -409,10 +360,7 @@ export const tripsStorage = {
     return this.saveTrip(merged);
   },
 
-  /**
-   * Remove a trip by ID
-   * @param {string} id 
-   */
+  // Remove a trip by ID
   deleteTrip(id) {
     const trips = this.getAllTrips();
     const nextTrips = trips.filter((t) => t.id !== id);
@@ -429,14 +377,7 @@ export const tripsStorage = {
     }
   },
 
-  /**
-   * Toggle a planned place's visited status and update visited details
-   * @param {string} tripId 
-   * @param {string} placeId 
-   * @param {boolean} visited 
-   * @param {Object} details { whatDid, paidAmount, rating, review }
-   * @returns {Object|null}
-   */
+  // Toggle a planned place's visited status and update visited details
   togglePlaceVisited(tripId, placeId, visited, details = {}) {
     const trip = this.getTripById(tripId);
     if (!trip || !Array.isArray(trip.plannedPlaces)) return null;
@@ -472,13 +413,7 @@ export const tripsStorage = {
     });
   },
 
-  /**
-   * Update rating, review, or activity for a visited place
-   * @param {string} tripId 
-   * @param {string} placeId 
-   * @param {Object} reviewData { rating, review, whatDid, paidAmount }
-   * @returns {Object|null}
-   */
+  // Update rating, review, or activity for a visited place
   updatePlaceReview(tripId, placeId, reviewData = {}) {
     const trip = this.getTripById(tripId);
     if (!trip || !Array.isArray(trip.plannedPlaces)) return null;
@@ -509,12 +444,7 @@ export const tripsStorage = {
     });
   },
 
-  /**
-   * Add an actual expense record to the trip
-   * @param {string} tripId 
-   * @param {Object} expenseData { title, category, amount, date }
-   * @returns {Object|null}
-   */
+  // Add an actual expense record to the trip
   addExpense(tripId, expenseData = {}) {
     const trip = this.getTripById(tripId);
     if (!trip) return null;
@@ -540,13 +470,7 @@ export const tripsStorage = {
     });
   },
 
-  /**
-   * Update an existing expense record
-   * @param {string} tripId 
-   * @param {string} expenseId 
-   * @param {Object} updatedFields 
-   * @returns {Object|null}
-   */
+  // Update an existing expense record
   updateExpense(tripId, expenseId, updatedFields = {}) {
     const trip = this.getTripById(tripId);
     if (!trip || !Array.isArray(trip.expenses)) return null;
@@ -572,12 +496,7 @@ export const tripsStorage = {
     });
   },
 
-  /**
-   * Delete an expense record from the trip
-   * @param {string} tripId 
-   * @param {string} expenseId 
-   * @returns {Object|null}
-   */
+  // Delete an expense record from the trip
   deleteExpense(tripId, expenseId) {
     const trip = this.getTripById(tripId);
     if (!trip || !Array.isArray(trip.expenses)) return null;
@@ -593,11 +512,7 @@ export const tripsStorage = {
     });
   },
 
-  /**
-   * Create an explicit new trip
-   * @param {Object} tripData 
-   * @returns {Object} created trip
-   */
+  // Create an explicit new trip
   createTrip(tripData = {}) {
     const trips = this.getAllTrips();
     const newTrip = {

@@ -9,7 +9,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { tripsApi } from '../services/api';
 import { tripsStorage } from '../services/tripsStorage';
-import PreferencesModal from '../components/trip-planner/PreferencesModal';
+import PreferencesModal from '../components/PreferencesModal';
 
 const Trips = () => {
   const navigate = useNavigate();

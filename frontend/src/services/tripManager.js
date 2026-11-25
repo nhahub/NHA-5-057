@@ -16,11 +16,7 @@ function getTripStorageKey() {
   return uid ? `echo_trip_exp_ids_${uid}` : 'echo_trip_exp_ids_guest';
 }
 
-/**
- * 🗺️ Seamlessly manages adding experiences to user trips,
- * automatically creating or updating the trip in MongoDB Atlas,
- * and maintaining reactive added states strictly scoped to the active user.
- */
+// 🗺️ Seamlessly manages adding experiences to user trips,
 export const tripManager = {
   isExperienceInTrip(expId) {
     if (!expId) return false;

@@ -11,17 +11,14 @@ import {
   Info,
   Edit3
 } from 'lucide-react';
-import { reportsStorage, REPORT_CATEGORIES } from '../../services/reportsStorage';
-import { tripsStorage } from '../../services/tripsStorage';
+import { reportsStorage, REPORT_CATEGORIES } from '../services/reportsStorage';
+import { tripsStorage } from '../services/tripsStorage';
 
 // Supported image MIME types
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_FILE_SIZE_BYTES = 3 * 1024 * 1024; // 3 MB
 
-/**
- * Compress and downscale an image to avoid localStorage QuotaExceededError.
- * Resizes to a maximum dimension of 1000px and outputs JPEG at 0.8 quality (~50-120KB).
- */
+// Compress and downscale an image to avoid localStorage error
 function compressImage(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

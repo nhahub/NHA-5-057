@@ -205,10 +205,11 @@ export default function MapPreview({ experiences = [] }) {
           attributionControl={false}
           className="w-full h-full z-0"
         >
-          {/* Official OpenStreetMap Tile Layer */}
+          {/* CARTO Voyager Tile Layer */}
           <TileLayer
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution=""
+            url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+            subdomains="abcd"
+            maxZoom={20}
             className="echo-map-tiles"
           />
 
