@@ -120,28 +120,54 @@ exports.deleteImage = catchAsync(async (req, res, next) => {
   }
 
   const asset = await ImageAsset.findOne({ publicId });
-  const [experienceUsesImage, experienceUsesUrl, memoryUsesImage, memoryUsesUrl, userUsesImage, userUsesUrl] = await Promise.all([
+  const [
+    experienceUsesImage,
+    experienceUsesUrl,
+    experienceUsesStopImage,
+    experienceUsesStopUrl,
+    experienceUsesServiceImage,
+    experienceUsesServiceUrl,
+    memoryUsesImage,
+    memoryUsesUrl,
+    userUsesImage,
+    userUsesUrl,
+  ] = await Promise.all([
     Experience.exists({ "imageAssets.publicId": publicId }),
     asset ? Experience.exists({ images: asset.url }) : null,
+    Experience.exists({ "stops.images.publicId": publicId }),
+    asset ? Experience.exists({ "stops.images.url": asset.url }) : null,
+    Experience.exists({ "stops.services.image.publicId": publicId }),
+    asset ? Experience.exists({ "stops.services.image.url": asset.url }) : null,
     Memory.exists({ "imageAssets.publicId": publicId }),
     asset ? Memory.exists({ images: asset.url }) : null,
     User.exists({ imagePublicId: publicId }),
     asset ? User.exists({ image: asset.url }) : null,
   ]);
-  if (experienceUsesImage || experienceUsesUrl || memoryUsesImage || memoryUsesUrl || userUsesImage || userUsesUrl) {
-    return next(new AppError("This image is still referenced by a database record", 409));
-  }
+    if (
+      experienceUsesImage ||
+      experienceUsesUrl ||
+      experienceUsesStopImage ||
+      experienceUsesStopUrl ||
+      experienceUsesServiceImage ||
+      experienceUsesServiceUrl ||
+      memoryUsesImage ||
+      memoryUsesUrl ||
+      userUsesImage ||
+      userUsesUrl
+    ) {
+      return next(new AppError("This image is still referenced by a database record", 409));
+    }
 
-  const result = await deleteFromCloudinary(publicId);
-  if (result.result !== "ok" && result.result !== "not found") {
-    return next(new AppError("Cloudinary did not confirm image deletion", 502));
-  }
-  if (asset) await ImageAsset.findByIdAndDelete(asset._id);
+    const result = await deleteFromCloudinary(publicId);
+    if (result.result !== "ok" && result.result !== "not found") {
+      return next(new AppError("Cloudinary did not confirm image deletion", 502));
+    }
+    if (asset) await ImageAsset.findByIdAndDelete(asset._id);
 
-  res.status(200).json({
-    status: "success",
-    message: "Image deleted successfully",
-    data: { publicId, result: result.result },
+    res.status(200).json({
+      status: "success",
+      message: "Image deleted successfully",
+      data: { publicId, result: result.result },
+    });
   });
-});
 

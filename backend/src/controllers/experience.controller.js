@@ -3,6 +3,12 @@ const User = require("../models/user.model.js");
 const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/AppError");
 const { uploadImagesToCloudinary, deleteUploadedImages } = require("../services/cloudinary.service");
+const {
+    parseJsonField,
+    normalizeCoordinates,
+    mergeStops,
+    toPublicExperience,
+} = require("../utils/experience-stops");
 
 const parseStringArray = (value) => {
     if (Array.isArray(value)) return value;
@@ -35,7 +41,20 @@ const hasValidImageUrls = (images) => images.every((image) => {
 
 // Create Experience (Admin / Guide)
 exports.createExperience = catchAsync(async (req, res, next) => {
-    let { name, description, images, price, duration, location, moods, category, rating } = req.body;
+    let {
+        name,
+        description,
+        images,
+        price,
+        duration,
+        location,
+        moods,
+        category,
+        rating,
+        mapLabel,
+        coordinates,
+        stops,
+    } = req.body;
 
     images = parseStringArray(images);
     moods = parseStringArray(moods);
@@ -46,6 +65,25 @@ exports.createExperience = catchAsync(async (req, res, next) => {
     }
     if (!files.length && !hasValidImageUrls(images)) {
         return next(new AppError("Images must be valid HTTP or HTTPS URLs", 400));
+    }
+
+    if (typeof coordinates === "string") {
+        coordinates = parseJsonField(coordinates, "coordinates");
+    }
+    const normalizedCoords = normalizeCoordinates(coordinates);
+
+    if (typeof stops === "string") {
+        stops = parseJsonField(stops, "stops");
+    }
+    if (stops !== undefined && stops !== null) {
+        if (!Array.isArray(stops)) {
+            return next(new AppError("Stops must be an array", 400));
+        }
+        stops = mergeStops([], stops);
+    }
+
+    if (mapLabel !== undefined && typeof mapLabel === "string") {
+        mapLabel = mapLabel.trim();
     }
 
     const uploaded = files.length
@@ -65,7 +103,10 @@ exports.createExperience = catchAsync(async (req, res, next) => {
             location,
             moods,
             category,
-            ...(rating !== undefined && { rating: Number(rating) })
+            ...(rating !== undefined && { rating: Number(rating) }),
+            ...(mapLabel !== undefined && { mapLabel }),
+            ...(normalizedCoords !== undefined && { coordinates: normalizedCoords }),
+            ...(stops !== undefined && { stops }),
         });
     } catch (error) {
         await deleteUploadedImages(uploaded);
@@ -150,7 +191,8 @@ exports.getAll = catchAsync(async (req, res, next) => {
     const limitNum = Math.max(1, parseInt(limit, 10));
     const skip = (pageNum - 1) * limitNum;
 
-    let query = Experience.find(filter);
+    // Public list excludes stops to keep payload lightweight, but includes mapLabel and coordinates
+    let query = Experience.find(filter).select("-stops");
 
     if (sort) {
         query = query.sort(sort.split(",").join(" "));
@@ -175,7 +217,7 @@ exports.getAll = catchAsync(async (req, res, next) => {
 
 // Admin catalog: includes active and inactive experiences with bounded pagination.
 exports.getAdminAll = catchAsync(async (req, res, next) => {
-    const { category, location, city, mood, moods, search, sort, isActive } = req.query;
+    const { category, location, city, mood, moods, search, sort, isActive, missingCoordinates } = req.query;
     const { page, limit, skip } = getPagination(req.query);
     const filter = {};
 
@@ -195,13 +237,50 @@ exports.getAdminAll = catchAsync(async (req, res, next) => {
         ];
     }
 
+    // Filter experiences missing coordinates (null, or either lat/lng missing)
+    if (missingCoordinates === "true") {
+        const missingCoordsCondition = {
+            $or: [
+                { coordinates: null },
+                { "coordinates.lat": null },
+                { "coordinates.lng": null },
+            ],
+        };
+        if (filter.$or) {
+            filter.$and = [{ $or: filter.$or }, missingCoordsCondition];
+            delete filter.$or;
+        } else {
+            filter.$or = missingCoordsCondition.$or;
+        }
+    }
+
     const sortBy = typeof sort === "string" && /^[+-]?(createdAt|name|price|rating|updatedAt)$/.test(sort)
         ? sort
         : "-createdAt";
-    const [experiences, total] = await Promise.all([
+    const [rawExperiences, total] = await Promise.all([
         Experience.find(filter).sort(sortBy).skip(skip).limit(limit),
         Experience.countDocuments(filter),
     ]);
+
+    // Shape lightweight items for admin table: omit heavy stops array, include stopsCount and hasCoordinates
+    const experiences = rawExperiences.map((exp) => {
+        const obj = exp.toObject ? exp.toObject({ virtuals: true }) : exp;
+        const activeStops = Array.isArray(obj.stops)
+            ? obj.stops.filter((s) => s && s.isActive !== false)
+            : [];
+        const stopsCount = activeStops.length;
+        const hasCoordinates = !!(
+            obj.coordinates &&
+            obj.coordinates.lat != null &&
+            obj.coordinates.lng != null
+        );
+        delete obj.stops;
+        return {
+            ...obj,
+            stopsCount,
+            hasCoordinates,
+        };
+    });
 
     res.status(200).json({
         status: "success",
@@ -220,7 +299,7 @@ exports.getAdminById = catchAsync(async (req, res, next) => {
     res.status(200).json({ status: "success", data: { experience } });
 });
 
-// Get Experience By ID
+// Get Experience By ID (Public view: transforms stops, services, options, excludes inactive)
 exports.getExperienceById = catchAsync(async (req, res, next) => {
     const { id } = req.params;
 
@@ -230,65 +309,123 @@ exports.getExperienceById = catchAsync(async (req, res, next) => {
 
     res.status(200).json({
         status: "success",
-        data: { experience }
+        data: { experience: toPublicExperience(experience) }
     });
 });
 
 // Update Experience
 exports.updateExperience = catchAsync(async (req, res, next) => {
     const { id } = req.params;
-    let { name, description, images, price, duration, location, moods, category, rating, reviewsCount } = req.body;
-
-    const updateData = {};
+    let {
+        name,
+        description,
+        images,
+        price,
+        duration,
+        location,
+        moods,
+        category,
+        rating,
+        reviewsCount,
+        mapLabel,
+        coordinates,
+        stops,
+        expectedUpdatedAt,
+    } = req.body;
 
     const currentExperience = await Experience.findById(id);
     if (!currentExperience) return next(new AppError("Experience not found", 404));
 
-    if (name !== undefined) updateData.name = name;
-    if (description !== undefined) updateData.description = description;
-    if (price !== undefined) updateData.price = Number(price);
-    if (duration !== undefined) updateData.duration = Number(duration);
-    if (location !== undefined) updateData.location = location;
-    if (category !== undefined) updateData.category = category;
-    if (rating !== undefined) updateData.rating = Number(rating);
-    if (reviewsCount !== undefined) updateData.reviewsCount = Number(reviewsCount);
+    // Concurrency check
+    if (expectedUpdatedAt) {
+        const clientTime = new Date(expectedUpdatedAt).getTime();
+        const serverTime = new Date(currentExperience.updatedAt).getTime();
+        if (Number.isNaN(clientTime) || clientTime !== serverTime) {
+            const conflictError = new AppError("Experience was modified by another user. Please refresh and try again.", 409);
+            conflictError.code = "STALE_EXPERIENCE";
+            return next(conflictError);
+        }
+    }
+
+    let hasUpdate = false;
+
+    if (name !== undefined) { currentExperience.name = name; hasUpdate = true; }
+    if (description !== undefined) { currentExperience.description = description; hasUpdate = true; }
+    if (price !== undefined) { currentExperience.price = Number(price); hasUpdate = true; }
+    if (duration !== undefined) { currentExperience.duration = Number(duration); hasUpdate = true; }
+    if (location !== undefined) { currentExperience.location = location; hasUpdate = true; }
+    if (category !== undefined) { currentExperience.category = category; hasUpdate = true; }
+    if (rating !== undefined) { currentExperience.rating = Number(rating); hasUpdate = true; }
+    if (reviewsCount !== undefined) { currentExperience.reviewsCount = Number(reviewsCount); hasUpdate = true; }
 
     if (moods !== undefined) {
-        updateData.moods = parseStringArray(moods);
+        currentExperience.moods = parseStringArray(moods);
+        hasUpdate = true;
+    }
+
+    if (mapLabel !== undefined) {
+        currentExperience.mapLabel = typeof mapLabel === "string" ? mapLabel.trim() : mapLabel;
+        hasUpdate = true;
+    }
+
+    if (coordinates !== undefined) {
+        if (typeof coordinates === "string") {
+            coordinates = parseJsonField(coordinates, "coordinates");
+        }
+        if (coordinates === null || coordinates === "") {
+            currentExperience.coordinates = undefined;
+        } else {
+            currentExperience.coordinates = normalizeCoordinates(coordinates);
+        }
+        currentExperience.markModified("coordinates");
+        hasUpdate = true;
+    }
+
+    if (stops !== undefined) {
+        if (typeof stops === "string") {
+            stops = parseJsonField(stops, "stops");
+        }
+        if (stops === null) {
+            currentExperience.stops = [];
+        } else if (Array.isArray(stops)) {
+            currentExperience.stops = mergeStops(currentExperience.stops || [], stops);
+        } else {
+            return next(new AppError("Stops must be an array", 400));
+        }
+        currentExperience.markModified("stops");
+        hasUpdate = true;
     }
 
     let uploaded = [];
     if (req.files?.length) {
         uploaded = await uploadImagesToCloudinary(req.files, "echo-egypt/experiences");
-        updateData.images = uploaded.map((image) => image.url);
-        updateData.imageAssets = uploaded.map(({ url, publicId }) => ({ url, publicId }));
+        currentExperience.images = uploaded.map((image) => image.url);
+        currentExperience.imageAssets = uploaded.map(({ url, publicId }) => ({ url, publicId }));
+        hasUpdate = true;
     } else if (images !== undefined) {
-        updateData.images = parseStringArray(images);
-        if (!hasValidImageUrls(updateData.images)) {
-            return next(new AppError("Images must be valid HTTP or HTTPS URLs", 400));
+            const parsedImages = parseStringArray(images);
+            if (!hasValidImageUrls(parsedImages)) {
+                return next(new AppError("Images must be valid HTTP or HTTPS URLs", 400));
+            }
+            currentExperience.images = parsedImages;
+            currentExperience.imageAssets = [];
+            hasUpdate = true;
         }
-        updateData.imageAssets = [];
-    }
 
-    if (Object.keys(updateData).length === 0) return next(new AppError("No data provided for update", 400));
+        if (!hasUpdate) return next(new AppError("No data provided for update", 400));
 
-    let experience;
-    try {
-        experience = await Experience.findByIdAndUpdate(id, updateData, { returnDocument: "after", runValidators: true });
-        if (!experience) {
+        try {
+            await currentExperience.save();
+        } catch (error) {
             await deleteUploadedImages(uploaded);
-            return next(new AppError("Experience not found", 404));
+            throw error;
         }
-    } catch (error) {
-        await deleteUploadedImages(uploaded);
-        throw error;
-    }
 
-    res.status(200).json({
-        status: "success",
-        data: { experience }
+        res.status(200).json({
+            status: "success",
+        data: { experience: currentExperience }
+        });
     });
-});
 
 // Delete Experience
 exports.deleteExperience = catchAsync(async (req, res, next) => {
@@ -374,4 +511,3 @@ exports.getSavedExperiences = catchAsync(async (req, res, next) => {
         }
     });
 });
-
