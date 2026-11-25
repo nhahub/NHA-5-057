@@ -9,9 +9,14 @@ import { settingsApi } from '../services/api';
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [savedCount, setSavedCount] = useState(() => savedManager.getTotalCount());
+  const [avatarError, setAvatarError] = useState(false);
   const [platformSettings, setPlatformSettings] = useState(null);
   const location = useLocation();
   const { user, token, isAdmin, isReportsManager, logout } = useAuth();
+
+  useEffect(() => {
+    setAvatarError(false);
+  }, [user?.image]);
 
   useEffect(() => {
     let isMounted = true;
@@ -43,6 +48,7 @@ const Navbar = () => {
     { label: 'Experiences', href: '/experiences' },
     { label: 'Memories', href: '/memories' },
     { label: 'Trips', href: '/trips' },
+    { label: 'Reports', href: '/reports' },
   ];
 
   const handleLinkClick = (href, e) => {
@@ -111,8 +117,8 @@ const Navbar = () => {
               to={link.href}
               onClick={(e) => handleLinkClick(link.href, e)}
               className={`text-[14px] font-medium transition-colors ${location.pathname === link.href
-                  ? 'text-[#006375] font-semibold'
-                  : 'text-[#1D1C15] hover:text-[#006375]'
+                ? 'text-[#006375] font-semibold'
+                : 'text-[#1D1C15] hover:text-[#006375]'
                 }`}
             >
               {link.label}
@@ -163,12 +169,18 @@ const Navbar = () => {
             aria-label="User Profile"
             title={token ? `My Profile (${user?.name || 'Voyager'})` : "Sign In / Profile"}
             className={`w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer border shadow-2xs relative ${location.pathname === '/profile'
-                ? "bg-[#006375] text-white border-[#006375] shadow-xs"
-                : "bg-[#F5EFE6] text-[#1D1C15] border-[#E7E2D7] hover:border-[#006375] hover:text-[#006375] hover:bg-white"
+              ? "bg-[#006375] text-white border-[#006375] shadow-xs"
+              : "bg-[#F5EFE6] text-[#1D1C15] border-[#E7E2D7] hover:border-[#006375] hover:text-[#006375] hover:bg-white"
               }`}
           >
-            {token && user?.image ? (
-              <img src={user.image} alt={user.name} className="w-full h-full rounded-full object-cover" />
+            {token && user?.image && !avatarError ? (
+              <img
+                src={user.image}
+                alt={user.name}
+                referrerPolicy="no-referrer"
+                onError={() => setAvatarError(true)}
+                className="w-full h-full rounded-full object-cover"
+              />
             ) : token && user?.name ? (
               <span className="font-bold text-xs font-serif text-[#006375]">
                 {user.name.charAt(0).toUpperCase()}
@@ -217,18 +229,26 @@ const Navbar = () => {
           <Link
             to={token ? "/profile" : "/login"}
             aria-label="Profile"
-            className={`w-8 h-8 rounded-full flex items-center justify-center border text-xs ${location.pathname === '/profile'
-                ? "bg-[#006375] text-white border-[#006375]"
-                : "bg-[#F5EFE6] text-[#1D1C15] border-[#E7E2D7]"
+            className={`w-8 h-8 rounded-full flex items-center justify-center border text-xs overflow-hidden ${location.pathname === '/profile'
+              ? "bg-[#006375] text-white border-[#006375]"
+              : "bg-[#F5EFE6] text-[#1D1C15] border-[#E7E2D7]"
               }`}
           >
-            {token && user?.name ? (
-              <span className="font-bold text-[11px] text-[#006375]">
-                {user.name.charAt(0).toUpperCase()}
-              </span>
-            ) : (
-              <User size={15} strokeWidth={1.8} />
-            )}
+              { token && user?.image && !avatarError ? (
+                <img
+                  src={user.image}
+                  alt={user.name}
+                  referrerPolicy="no-referrer"
+                  onError={() => setAvatarError(true)}
+                  className="w-full h-full object-cover"
+                />
+              ) : token && user?.name ? (
+                <span className="font-bold text-[11px] text-[#006375]">
+                  {user.name.charAt(0).toUpperCase()}
+                </span>
+              ) : (
+                <User size={15} strokeWidth={1.8} />
+              )}
           </Link>
 
           <button
@@ -289,10 +309,20 @@ const Navbar = () => {
                   onClick={() => setMobileMenuOpen(false)}
                   className="text-[14px] font-semibold text-[#006375] flex items-center gap-2"
                 >
-                  <span className="w-6 h-6 rounded-full bg-[#006375] text-white text-xs flex items-center justify-center font-bold">
-                    {user?.name ? user.name[0].toUpperCase() : 'U'}
-                  </span>
-                  <span>{user?.name || 'Voyager Profile'}</span>
+                    <span className="w-6 h-6 rounded-full bg-[#006375] text-white text-xs flex items-center justify-center font-bold overflow-hidden">
+                      {user?.image && !avatarError ? (
+                        <img
+                          src={user.image}
+                          alt={user.name}
+                          referrerPolicy="no-referrer"
+                          onError={() => setAvatarError(true)}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        user?.name ? user.name[0].toUpperCase() : 'U'
+                      )}
+                    </span>
+                    <span>{user?.name || 'Voyager Profile'}</span>
                 </Link>
                 <button
                   type="button"

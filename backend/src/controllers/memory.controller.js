@@ -97,59 +97,60 @@ exports.getAllMemories = catchAsync(async (req, res, next) => {
     const limit = Math.min(100, Number.isFinite(limitValue) && limitValue > 0 ? limitValue : 20);
 
     const filter = {};
-        if (all && ["admin", "reports_manager"].includes(req.user?.role)) {
-            // Staff requested all records including soft-deleted / unmoderated
-        } else {
-            filter.isActive = true;
-        }
+    if (all && ["admin", "reports_manager"].includes(req.user?.role)) {
+        // Staff requested all records including soft-deleted / unmoderated
+    } else {
+        filter.isActive = true;
+    }
 
-        // Hybrid moderation filter:
-        if (moderationStatus && ["approved", "flagged", "hidden"].includes(moderationStatus)) {
-            filter.moderationStatus = moderationStatus;
-        } else if (!all || !["admin", "reports_manager"].includes(req.user?.role)) {
-            // Public / standard feed excludes explicitly hidden memories
-            filter.moderationStatus = { $ne: "hidden" };
-        }
+    // Hybrid moderation filter:
+    if (moderationStatus && ["approved", "flagged", "hidden"].includes(moderationStatus)) {
+        filter.moderationStatus = moderationStatus;
+    } else if (!all || !["admin", "reports_manager"].includes(req.user?.role)) {
+        // Public / standard feed excludes explicitly hidden memories
+        filter.moderationStatus = { $ne: "hidden" };
+    }
 
-        if (experience) filter.experience = experience;
-        if (user) filter.user = user;
-        if (search) {
-            const term = String(search).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-            filter.$or = [
-                { title: { $regex: term, $options: "i" } },
-                { description: { $regex: term, $options: "i" } },
-            ];
-        }
-        const skip = (page - 1) * limit;
+    if (experience) filter.experience = experience;
+    if (user) filter.user = user;
+    if (search) {
+        const term = String(search).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        filter.$or = [
+            { title: { $regex: term, $options: "i" } },
+            { description: { $regex: term, $options: "i" } },
+        ];
+    }
+    const skip = (page - 1) * limit;
 
-        const [memories, total] = await Promise.all([
-            Memory.find(filter)
-                .sort({ createdAt: -1 })
-                .skip(skip)
-                .limit(limit)
-                .populate("user", "name image")
-                .populate("experience", "name location"),
-            Memory.countDocuments(filter)
-        ]);
+    const [memories, total] = await Promise.all([
+        Memory.find(filter)
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(limit)
+            .populate("user", "name image")
+            .populate("experience", "name location"),
+        Memory.countDocuments(filter)
+    ]);
 
-        res.status(200).json({
-            status: "success",
-            results: memories.length,
-            total,
-            page,
-            limit,
-            totalPages: Math.ceil(total / limit),
-            data: { memories }
-        });
+    res.status(200).json({
+        status: "success",
+        results: memories.length,
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+        data: { memories }
     });
+});
 
 // 3. Get Memory By ID
 exports.getMemoryById = catchAsync(async (req, res, next) => {
     const { id } = req.params;
 
     const memory = await Memory.findOne({ _id: id, isActive: true })
-        .populate("user", "name image")
-        .populate("experience", "name location");
+        .populate("user", "name image badge role")
+        .populate("experience", "name location images price category duration")
+        .populate("comments.user", "name image badge role");
 
     if (!memory) return next(new AppError("Memory not found", 404));
 
@@ -231,13 +232,13 @@ exports.deleteMemory = catchAsync(async (req, res, next) => {
     if (!memory) return next(new AppError("Memory not found or you do not have permission to delete it", 404));
 
     if (req.user?.role === "admin") {
-      logAudit(req, {
-        action: "memory.delete",
-        resourceType: "memory",
-        resourceId: memory._id,
-        resourceLabel: memory.title,
-        summary: `Admin deleted memory "${memory.title}"`,
-      });
+        logAudit(req, {
+            action: "memory.delete",
+            resourceType: "memory",
+            resourceId: memory._id,
+            resourceLabel: memory.title,
+            summary: `Admin deleted memory "${memory.title}"`,
+        });
     }
 
     res.status(200).json({
@@ -300,6 +301,90 @@ exports.likeMemory = catchAsync(async (req, res, next) => {
     });
 });
 
+// Add Real Comment to Memory
+exports.addComment = catchAsync(async (req, res, next) => {
+    const { id } = req.params;
+    const { text } = req.body;
+
+    if (!text || typeof text !== "string" || !text.trim()) {
+        return next(new AppError("Please provide comment text", 400));
+    }
+
+    const cleanText = text.trim();
+    if (cleanText.length > 500) {
+        return next(new AppError("Comment cannot exceed 500 characters", 400));
+    }
+
+    const memory = await Memory.findOne({ _id: id, isActive: true });
+    if (!memory) {
+        return next(new AppError("Memory not found", 404));
+    }
+
+    if (!Array.isArray(memory.comments)) {
+        memory.comments = [];
+    }
+
+    const newComment = {
+        user: req.user.id,
+        text: cleanText,
+        createdAt: new Date(),
+    };
+
+    memory.comments.unshift(newComment);
+    await memory.save({ validateBeforeSave: false });
+
+    await memory.populate("comments.user", "name image badge role");
+
+    const createdComment = memory.comments[0];
+
+    res.status(201).json({
+        status: "success",
+        data: {
+            comment: createdComment,
+            comments: memory.comments,
+        },
+    });
+});
+
+// Delete Comment from Memory
+exports.deleteComment = catchAsync(async (req, res, next) => {
+    const { id, commentId } = req.params;
+
+    const memory = await Memory.findOne({ _id: id, isActive: true });
+    if (!memory) {
+        return next(new AppError("Memory not found", 404));
+    }
+
+    const commentIndex = memory.comments.findIndex(
+        (c) => String(c._id) === String(commentId)
+    );
+
+    if (commentIndex === -1) {
+        return next(new AppError("Comment not found", 404));
+    }
+
+    const comment = memory.comments[commentIndex];
+    const isOwner = String(comment.user?._id || comment.user) === String(req.user.id);
+    const isAdmin = req.user.role === "admin";
+
+    if (!isOwner && !isAdmin) {
+        return next(new AppError("You do not have permission to delete this comment", 403));
+    }
+
+    memory.comments.splice(commentIndex, 1);
+    await memory.save({ validateBeforeSave: false });
+
+    await memory.populate("comments.user", "name image badge role");
+
+    res.status(200).json({
+        status: "success",
+        message: "Comment deleted successfully",
+        data: {
+            comments: memory.comments,
+        },
+    });
+});
+
 // 8. Moderate Memory (Admin Only: approve, flag, or hide)
 exports.moderateMemory = catchAsync(async (req, res, next) => {
     const { moderationStatus, notes } = req.body;
@@ -324,12 +409,12 @@ exports.moderateMemory = catchAsync(async (req, res, next) => {
     if (!memory) return next(new AppError("Memory not found", 404));
 
     logAudit(req, {
-      action: "memory.moderate",
-      resourceType: "memory",
-      resourceId: memory._id,
-      resourceLabel: memory.title,
-      summary: `Moderated memory status to '${moderationStatus}'`,
-      changes: [{ field: "moderationStatus", from: "", to: moderationStatus }],
+        action: "memory.moderate",
+        resourceType: "memory",
+        resourceId: memory._id,
+        resourceLabel: memory.title,
+        summary: `Moderated memory status to '${moderationStatus}'`,
+        changes: [{ field: "moderationStatus", from: "", to: moderationStatus }],
     });
 
     res.status(200).json({
@@ -357,11 +442,11 @@ exports.restoreMemory = catchAsync(async (req, res, next) => {
     if (!memory) return next(new AppError("Memory not found", 404));
 
     logAudit(req, {
-      action: "memory.restore",
-      resourceType: "memory",
-      resourceId: memory._id,
-      resourceLabel: memory.title,
-      summary: `Restored memory "${memory.title}"`,
+        action: "memory.restore",
+        resourceType: "memory",
+        resourceId: memory._id,
+        resourceLabel: memory.title,
+        summary: `Restored memory "${memory.title}"`,
     });
 
     res.status(200).json({

@@ -39,7 +39,7 @@ exports.updateMe = catchAsync(async (req, res, next) => {
     return next(new AppError("This route is not for password or role updates", 400));
   }
 
-  const { name, email, bio, location, image } = req.body;
+  const { name, email, bio, location, image, removeImage } = req.body;
   const updates = {};
 
   if (name !== undefined) {
@@ -58,29 +58,32 @@ exports.updateMe = catchAsync(async (req, res, next) => {
 
   if (bio !== undefined) updates.bio = bio;
   if (location !== undefined) updates.location = location;
-  if (image !== undefined && !String(image).startsWith("blob:")) {
-    if (typeof image === "string" && image.startsWith("data:image/")) {
-      const uploadRes = await cloudinary.uploader.upload(image, {
-        folder: "echo-egypt/users",
-        resource_type: "image",
-      });
-      updates.image = uploadRes.secure_url;
-    } else {
-      updates.image = image;
+    if (removeImage === true || image === null) {
+      updates.image = null;
+      updates.imagePublicId = null;
+    } else if (image !== undefined && !String(image).startsWith("blob:")) {
+      if (typeof image === "string" && image.startsWith("data:image/")) {
+        const uploadRes = await cloudinary.uploader.upload(image, {
+          folder: "echo-egypt/users",
+          resource_type: "image",
+        });
+        updates.image = uploadRes.secure_url;
+      } else {
+        updates.image = image;
+      }
     }
-  }
 
-  const user = await User.findByIdAndUpdate(
-    req.user.id,
-    updates,
-    { returnDocument: "after", runValidators: true }
-  );
+    const user = await User.findByIdAndUpdate(
+      req.user.id,
+      updates,
+      { returnDocument: "after", runValidators: true }
+    );
 
-  res.status(200).json({
-    status: "success",
-    data: { user },
+    res.status(200).json({
+      status: "success",
+      data: { user },
+    });
   });
-});
 
 exports.changePassword = catchAsync(async (req, res, next) => {
   const { password, newPassword } = req.body;
@@ -140,6 +143,19 @@ exports.deleteMe = catchAsync(async (req, res, next) => {
 exports.updateMeImage = catchAsync(async (req, res, next) => {
   let imageUrl = req.body?.image;
   let uploaded = null;
+
+  // Handle removing profile portrait image
+  if (req.body?.removeImage === true || imageUrl === null || imageUrl === "") {
+    const user = await User.findByIdAndUpdate(
+      req.user.id,
+      { image: null, imagePublicId: null },
+      { returnDocument: "after", runValidators: true }
+    );
+    return res.status(200).json({
+      status: "success",
+      data: { user },
+    });
+  }
 
   // 1. If a file was uploaded via multipart/form-data, upload to Cloudinary
   if (req.file) {

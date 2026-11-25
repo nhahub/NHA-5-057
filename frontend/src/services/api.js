@@ -41,30 +41,27 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('echo:auth-expired'));
+        }
+      }
+
       if (
-        typeof window !== 'undefined' &&
-        !window.location.pathname.includes('/login')
+        error.response?.status === 503 &&
+        error.response?.data?.code === 'MAINTENANCE_MODE'
       ) {
-        window.location.href = '/login';
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('echo:maintenance'));
+        }
       }
+
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        'An unexpected error occurred while communicating with the server.';
+
+      return Promise.reject(new Error(message));
     }
-
-    if (
-      error.response?.status === 503 &&
-      error.response?.data?.code === 'MAINTENANCE_MODE'
-    ) {
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('echo:maintenance'));
-      }
-    }
-
-    const message =
-      error.response?.data?.message ||
-      error.message ||
-      'An unexpected error occurred while communicating with the server.';
-
-    return Promise.reject(new Error(message));
-  }
 );
 
 // ============================================================================
@@ -159,6 +156,12 @@ export const memoriesApi = {
 
   // الإعجاب / إلغاء الإعجاب بذكرى
   likeMemory: (id) => api.post(`/memories/${id}/like`),
+
+  // إضافة تعليق / تأمل على ذكرى
+  addComment: (id, data) => api.post(`/memories/${id}/comments`, data),
+
+  // حذف تعليق من ذكرى
+  deleteComment: (id, commentId) => api.delete(`/memories/${id}/comments/${commentId}`),
 
   // حذف منشور ذكرى
   deleteMemory: (id) => api.delete(`/memories/${id}`),

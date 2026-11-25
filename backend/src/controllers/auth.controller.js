@@ -86,8 +86,8 @@ exports.login = catchAsync(async (req, res, next) => {
 
   // Best-effort update of lastLoginAt (does not block or fail login)
   try {
-    User.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } }).catch(() => {});
-  } catch (_) {}
+    User.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } }).catch(() => { });
+  } catch (_) { }
 
   res.status(200).json({
     status: "success",
@@ -155,8 +155,8 @@ exports.googleLogin = catchAsync(async (req, res, next) => {
 
   // Best-effort update of lastLoginAt (does not block or fail login)
   try {
-    User.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } }).catch(() => {});
-  } catch (_) {}
+    User.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } }).catch(() => { });
+  } catch (_) { }
 
   res.status(200).json({
     status: "success",
@@ -168,10 +168,22 @@ exports.googleLogin = catchAsync(async (req, res, next) => {
 
 
 /**
+ * Helper to get a stable, normalized Google OAuth redirect URI
+ */
+const getGoogleRedirectUri = (req) => {
+  if (process.env.GOOGLE_CALLBACK_URL) {
+    return process.env.GOOGLE_CALLBACK_URL;
+  }
+  const host = req.get('host') || 'localhost:5000';
+  const normalizedHost = host.replace('127.0.0.1', 'localhost');
+  return `${req.protocol}://${normalizedHost}/api/auth/google/callback`;
+};
+
+/**
  * 🌐 Google OAuth Redirect Flow (GET /api/auth/google)
  */
 exports.getGoogleAuthUrl = (req, res) => {
-  const redirectUri = `${req.protocol}://${req.get('host')}/api/auth/google/callback`;
+  const redirectUri = getGoogleRedirectUri(req);
   const oauth2Client = new OAuth2Client(
     process.env.GOOGLE_CLIENT_ID,
     process.env.GOOGLE_CLIENT_SECRET,
@@ -201,7 +213,7 @@ exports.googleCallback = catchAsync(async (req, res, next) => {
     return res.redirect(`${frontendUrl}/login?error=${encodeURIComponent('Google authentication was cancelled or failed.')}`);
   }
 
-  const redirectUri = `${req.protocol}://${req.get('host')}/api/auth/google/callback`;
+  const redirectUri = getGoogleRedirectUri(req);
   const oauth2Client = new OAuth2Client(
     process.env.GOOGLE_CLIENT_ID,
     process.env.GOOGLE_CLIENT_SECRET,
@@ -235,6 +247,9 @@ exports.googleCallback = catchAsync(async (req, res, next) => {
         image: picture,
       });
     }
+  } else if (!user.image && picture) {
+    user.image = picture;
+    await user.save({ validateBeforeSave: false });
   }
 
   // Ensure account is active
@@ -285,8 +300,8 @@ exports.exchangeOAuthCode = catchAsync(async (req, res, next) => {
   // Best-effort update of lastLoginAt (does not block or fail login)
   if (entry.user?._id) {
     try {
-      User.updateOne({ _id: entry.user._id }, { $set: { lastLoginAt: new Date() } }).catch(() => {});
-    } catch (_) {}
+      User.updateOne({ _id: entry.user._id }, { $set: { lastLoginAt: new Date() } }).catch(() => { });
+    } catch (_) { }
   }
 
   res.status(200).json({
