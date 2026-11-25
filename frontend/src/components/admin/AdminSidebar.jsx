@@ -14,8 +14,10 @@ import {
   Menu,
   X,
   Compass,
+  ShieldAlert,
 } from 'lucide-react';
 import { useAdminTheme } from '../../context/AdminThemeContext';
+import { useAuth } from '../../context/AuthContext';
 
 const coreNav = [
   { label: 'Dashboard', to: '/admin', icon: LayoutDashboard, end: true },
@@ -34,8 +36,15 @@ const platformNav = [
   { label: 'Settings', to: '/admin/settings', icon: Settings },
 ];
 
+const reportsManagerNav = [
+  { label: 'Overview', to: '/admin', icon: LayoutDashboard, end: true },
+  { label: 'Reports Queue', to: '/admin/reports', icon: Flag },
+  { label: 'Memories', to: '/admin/memories', icon: Images },
+];
+
 export default function AdminSidebar() {
   const { collapsed, setCollapsed, mobileOpen, setMobileOpen } = useAdminTheme();
+  const { isReportsManager } = useAuth();
 
   const renderNavItem = ({ label, to, icon: Icon, end, badge }) => (
     <NavLink
@@ -51,10 +60,9 @@ export default function AdminSidebar() {
         transition-all duration-200
         focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-egyptian-gold
 
-        ${
-          isActive
-            ? 'bg-nile-blue text-white shadow-sm font-semibold'
-            : 'text-papyrus-sand/80 hover:bg-white/10 hover:text-white'
+        ${isActive
+          ? 'bg-nile-blue text-white shadow-sm font-semibold'
+          : 'text-papyrus-sand/80 hover:bg-white/10 hover:text-white'
         }
 
         ${collapsed ? 'lg:justify-center lg:px-2' : ''}
@@ -176,7 +184,7 @@ export default function AdminSidebar() {
                 ECHO <span className="text-egyptian-gold font-normal italic">Egypt</span>
               </h2>
               <span className="mt-1 text-[11px] font-semibold tracking-wider uppercase text-papyrus-sand/70">
-                Admin Portal
+                {isReportsManager ? 'Trust & Safety' : 'Admin Portal'}
               </span>
             </div>
           </Link>
@@ -204,29 +212,40 @@ export default function AdminSidebar() {
             [scrollbar-color:rgba(214,168,79,0.3)_transparent]
           "
         >
-          {/* Group 1: Core Operations */}
-          <div className="space-y-1">
-            <p className={`px-3 text-[10px] font-bold uppercase tracking-wider text-papyrus-sand/50 ${collapsed ? 'lg:hidden' : ''}`}>
-              Catalog & Insights
-            </p>
-            {coreNav.map(renderNavItem)}
-          </div>
+          {isReportsManager ? (
+            <div className="space-y-1">
+              <p className={`px-3 text-[10px] font-bold uppercase tracking-wider text-papyrus-sand/50 ${collapsed ? 'lg:hidden' : ''}`}>
+                Trust & Moderation
+              </p>
+              {reportsManagerNav.map(renderNavItem)}
+            </div>
+          ) : (
+            <>
+              {/* Group 1: Core Operations */}
+              <div className="space-y-1">
+                <p className={`px-3 text-[10px] font-bold uppercase tracking-wider text-papyrus-sand/50 ${collapsed ? 'lg:hidden' : ''}`}>
+                  Catalog & Insights
+                </p>
+                {coreNav.map(renderNavItem)}
+              </div>
 
-          {/* Group 2: Community & Moderation */}
-          <div className="space-y-1 pt-2">
-            <p className={`px-3 text-[10px] font-bold uppercase tracking-wider text-papyrus-sand/50 ${collapsed ? 'lg:hidden' : ''}`}>
-              Trust & Moderation
-            </p>
-            {moderationNav.map(renderNavItem)}
-          </div>
+              {/* Group 2: Community & Moderation */}
+              <div className="space-y-1 pt-2">
+                <p className={`px-3 text-[10px] font-bold uppercase tracking-wider text-papyrus-sand/50 ${collapsed ? 'lg:hidden' : ''}`}>
+                  Trust & Moderation
+                </p>
+                {moderationNav.map(renderNavItem)}
+              </div>
 
-          {/* Group 3: Platform Management */}
-          <div className="space-y-1 pt-2">
-            <p className={`px-3 text-[10px] font-bold uppercase tracking-wider text-papyrus-sand/50 ${collapsed ? 'lg:hidden' : ''}`}>
-              Administration
-            </p>
-            {platformNav.map(renderNavItem)}
-          </div>
+              {/* Group 3: Platform Management */}
+              <div className="space-y-1 pt-2">
+                <p className={`px-3 text-[10px] font-bold uppercase tracking-wider text-papyrus-sand/50 ${collapsed ? 'lg:hidden' : ''}`}>
+                  Administration
+                </p>
+                {platformNav.map(renderNavItem)}
+              </div>
+            </>
+          )}
         </nav>
 
         {/* Sidebar Footer */}

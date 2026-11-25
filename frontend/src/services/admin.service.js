@@ -52,6 +52,8 @@ const adminService = {
   reports: {
     getAll: (params = {}) => api.get('/reports', { params }),
     getById: (id) => api.get(`/reports/${encodeURIComponent(id)}`),
+    getStats: () => api.get('/reports/stats'),
+    getAssignees: () => api.get('/reports/assignees'),
     update: (id, data) => api.patch(`/reports/${encodeURIComponent(id)}`, data),
     remove: (id) => api.delete(`/reports/${encodeURIComponent(id)}`),
   },

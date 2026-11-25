@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { UserCheck, UserCog, UserX } from 'lucide-react';
 import AdminTable, { AdminTabs } from '../../components/admin/AdminTable';
 import AdminDrawer from '../../components/admin/AdminDrawer';
@@ -29,6 +29,7 @@ export default function Users() {
   const [page, setPage] = useState(1);
   const [viewing, setViewing] = useState(null);
   const [deleting, setDeleting] = useState(null);
+  const [roleChangeModal, setRoleChangeModal] = useState(null); // { user, targetRole }
   const [busyId, setBusyId] = useState('');
   const [mutationError, setMutationError] = useState('');
 
@@ -64,7 +65,7 @@ export default function Users() {
   const columns = [
     { key: 'name', label: 'USER', render: (row) => <div className="flex items-center gap-3"><span className="flex size-9 items-center justify-center rounded-full bg-accent-soft font-bold text-nile-blue">{(row.name || '?').split(' ').map((part) => part[0]).join('').slice(0, 2)}</span><div><p className="font-bold">{row.name}</p><p className="mt-1 text-[10px] text-muted">{row.email}</p></div></div> },
     { key: 'createdAt', label: 'JOINED', render: (row) => formatDate(row.createdAt) },
-    { key: 'role', label: 'ROLE', render: (row) => <select aria-label={`Change role for ${row.name}`} value={row.role} disabled={busyId === row._id || row._id === currentAdminId()} onChange={(event) => changeRole(row, event.target.value)} className="h-9 max-w-32 rounded-lg border border-line bg-white px-2 text-xs"><option value="user">User</option><option value="admin">Admin</option></select> },
+    { key: 'role', label: 'ROLE', render: (row) => <select aria-label={`Change role for ${row.name}`} value={row.role} disabled={busyId === row._id || row._id === currentAdminId()} onChange={(event) => setRoleChangeModal({ user: row, targetRole: event.target.value })} className="h-9 max-w-36 rounded-lg border border-line bg-white px-2 text-xs"><option value="user">User</option><option value="reports_manager">Reports Manager</option><option value="admin">Admin</option></select> },
     { key: 'isActive', label: 'STATUS', render: (row) => <StatusBadge status={row.isActive ? 'Active' : 'Inactive'} /> },
     { key: 'action', label: 'ACTION', render: (row) => <button className="min-h-10 px-2 font-bold text-nile-blue" onClick={() => setViewing(row)}>View profile</button> },
   ];
@@ -79,6 +80,52 @@ export default function Users() {
     {loading && !response ? <AdminLoading label="Loading users…" /> : <AdminTable columns={columns} rows={users} page={page} onPageChange={setPage} serverPagination serverPageSize={PAGE_SIZE} totalRows={total} totalPages={totalPages} label={`Showing ${users.length} users on page ${page}`} />}
     <AdminDrawer open={Boolean(viewing)} title={viewing?.name} onClose={() => setViewing(null)}>{viewing && <div className="space-y-3"><StatusBadge status={viewing.isActive ? 'Active' : 'Inactive'} /><p>{viewing.email}</p><p>Role: {viewing.role}</p><p className="text-muted">Joined {formatDate(viewing.createdAt)}</p><AdminButton variant="danger" disabled={viewing._id === currentAdminId()} onClick={() => setDeleting(viewing)}>Delete account</AdminButton></div>}</AdminDrawer>
     {deleting && <AdminModal ariaLabel="Delete user" onClose={() => setDeleting(null)}><div className="space-y-4 rounded-3xl bg-white p-6 shadow-xl"><h2 className="text-lg font-bold">Permanently delete this account?</h2><p className="text-sm text-muted">The backend uses a hard delete for administrator user deletion.</p><div className="flex justify-end gap-2"><AdminButton onClick={() => setDeleting(null)}>Cancel</AdminButton><AdminButton variant="danger" disabled={Boolean(busyId)} onClick={deleteUser}>{busyId ? 'Deleting…' : 'Delete user'}</AdminButton></div></div></AdminModal>}
+    {roleChangeModal && (
+      <AdminModal ariaLabel="Confirm Role Change" onClose={() => setRoleChangeModal(null)}>
+        <div className="space-y-4 rounded-3xl bg-white p-6 shadow-xl max-w-md w-full">
+          <h2 className="text-lg font-bold text-ink">Change Account Role?</h2>
+          <p className="text-xs text-muted leading-relaxed">
+            Update role for <strong>{roleChangeModal.user.name}</strong> from{' '}
+            <span className="font-semibold text-ink">{roleChangeModal.user.role}</span> to{' '}
+            <span className="font-semibold text-nile-blue">{roleChangeModal.targetRole}</span>.
+          </p>
+          <div className="rounded-xl bg-surface p-3 text-xs space-y-1 text-muted border border-line">
+            {roleChangeModal.targetRole === 'reports_manager' && (
+              <p>
+                <strong>Trust & Safety Manager:</strong> Grants access to triage community reports,
+                review place submissions, and moderate memory feeds. Does NOT grant access to trips,
+                experiences, users, or platform settings.
+              </p>
+            )}
+            {roleChangeModal.targetRole === 'admin' && (
+              <p>
+                <strong>Full Administrator:</strong> Grants unrestricted access to all admin operations,
+                including catalog management, user accounts, and system configuration.
+              </p>
+            )}
+            {roleChangeModal.targetRole === 'user' && (
+              <p>
+                <strong>Standard Tourist:</strong> Revokes staff privileges. User will only have public access.
+              </p>
+            )}
+          </div>
+          <div className="flex justify-end gap-2 pt-2 border-t border-line">
+            <AdminButton onClick={() => setRoleChangeModal(null)}>Cancel</AdminButton>
+            <AdminButton
+              variant="primary"
+              disabled={Boolean(busyId)}
+              onClick={async () => {
+                const { user, targetRole } = roleChangeModal;
+                setRoleChangeModal(null);
+                await changeRole(user, targetRole);
+              }}
+            >
+              {busyId ? 'Updating…' : 'Confirm Role Change'}
+            </AdminButton>
+          </div>
+        </div>
+      </AdminModal>
+    )}
   </main>;
 }
 

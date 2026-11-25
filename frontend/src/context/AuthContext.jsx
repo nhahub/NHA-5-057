@@ -4,12 +4,15 @@ import { authApi } from '../services/api';
 const defaultAuth = {
   user: null,
   token: null,
+  role: 'user',
   isAuthenticated: false,
   isAdmin: false,
+  isReportsManager: false,
+  isStaff: false,
   loading: false,
-  login: () => {},
-  logout: () => {},
-  updateUser: () => {},
+  login: () => { },
+  logout: () => { },
+  updateUser: () => { },
   refreshUser: async () => null,
 };
 
@@ -141,14 +144,20 @@ export function AuthProvider({ children }) {
     }
   }, [login]);
 
+  const role = user?.role || 'user';
   const isAuthenticated = Boolean(token);
-  const isAdmin = user?.role === 'admin';
+  const isAdmin = role === 'admin';
+  const isReportsManager = role === 'reports_manager';
+  const isStaff = isAdmin || isReportsManager;
 
   const value = {
     user,
     token,
+    role,
     isAuthenticated,
     isAdmin,
+    isReportsManager,
+    isStaff,
     loading,
     login,
     logout,
@@ -167,12 +176,16 @@ export function useAuth() {
       const rawUser = typeof window !== 'undefined' ? localStorage.getItem('user') : null;
       const parsedUser = rawUser ? JSON.parse(rawUser) : null;
       const currentToken = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+      const role = parsedUser?.role || 'user';
       return {
         ...defaultAuth,
         user: parsedUser,
         token: currentToken,
+        role,
         isAuthenticated: Boolean(currentToken),
-        isAdmin: parsedUser?.role === 'admin',
+        isAdmin: role === 'admin',
+        isReportsManager: role === 'reports_manager',
+        isStaff: role === 'admin' || role === 'reports_manager',
       };
     } catch {
       return defaultAuth;

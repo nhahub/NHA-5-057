@@ -167,7 +167,7 @@ exports.getAllUsers = catchAsync(async (req, res, next) => {
   const limit = Math.min(100, Number.isFinite(requestedLimit) && requestedLimit > 0 ? requestedLimit : 20);
   const filter = {};
 
-  if (req.query.role && ["user", "admin"].includes(req.query.role)) filter.role = req.query.role;
+  if (req.query.role && ["user", "reports_manager", "admin"].includes(req.query.role)) filter.role = req.query.role;
   if (req.query.status === "active") filter.isActive = true;
   if (req.query.status === "inactive") filter.isActive = false;
   if (req.query.search) {
@@ -269,26 +269,26 @@ exports.deleteUser = catchAsync(async (req, res, next) => {
 exports.updateUserRole = catchAsync(async (req, res, next) => {
   const { role } = req.body;
 
-  if (!role || !["user", "admin"].includes(role)) {
-    return next(new AppError("Role must be either 'user' or 'admin'", 400));
-  }
+    if (!role || !["user", "reports_manager", "admin"].includes(role)) {
+      return next(new AppError("Role must be 'user', 'reports_manager', or 'admin'", 400));
+    }
 
-  // Prevent self-demotion by current admin
-  if (req.user.id.toString() === req.params.id.toString() && role !== "admin") {
-    return next(new AppError("You cannot remove your own admin privileges.", 400));
-  }
+    // Prevent self-demotion by current admin
+    if (req.user.id.toString() === req.params.id.toString() && role !== "admin") {
+      return next(new AppError("You cannot remove your own admin privileges.", 400));
+    }
 
-  const user = await User.findByIdAndUpdate(
-    req.params.id,
-    { role },
-    { returnDocument: "after", runValidators: true }
-  );
-  if (!user) {
-    return next(new AppError("User not found", 404));
-  }
+    const user = await User.findByIdAndUpdate(
+      req.params.id,
+      { role },
+      { returnDocument: "after", runValidators: true }
+    );
+    if (!user) {
+      return next(new AppError("User not found", 404));
+    }
 
-  res.status(200).json({
-    status: "success",
-    data: { user },
+    res.status(200).json({
+      status: "success",
+      data: { user },
+    });
   });
-});

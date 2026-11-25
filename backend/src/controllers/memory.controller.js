@@ -96,51 +96,51 @@ exports.getAllMemories = catchAsync(async (req, res, next) => {
     const limit = Math.min(100, Number.isFinite(limitValue) && limitValue > 0 ? limitValue : 20);
 
     const filter = {};
-    if (all && req.user?.role === "admin") {
-        // Admin requested all records including soft-deleted
-    } else {
-        filter.isActive = true;
-    }
+        if (all && ["admin", "reports_manager"].includes(req.user?.role)) {
+            // Staff requested all records including soft-deleted / unmoderated
+        } else {
+            filter.isActive = true;
+        }
 
-    // Hybrid moderation filter:
-    if (moderationStatus && ["approved", "flagged", "hidden"].includes(moderationStatus)) {
-        filter.moderationStatus = moderationStatus;
-    } else if (!all || req.user?.role !== "admin") {
-        // Public / standard feed excludes explicitly hidden memories
-        filter.moderationStatus = { $ne: "hidden" };
-    }
+        // Hybrid moderation filter:
+        if (moderationStatus && ["approved", "flagged", "hidden"].includes(moderationStatus)) {
+            filter.moderationStatus = moderationStatus;
+        } else if (!all || !["admin", "reports_manager"].includes(req.user?.role)) {
+            // Public / standard feed excludes explicitly hidden memories
+            filter.moderationStatus = { $ne: "hidden" };
+        }
 
-    if (experience) filter.experience = experience;
-    if (user) filter.user = user;
-    if (search) {
-        const term = String(search).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        filter.$or = [
-            { title: { $regex: term, $options: "i" } },
-            { description: { $regex: term, $options: "i" } },
-        ];
-    }
-    const skip = (page - 1) * limit;
+        if (experience) filter.experience = experience;
+        if (user) filter.user = user;
+        if (search) {
+            const term = String(search).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            filter.$or = [
+                { title: { $regex: term, $options: "i" } },
+                { description: { $regex: term, $options: "i" } },
+            ];
+        }
+        const skip = (page - 1) * limit;
 
-    const [memories, total] = await Promise.all([
-        Memory.find(filter)
-            .sort({ createdAt: -1 })
-            .skip(skip)
-            .limit(limit)
-            .populate("user", "name image")
-            .populate("experience", "name location"),
-        Memory.countDocuments(filter)
-    ]);
+        const [memories, total] = await Promise.all([
+            Memory.find(filter)
+                .sort({ createdAt: -1 })
+                .skip(skip)
+                .limit(limit)
+                .populate("user", "name image")
+                .populate("experience", "name location"),
+            Memory.countDocuments(filter)
+        ]);
 
-    res.status(200).json({
-        status: "success",
-        results: memories.length,
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-        data: { memories }
+        res.status(200).json({
+            status: "success",
+            results: memories.length,
+            total,
+            page,
+            limit,
+            totalPages: Math.ceil(total / limit),
+            data: { memories }
+        });
     });
-});
 
 // 3. Get Memory By ID
 exports.getMemoryById = catchAsync(async (req, res, next) => {

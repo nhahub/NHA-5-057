@@ -1,4 +1,5 @@
-﻿import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Images,
   Trash2,
@@ -18,14 +19,19 @@ import { AdminEmpty, AdminError, AdminLoading } from '../../components/admin/Adm
 import AdminStats from '../../components/admin/AdminStats';
 import adminService from '../../services/admin.service';
 import useAdminResource from '../../hooks/useAdminResource';
+import { useAuth } from '../../context/AuthContext';
 import { PageHeader } from './Dashboard';
 
 const PAGE_SIZE = 12;
 
 export default function Memories() {
+  const [searchParams] = useSearchParams();
+  const { isAdmin } = useAuth();
+
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
-  const [activeTab, setActiveTab] = useState('all'); // 'all' | 'flagged' | 'approved' | 'hidden'
+  const initialTab = searchParams.get('status') || searchParams.get('moderationStatus') || 'all';
+  const [activeTab, setActiveTab] = useState(initialTab); // 'all' | 'flagged' | 'approved' | 'hidden'
   const [page, setPage] = useState(1);
 
   // Modals & Action States
@@ -152,11 +158,10 @@ export default function Memories() {
                 key={tab.id}
                 type="button"
                 onClick={() => handleTabChange(tab.id)}
-                className={`rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
-                  activeTab === tab.id
+                className={`rounded-xl px-4 py-2 text-xs font-semibold transition-all ${activeTab === tab.id
                     ? 'bg-nile-blue text-white shadow-xs'
                     : 'bg-surface text-muted hover:bg-line'
-                }`}
+                  }`}
               >
                 {tab.label}
               </button>
@@ -185,13 +190,12 @@ export default function Memories() {
             return (
               <article
                 key={memory._id}
-                className={`group flex flex-col overflow-hidden rounded-2xl border transition-all duration-200 bg-white shadow-2xs hover:shadow-md ${
-                  isHidden
+                className={`group flex flex-col overflow-hidden rounded-2xl border transition-all duration-200 bg-white shadow-2xs hover:shadow-md ${isHidden
                     ? 'border-rose-300/80 opacity-75'
                     : isFlagged
-                    ? 'border-amber-300'
-                    : 'border-line'
-                }`}
+                      ? 'border-amber-300'
+                      : 'border-line'
+                  }`}
               >
                 {/* Photo Thumbnail */}
                 <div className="relative h-48 w-full overflow-hidden bg-zinc-100">
@@ -290,15 +294,17 @@ export default function Memories() {
                         </button>
                       )}
 
-                      <button
-                        type="button"
-                        onClick={() => setDeleting(memory)}
-                        className="rounded-lg p-1.5 text-danger hover:bg-danger-bg transition-colors"
-                        title="Delete memory record"
-                        aria-label="Delete memory record"
-                      >
-                        <Trash2 className="size-4" />
-                      </button>
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => setDeleting(memory)}
+                          className="rounded-lg p-1.5 text-danger hover:bg-danger-bg transition-colors"
+                          title="Delete memory record"
+                          aria-label="Delete memory record"
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>

@@ -23,9 +23,12 @@ import ExperienceDetails from './pages/ExperienceDetails';
 import SearchResults from './pages/SearchResults';
 
 // Admin Pages & Layouts (Code-split with React.lazy)
+import { useAuth } from './context/AuthContext';
 const AdminAccess = React.lazy(() => import('./layouts/AdminAccess'));
 const AdminLayout = React.lazy(() => import('./layouts/AdminLayout'));
+const RoleGate = React.lazy(() => import('./layouts/RoleGate'));
 const Dashboard = React.lazy(() => import('./pages/admin/Dashboard'));
+const SupportDashboard = React.lazy(() => import('./pages/admin/SupportDashboard'));
 const Experiences = React.lazy(() => import('./pages/admin/Experiences'));
 const CreateExperience = React.lazy(() => import('./pages/admin/CreateExperience'));
 const EditExperience = React.lazy(() => import('./pages/admin/EditExperience'));
@@ -35,6 +38,11 @@ const AdminTrips = React.lazy(() => import('./pages/admin/Trips'));
 const Categories = React.lazy(() => import('./pages/admin/Categories'));
 const Reports = React.lazy(() => import('./pages/admin/Reports'));
 const SettingsPage = React.lazy(() => import('./pages/admin/Settings'));
+
+function AdminIndexRoute() {
+  const { isReportsManager } = useAuth();
+  return isReportsManager ? <SupportDashboard /> : <Dashboard />;
+}
 
 function AdminLoadingFallback() {
   return (
@@ -145,16 +153,65 @@ export default function App() {
             </React.Suspense>
           }
         >
-          <Route index element={<Dashboard />} />
-          <Route path="experiences" element={<Experiences />} />
-          <Route path="experiences/new" element={<CreateExperience />} />
-          <Route path="experiences/:id/edit" element={<EditExperience />} />
+          <Route index element={<AdminIndexRoute />} />
+          <Route
+            path="experiences"
+            element={
+              <RoleGate allow={['admin']}>
+                <Experiences />
+              </RoleGate>
+            }
+          />
+          <Route
+            path="experiences/new"
+            element={
+              <RoleGate allow={['admin']}>
+                <CreateExperience />
+              </RoleGate>
+            }
+          />
+          <Route
+            path="experiences/:id/edit"
+            element={
+              <RoleGate allow={['admin']}>
+                <EditExperience />
+              </RoleGate>
+            }
+          />
           <Route path="memories" element={<AdminMemories />} />
-          <Route path="users" element={<Users />} />
-          <Route path="trips" element={<AdminTrips />} />
-          <Route path="categories" element={<Categories />} />
+          <Route
+            path="users"
+            element={
+              <RoleGate allow={['admin']}>
+                <Users />
+              </RoleGate>
+            }
+          />
+          <Route
+            path="trips"
+            element={
+              <RoleGate allow={['admin']}>
+                <AdminTrips />
+              </RoleGate>
+            }
+          />
+          <Route
+            path="categories"
+            element={
+              <RoleGate allow={['admin']}>
+                <Categories />
+              </RoleGate>
+            }
+          />
           <Route path="reports" element={<Reports />} />
-          <Route path="settings" element={<SettingsPage />} />
+          <Route
+            path="settings"
+            element={
+              <RoleGate allow={['admin']}>
+                <SettingsPage />
+              </RoleGate>
+            }
+          />
         </Route>
 
         {/* 404 Fallback */}

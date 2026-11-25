@@ -27,8 +27,8 @@ router.post("/:id/like", protect, likeMemory);
 router.patch("/:id", protect, uploadSingle("image"), updateMemory);
 router.delete("/:id", protect, deleteMemory);
 
-// Admin Moderation Routes
-router.patch("/:id/moderation", protect, restrictTo("admin"), moderateMemory);
-router.patch("/:id/restore", protect, restrictTo("admin"), restoreMemory);
+// Staff Moderation Routes
+router.patch("/:id/moderation", protect, restrictTo("admin", "reports_manager"), moderateMemory);
+router.patch("/:id/restore", protect, restrictTo("admin", "reports_manager"), restoreMemory);
 
 module.exports = router;

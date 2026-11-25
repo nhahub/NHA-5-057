@@ -6,12 +6,16 @@ const { protect, restrictTo } = require("../middleware/auth.middleware");
 // Authenticated users can submit a report
 router.post("/", protect, reportController.createReport);
 
-// All subsequent routes are restricted to administrators
-router.use(protect, restrictTo("admin"));
+// Staff routes (Admin + Reports Manager)
+router.use(protect);
 
-router.get("/", reportController.getAllReports);
-router.get("/:id", reportController.getReportById);
-router.patch("/:id", reportController.updateReport);
-router.delete("/:id", reportController.deleteReport);
+router.get("/stats", restrictTo("admin", "reports_manager"), reportController.getReportStats);
+router.get("/assignees", restrictTo("admin", "reports_manager"), reportController.getAssignees);
+router.get("/", restrictTo("admin", "reports_manager"), reportController.getAllReports);
+router.get("/:id", restrictTo("admin", "reports_manager"), reportController.getReportById);
+router.patch("/:id", restrictTo("admin", "reports_manager"), reportController.updateReport);
+
+// Admin-only operations: deleting reports
+router.delete("/:id", restrictTo("admin"), reportController.deleteReport);
 
 module.exports = router;
