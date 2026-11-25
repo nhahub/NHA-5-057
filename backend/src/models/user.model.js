@@ -71,6 +71,25 @@ const userSchema = new mongoose.Schema(
         ref: "Experience",
       },
     ],
+    deactivatedAt: {
+      type: Date,
+      default: null,
+    },
+    deactivatedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    deactivationReason: {
+      type: String,
+      trim: true,
+      maxlength: 300,
+      default: null,
+    },
+    lastLoginAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,

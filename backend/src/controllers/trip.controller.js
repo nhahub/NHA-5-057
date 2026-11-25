@@ -50,6 +50,8 @@ exports.getMyTrips = catchAsync(async (req, res, next) => {
     // Regular users can only see their own trips
     if (req.user.role !== "admin" || !req.query.all) {
         filter.user = req.user.id;
+    } else if (req.query.user && req.query.user.match(/^[0-9a-fA-F]{24}$/)) {
+        filter.user = req.query.user;
     }
 
     // Optional filters for trips

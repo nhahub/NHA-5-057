@@ -69,12 +69,17 @@ export default function Reports() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
+  const reporterParam = searchParams.get('reporter');
+  const targetIdParam = searchParams.get('targetId');
+
   const requestReports = useCallback(() => {
     const params = { page, limit: PAGE_SIZE };
     if (search) params.search = search;
     if (statusFilter !== 'all') params.status = statusFilter;
     if (targetTypeFilter !== 'all') params.targetType = targetTypeFilter;
     if (priorityFilter !== 'all') params.priority = priorityFilter;
+    if (reporterParam) params.reporter = reporterParam;
+    if (targetIdParam) params.targetId = targetIdParam;
     if (assignedFilter !== 'all') {
       if (assignedFilter === 'unassigned') {
         params.assignedTo = 'unassigned';
@@ -85,7 +90,7 @@ export default function Reports() {
       }
     }
     return adminService.reports.getAll(params);
-}, [page, search, statusFilter, targetTypeFilter, priorityFilter, assignedFilter, currentUser?._id]);
+}, [page, search, statusFilter, targetTypeFilter, priorityFilter, assignedFilter, reporterParam, targetIdParam, currentUser?._id]);
 
 const { data: response, loading, error, reload } = useAdminResource(requestReports);
 const reports = response?.data?.reports || [];

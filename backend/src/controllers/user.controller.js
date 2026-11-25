@@ -1,12 +1,23 @@
+const mongoose = require("mongoose");
 const User = require("../models/user.model");
 const Trip = require("../models/trip.model");
 const Memory = require("../models/memory.model");
+const Report = require("../models/report.model");
 const AppError = require("../utils/AppError");
 const catchAsync = require("../utils/catchAsync");
+const {
+  assertCanDeactivate,
+  assertCanChangeRole,
+  sanitizeUserUpdates,
+  sanitizeAdminUser,
+} = require("../utils/user-guards");
 const { uploadToCloudinary, deleteUploadedImages } = require("../services/cloudinary.service");
 const cloudinary = require("../config/cloudinary");
 
 const emailRegex = /^\S+@\S+\.\S+$/;
+
+// Helper to count active administrators (narrow race window accepted on standalone MongoDB)
+const countActiveAdmins = () => User.countDocuments({ role: "admin", isActive: { $ne: false } });
 
 // --- 1. User Profile Operations ---
 
@@ -98,7 +109,26 @@ exports.changePassword = catchAsync(async (req, res, next) => {
 });
 
 exports.deleteMe = catchAsync(async (req, res, next) => {
-  await User.findByIdAndUpdate(req.user.id, { isActive: false });
+  const target = req.user;
+
+  try {
+    await assertCanDeactivate({
+      actor: req.user,
+      target,
+      reason: "Self-deactivated",
+      countActiveAdmins,
+      isSelfDeactivation: true,
+    });
+  } catch (err) {
+    return next(new AppError(err.message, err.statusCode || 400, err.code));
+  }
+
+  await User.findByIdAndUpdate(req.user.id, {
+    isActive: false,
+    deactivatedAt: new Date(),
+    deactivatedBy: req.user.id,
+    deactivationReason: "Self-deactivated",
+  });
 
   res.status(204).json({
     status: "success",
@@ -167,9 +197,16 @@ exports.getAllUsers = catchAsync(async (req, res, next) => {
   const limit = Math.min(100, Number.isFinite(requestedLimit) && requestedLimit > 0 ? requestedLimit : 20);
   const filter = {};
 
-  if (req.query.role && ["user", "reports_manager", "admin"].includes(req.query.role)) filter.role = req.query.role;
-  if (req.query.status === "active") filter.isActive = true;
-  if (req.query.status === "inactive") filter.isActive = false;
+  if (req.query.role && ["user", "reports_manager", "admin"].includes(req.query.role)) {
+    filter.role = req.query.role;
+  }
+
+  if (req.query.status === "active") {
+    filter.isActive = true;
+  } else if (req.query.status === "inactive" || req.query.status === "deactivated") {
+    filter.isActive = false;
+  }
+
   if (req.query.search) {
     const term = String(req.query.search).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     filter.$or = [
@@ -178,14 +215,26 @@ exports.getAllUsers = catchAsync(async (req, res, next) => {
     ];
   }
 
+  // Support sort=createdAt|name|lastLoginAt with direction (+ or -)
+  let sortCriteria = "-createdAt";
+  if (req.query.sort) {
+    const rawSort = String(req.query.sort).trim();
+    const cleanField = rawSort.replace(/^[+-]/, "");
+    if (["createdAt", "name", "lastLoginAt"].includes(cleanField)) {
+      sortCriteria = rawSort;
+    }
+  }
+
   const [users, total] = await Promise.all([
     User.find(filter)
-      .select("name email role isActive image createdAt updatedAt")
-      .sort("-createdAt")
+      .select("name email role isActive image createdAt updatedAt lastLoginAt deactivatedAt deactivatedBy deactivationReason")
+      .populate("deactivatedBy", "name email")
+      .sort(sortCriteria)
       .skip((page - 1) * limit)
       .limit(limit),
     User.countDocuments(filter),
   ]);
+
   res.status(200).json({
     status: "success",
     results: users.length,
@@ -193,72 +242,258 @@ exports.getAllUsers = catchAsync(async (req, res, next) => {
     page,
     limit,
     totalPages: Math.ceil(total / limit),
-    data: { users },
+    data: { users: users.map(sanitizeAdminUser) },
   });
 });
 
 exports.getUserById = catchAsync(async (req, res, next) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return next(new AppError("User not found", 404));
+  }
+
   const user = await User.findById(req.params.id)
-    .select("name email role isActive image createdAt updatedAt");
+    .select("name email role isActive image bio location badge dossierNumber passportLevel savedExperiences createdAt updatedAt lastLoginAt deactivatedAt deactivatedBy deactivationReason")
+    .populate("deactivatedBy", "name email");
+
   if (!user) {
     return next(new AppError("User not found", 404));
   }
 
   res.status(200).json({
     status: "success",
-    data: { user },
+    data: { user: sanitizeAdminUser(user) },
   });
 });
 
-exports.updateUser = catchAsync(async (req, res, next) => {
-  // Prevent self-deactivation by admin
-  if (req.user.id.toString() === req.params.id.toString() && req.body.isActive === false) {
-    return next(new AppError("You cannot deactivate your own admin account.", 400));
+/**
+ * GET /api/users/:id/summary
+ * Detailed user activity statistics, deep links & recent records
+ */
+exports.getUserSummary = catchAsync(async (req, res, next) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return next(new AppError("User not found", 404));
   }
 
-  // Explicit field whitelisting to prevent mass assignment / privilege escalation
-  const allowedFields = ["name", "email", "bio", "location", "badge", "dossierNumber", "passportLevel", "isActive"];
-  const updates = {};
-  for (const field of allowedFields) {
-    if (req.body[field] !== undefined) {
-      updates[field] = req.body[field];
+  const target = await User.findById(req.params.id)
+    .select("name email role isActive image bio location badge dossierNumber passportLevel savedExperiences createdAt updatedAt lastLoginAt deactivatedAt deactivatedBy deactivationReason")
+    .populate("deactivatedBy", "name email");
+
+  if (!target) {
+    return next(new AppError("User not found", 404));
+  }
+
+  const targetId = target._id;
+
+  const [
+    tripTotal,
+    tripActive,
+    memoryTotal,
+    memoryActive,
+    memoryFlagged,
+    memoryHidden,
+    reportsFiled,
+    reportsAgainst,
+    recentTrips,
+    recentMemories,
+  ] = await Promise.all([
+    Trip.countDocuments({ user: targetId }),
+    Trip.countDocuments({ user: targetId, isActive: true }),
+    Memory.countDocuments({ user: targetId }),
+    Memory.countDocuments({ user: targetId, isActive: true }),
+    Memory.countDocuments({ user: targetId, moderationStatus: "flagged" }),
+    Memory.countDocuments({ user: targetId, moderationStatus: "hidden" }),
+    Report.countDocuments({ reporter: targetId }),
+    Report.countDocuments({ targetType: "user", targetId }),
+    Trip.find({ user: targetId })
+      .select("title destination createdAt isActive")
+      .sort("-createdAt")
+      .limit(5),
+    Memory.find({ user: targetId })
+      .select("title moderationStatus createdAt isActive")
+      .sort("-createdAt")
+      .limit(5),
+  ]);
+
+  res.status(200).json({
+    status: "success",
+    data: {
+      user: sanitizeAdminUser(target),
+      stats: {
+        trips: { total: tripTotal, active: tripActive },
+        memories: {
+          total: memoryTotal,
+          active: memoryActive,
+          flagged: memoryFlagged,
+          hidden: memoryHidden,
+        },
+        reportsFiled,
+        reportsAgainst,
+        savedExperiences: Array.isArray(target.savedExperiences) ? target.savedExperiences.length : 0,
+      },
+      recent: {
+        trips: recentTrips,
+        memories: recentMemories,
+      },
+    },
+  });
+});
+
+/**
+ * PATCH /api/users/:id/deactivate
+ * Soft-deactivates user with required reason (5-300 chars)
+ */
+exports.deactivateUser = catchAsync(async (req, res, next) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return next(new AppError("User not found", 404));
+  }
+
+  const target = await User.findById(req.params.id);
+  if (!target) {
+    return next(new AppError("User not found", 404));
+  }
+
+  try {
+    await assertCanDeactivate({
+      actor: req.user,
+      target,
+      reason: req.body?.reason,
+      countActiveAdmins,
+    });
+  } catch (err) {
+    return next(new AppError(err.message, err.statusCode || 400, err.code));
+  }
+
+  target.isActive = false;
+  target.deactivatedAt = new Date();
+  target.deactivatedBy = req.user.id;
+  target.deactivationReason = req.body.reason.trim();
+  await target.save({ validateBeforeSave: false });
+  await target.populate("deactivatedBy", "name email");
+
+  res.status(200).json({
+    status: "success",
+    message: "User account deactivated successfully",
+    data: { user: sanitizeAdminUser(target) },
+  });
+});
+
+/**
+ * PATCH /api/users/:id/reactivate
+ * Reactivates a deactivated user and clears deactivation records
+ */
+exports.reactivateUser = catchAsync(async (req, res, next) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return next(new AppError("User not found", 404));
+  }
+
+  const target = await User.findById(req.params.id);
+  if (!target) {
+    return next(new AppError("User not found", 404));
+  }
+
+  target.isActive = true;
+  target.deactivatedAt = null;
+  target.deactivatedBy = null;
+  target.deactivationReason = null;
+  await target.save({ validateBeforeSave: false });
+
+  res.status(200).json({
+    status: "success",
+    message: "User account reactivated successfully",
+    data: { user: sanitizeAdminUser(target) },
+  });
+});
+
+/**
+ * PATCH /api/users/:id
+ * Admin updates user profile; routes isActive through safety guards
+ */
+exports.updateUser = catchAsync(async (req, res, next) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return next(new AppError("User not found", 404));
+  }
+
+  const target = await User.findById(req.params.id);
+  if (!target) {
+    return next(new AppError("User not found", 404));
+  }
+
+  // Handle isActive state changes if present in payload
+  if (req.body.isActive !== undefined) {
+    const isActivating = Boolean(req.body.isActive);
+    if (!isActivating) {
+      // Deactivating requires valid reason & last-admin protection
+      try {
+        await assertCanDeactivate({
+          actor: req.user,
+          target,
+          reason: req.body.reason,
+          countActiveAdmins,
+        });
+      } catch (err) {
+        return next(new AppError(err.message, err.statusCode || 400, err.code));
+      }
+      target.isActive = false;
+      target.deactivatedAt = new Date();
+      target.deactivatedBy = req.user.id;
+      target.deactivationReason = typeof req.body.reason === "string" ? req.body.reason.trim() : "Deactivated by admin";
+    } else {
+      target.isActive = true;
+      target.deactivatedAt = null;
+      target.deactivatedBy = null;
+      target.deactivationReason = null;
     }
   }
 
+  // Apply sanitized profile fields (role and password are strictly excluded)
+  const updates = sanitizeUserUpdates(req.body);
   if (updates.email && !emailRegex.test(updates.email)) {
     return next(new AppError("Please provide a valid email address", 400));
   }
 
-  const user = await User.findByIdAndUpdate(req.params.id, updates, {
-    returnDocument: "after",
-    runValidators: true,
-  });
-  if (!user) {
-    return next(new AppError("User not found", 404));
-  }
+  Object.assign(target, updates);
+  await target.save({ validateBeforeSave: false });
+  await target.populate("deactivatedBy", "name email");
 
   res.status(200).json({
     status: "success",
-    data: { user },
+    data: { user: sanitizeAdminUser(target) },
   });
 });
 
+/**
+ * DELETE /api/users/:id
+ * CHANGED: No longer hard-deletes. Performs soft-deactivation guarded by assertCanDeactivate.
+ * Responds with 204 No Content.
+ */
 exports.deleteUser = catchAsync(async (req, res, next) => {
-  // Prevent self-deletion by current admin
-  if (req.user.id.toString() === req.params.id.toString()) {
-    return next(new AppError("You cannot delete your own account from the admin dashboard.", 400));
-  }
-
-  const user = await User.findByIdAndDelete(req.params.id);
-  if (!user) {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
     return next(new AppError("User not found", 404));
   }
 
-  // Safeguard against orphaned references
-  await Promise.allSettled([
-    Trip.updateMany({ user: req.params.id }, { isActive: false }),
-    Memory.updateMany({ user: req.params.id }, { isActive: false })
-  ]);
+  const target = await User.findById(req.params.id);
+  if (!target) {
+    return next(new AppError("User not found", 404));
+  }
+
+  const reason = (req.body?.reason && String(req.body.reason).trim()) || "Removed by admin";
+
+  try {
+    await assertCanDeactivate({
+      actor: req.user,
+      target,
+      reason,
+      countActiveAdmins,
+    });
+  } catch (err) {
+    return next(new AppError(err.message, err.statusCode || 400, err.code));
+  }
+
+  target.isActive = false;
+  target.deactivatedAt = new Date();
+  target.deactivatedBy = req.user.id;
+  target.deactivationReason = reason;
+  await target.save({ validateBeforeSave: false });
 
   res.status(204).json({
     status: "success",
@@ -266,29 +501,39 @@ exports.deleteUser = catchAsync(async (req, res, next) => {
   });
 });
 
+/**
+ * PATCH /api/users/role/:id
+ * Modifies user role, protected against self-demotion and last active admin demotion
+ */
 exports.updateUserRole = catchAsync(async (req, res, next) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return next(new AppError("User not found", 404));
+  }
+
+  const target = await User.findById(req.params.id);
+  if (!target) {
+    return next(new AppError("User not found", 404));
+  }
+
   const { role } = req.body;
 
-    if (!role || !["user", "reports_manager", "admin"].includes(role)) {
-      return next(new AppError("Role must be 'user', 'reports_manager', or 'admin'", 400));
-    }
-
-    // Prevent self-demotion by current admin
-    if (req.user.id.toString() === req.params.id.toString() && role !== "admin") {
-      return next(new AppError("You cannot remove your own admin privileges.", 400));
-    }
-
-    const user = await User.findByIdAndUpdate(
-      req.params.id,
-      { role },
-      { returnDocument: "after", runValidators: true }
-    );
-    if (!user) {
-      return next(new AppError("User not found", 404));
-    }
-
-    res.status(200).json({
-      status: "success",
-      data: { user },
+  try {
+    await assertCanChangeRole({
+      actor: req.user,
+      target,
+      newRole: role,
+      countActiveAdmins,
     });
+  } catch (err) {
+    return next(new AppError(err.message, err.statusCode || 400, err.code));
+  }
+
+  target.role = role;
+  await target.save({ validateBeforeSave: false });
+
+  res.status(200).json({
+    status: "success",
+    message: "User role updated successfully",
+    data: { user: sanitizeAdminUser(target) },
   });
+});

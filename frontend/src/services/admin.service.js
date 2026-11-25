@@ -39,9 +39,12 @@ const adminService = {
   users: {
     getAll: (params = {}) => api.get('/users', { params }),
     getById: (id) => api.get(`/users/${encodeURIComponent(id)}`),
+    getSummary: (id) => api.get(`/users/${encodeURIComponent(id)}/summary`),
+    deactivate: (id, reason) => api.patch(`/users/${encodeURIComponent(id)}/deactivate`, { reason }),
+    reactivate: (id) => api.patch(`/users/${encodeURIComponent(id)}/reactivate`),
     update: (id, data) => api.patch(`/users/${encodeURIComponent(id)}`, data),
     updateRole: (id, role) => api.patch(`/users/role/${encodeURIComponent(id)}`, { role }),
-    remove: (id) => api.delete(`/users/${encodeURIComponent(id)}`),
+    remove: (id, reason) => api.delete(`/users/${encodeURIComponent(id)}`, { data: { reason } }),
   },
   categories: {
     getOptions: () => api.get('/admin/categories'),

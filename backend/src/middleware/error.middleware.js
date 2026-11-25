@@ -50,10 +50,14 @@ const sendErrorDev = (err, req, res) => {
 // Send clean user-friendly error in Production
 const sendErrorProd = (err, req, res) => {
   if (err.isOperational) {
-    res.status(err.statusCode).json({
+    const response = {
       status: err.status,
       message: err.message,
-    });
+    };
+    if (err.code && typeof err.code === "string") {
+      response.code = err.code;
+    }
+    res.status(err.statusCode).json(response);
   } else {
     // 1) Log unknown programming error
     console.error("💥 UNEXPECTED ERROR:", err);
@@ -70,6 +74,7 @@ module.exports = (err, req, res, next) => {
   let error = { ...err };
   error.message = err.message;
   error.name = err.name;
+  if (err.code) error.code = err.code;
 
   if (error.name === "CastError") error = handleCastErrorDB(error);
   if (error.code === 11000) error = handleDuplicateFieldsDB(error);

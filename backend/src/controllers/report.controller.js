@@ -182,6 +182,14 @@ exports.getAllReports = catchAsync(async (req, res, next) => {
         filter.category = category;
       }
 
+      // Reporter and Target filters (additive for deep-linking)
+      if (req.query.reporter && req.query.reporter.match(/^[0-9a-fA-F]{24}$/)) {
+        filter.reporter = req.query.reporter;
+      }
+      if (req.query.targetId && req.query.targetId.match(/^[0-9a-fA-F]{24}$/)) {
+        filter.targetId = req.query.targetId;
+      }
+
       // Assigned filter
       if (assignedTo === "me") {
         filter.assignedTo = req.user.id;

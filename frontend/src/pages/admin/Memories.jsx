@@ -50,12 +50,15 @@ export default function Memories() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
+  const userIdFilter = searchParams.get('user');
+
   const requestPage = useCallback(() => {
     const params = { page, limit: PAGE_SIZE };
     if (search) params.search = search;
     if (activeTab !== 'all') params.moderationStatus = activeTab;
+    if (userIdFilter) params.user = userIdFilter;
     return adminService.memories.getAll(params);
-  }, [page, search, activeTab]);
+  }, [page, search, activeTab, userIdFilter]);
 
   const { data: response, loading, error, reload } = useAdminResource(requestPage);
   const memories = response?.data?.memories || [];

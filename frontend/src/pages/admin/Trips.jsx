@@ -1,4 +1,5 @@
-﻿import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Download, Map, MapPin, Users } from 'lucide-react';
 import AdminDrawer from '../../components/admin/AdminDrawer';
 import AdminModal, { AdminButton } from '../../components/admin/AdminModal';
@@ -13,6 +14,9 @@ import { AdminFooter, PageHeader } from './Dashboard';
 const PAGE_SIZE = 10;
 
 export default function Trips() {
+  const [searchParams] = useSearchParams();
+  const userIdFilter = searchParams.get('user');
+
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -26,7 +30,16 @@ export default function Trips() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  const requestPage = useCallback(() => adminService.trips.getAll({ page, limit: PAGE_SIZE, ...(search && { destination: search }) }), [page, search]);
+  const requestPage = useCallback(
+    () =>
+      adminService.trips.getAll({
+        page,
+        limit: PAGE_SIZE,
+        ...(search && { destination: search }),
+        ...(userIdFilter && { user: userIdFilter }),
+      }),
+    [page, search, userIdFilter]
+  );
   const { data: response, loading, error, reload } = useAdminResource(requestPage);
   const trips = response?.data?.trips || [];
   const total = response?.total || 0;
