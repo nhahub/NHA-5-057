@@ -46,4 +46,8 @@ const tripSchema = new mongoose.Schema({
     versionKey: false
 });
 
+tripSchema.index({ user: 1, isActive: 1 });
+tripSchema.index({ startDate: -1 });
+tripSchema.index({ createdAt: -1 });
+
 module.exports = mongoose.model("Trip", tripSchema);

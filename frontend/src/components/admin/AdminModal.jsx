@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+﻿import { useEffect, useRef } from 'react';
 
 export default function AdminModal({ children, onClose, ariaLabel = 'Dialog' }) {
   const dialogRef = useRef(null);
@@ -75,10 +75,10 @@ export function AdminButton({
     primary:
       'border-nile-blue bg-nile-blue text-white hover:bg-sidebar-active',
     secondary:
-      'border-line bg-white text-ink hover:bg-surface dark:border-white/10 dark:bg-nile-navy dark:text-papyrus-sand dark:hover:bg-sidebar-active',
+      'border-line bg-white text-ink hover:bg-surface',
     danger: 'border-danger-bg bg-danger-bg text-danger hover:bg-warning-bg',
     ghost:
-      'border-transparent bg-transparent text-nile-blue hover:bg-accent-soft dark:hover:bg-white/10',
+      'border-transparent bg-transparent text-nile-blue hover:bg-accent-soft',
   };
 
   return (

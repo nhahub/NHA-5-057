@@ -84,6 +84,11 @@ exports.login = catchAsync(async (req, res, next) => {
   const token = await signToken(user._id);
   user.password = undefined;
 
+  // Best-effort update of lastLoginAt (does not block or fail login)
+  try {
+    User.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } }).catch(() => { });
+  } catch (_) { }
+
   res.status(200).json({
     status: "success",
     token,
@@ -147,6 +152,11 @@ exports.googleLogin = catchAsync(async (req, res, next) => {
   // 4. Generate JWT Token
   const token = await signToken(user._id);
   user.password = undefined;
+
+  // Best-effort update of lastLoginAt (does not block or fail login)
+  try {
+    User.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } }).catch(() => { });
+  } catch (_) { }
 
   res.status(200).json({
     status: "success",
@@ -281,6 +291,18 @@ exports.exchangeOAuthCode = catchAsync(async (req, res, next) => {
 
   // Immediately consume single-use code
   oauthExchangeCodes.delete(code);
+
+  // Ensure deactivated users cannot authenticate via exchange code
+  if (entry.user && entry.user.isActive === false) {
+    return next(new AppError("Your account has been deactivated. Please contact support.", 401));
+  }
+
+  // Best-effort update of lastLoginAt (does not block or fail login)
+  if (entry.user?._id) {
+    try {
+      User.updateOne({ _id: entry.user._id }, { $set: { lastLoginAt: new Date() } }).catch(() => { });
+    } catch (_) { }
+  }
 
   res.status(200).json({
     status: "success",

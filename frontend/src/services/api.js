@@ -41,18 +41,27 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('echo:auth-expired'));
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('echo:auth-expired'));
+        }
       }
+
+      if (
+        error.response?.status === 503 &&
+        error.response?.data?.code === 'MAINTENANCE_MODE'
+      ) {
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('echo:maintenance'));
+        }
+      }
+
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        'An unexpected error occurred while communicating with the server.';
+
+      return Promise.reject(new Error(message));
     }
-
-    const message =
-      error.response?.data?.message ||
-      error.message ||
-      'An unexpected error occurred while communicating with the server.';
-
-    return Promise.reject(new Error(message));
-  }
 );
 
 // ============================================================================
@@ -205,6 +214,20 @@ export const adminApi = {
 
   // جلب ومتابعة البلاغات والشكاوى
   getReports: (params = {}) => api.get('/reports', { params }),
+
+  // جلب إعدادات المنصة
+  getSettings: () => api.get('/admin/settings'),
+};
+
+// ============================================================================
+// 6.5 🚩 REPORTS & SETTINGS APIS (البلاغات والإعدادات العامة)
+// ============================================================================
+export const reportsApi = {
+  create: (data) => api.post('/reports', data),
+};
+
+export const settingsApi = {
+  getPublic: () => api.get('/settings/public'),
 };
 
 // ============================================================================

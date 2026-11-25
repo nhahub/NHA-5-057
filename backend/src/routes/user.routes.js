@@ -5,6 +5,9 @@ const { uploadSingle } = require("../middleware/upload.middleware");
 const {
   getAllUsers,
   getUserById,
+  getUserSummary,
+  deactivateUser,
+  reactivateUser,
   updateUser,
   deleteUser,
   updateUserRole,
@@ -30,10 +33,13 @@ router.delete("/delete-me", deleteMe);
 router.post("/update-me-image", uploadSingle("image"), updateMeImage);
 router.patch("/update-me-image", uploadSingle("image"), updateMeImage);
 
-// Admin routes (Protected & Restricted)
+// Admin routes (Protected & Restricted to Admin)
 router.use(restrictTo("admin"));
 
 router.get("/", getAllUsers);
+router.get("/:id/summary", getUserSummary);
+router.patch("/:id/deactivate", deactivateUser);
+router.patch("/:id/reactivate", reactivateUser);
 router.get("/:id", getUserById);
 router.patch("/:id", updateUser);
 router.delete("/:id", deleteUser);

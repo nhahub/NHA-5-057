@@ -16,5 +16,5 @@ export default function EditExperience() {
   if (error) return <main className="space-y-4 p-4 sm:p-8"><AdminError message={error} onRetry={reload} /><Link to="/admin/experiences"><AdminButton>Back to experiences</AdminButton></Link></main>;
   if (!experience) return <main className="space-y-4 p-4 sm:p-8"><p>Experience not found.</p><Link to="/admin/experiences"><AdminButton>Back to experiences</AdminButton></Link></main>;
 
-  return <ExperienceForm key={experience._id} mode="edit" experienceId={experience._id} initialData={experience} />;
+  return <ExperienceForm key={experience._id} mode="edit" experienceId={experience._id} initialData={experience} onReload={reload} />;
 }

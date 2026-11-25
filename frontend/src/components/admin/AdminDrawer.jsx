@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+﻿import { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { AdminButton } from './AdminModal';
 
@@ -57,10 +57,10 @@ export default function AdminDrawer({ open, title, onClose, children }) {
         aria-modal="true"
         aria-label={title || 'Details'}
         tabIndex={-1}
-        className="relative flex h-[100dvh] w-full max-w-md flex-col overflow-hidden bg-white p-4 shadow-2xl dark:bg-nile-navy sm:p-6"
+        className="relative flex h-[100dvh] w-full max-w-md flex-col overflow-hidden bg-white p-4 shadow-2xl sm:p-6"
       >
         <div className="mb-5 flex items-center justify-between gap-3">
-          <h2 id="admin-drawer-title" className="min-w-0 break-words text-lg font-bold text-ink dark:text-warm-cream">
+          <h2 id="admin-drawer-title" className="min-w-0 break-words text-lg font-bold text-ink">
             {title}
           </h2>
           <AdminButton onClick={onClose}>

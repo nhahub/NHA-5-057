@@ -5,12 +5,15 @@ import { tripManager } from '../services/tripManager';
 const defaultAuth = {
   user: null,
   token: null,
+  role: 'user',
   isAuthenticated: false,
   isAdmin: false,
+  isReportsManager: false,
+  isStaff: false,
   loading: false,
-  login: () => {},
-  logout: () => {},
-  updateUser: () => {},
+  login: () => { },
+  logout: () => { },
+  updateUser: () => { },
   refreshUser: async () => null,
 };
 
@@ -120,57 +123,63 @@ export function AuthProvider({ children }) {
       setLoading(false);
     }
     return null;
-  }, [logout]);
+}, [logout]);
 
-  useEffect(() => {
-    refreshUser();
+useEffect(() => {
+  refreshUser();
 
-    const handleAuthExpired = () => {
-      logout();
-    };
-    window.addEventListener('echo:auth-expired', handleAuthExpired);
-    return () => window.removeEventListener('echo:auth-expired', handleAuthExpired);
+const handleAuthExpired = () => {
+  logout();
+};
+window.addEventListener('echo:auth-expired', handleAuthExpired);
+return () => window.removeEventListener('echo:auth-expired', handleAuthExpired);
   }, [refreshUser, logout]);
 
-  // Handle secure single-use OAuth code exchange if present in URL
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    const code = params.get('code');
-    if (code) {
-      if (window.history?.replaceState) {
-        window.history.replaceState({}, document.title, window.location.pathname);
-      }
-      authApi.exchangeOAuthCode(code)
-        .then((res) => {
-          const receivedToken = res?.token;
-          const receivedUser = res?.data?.user || res?.user;
-          if (receivedToken && receivedUser) {
-            login(receivedToken, receivedUser);
-          }
-        })
-        .catch((err) => {
-          console.error('[AuthContext] OAuth exchange error:', err?.message);
-        });
+// Handle secure single-use OAuth code exchange if present in URL
+useEffect(() => {
+  if (typeof window === 'undefined') return;
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  if (code) {
+    if (window.history?.replaceState) {
+      window.history.replaceState({}, document.title, window.location.pathname);
     }
-  }, [login]);
+    authApi.exchangeOAuthCode(code)
+      .then((res) => {
+        const receivedToken = res?.token;
+        const receivedUser = res?.data?.user || res?.user;
+        if (receivedToken && receivedUser) {
+          login(receivedToken, receivedUser);
+        }
+      })
+      .catch((err) => {
+        console.error('[AuthContext] OAuth exchange error:', err?.message);
+      });
+  }
+}, [login]);
 
-  const isAuthenticated = Boolean(token);
-  const isAdmin = user?.role === 'admin';
+const role = user?.role || 'user';
+const isAuthenticated = Boolean(token);
+const isAdmin = role === 'admin';
+const isReportsManager = role === 'reports_manager';
+const isStaff = isAdmin || isReportsManager;
 
-  const value = {
-    user,
-    token,
-    isAuthenticated,
-    isAdmin,
-    loading,
-    login,
-    logout,
-    updateUser,
-    refreshUser,
-  };
+const value = {
+  user,
+  token,
+  role,
+  isAuthenticated,
+  isAdmin,
+  isReportsManager,
+  isStaff,
+  loading,
+  login,
+  logout,
+  updateUser,
+  refreshUser,
+};
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
@@ -181,12 +190,16 @@ export function useAuth() {
       const rawUser = typeof window !== 'undefined' ? localStorage.getItem('user') : null;
       const parsedUser = rawUser ? JSON.parse(rawUser) : null;
       const currentToken = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+      const role = parsedUser?.role || 'user';
       return {
         ...defaultAuth,
         user: parsedUser,
         token: currentToken,
+        role,
         isAuthenticated: Boolean(currentToken),
-        isAdmin: parsedUser?.role === 'admin',
+        isAdmin: role === 'admin',
+        isReportsManager: role === 'reports_manager',
+        isStaff: role === 'admin' || role === 'reports_manager',
       };
     } catch {
       return defaultAuth;
