@@ -118,8 +118,8 @@ export default function AiWelcomeScreen({ activeMode, setActiveMode, onSelectPro
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center text-center py-2 my-auto space-y-4 overflow-y-auto">
-      {/* Majestic Pyramids and Nile Visual Canvas (Enlarged) */}
-      <div className="relative w-[340px] h-[190px] sm:w-[460px] sm:h-[240px] md:w-[500px] md:h-[260px] flex items-center justify-center overflow-hidden rounded-3xl border border-[#DBC196] shadow-md bg-gradient-to-b from-[#FDF9F0] via-[#F6ECDB] to-[#E5CFAB] shrink-0">
+      {/* Majestic Pyramids and Nile Visual Canvas with Floating Motion */}
+      <div className="relative w-[340px] h-[190px] sm:w-[460px] sm:h-[240px] md:w-[500px] md:h-[260px] flex items-center justify-center overflow-hidden rounded-3xl border border-[#DBC196] shadow-lg bg-gradient-to-b from-[#FDF9F0] via-[#F6ECDB] to-[#E5CFAB] shrink-0 animate-art-float">
         <svg className="w-full h-full" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" fill="none">
           <defs>
             {/* Sun gradients */}
@@ -196,8 +196,8 @@ export default function AiWelcomeScreen({ activeMode, setActiveMode, onSelectPro
           {/* Riverbank shoreline */}
           <path d="M0,172 Q100,166 210,173 T400,170 L400,220 L0,220 Z" fill="#004D5C" />
 
-          {/* Egyptian Wooden Felucca Sailing on the Nile */}
-          <g transform="translate(290, 154)">
+          {/* Egyptian Wooden Felucca Sailing on the Nile with Rocking Animation */}
+          <g transform="translate(290, 154)" className="animate-boat-rock">
             {/* White Lateen Sail catching desert sun */}
             <polygon points="16,0 18,30 36,28" fill="#FFFBF2" opacity="0.95" />
             <polygon points="16,0 18,30 20,29" fill="#E8DBC3" opacity="0.8" />
@@ -209,23 +209,23 @@ export default function AiWelcomeScreen({ activeMode, setActiveMode, onSelectPro
           </g>
         </svg>
 
-        {/* Animated Flowing Nile River Waves at Foreground Base */}
+        {/* Dynamic & Multi-layered Animated Flowing Nile River Waves */}
         <div className="absolute bottom-0 w-[200%] h-14 overflow-hidden pointer-events-none">
           <svg className="w-[200%] h-full animate-nile" viewBox="0 0 800 60" preserveAspectRatio="none">
             <path
-              d="M0,20 C150,5 250,38 400,20 C550,5 650,38 800,20 L800,60 L0,60 Z"
+              d="M0,18 C140,4 260,34 400,18 C540,4 660,34 800,18 L800,60 L0,60 Z"
               fill="#006375"
-              opacity="0.45"
+              opacity="0.5"
             />
             <path
-              d="M0,30 C120,16 280,42 400,26 C520,12 680,42 800,26 L800,60 L0,60 Z"
+              d="M0,28 C110,14 290,38 400,24 C510,10 690,38 800,24 L800,60 L0,60 Z"
               fill="#005767"
-              opacity="0.65"
+              opacity="0.7"
             />
             <path
-              d="M0,40 C180,26 220,52 400,36 C580,22 620,52 800,36 L800,60 L0,60 Z"
+              d="M0,38 C170,24 230,48 400,34 C570,20 630,48 800,34 L800,60 L0,60 Z"
               fill="#004350"
-              opacity="0.9"
+              opacity="0.95"
             />
           </svg>
         </div>
