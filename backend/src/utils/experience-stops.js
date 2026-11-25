@@ -1,26 +1,5 @@
 const AppError = require("./AppError");
-
-const EGYPT_BOUNDS = Object.freeze({
-  latMin: 22.0,
-  latMax: 31.7,
-  lngMin: 24.7,
-  lngMax: 36.9,
-});
-
-/**
- * Check if given latitude and longitude fall within Egypt bounding box.
- */
-function isWithinEgypt(lat, lng) {
-  if (typeof lat !== "number" || typeof lng !== "number" || Number.isNaN(lat) || Number.isNaN(lng)) {
-    return false;
-  }
-  return (
-    lat >= EGYPT_BOUNDS.latMin &&
-    lat <= EGYPT_BOUNDS.latMax &&
-    lng >= EGYPT_BOUNDS.lngMin &&
-    lng <= EGYPT_BOUNDS.lngMax
-  );
-}
+const { EGYPT_BOUNDS, isWithinEgypt } = require("./egypt-bounds");
 
 /**
  * Safely parse JSON from a string or return the value if already an object/array.

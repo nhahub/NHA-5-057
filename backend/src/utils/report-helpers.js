@@ -1,5 +1,5 @@
 const AppError = require("./AppError");
-const { isWithinEgypt } = require("./experience-stops");
+const { isWithinEgypt, EGYPT_BOUNDS } = require("./egypt-bounds");
 
 const STAFF_ROLES = Object.freeze(["admin", "reports_manager"]);
 

@@ -14,7 +14,7 @@ import {
   Menu,
   X,
   Compass,
-  ShieldAlert,
+  ClipboardList,
 } from 'lucide-react';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 import { useAuth } from '../../context/AuthContext';
@@ -36,6 +36,10 @@ const platformNav = [
   { label: 'Settings', to: '/admin/settings', icon: Settings },
 ];
 
+const auditNav = [
+  { label: 'Audit Log', to: '/admin/audit', icon: ClipboardList },
+];
+
 const reportsManagerNav = [
   { label: 'Overview', to: '/admin', icon: LayoutDashboard, end: true },
   { label: 'Reports Queue', to: '/admin/reports', icon: Flag },
@@ -44,7 +48,8 @@ const reportsManagerNav = [
 
 export default function AdminSidebar() {
   const { collapsed, setCollapsed, mobileOpen, setMobileOpen } = useAdminTheme();
-  const { isReportsManager } = useAuth();
+  const { isReportsManager, user } = useAuth();
+  const isAdmin = user?.role === 'admin';
 
   const renderNavItem = ({ label, to, icon: Icon, end, badge }) => (
     <NavLink
@@ -244,6 +249,16 @@ export default function AdminSidebar() {
                 </p>
                 {platformNav.map(renderNavItem)}
               </div>
+
+              {/* Group 4: Audit (admin only) */}
+              {isAdmin && (
+                <div className="space-y-1 pt-2">
+                  <p className={`px-3 text-[10px] font-bold uppercase tracking-wider text-papyrus-sand/50 ${collapsed ? 'lg:hidden' : ''}`}>
+                    Security
+                  </p>
+                  {auditNav.map(renderNavItem)}
+                </div>
+              )}
             </>
           )}
         </nav>

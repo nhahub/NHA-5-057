@@ -2,6 +2,7 @@ const Memory = require("../models/memory.model.js");
 const Experience = require("../models/experience.model.js");
 const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/AppError");
+const { logAudit } = require("../utils/audit");
 const { uploadToCloudinary, deleteUploadedImages } = require("../services/cloudinary.service");
 
 const parseImages = (images) => {
@@ -229,6 +230,16 @@ exports.deleteMemory = catchAsync(async (req, res, next) => {
 
     if (!memory) return next(new AppError("Memory not found or you do not have permission to delete it", 404));
 
+    if (req.user?.role === "admin") {
+      logAudit(req, {
+        action: "memory.delete",
+        resourceType: "memory",
+        resourceId: memory._id,
+        resourceLabel: memory.title,
+        summary: `Admin deleted memory "${memory.title}"`,
+      });
+    }
+
     res.status(200).json({
         status: "success",
         message: "Memory deleted successfully"
@@ -312,6 +323,15 @@ exports.moderateMemory = catchAsync(async (req, res, next) => {
 
     if (!memory) return next(new AppError("Memory not found", 404));
 
+    logAudit(req, {
+      action: "memory.moderate",
+      resourceType: "memory",
+      resourceId: memory._id,
+      resourceLabel: memory.title,
+      summary: `Moderated memory status to '${moderationStatus}'`,
+      changes: [{ field: "moderationStatus", from: "", to: moderationStatus }],
+    });
+
     res.status(200).json({
         status: "success",
         message: `Memory moderation status updated to '${moderationStatus}'`,
@@ -335,6 +355,14 @@ exports.restoreMemory = catchAsync(async (req, res, next) => {
         .populate("experience", "name location");
 
     if (!memory) return next(new AppError("Memory not found", 404));
+
+    logAudit(req, {
+      action: "memory.restore",
+      resourceType: "memory",
+      resourceId: memory._id,
+      resourceLabel: memory.title,
+      summary: `Restored memory "${memory.title}"`,
+    });
 
     res.status(200).json({
         status: "success",

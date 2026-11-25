@@ -6,6 +6,7 @@ const {
 } = require("../services/cloudinary.service");
 const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/AppError");
+const { logAudit } = require("../utils/audit");
 const Experience = require("../models/experience.model");
 const Memory = require("../models/memory.model");
 const User = require("../models/user.model");
@@ -163,6 +164,13 @@ exports.deleteImage = catchAsync(async (req, res, next) => {
       return next(new AppError("Cloudinary did not confirm image deletion", 502));
     }
     if (asset) await ImageAsset.findByIdAndDelete(asset._id);
+
+    logAudit(req, {
+      action: "upload.delete",
+      resourceType: "upload",
+      resourceId: publicId,
+      summary: `Deleted image asset ${publicId}`,
+    });
 
     res.status(200).json({
       status: "success",

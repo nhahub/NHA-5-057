@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { isWithinEgypt } = require("../utils/experience-stops");
+const { isWithinEgypt } = require("../utils/egypt-bounds");
 
 const placeSchema = new mongoose.Schema(
   {

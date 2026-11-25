@@ -39,6 +39,7 @@ const AdminTrips = React.lazy(() => import('./pages/admin/Trips'));
 const Categories = React.lazy(() => import('./pages/admin/Categories'));
 const Reports = React.lazy(() => import('./pages/admin/Reports'));
 const SettingsPage = React.lazy(() => import('./pages/admin/Settings'));
+const AuditLog = React.lazy(() => import('./pages/admin/AuditLog'));
 
 function AdminIndexRoute() {
   const { isReportsManager } = useAuth();
@@ -61,9 +62,6 @@ function AdminLoadingFallback() {
 // Protected Route Component
 import ProtectedRoute from './components/ProtectedRoute';
 
-// Authentication Context Provider
-import { AuthProvider } from './context/AuthContext';
-
 function ScrollToTop() {
   const { pathname } = useLocation();
 
@@ -81,156 +79,164 @@ export default function App() {
       <MaintenanceShell>
         <Routes>
           {/* Public Routes */}
-        <Route path="/" element={<Home />} />
-        <Route path="/home" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Login />} />
-        <Route path="/explore" element={<Explore />} />
-        <Route path="/experiences" element={<Explore />} />
-        <Route path="/search" element={<SearchResults />} />
-        <Route path="/experiences/:id" element={<ExperienceDetails />} />
-        <Route path="/saved" element={<Saved />} />
-        <Route path="/memories" element={<Memories />} />
-        <Route path="/memories/:id" element={<MemoryDetails />} />
-        <Route path="/trips" element={<Trips />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/home" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Login />} />
+          <Route path="/explore" element={<Explore />} />
+          <Route path="/experiences" element={<Explore />} />
+          <Route path="/search" element={<SearchResults />} />
+          <Route path="/experiences/:id" element={<ExperienceDetails />} />
+          <Route path="/saved" element={<Saved />} />
+          <Route path="/memories" element={<Memories />} />
+          <Route path="/memories/:id" element={<MemoryDetails />} />
+          <Route path="/trips" element={<Trips />} />
 
-        {/* Protected User Routes */}
-        <Route
-          path="/profile"
-          element={
-            <ProtectedRoute>
-              <Profile />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/profile/edit"
-          element={
-            <ProtectedRoute>
-              <EditProfile />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/edit-profile"
-          element={
-            <ProtectedRoute>
-              <EditProfile />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <Profile />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/memories/create"
-          element={
-            <ProtectedRoute>
-              <CreateMemory />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/create-memory"
-          element={
-            <ProtectedRoute>
-              <CreateMemory />
-            </ProtectedRoute>
-          }
-        />
+          {/* Protected User Routes */}
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <Profile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile/edit"
+            element={
+              <ProtectedRoute>
+                <EditProfile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/edit-profile"
+            element={
+              <ProtectedRoute>
+                <EditProfile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <Profile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/memories/create"
+            element={
+              <ProtectedRoute>
+                <CreateMemory />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/create-memory"
+            element={
+              <ProtectedRoute>
+                <CreateMemory />
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Admin Dashboard Routes */}
-        <Route
-          path="/admin"
-          element={
-            <React.Suspense fallback={<AdminLoadingFallback />}>
-              <AdminAccess>
-                <AdminLayout />
-              </AdminAccess>
-            </React.Suspense>
-          }
-        >
-          <Route index element={<AdminIndexRoute />} />
+          {/* Admin Dashboard Routes */}
           <Route
-            path="experiences"
+            path="/admin"
             element={
-              <RoleGate allow={['admin']}>
-                <Experiences />
-              </RoleGate>
+              <React.Suspense fallback={<AdminLoadingFallback />}>
+                <AdminAccess>
+                  <AdminLayout />
+                </AdminAccess>
+              </React.Suspense>
             }
-          />
-          <Route
-            path="experiences/new"
-            element={
-              <RoleGate allow={['admin']}>
-                <CreateExperience />
-              </RoleGate>
-            }
-          />
-          <Route
-            path="experiences/:id/edit"
-            element={
-              <RoleGate allow={['admin']}>
-                <EditExperience />
-              </RoleGate>
-            }
-          />
-          <Route path="memories" element={<AdminMemories />} />
-          <Route
-            path="users"
-            element={
-              <RoleGate allow={['admin']}>
-                <Users />
-              </RoleGate>
-            }
-          />
-          <Route
-            path="trips"
-            element={
-              <RoleGate allow={['admin']}>
-                <AdminTrips />
-              </RoleGate>
-            }
-          />
-          <Route
-            path="categories"
-            element={
-              <RoleGate allow={['admin']}>
-                <Categories />
-              </RoleGate>
-            }
-          />
-          <Route path="reports" element={<Reports />} />
-          <Route
-            path="settings"
-            element={
-              <RoleGate allow={['admin']}>
-                <SettingsPage />
-              </RoleGate>
-            }
-          />
-        </Route>
+          >
+            <Route index element={<AdminIndexRoute />} />
+            <Route
+              path="experiences"
+              element={
+                <RoleGate allow={['admin']}>
+                  <Experiences />
+                </RoleGate>
+              }
+            />
+            <Route
+              path="experiences/new"
+              element={
+                <RoleGate allow={['admin']}>
+                  <CreateExperience />
+                </RoleGate>
+              }
+            />
+            <Route
+              path="experiences/:id/edit"
+              element={
+                <RoleGate allow={['admin']}>
+                  <EditExperience />
+                </RoleGate>
+              }
+            />
+            <Route path="memories" element={<AdminMemories />} />
+            <Route
+              path="users"
+              element={
+                <RoleGate allow={['admin']}>
+                  <Users />
+                </RoleGate>
+              }
+            />
+            <Route
+              path="trips"
+              element={
+                <RoleGate allow={['admin']}>
+                  <AdminTrips />
+                </RoleGate>
+              }
+            />
+            <Route
+              path="categories"
+              element={
+                <RoleGate allow={['admin']}>
+                  <Categories />
+                </RoleGate>
+              }
+            />
+            <Route path="reports" element={<Reports />} />
+            <Route
+              path="settings"
+              element={
+                <RoleGate allow={['admin']}>
+                  <SettingsPage />
+                </RoleGate>
+              }
+            />
+            <Route
+              path="audit"
+              element={
+                <RoleGate allow={['admin']}>
+                  <AuditLog />
+                </RoleGate>
+              }
+            />
+          </Route>
 
-        {/* 404 Fallback */}
-        <Route
-          path="*"
-          element={
-            <div className="flex flex-col items-center justify-center min-h-screen bg-[#FFF9EE] text-[#1D1C15]">
-              <h1 className="text-4xl font-serif mb-2">404</h1>
-              <p className="text-gray-500 mb-4">Page not found</p>
-              <a href="/" className="text-[#006375] underline font-medium">
-                Return to Home
-              </a>
-            </div>
-          }
-        />
-      </Routes>
-    </MaintenanceShell>
-  </Router>
+          {/* 404 Fallback */}
+          <Route
+            path="*"
+            element={
+              <div className="flex flex-col items-center justify-center min-h-screen bg-[#FFF9EE] text-[#1D1C15]">
+                <h1 className="text-4xl font-serif mb-2">404</h1>
+                <p className="text-gray-500 mb-4">Page not found</p>
+                <a href="/" className="text-[#006375] underline font-medium">
+                  Return to Home
+                </a>
+              </div>
+            }
+          />
+        </Routes>
+      </MaintenanceShell>
+    </Router>
   );
 }

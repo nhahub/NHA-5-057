@@ -6,7 +6,12 @@ import api from './api';
  */
 const adminService = {
   dashboard: {
-    getStats: () => api.get('/admin/stats'),
+    getStats: (range) =>
+      api.get('/admin/stats', range ? { params: { range } } : {}),
+  },
+  audit: {
+    list: (params = {}) => api.get('/admin/audit-logs', { params }),
+    actions: () => api.get('/admin/audit-logs/actions'),
   },
   experiences: {
     getAll: (params = {}) => api.get('/experiences/admin', { params }),

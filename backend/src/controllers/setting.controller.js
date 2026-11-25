@@ -3,6 +3,7 @@ const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/AppError");
 const { validateMaintenanceSettings } = require("../utils/maintenance-helpers");
 const { invalidateMaintenanceCache } = require("../middleware/maintenance.middleware");
+const { logAudit } = require("../utils/audit");
 
 // 1. Get Public Settings (Exposes only public-safe fields)
 exports.getPublicSettings = catchAsync(async (req, res, next) => {
@@ -92,6 +93,37 @@ exports.updateSettings = catchAsync(async (req, res, next) => {
 
   await settings.save();
   invalidateMaintenanceCache();
+
+  // Audit logging for platform settings / maintenance modifications
+  if (req.body.platform?.maintenanceMode !== undefined) {
+    const mm = settings.platform.maintenanceMode;
+    logAudit(req, {
+      action: "settings.maintenance",
+      resourceType: "settings",
+      resourceId: "platform.maintenanceMode",
+      resourceLabel: "Maintenance Mode",
+      summary: `Maintenance mode ${mm.enabled ? "enabled" : "disabled"}`,
+      changes: [
+        { field: "enabled", from: "", to: String(mm.enabled) },
+        { field: "allowedRoles", from: "", to: (mm.allowedRoles || []).join(", ") },
+        { field: "estimatedEndAt", from: "", to: mm.estimatedEndAt ? new Date(mm.estimatedEndAt).toISOString() : "none" },
+      ],
+    });
+  } else {
+    const updatedKeys = Object.keys(req.body).filter((k) => allowedRoots.includes(k));
+    logAudit(req, {
+      action: "settings.update",
+      resourceType: "settings",
+      resourceId: "platform",
+      resourceLabel: "Platform Settings",
+      summary: `Updated settings: ${updatedKeys.join(", ")}`,
+      changes: updatedKeys.map((k) => ({
+        field: k,
+        from: "",
+        to: typeof req.body[k] === "object" ? JSON.stringify(req.body[k]).slice(0, 200) : String(req.body[k]).slice(0, 200),
+      })),
+    });
+  }
 
   if (settings.platform?.maintenanceMode?.enabledBy) {
     await settings.populate("platform.maintenanceMode.enabledBy", "name");

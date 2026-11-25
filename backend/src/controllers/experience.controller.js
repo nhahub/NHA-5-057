@@ -2,6 +2,7 @@ const Experience = require("../models/experience.model.js");
 const User = require("../models/user.model.js");
 const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/AppError");
+const { logAudit } = require("../utils/audit");
 const { uploadImagesToCloudinary, deleteUploadedImages } = require("../services/cloudinary.service");
 const {
     parseJsonField,
@@ -112,6 +113,14 @@ exports.createExperience = catchAsync(async (req, res, next) => {
         await deleteUploadedImages(uploaded);
         throw error;
     }
+
+    logAudit(req, {
+      action: "experience.create",
+      resourceType: "experience",
+      resourceId: experience._id,
+      resourceLabel: experience.name,
+      summary: `Created experience "${experience.name}"`,
+    });
 
     res.status(201).json({
         status: "success",
@@ -348,6 +357,7 @@ exports.updateExperience = catchAsync(async (req, res, next) => {
     }
 
     let hasUpdate = false;
+    const prevStopsCount = currentExperience.stops?.length || 0;
 
     if (name !== undefined) { currentExperience.name = name; hasUpdate = true; }
     if (description !== undefined) { currentExperience.description = description; hasUpdate = true; }
@@ -421,6 +431,16 @@ exports.updateExperience = catchAsync(async (req, res, next) => {
             throw error;
         }
 
+        const newStopsCount = currentExperience.stops?.length || 0;
+        const stopsSummary = stops !== undefined ? ` (stops: ${prevStopsCount} -> ${newStopsCount})` : "";
+        logAudit(req, {
+          action: "experience.update",
+          resourceType: "experience",
+          resourceId: currentExperience._id,
+          resourceLabel: currentExperience.name,
+          summary: `Updated experience "${currentExperience.name}"${stopsSummary}`,
+        });
+
         res.status(200).json({
             status: "success",
         data: { experience: currentExperience }
@@ -434,6 +454,14 @@ exports.deleteExperience = catchAsync(async (req, res, next) => {
     const experience = await Experience.findOneAndUpdate({ _id: id, isActive: true }, { isActive: false }, { returnDocument: "after" });
 
     if (!experience) return next(new AppError("Experience not found or already deleted", 404));
+
+    logAudit(req, {
+      action: "experience.delete",
+      resourceType: "experience",
+      resourceId: experience._id,
+      resourceLabel: experience.name,
+      summary: `Deactivated experience "${experience.name}"`,
+    });
 
     res.status(200).json({
         status: "success",
@@ -451,6 +479,14 @@ exports.toggleExperienceStatus = catchAsync(async (req, res, next) => {
 
     experience.isActive = !experience.isActive;
     await experience.save();
+
+    logAudit(req, {
+      action: "experience.toggle_status",
+      resourceType: "experience",
+      resourceId: experience._id,
+      resourceLabel: experience.name,
+      summary: `${experience.isActive ? "Activated" : "Deactivated"} experience "${experience.name}"`,
+    });
 
     res.status(200).json({
         status: "success",

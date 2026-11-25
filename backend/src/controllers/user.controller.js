@@ -11,6 +11,7 @@ const {
   sanitizeUserUpdates,
   sanitizeAdminUser,
 } = require("../utils/user-guards");
+const { logAudit } = require("../utils/audit");
 const { uploadToCloudinary, deleteUploadedImages } = require("../services/cloudinary.service");
 const cloudinary = require("../config/cloudinary");
 
@@ -370,6 +371,14 @@ exports.deactivateUser = catchAsync(async (req, res, next) => {
   await target.save({ validateBeforeSave: false });
   await target.populate("deactivatedBy", "name email");
 
+  logAudit(req, {
+    action: "user.deactivate",
+    resourceType: "user",
+    resourceId: target._id,
+    resourceLabel: target.name,
+    summary: `Deactivated user "${target.name}"`,
+  });
+
   res.status(200).json({
     status: "success",
     message: "User account deactivated successfully",
@@ -396,6 +405,14 @@ exports.reactivateUser = catchAsync(async (req, res, next) => {
   target.deactivatedBy = null;
   target.deactivationReason = null;
   await target.save({ validateBeforeSave: false });
+
+  logAudit(req, {
+    action: "user.reactivate",
+    resourceType: "user",
+    resourceId: target._id,
+    resourceLabel: target.name,
+    summary: `Reactivated user "${target.name}"`,
+  });
 
   res.status(200).json({
     status: "success",
@@ -455,6 +472,14 @@ exports.updateUser = catchAsync(async (req, res, next) => {
   await target.save({ validateBeforeSave: false });
   await target.populate("deactivatedBy", "name email");
 
+  logAudit(req, {
+    action: "user.update",
+    resourceType: "user",
+    resourceId: target._id,
+    resourceLabel: target.name,
+    summary: `Updated profile for "${target.name}"`,
+  });
+
   res.status(200).json({
     status: "success",
     data: { user: sanitizeAdminUser(target) },
@@ -495,6 +520,14 @@ exports.deleteUser = catchAsync(async (req, res, next) => {
   target.deactivationReason = reason;
   await target.save({ validateBeforeSave: false });
 
+  logAudit(req, {
+    action: "user.delete",
+    resourceType: "user",
+    resourceId: target._id,
+    resourceLabel: target.name,
+    summary: `Soft-deleted user account "${target.name}"`,
+  });
+
   res.status(204).json({
     status: "success",
     data: null,
@@ -528,8 +561,18 @@ exports.updateUserRole = catchAsync(async (req, res, next) => {
     return next(new AppError(err.message, err.statusCode || 400, err.code));
   }
 
+  const previousRole = target.role;
   target.role = role;
   await target.save({ validateBeforeSave: false });
+
+  logAudit(req, {
+    action: "user.role_change",
+    resourceType: "user",
+    resourceId: target._id,
+    resourceLabel: target.name,
+    summary: `Changed role for "${target.name}" to ${role}`,
+    changes: [{ field: "role", from: previousRole, to: role }],
+  });
 
   res.status(200).json({
     status: "success",

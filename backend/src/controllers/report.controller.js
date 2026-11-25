@@ -9,6 +9,7 @@ const {
   sanitizeReportForRole,
   validatePlaceCoordinates,
 } = require("../utils/report-helpers");
+const { logAudit } = require("../utils/audit");
 
 const TARGET_MODEL_MAP = {
   memory: "Memory",
@@ -398,6 +399,41 @@ exports.updateReport = catchAsync(async (req, res, next) => {
             .populate("statusHistory.changedBy", "name role")
             .populate("targetId");
 
+          // Audit logging for report mutations
+          if (publicReply !== undefined && publicReply !== "") {
+            logAudit(req, {
+              action: "report.public_reply",
+              resourceType: "report",
+              resourceId: report._id,
+              resourceLabel: report.reportCode,
+              summary: `Sent public reply to reporter on report ${report.reportCode}`,
+            });
+          }
+          if (internalNote && typeof internalNote === "string" && internalNote.trim()) {
+            logAudit(req, {
+              action: "report.internal_note",
+              resourceType: "report",
+              resourceId: report._id,
+              resourceLabel: report.reportCode,
+              summary: `Added internal staff note on report ${report.reportCode}`,
+            });
+          }
+          if (status || priority || assignedTo !== undefined || resolutionAction) {
+            logAudit(req, {
+              action: "report.update",
+              resourceType: "report",
+              resourceId: report._id,
+              resourceLabel: report.reportCode,
+              summary: `Updated report ${report.reportCode} (status: ${report.status}, priority: ${report.priority})`,
+              changes: [
+                ...(status ? [{ field: "status", from: "", to: status }] : []),
+                ...(priority ? [{ field: "priority", from: "", to: priority }] : []),
+                ...(assignedTo !== undefined ? [{ field: "assignedTo", from: "", to: String(assignedTo) }] : []),
+                ...(resolutionAction ? [{ field: "resolutionAction", from: "", to: resolutionAction }] : []),
+              ],
+            });
+          }
+
           res.status(200).json({
             status: "success",
             message: "Report updated successfully",
@@ -411,6 +447,14 @@ exports.deleteReport = catchAsync(async (req, res, next) => {
   if (!report) {
     return next(new AppError("Report not found", 404));
   }
+
+  logAudit(req, {
+    action: "report.delete",
+    resourceType: "report",
+    resourceId: report._id,
+    resourceLabel: report.reportCode,
+    summary: `Deleted report record ${report.reportCode}`,
+  });
 
   res.status(200).json({
     status: "success",

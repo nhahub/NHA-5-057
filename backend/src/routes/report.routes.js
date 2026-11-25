@@ -2,9 +2,10 @@ const express = require("express");
 const router = express.Router();
 const reportController = require("../controllers/report.controller");
 const { protect, restrictTo } = require("../middleware/auth.middleware");
+const { reportSubmissionLimiter } = require("../middleware/rate-limit.middleware");
 
-// Authenticated users can submit a report
-router.post("/", protect, reportController.createReport);
+// Authenticated users can submit a report (Rate Limited)
+router.post("/", reportSubmissionLimiter, protect, reportController.createReport);
 
 // Staff routes (Admin + Reports Manager)
 router.use(protect);
