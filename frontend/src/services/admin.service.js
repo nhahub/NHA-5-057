@@ -1,9 +1,6 @@
 import api from './api';
 
-/**
- * Admin-facing API methods. Every method maps to an endpoint mounted by the
- * Express application; resources with no backend API are intentionally absent.
- */
+// Admin-facing API methods. Every method maps to an endpoint mounted by the
 const adminService = {
   dashboard: {
     getStats: () => api.get('/admin/stats'),

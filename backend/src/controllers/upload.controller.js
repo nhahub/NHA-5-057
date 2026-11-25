@@ -19,9 +19,7 @@ const getUploadFolder = (value, fallback) => {
   return folder;
 };
 
-/**
- * 📤 Upload a single image to Cloudinary
- */
+// 📤 Upload a single image to Cloudinary
 exports.uploadSingleImage = catchAsync(async (req, res, next) => {
   if (!req.file) {
     return next(new AppError("Please provide an image file to upload", 400));
@@ -60,9 +58,7 @@ exports.uploadSingleImage = catchAsync(async (req, res, next) => {
   });
 });
 
-/**
- * 📤 Upload multiple images to Cloudinary (up to 5 images)
- */
+// 📤 Upload multiple images to Cloudinary (up to 5 images)
 exports.uploadMultipleImages = catchAsync(async (req, res, next) => {
   if (!req.files || req.files.length === 0) {
     return next(new AppError("Please provide at least one image file", 400));

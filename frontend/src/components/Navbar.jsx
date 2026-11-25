@@ -28,6 +28,7 @@ const Navbar = () => {
     { label: 'Experiences', href: '/experiences' },
     { label: 'Memories', href: '/memories' },
     { label: 'Trips', href: '/trips' },
+    { label: 'AI Curator', href: '/ai-curator' },
     { label: 'Reports', href: '/reports' },
   ];
 
@@ -104,36 +105,43 @@ const Navbar = () => {
             )}
           </Link>
 
-          {/* Profile Icon */}
-          <Link
-            to={token ? "/profile" : "/login"}
-            aria-label="User Profile"
-            title={token ? `My Profile (${user?.name || 'Voyager'})` : "Sign In / Profile"}
-            className={`w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer border shadow-2xs relative ${
-              location.pathname === '/profile'
-                ? "bg-[#006375] text-white border-[#006375] shadow-xs"
-                : "bg-[#F5EFE6] text-[#1D1C15] border-[#E7E2D7] hover:border-[#006375] hover:text-[#006375] hover:bg-white"
-            }`}
-          >
-            {token && user?.image && !avatarError ? (
-              <img
-                src={user.image}
-                alt={user.name}
-                referrerPolicy="no-referrer"
-                onError={() => setAvatarError(true)}
-                className="w-full h-full rounded-full object-cover"
-              />
-            ) : token && user?.name ? (
-              <span className="font-bold text-xs font-serif text-[#006375]">
-                {user.name.charAt(0).toUpperCase()}
-              </span>
-            ) : (
-              <User size={19} strokeWidth={1.8} />
-            )}
-            {token && (
+          {/* Profile / Log In */}
+          {token ? (
+            <Link
+              to="/profile"
+              aria-label="User Profile"
+              title={`My Profile (${user?.name || 'Voyager'})`}
+              className={`w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer border shadow-2xs relative ${
+                location.pathname === '/profile'
+                  ? "bg-[#006375] text-white border-[#006375] shadow-xs"
+                  : "bg-[#F5EFE6] text-[#1D1C15] border-[#E7E2D7] hover:border-[#006375] hover:text-[#006375] hover:bg-white"
+              }`}
+            >
+              {user?.image && !avatarError ? (
+                <img
+                  src={user.image}
+                  alt={user.name}
+                  referrerPolicy="no-referrer"
+                  onError={() => setAvatarError(true)}
+                  className="w-full h-full rounded-full object-cover"
+                />
+              ) : user?.name ? (
+                <span className="font-bold text-xs font-serif text-[#006375]">
+                  {user.name.charAt(0).toUpperCase()}
+                </span>
+              ) : (
+                <User size={19} strokeWidth={1.8} />
+              )}
               <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white" />
-            )}
-          </Link>
+            </Link>
+          ) : (
+            <Link
+              to="/login"
+              className="px-5 py-2 bg-[#006375] hover:bg-[#004f5e] text-white text-[13px] font-semibold rounded-full shadow-2xs transition-all active:scale-95"
+            >
+              Log In
+            </Link>
+          )}
         </div>
 
         {/* Mobile Header Actions */}
@@ -160,23 +168,40 @@ const Navbar = () => {
             )}
           </Link>
 
-          <Link
-            to={token ? "/profile" : "/login"}
-            aria-label="Profile"
-            className={`w-8 h-8 rounded-full flex items-center justify-center border text-xs ${
-              location.pathname === '/profile'
-                ? "bg-[#006375] text-white border-[#006375]"
-                : "bg-[#F5EFE6] text-[#1D1C15] border-[#E7E2D7]"
-            }`}
-          >
-            {token && user?.name ? (
-              <span className="font-bold text-[11px] text-[#006375]">
-                {user.name.charAt(0).toUpperCase()}
-              </span>
-            ) : (
-              <User size={15} strokeWidth={1.8} />
-            )}
-          </Link>
+          {token ? (
+            <Link
+              to="/profile"
+              aria-label="Profile"
+              className={`w-8 h-8 rounded-full flex items-center justify-center border text-xs ${
+                location.pathname === '/profile'
+                  ? "bg-[#006375] text-white border-[#006375]"
+                  : "bg-[#F5EFE6] text-[#1D1C15] border-[#E7E2D7]"
+              }`}
+            >
+              {user?.image && !avatarError ? (
+                <img
+                  src={user.image}
+                  alt={user.name}
+                  referrerPolicy="no-referrer"
+                  onError={() => setAvatarError(true)}
+                  className="w-full h-full rounded-full object-cover"
+                />
+              ) : user?.name ? (
+                <span className="font-bold text-[11px] text-[#006375]">
+                  {user.name.charAt(0).toUpperCase()}
+                </span>
+              ) : (
+                <User size={15} strokeWidth={1.8} />
+              )}
+            </Link>
+          ) : (
+            <Link
+              to="/login"
+              className="px-3.5 py-1.5 bg-[#006375] text-white text-xs font-semibold rounded-full"
+            >
+              Log In
+            </Link>
+          )}
 
           <button
             type="button"
@@ -256,9 +281,9 @@ const Navbar = () => {
               <Link
                 to="/login"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block text-[15px] font-semibold text-[#006375] py-1.5"
+                className="w-full py-2.5 bg-[#006375] text-white text-center text-sm font-semibold rounded-xl flex items-center justify-center shadow-xs"
               >
-                Sign In to Journal
+                Log In
               </Link>
             )}
           </div>

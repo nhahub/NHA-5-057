@@ -91,9 +91,7 @@ exports.login = catchAsync(async (req, res, next) => {
   });
 });
 
-/**
- * 🌐 Google OAuth Login & Account Linking
- */
+// 🌐 Google OAuth Login & Account Linking
 exports.googleLogin = catchAsync(async (req, res, next) => {
   const googleToken = req.body.credential || req.body.token || req.body.idToken;
 
@@ -157,9 +155,7 @@ exports.googleLogin = catchAsync(async (req, res, next) => {
 });
 
 
-/**
- * Helper to get a stable, normalized Google OAuth redirect URI
- */
+// Helper to get a stable, normalized Google OAuth redirect URI
 const getGoogleRedirectUri = (req) => {
   if (process.env.GOOGLE_CALLBACK_URL) {
     return process.env.GOOGLE_CALLBACK_URL;
@@ -169,9 +165,7 @@ const getGoogleRedirectUri = (req) => {
   return `${req.protocol}://${normalizedHost}/api/auth/google/callback`;
 };
 
-/**
- * 🌐 Google OAuth Redirect Flow (GET /api/auth/google)
- */
+// 🌐 Google OAuth Redirect Flow (GET /api/auth/google)
 exports.getGoogleAuthUrl = (req, res) => {
   const redirectUri = getGoogleRedirectUri(req);
   const oauth2Client = new OAuth2Client(
@@ -192,9 +186,7 @@ exports.getGoogleAuthUrl = (req, res) => {
   res.redirect(authorizeUrl);
 };
 
-/**
- * 🌐 Google OAuth Callback (GET /api/auth/google/callback)
- */
+// 🌐 Google OAuth Callback (GET /api/auth/google/callback)
 exports.googleCallback = catchAsync(async (req, res, next) => {
   const { code } = req.query;
   const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
@@ -263,10 +255,7 @@ exports.googleCallback = catchAsync(async (req, res, next) => {
   res.redirect(`${frontendUrl}/login?code=${exchangeCode}`);
 });
 
-/**
- * 🔑 Exchange OAuth Code for Token & User Session
- * POST /api/auth/exchange-code
- */
+// 🔑 Exchange OAuth Code for Token & User Session POST /api/auth/exchange-code
 exports.exchangeOAuthCode = catchAsync(async (req, res, next) => {
   const { code } = req.body;
   if (!code || typeof code !== "string") {
