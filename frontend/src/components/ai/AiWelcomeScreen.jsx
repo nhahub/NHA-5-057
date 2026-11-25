@@ -195,18 +195,6 @@ export default function AiWelcomeScreen({ activeMode, setActiveMode, onSelectPro
 
           {/* Riverbank shoreline */}
           <path d="M0,172 Q100,166 210,173 T400,170 L400,220 L0,220 Z" fill="#004D5C" />
-
-          {/* Egyptian Wooden Felucca Sailing on the Nile with Rocking Animation */}
-          <g transform="translate(290, 154)" className="animate-boat-rock">
-            {/* White Lateen Sail catching desert sun */}
-            <polygon points="16,0 18,30 36,28" fill="#FFFBF2" opacity="0.95" />
-            <polygon points="16,0 18,30 20,29" fill="#E8DBC3" opacity="0.8" />
-            <line x1="4" y1="28" x2="16" y2="0" stroke="#714C23" strokeWidth="1.4" />
-            {/* Wooden Hull */}
-            <path d="M0,29 Q18,36 38,29 Q18,31 0,29 Z" fill="#4A2F11" />
-            {/* Water Reflection */}
-            <ellipse cx="20" cy="35" rx="16" ry="1.5" fill="#2E8B9E" opacity="0.5" />
-          </g>
         </svg>
 
         {/* Dynamic & Multi-layered Animated Flowing Nile River Waves */}

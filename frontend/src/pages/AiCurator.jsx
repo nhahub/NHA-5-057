@@ -55,20 +55,6 @@ export default function AiCurator() {
           animation: artFloat 4s ease-in-out infinite;
         }
 
-        /* Gentle rocking motion for the wooden felucca */
-        @keyframes boatRock {
-          0%, 100% {
-            transform: translateY(0px) rotate(0deg);
-          }
-          50% {
-            transform: translateY(-3px) rotate(-2.5deg);
-          }
-        }
-        .animate-boat-rock {
-          animation: boatRock 2.8s ease-in-out infinite;
-          transform-origin: center bottom;
-        }
-
         /* Professional Sleek Echo Scrollbar on far right edge */
         .custom-chat-scrollbar::-webkit-scrollbar {
           width: 7px;
