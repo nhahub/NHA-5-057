@@ -7,8 +7,6 @@ import {
   MapPin,
   Clock,
   UserCheck,
-  AlertTriangle,
-  Send,
   Trash2,
 } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -25,7 +23,7 @@ import { PageHeader } from './Dashboard';
 const PAGE_SIZE = 10;
 
 export default function Reports() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const { isReportsManager, isAdmin, user: currentUser } = useAuth();
 
   const [searchInput, setSearchInput] = useState('');

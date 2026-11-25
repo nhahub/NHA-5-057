@@ -31,6 +31,10 @@ if (process.env.NODE_ENV === "development") {
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 
+// Maintenance Mode Enforcement Guard (Mounted before all API routes)
+const { defaultGuard: maintenanceGuard } = require("./middleware/maintenance.middleware");
+app.use("/api", maintenanceGuard);
+
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);

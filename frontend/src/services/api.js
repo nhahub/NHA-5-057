@@ -49,6 +49,15 @@ api.interceptors.response.use(
       }
     }
 
+    if (
+      error.response?.status === 503 &&
+      error.response?.data?.code === 'MAINTENANCE_MODE'
+    ) {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('echo:maintenance'));
+      }
+    }
+
     const message =
       error.response?.data?.message ||
       error.message ||

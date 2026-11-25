@@ -189,7 +189,7 @@ describe("Route-Guard Security Matrix (HTTP live server without database)", () =
   const managerToken = jwt.sign({ id: "manager-user-id" }, process.env.JWT_SECRET);
   const userToken = jwt.sign({ id: "regular-user-id" }, process.env.JWT_SECRET);
 
-  let origReportAggregate, origReportFind, origReportCount, origMemoryFindById;
+  let origReportAggregate, origReportFind, origReportCount, origMemoryFindById, origSettingGetSettings;
 
   before(async () => {
     // Stub User.findById used by protect middleware
@@ -205,6 +205,17 @@ describe("Route-Guard Security Matrix (HTTP live server without database)", () =
         },
       };
     };
+
+    const Setting = require("../src/models/setting.model");
+    origSettingGetSettings = Setting.getSettings;
+    Setting.getSettings = () =>
+      Promise.resolve({
+        platform: {
+          maintenanceMode: {
+            enabled: false,
+          },
+        },
+      });
 
     origReportAggregate = Report.aggregate;
     origReportFind = Report.find;
@@ -254,6 +265,7 @@ describe("Route-Guard Security Matrix (HTTP live server without database)", () =
     if (origReportFind) Report.find = origReportFind;
     if (origReportCount) Report.countDocuments = origReportCount;
     if (origMemoryFindById) require("../src/models/memory.model").findById = origMemoryFindById;
+    if (origSettingGetSettings) require("../src/models/setting.model").getSettings = origSettingGetSettings;
     if (server) {
       await new Promise((resolve) => server.close(resolve));
     }

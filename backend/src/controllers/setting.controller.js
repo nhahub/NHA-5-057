@@ -1,10 +1,22 @@
 const Setting = require("../models/setting.model");
 const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/AppError");
+const { validateMaintenanceSettings } = require("../utils/maintenance-helpers");
+const { invalidateMaintenanceCache } = require("../middleware/maintenance.middleware");
 
 // 1. Get Public Settings (Exposes only public-safe fields)
 exports.getPublicSettings = catchAsync(async (req, res, next) => {
+  res.set("Cache-Control", "no-store");
   const settings = await Setting.getSettings();
+
+  const rawMM = settings.platform?.maintenanceMode || {};
+  const maintenanceMode = {
+    enabled: Boolean(rawMM.enabled),
+    message: rawMM.message || "ECHO Egypt is currently undergoing scheduled platform upgrades. We will be right back!",
+    estimatedEndAt: rawMM.estimatedEndAt || null,
+    allowedRoles: Array.isArray(rawMM.allowedRoles) && rawMM.allowedRoles.length > 0 ? rawMM.allowedRoles : ["admin"],
+  };
+
   res.status(200).json({
     status: "success",
     data: {
@@ -15,7 +27,7 @@ exports.getPublicSettings = catchAsync(async (req, res, next) => {
       address: settings.address,
       socialLinks: settings.socialLinks,
       announcementBanner: settings.announcementBanner,
-      maintenanceMode: settings.platform.maintenanceMode,
+      maintenanceMode,
       currency: settings.platform.currency,
       bookingEnabled: settings.platform.bookingEnabled,
       maxMemoryImages: settings.moderation.maxMemoryImages,
@@ -26,6 +38,10 @@ exports.getPublicSettings = catchAsync(async (req, res, next) => {
 // 2. Get Admin Settings (Full administrative platform configuration)
 exports.getAdminSettings = catchAsync(async (req, res, next) => {
   const settings = await Setting.getSettings();
+  if (settings.platform?.maintenanceMode?.enabledBy) {
+    await settings.populate("platform.maintenanceMode.enabledBy", "name");
+  }
+
   res.status(200).json({
     status: "success",
     data: { settings },
@@ -35,6 +51,21 @@ exports.getAdminSettings = catchAsync(async (req, res, next) => {
 // 3. Update Settings (Admin Only)
 exports.updateSettings = catchAsync(async (req, res, next) => {
   const settings = await Setting.getSettings();
+
+  // Validate maintenanceMode if present in update payload
+  if (req.body.platform?.maintenanceMode !== undefined) {
+    const actorId = req.user?._id || req.user?.id || null;
+    const currentMM = settings.platform?.maintenanceMode?.toObject
+      ? settings.platform.maintenanceMode.toObject()
+      : settings.platform?.maintenanceMode || {};
+
+    req.body.platform.maintenanceMode = validateMaintenanceSettings(
+      req.body.platform.maintenanceMode,
+      currentMM,
+      actorId
+    );
+  }
+
   const allowedRoots = [
     "platformName",
     "platformTagline",
@@ -60,6 +91,11 @@ exports.updateSettings = catchAsync(async (req, res, next) => {
   }
 
   await settings.save();
+  invalidateMaintenanceCache();
+
+  if (settings.platform?.maintenanceMode?.enabledBy) {
+    await settings.populate("platform.maintenanceMode.enabledBy", "name");
+  }
 
   res.status(200).json({
     status: "success",

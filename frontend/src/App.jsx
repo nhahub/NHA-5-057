@@ -21,6 +21,7 @@ import Saved from './pages/Saved';
 import Explore from './pages/Explore';
 import ExperienceDetails from './pages/ExperienceDetails';
 import SearchResults from './pages/SearchResults';
+import MaintenanceShell from './maintenance/MaintenanceShell';
 
 // Admin Pages & Layouts (Code-split with React.lazy)
 import { useAuth } from './context/AuthContext';
@@ -77,8 +78,9 @@ export default function App() {
   return (
     <Router>
       <ScrollToTop />
-      <Routes>
-        {/* Public Routes */}
+      <MaintenanceShell>
+        <Routes>
+          {/* Public Routes */}
         <Route path="/" element={<Home />} />
         <Route path="/home" element={<Home />} />
         <Route path="/login" element={<Login />} />
@@ -228,6 +230,7 @@ export default function App() {
           }
         />
       </Routes>
-    </Router>
+    </MaintenanceShell>
+  </Router>
   );
 }

@@ -61,6 +61,13 @@ const settingSchema = new mongoose.Schema(
           trim: true,
         },
         allowedIps: [{ type: String }],
+        allowedRoles: {
+          type: [{ type: String, enum: ["admin", "reports_manager"] }],
+          default: ["admin"],
+        },
+        estimatedEndAt: { type: Date, default: null },
+        enabledAt: { type: Date, default: null },
+        enabledBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
       },
       currency: {
         type: String,

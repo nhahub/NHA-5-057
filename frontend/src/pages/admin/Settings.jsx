@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Megaphone,
   ShieldCheck,
@@ -12,11 +12,13 @@ import {
   Mail,
   Phone,
   MapPin,
+  Eye,
 } from 'lucide-react';
 import { PageHeader, AdminFooter } from './Dashboard';
-import { AdminButton } from '../../components/admin/AdminModal';
+import AdminModal, { AdminButton } from '../../components/admin/AdminModal';
 import { AdminError, AdminLoading } from '../../components/admin/AdminDataState';
 import adminService from '../../services/admin.service';
+import MaintenanceScreen from '../../maintenance/MaintenanceScreen';
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState('general');
@@ -25,6 +27,8 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState({ success: '', error: '' });
+  const [previewModalOpen, setPreviewModalOpen] = useState(false);
+  const [confirmEnableModalOpen, setConfirmEnableModalOpen] = useState(false);
 
   const reloadSettings = () => {
     setLoading(true);
@@ -509,22 +513,28 @@ export default function SettingsPage() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-4.5">
+            <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs font-bold text-rose-950 flex items-center gap-1.5">
                     <AlertTriangle className="size-4 text-rose-600" />
-                    Maintenance Mode
+                    Zero-Bypass Maintenance Mode
                   </p>
                   <p className="mt-0.5 text-[11px] text-rose-800/80">
-                    When active, public visitors receive a scheduled maintenance notice. <strong>Admin access (/admin) remains permanently accessible.</strong>
+                    When active, public visitors and normal tourists are blocked at the API (HTTP 503) and frontend. <strong>Admin access (/admin) remains permanently accessible.</strong>
                   </p>
                 </div>
                 <label className="relative inline-flex cursor-pointer items-center">
                   <input
                     type="checkbox"
                     checked={Boolean(formData?.platform?.maintenanceMode?.enabled)}
-                    onChange={(e) => handleChange('platform.maintenanceMode.enabled', e.target.checked)}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setConfirmEnableModalOpen(true);
+                      } else {
+                        handleChange('platform.maintenanceMode.enabled', false);
+                      }
+                    }}
                     className="peer sr-only"
                   />
                   <div className="peer h-6 w-11 rounded-full bg-zinc-300 peer-checked:bg-rose-600 peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-0.5 after:left-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all" />
@@ -532,19 +542,137 @@ export default function SettingsPage() {
               </div>
 
               {formData?.platform?.maintenanceMode?.enabled && (
-                <div className="mt-3 space-y-1">
-                  <label className="text-[11px] font-bold text-rose-900">
-                    Custom Maintenance Message
-                  </label>
+                <div className="flex flex-wrap items-center gap-2 text-[11px] text-rose-950 bg-rose-100/90 px-3 py-2 rounded-xl border border-rose-200">
+                  <span className="flex size-2 rounded-full bg-rose-600 animate-pulse" />
+                  <span className="font-semibold">
+                    Maintenance is currently ACTIVE
+                    {formData.platform.maintenanceMode.enabledBy?.name
+                      ? ` · Activated by ${formData.platform.maintenanceMode.enabledBy.name}`
+                      : ''}
+                    {formData.platform.maintenanceMode.enabledAt
+                      ? ` on ${new Date(formData.platform.maintenanceMode.enabledAt).toLocaleString()}`
+                      : ''}
+                  </span>
+                </div>
+              )}
+
+              {/* Maintenance Settings Form Fields */}
+              <div className="space-y-4 pt-1">
+                {/* Custom Message Field */}
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[11px] font-bold text-rose-900">
+                    <label>Public Maintenance Message</label>
+                    <span className="font-normal text-rose-700">
+                      {(formData?.platform?.maintenanceMode?.message || '').length} / 500 characters
+                    </span>
+                  </div>
                   <textarea
                     rows={2}
+                    maxLength={500}
                     value={formData?.platform?.maintenanceMode?.message || ''}
                     onChange={(e) => handleChange('platform.maintenanceMode.message', e.target.value)}
                     placeholder="ECHO Egypt is currently undergoing scheduled platform upgrades. We will be right back!"
                     className="w-full rounded-xl border border-rose-300 bg-white p-2.5 text-xs text-ink outline-none focus:border-rose-500"
                   />
                 </div>
-              )}
+
+                {/* Allowed Roles Checklist */}
+                <div className="space-y-1.5 rounded-xl bg-white/70 p-3.5 border border-rose-200">
+                  <label className="text-xs font-bold text-rose-950">
+                    Allowed Staff Bypass Roles
+                  </label>
+                  <p className="text-[11px] text-rose-800">
+                    Normal users (tourists) can never be granted maintenance bypass.
+                  </p>
+                  <div className="flex flex-wrap gap-4 pt-1.5">
+                    <label className="inline-flex items-center gap-2 text-xs font-semibold text-rose-950 cursor-not-allowed opacity-75">
+                      <input
+                        type="checkbox"
+                        checked
+                        disabled
+                        className="rounded text-rose-600 focus:ring-rose-500"
+                      />
+                      <span>Administrator (Always Allowed)</span>
+                    </label>
+
+                    <label className="inline-flex items-center gap-2 text-xs font-semibold text-rose-950 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(formData?.platform?.maintenanceMode?.allowedRoles?.includes('reports_manager'))}
+                        onChange={(e) => {
+                          const currentRoles = formData?.platform?.maintenanceMode?.allowedRoles || ['admin'];
+                          const nextRoles = e.target.checked
+                            ? Array.from(new Set([...currentRoles, 'reports_manager', 'admin']))
+                            : currentRoles.filter((r) => r !== 'reports_manager');
+                          handleChange('platform.maintenanceMode.allowedRoles', nextRoles);
+                        }}
+                        className="rounded text-rose-600 focus:ring-rose-500"
+                      />
+                      <span>Reports Manager (Trust & Safety)</span>
+                    </label>
+                  </div>
+                </div>
+
+                {/* Estimated End Time */}
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-rose-950">
+                      Estimated Completion Time (Optional)
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="datetime-local"
+                        value={
+                          formData?.platform?.maintenanceMode?.estimatedEndAt
+                            ? new Date(formData.platform.maintenanceMode.estimatedEndAt)
+                                .toISOString()
+                                .slice(0, 16)
+                            : ''
+                        }
+                        onChange={(e) => {
+                          const val = e.target.value ? new Date(e.target.value).toISOString() : null;
+                          handleChange('platform.maintenanceMode.estimatedEndAt', val);
+                        }}
+                        className="rounded-xl border border-rose-300 bg-white px-3 py-2 text-xs text-ink outline-none focus:border-rose-500 flex-1"
+                      />
+                      {formData?.platform?.maintenanceMode?.estimatedEndAt && (
+                        <button
+                          type="button"
+                          onClick={() => handleChange('platform.maintenanceMode.estimatedEndAt', null)}
+                          className="text-[11px] font-semibold text-rose-700 hover:underline shrink-0"
+                        >
+                          Clear Date
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Reserved IP Bypass Note */}
+                  <div className="space-y-1.5 opacity-60">
+                    <label className="text-xs font-bold text-rose-950">
+                      IP Address Whitelist (Legacy Reserved)
+                    </label>
+                    <input
+                      type="text"
+                      disabled
+                      value="Reserved - not enforced. Access is role-based."
+                      className="w-full rounded-xl border border-rose-200 bg-rose-100/40 px-3 py-2 text-xs text-muted cursor-not-allowed"
+                    />
+                  </div>
+                </div>
+
+                {/* Preview Button */}
+                <div className="pt-1 flex justify-start">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-rose-300 text-xs font-bold text-rose-900 hover:bg-rose-100/50 transition shadow-2xs"
+                  >
+                    <Eye className="size-3.5" />
+                    Preview Maintenance Screen
+                  </button>
+                </div>
+              </div>
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2 pt-2">
@@ -638,6 +766,74 @@ export default function SettingsPage() {
       </form>
 
       <AdminFooter />
+
+      {/* Confirmation Modal when Enabling Maintenance Mode */}
+      {confirmEnableModalOpen && (
+        <AdminModal ariaLabel="Confirm Maintenance Mode" onClose={() => setConfirmEnableModalOpen(false)}>
+          <div className="space-y-4 rounded-3xl bg-white p-6 shadow-2xl max-w-md w-full">
+            <div className="flex items-center gap-2.5 text-rose-600">
+              <AlertTriangle className="size-6 shrink-0" />
+              <h2 className="text-lg font-bold text-ink">Enable Maintenance Mode?</h2>
+            </div>
+            <p className="text-xs text-muted leading-relaxed">
+              Enabling maintenance mode will activate the following platform rules immediately:
+            </p>
+            <ul className="rounded-xl bg-rose-50/70 p-3.5 text-xs text-rose-950 space-y-2 border border-rose-200">
+              <li className="flex items-start gap-2">
+                <span className="font-bold">•</span>
+                <span>All public visitors and normal tourists are blocked on the site and API with HTTP 503.</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="font-bold">•</span>
+                <span>Only Administrator and selected staff roles in allowedRoles retain access.</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="font-bold">•</span>
+                <span>You will stay logged in, and the <strong>/admin</strong> portal remains accessible to turn it off.</span>
+              </li>
+            </ul>
+            <div className="flex justify-end gap-2 pt-2 border-t border-line">
+              <AdminButton onClick={() => setConfirmEnableModalOpen(false)}>
+                Cancel
+              </AdminButton>
+              <AdminButton
+                variant="danger"
+                onClick={() => {
+                  handleChange('platform.maintenanceMode.enabled', true);
+                  setConfirmEnableModalOpen(false);
+                }}
+              >
+                Confirm & Enable Maintenance
+              </AdminButton>
+            </div>
+          </div>
+        </AdminModal>
+      )}
+
+      {/* Preview Maintenance Screen Modal */}
+      {previewModalOpen && (
+        <AdminModal ariaLabel="Maintenance Screen Preview" onClose={() => setPreviewModalOpen(false)}>
+          <div className="space-y-4 rounded-3xl bg-white p-6 shadow-2xl max-w-2xl w-full">
+            <div className="flex items-center justify-between border-b border-line pb-3">
+              <h2 className="text-base font-bold text-ink flex items-center gap-2">
+                <Eye className="size-4 text-nile-blue" />
+                Maintenance Screen Live Preview
+              </h2>
+              <span className="text-[11px] text-muted font-medium">Contained Preview</span>
+            </div>
+            <div className="max-h-[75vh] overflow-y-auto rounded-2xl">
+              <MaintenanceScreen
+                variant="preview"
+                message={formData?.platform?.maintenanceMode?.message}
+                estimatedEndAt={formData?.platform?.maintenanceMode?.estimatedEndAt}
+              />
+            </div>
+            <div className="flex justify-end border-t border-line pt-3">
+              <AdminButton onClick={() => setPreviewModalOpen(false)}>Close Preview</AdminButton>
+            </div>
+          </div>
+        </AdminModal>
+      )}
     </main>
   );
 }
