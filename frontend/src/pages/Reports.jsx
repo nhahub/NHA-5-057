@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { 
   Flag, 
@@ -6,32 +6,37 @@ import {
   Search, 
   Clock, 
   CheckCircle2, 
-  AlertCircle, 
   XCircle, 
   ChevronRight, 
   MapPin, 
   Layers, 
   Eye, 
-  Trash2, 
   Calendar, 
   Sparkles, 
   X,
   Info,
-  Edit3
 } from 'lucide-react';
-import { reportsStorage, REPORT_CATEGORIES, REPORT_STATUSES } from '../services/reportsStorage';
+import { REPORT_CATEGORIES } from '../services/reportsStorage';
+import { reportService, toUserReport } from '../services/report.service';
 import ReportModal from '../components/reports/ReportModal';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import ProtectedRoute from '../components/ProtectedRoute';
 
-export default function Reports() {
+const STATUS_FILTERS = ['All', 'Received', 'Under Review', 'Assigned', 'In Progress', 'Resolved', 'Dismissed'];
+
+function ReportsContent() {
   const [searchParams] = useSearchParams();
-  const [reports, setReports] = useState(() => reportsStorage.getAllReports());
+  const [reports, setReports] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loadError, setLoadError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [selectedReport, setSelectedReport] = useState(null);
-  const [editingReport, setEditingReport] = useState(null);
   const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(() => searchParams.get('new') === 'true');
   const [toast, setToast] = useState({ show: false, msg: '' });
 
@@ -40,41 +45,49 @@ export default function Reports() {
   const prefillTripId = searchParams.get('tripId') || null;
   const prefillPlace = searchParams.get('place') || '';
 
-  const refreshReports = () => {
-    const fresh = reportsStorage.getAllReports();
-    setReports(fresh);
-    return fresh;
+  const refreshReports = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError('');
+    try {
+      const response = await reportService.listMine({ page: 1, limit: 50 });
+      const fresh = (response?.data?.reports || []).map(toUserReport);
+      setReports(fresh);
+      setCurrentPage(1);
+      setTotalPages(response?.totalPages || 1);
+      return fresh;
+    } catch (error) {
+      setLoadError(error.message || 'Could not load your reports. Please try again.');
+      return [];
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const loadMoreReports = async () => {
+    if (currentPage >= totalPages || isLoadingMore) return;
+    setIsLoadingMore(true);
+    setLoadError('');
+    try {
+      const nextPage = currentPage + 1;
+      const response = await reportService.listMine({ page: nextPage, limit: 50 });
+      setReports((current) => [...current, ...(response?.data?.reports || []).map(toUserReport)]);
+      setCurrentPage(nextPage);
+    } catch (error) {
+      setLoadError(error.message || 'Could not load more reports. Please try again.');
+    } finally {
+      setIsLoadingMore(false);
+    }
   };
+
+  useEffect(() => {
+    // Fetching on mount is the external synchronization this effect owns.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    refreshReports();
+  }, [refreshReports]);
 
   const showToast = (msg) => {
     setToast({ show: true, msg });
     setTimeout(() => setToast({ show: false, msg: '' }), 3000);
-  };
-
-  const handleDeleteReport = (id) => {
-    reportsStorage.deleteReport(id);
-    refreshReports();
-    if (selectedReport?.id === id) {
-      setSelectedReport(null);
-    }
-    showToast('Report permanently removed from local dossier.');
-  };
-
-  // Helper to change report status for local simulation
-  const handleUpdateStatus = (id, newStatus) => {
-    const res = reportsStorage.updateReport(id, { 
-      status: newStatus,
-      statusNote: `Status simulated as ${newStatus} in local traveler ledger.`
-    });
-    if (res.success) {
-      refreshReports();
-      if (selectedReport?.id === id) {
-        setSelectedReport(res.report);
-      }
-      showToast(`Status updated to ${newStatus} (Local Simulation).`);
-    } else {
-      showToast(res.message || 'Failed to update status.');
-    }
   };
 
   // Filter calculations
@@ -93,7 +106,7 @@ export default function Reports() {
 
   // KPI Metrics
   const totalCount = reports.length;
-  const submittedCount = reports.filter((r) => r.status === 'Submitted').length;
+  const submittedCount = reports.filter((r) => r.status === 'Received').length;
   const underReviewCount = reports.filter((r) => r.status === 'Under Review').length;
   const resolvedCount = reports.filter((r) => r.status === 'Resolved').length;
 
@@ -125,13 +138,13 @@ export default function Reports() {
         <div>
           <div className="flex items-center gap-2 text-xs font-bold tracking-widest text-[#936C17] uppercase mb-1.5">
             <Flag size={14} className="text-[#936C17]" />
-            <span>Voyager Community Watch · Local Ledger</span>
+            <span>Voyager Community Watch · Report Tracking</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#1D1C15] tracking-tight">
             Traveler Reports & Feedback Dossier
           </h1>
           <p className="text-sm text-[#626053] mt-2 max-w-2xl leading-relaxed">
-            Record route inaccuracies, weather advisories, pricing discrepancies, and Slow-Travel feedback. All reports persist locally in your personal dossier.
+            Track the reports you submitted and follow their review status and replies from the ECHO team.
           </p>
         </div>
 
@@ -139,7 +152,6 @@ export default function Reports() {
         <button
           type="button"
           onClick={() => {
-            setEditingReport(null);
             setIsSubmitModalOpen(true);
           }}
           className="px-5 py-3 bg-[#006375] hover:bg-[#004d5b] text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center gap-2 self-start md:self-auto cursor-pointer shrink-0"
@@ -149,7 +161,7 @@ export default function Reports() {
         </button>
       </div>
 
-      {/* HONEST STATUS SIMULATION NOTICE BANNER */}
+      {/* Report privacy notice */}
       <div className="bg-[#FFFDF9] border border-[#CEE7EB] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-2">
         <div className="flex items-start gap-3">
           <div className="w-8 h-8 rounded-full bg-[#E6F3F5] text-[#006375] flex items-center justify-center shrink-0 mt-0.5">
@@ -157,13 +169,13 @@ export default function Reports() {
           </div>
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-bold text-[#1D1C15] text-xs sm:text-sm">Local Traveler Simulation Notice</span>
+              <span className="font-bold text-[#1D1C15] text-xs sm:text-sm">Private report tracking</span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F3F5] text-[#006375] border border-[#CEE7EB]">
-                Client-Side Sandbox
+                Your reports only
               </span>
             </div>
             <p className="text-[11px] sm:text-xs text-[#626053] leading-relaxed">
-              Reports filed in this ledger are stored strictly in your browser's local storage and are <strong>not dispatched to a live server, tour operator, or emergency service</strong>. The review status controls (Submitted &rarr; Under Review &rarr; Resolved / Rejected) are local demonstrations for verifying workflow transitions before backend deployment.
+              Your reports are saved securely and visible only to you and the authorized report team. Updates from the report team appear here when the status changes or a public reply is added.
             </p>
           </div>
         </div>
@@ -176,14 +188,14 @@ export default function Reports() {
         <div className="bg-[#FFFDF9] border border-[#E7E2D7] p-5 rounded-2xl shadow-2xs space-y-1">
           <span className="text-[11px] font-bold text-[#888577] uppercase tracking-wider block">Total Filed</span>
           <span className="text-3xl font-serif font-bold text-[#1D1C15] block">{totalCount}</span>
-          <span className="text-xs text-[#626053]">Active Reports in Ledger</span>
+          <span className="text-xs text-[#626053]">Reports submitted by your account</span>
         </div>
 
         {/* Card 2: Submitted */}
         <div className="bg-[#FFFDF9] border border-[#E7E2D7] p-5 rounded-2xl shadow-2xs space-y-1">
           <span className="text-[11px] font-bold text-[#006375] uppercase tracking-wider block">Submitted</span>
           <span className="text-3xl font-serif font-bold text-[#006375] block">{submittedCount}</span>
-          <span className="text-xs text-[#626053]">Logged to Local Session</span>
+          <span className="text-xs text-[#626053]">Awaiting review or a reply</span>
         </div>
 
         {/* Card 3: Under Review */}
@@ -197,7 +209,7 @@ export default function Reports() {
         <div className="bg-[#FFFDF9] border border-[#E7E2D7] p-5 rounded-2xl shadow-2xs space-y-1">
           <span className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider block">Resolved</span>
           <span className="text-3xl font-serif font-bold text-emerald-800 block">{resolvedCount}</span>
-          <span className="text-xs text-[#626053]">Simulated Resolution</span>
+          <span className="text-xs text-[#626053]">Closed by the report team</span>
         </div>
 
       </div>
@@ -239,7 +251,7 @@ export default function Reports() {
         {/* Status Filter Pills */}
         <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#E7E2D7]/60 text-xs">
           <span className="text-[#888577] text-[11px] mr-2 font-medium">Status Filter:</span>
-          {['All', ...REPORT_STATUSES].map((status) => (
+          {STATUS_FILTERS.map((status) => (
             <button
               key={status}
               type="button"
@@ -257,15 +269,25 @@ export default function Reports() {
       </div>
 
       {/* Reports List */}
-      {filteredReports.length === 0 ? (
+      {loadError && (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 flex flex-wrap items-center justify-between gap-3">
+          <span>{loadError}</span>
+          <button type="button" onClick={refreshReports} className="font-semibold underline">Try again</button>
+        </div>
+      )}
+      {isLoading ? (
+        <div className="rounded-2xl border border-[#E7E2D7] bg-[#FFFDF9] p-10 text-center text-sm text-[#626053]">
+          Loading your reports...
+        </div>
+      ) : loadError ? null : filteredReports.length === 0 ? (
         <div className="bg-[#FFFDF9] rounded-3xl border border-dashed border-[#E7E2D7] p-12 text-center space-y-4 max-w-lg mx-auto my-8">
           <div className="w-14 h-14 rounded-full bg-[#F5EFE6] text-[#006375] flex items-center justify-center mx-auto">
             <Flag size={24} />
           </div>
-          <h3 className="text-xl font-serif font-bold text-[#1D1C15]">No Reports Match Your Search</h3>
+          <h3 className="text-xl font-serif font-bold text-[#1D1C15]">{reports.length ? 'No Reports Match Your Search' : 'No Reports Yet'}</h3>
           <p className="text-xs text-[#626053] leading-relaxed">
-            {reports.length === 0 
-              ? 'No traveler reports filed yet. Use the button below to submit your first report.' 
+            {reports.length === 0
+              ? 'You have not submitted a report yet. Use the button below to submit your first report.'
               : 'Try clearing your search query or adjusting your status/category filters.'}
           </p>
           <button
@@ -274,7 +296,6 @@ export default function Reports() {
               setSearchQuery('');
               setStatusFilter('All');
               setCategoryFilter('All');
-              setEditingReport(null);
               setIsSubmitModalOpen(true);
             }}
             className="px-5 py-2.5 bg-[#006375] hover:bg-[#004d5b] text-white text-xs font-semibold rounded-xl cursor-pointer inline-flex items-center gap-1.5"
@@ -301,14 +322,14 @@ export default function Reports() {
                         ? 'bg-emerald-50 text-emerald-800 border-emerald-300' 
                         : report.status === 'Under Review'
                         ? 'bg-amber-50 text-amber-900 border-amber-300'
-                        : report.status === 'Rejected'
+                        : report.status === 'Dismissed'
                         ? 'bg-rose-50 text-rose-800 border-rose-300'
                         : 'bg-[#E6F3F5] text-[#006375] border-[#CEE7EB]'
                     }`}>
                       {report.status === 'Resolved' && <CheckCircle2 size={12} className="text-emerald-600" />}
-                      {report.status === 'Under Review' && <Clock size={12} className="text-amber-600" />}
-                      {report.status === 'Rejected' && <XCircle size={12} className="text-rose-600" />}
-                      {report.status === 'Submitted' && <Sparkles size={12} className="text-[#006375]" />}
+                      {['Under Review', 'Assigned', 'In Progress'].includes(report.status) && <Clock size={12} className="text-amber-600" />}
+                      {report.status === 'Dismissed' && <XCircle size={12} className="text-rose-600" />}
+                      {report.status === 'Received' && <Sparkles size={12} className="text-[#006375]" />}
                       <span>{report.status}</span>
                     </span>
 
@@ -373,27 +394,9 @@ export default function Reports() {
 
               {/* Bottom Actions Row */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E7E2D7]/60 text-xs">
-                <span className="text-[11px] text-[#888577]">
-                  Filed by <strong className="text-[#1D1C15]">{report.reporter}</strong>
-                  {report.updatedAt && report.updatedAt !== report.submittedAt && (
-                    <span className="ml-2 text-[10px] text-[#888577]">
-                      (Edited {new Date(report.updatedAt).toLocaleDateString()})
-                    </span>
-                  )}
-                </span>
+                <span className="text-[11px] text-[#888577]">Report code: <strong className="font-mono text-[#1D1C15]">{report.reportCode || report.id}</strong></span>
 
                 <div className="flex items-center gap-2">
-                  {/* Edit Action Button */}
-                  <button
-                    type="button"
-                    onClick={() => setEditingReport(report)}
-                    className="px-3 py-1.5 bg-[#F5EFE6] hover:bg-[#E7E2D7] text-[#006375] text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
-                    title="Edit this report"
-                  >
-                    <Edit3 size={13} />
-                    <span>Edit</span>
-                  </button>
-
                   {/* View Details Action Button */}
                   <button
                     type="button"
@@ -404,20 +407,24 @@ export default function Reports() {
                     <span>View Details</span>
                   </button>
 
-                  {/* Delete Action Button */}
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteReport(report.id)}
-                    className="p-1.5 text-[#888577] hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
-                    title="Delete report permanently"
-                  >
-                    <Trash2 size={14} />
-                  </button>
                 </div>
               </div>
 
             </div>
           ))}
+        </div>
+      )}
+
+      {!isLoading && !loadError && currentPage < totalPages && (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={loadMoreReports}
+            disabled={isLoadingMore}
+            className="rounded-xl border border-[#E7E2D7] bg-[#FFFDF9] px-5 py-2.5 text-xs font-semibold text-[#006375] hover:bg-[#F5EFE6] disabled:opacity-60"
+          >
+            {isLoadingMore ? 'Loading...' : 'Load more reports'}
+          </button>
         </div>
       )}
 
@@ -440,7 +447,7 @@ export default function Reports() {
                       ? 'bg-emerald-50 text-emerald-800 border-emerald-300' 
                       : selectedReport.status === 'Under Review'
                       ? 'bg-amber-50 text-amber-900 border-amber-300'
-                      : selectedReport.status === 'Rejected'
+                      : selectedReport.status === 'Dismissed'
                       ? 'bg-rose-50 text-rose-800 border-rose-300'
                       : 'bg-[#E6F3F5] text-[#006375] border-[#CEE7EB]'
                   }`}>
@@ -466,39 +473,27 @@ export default function Reports() {
               </button>
             </div>
 
-            {/* Status Simulation Note & Lifecycle Controls */}
+            {/* Server status and public timeline */}
             <div className="bg-[#FFF9EE] border border-[#E7E2D7] p-4 rounded-2xl text-xs space-y-3">
               <div className="flex items-center justify-between font-bold text-[#1D1C15]">
                 <span className="flex items-center gap-1.5">
                   <Info size={14} className="text-[#936C17]" />
-                  <span>Simulated Status Lifecycle (Local Demonstration)</span>
+                  <span>Report status</span>
                 </span>
                 <span className="text-[#888577] font-normal text-[11px]">
-                  Last status update: {new Date(selectedReport.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  Updated {new Date(selectedReport.updatedAt).toLocaleDateString()}
                 </span>
               </div>
-              <p className="text-[#626053] leading-relaxed text-[11px]">
-                {selectedReport.statusNote}
-              </p>
-
-              {/* Status transition helper for testing */}
-              <div className="pt-2 border-t border-[#E7E2D7]/60 flex flex-wrap items-center gap-2">
-                <span className="text-[11px] text-[#888577] font-semibold">Simulate Status:</span>
-                {REPORT_STATUSES.map((st) => (
-                  <button
-                    key={st}
-                    type="button"
-                    onClick={() => handleUpdateStatus(selectedReport.id, st)}
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
-                      selectedReport.status === st 
-                        ? 'bg-[#006375] text-white shadow-2xs' 
-                        : 'bg-[#F5EFE6] text-[#1D1C15] hover:bg-[#E7E2D7]'
-                    }`}
-                  >
-                    {st}
-                  </button>
-                ))}
-              </div>
+              {selectedReport.timeline?.length > 0 && (
+                <ol className="space-y-2 border-t border-[#E7E2D7]/70 pt-3">
+                  {selectedReport.timeline.map((event, index) => (
+                    <li key={`${event.status}-${event.changedAt || index}`} className="flex items-center justify-between gap-3 text-[#626053]">
+                      <span>{event.displayStatus || event.status}</span>
+                      {event.changedAt && <time>{new Date(event.changedAt).toLocaleString()}</time>}
+                    </li>
+                  ))}
+                </ol>
+              )}
             </div>
 
             {/* Description */}
@@ -543,32 +538,17 @@ export default function Reports() {
               </div>
             </div>
 
-            {/* Bottom Actions */}
-            <div className="flex items-center justify-between pt-3 border-t border-[#E7E2D7]">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleDeleteReport(selectedReport.id)}
-                  className="px-3 py-2 text-rose-600 hover:bg-rose-50 text-xs font-semibold rounded-xl transition-colors cursor-pointer flex items-center gap-1"
-                >
-                  <Trash2 size={13} />
-                  <span>Delete</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    const toEdit = selectedReport;
-                    setSelectedReport(null);
-                    setEditingReport(toEdit);
-                  }}
-                  className="px-3.5 py-2 bg-[#F5EFE6] hover:bg-[#E7E2D7] text-[#006375] text-xs font-semibold rounded-xl transition-colors cursor-pointer flex items-center gap-1"
-                >
-                  <Edit3 size={13} />
-                  <span>Edit Report</span>
-                </button>
+            {selectedReport.publicReply && (
+              <div className="space-y-2 text-xs">
+                <span className="font-bold text-[#1D1C15] uppercase tracking-wider block">Reply from ECHO</span>
+                <p className="text-sm text-[#55534A] leading-relaxed whitespace-pre-wrap bg-[#E6F3F5] p-4 rounded-xl border border-[#CEE7EB]">
+                  {selectedReport.publicReply}
+                </p>
               </div>
+            )}
 
+            {/* Bottom Actions */}
+            <div className="flex items-center justify-end pt-3 border-t border-[#E7E2D7]">
               <button
                 type="button"
                 onClick={() => setSelectedReport(null)}
@@ -582,27 +562,18 @@ export default function Reports() {
         </div>
       )}
 
-      {/* SUBMISSION / EDIT MODAL */}
+      {/* Submission modal */}
       <ReportModal
-        isOpen={isSubmitModalOpen || Boolean(editingReport)}
+        isOpen={isSubmitModalOpen}
         onClose={() => {
           setIsSubmitModalOpen(false);
-          setEditingReport(null);
         }}
         initialTripTitle={prefillTripTitle}
         initialTripId={prefillTripId}
         initialPlace={prefillPlace}
-        editReport={editingReport}
-        onReportSubmitted={(newRep) => {
-          refreshReports();
-          showToast(`Report "${newRep.title}" successfully logged!`);
-        }}
-        onReportUpdated={(updated) => {
-          const fresh = refreshReports();
-          if (selectedReport?.id === updated.id) {
-            setSelectedReport(updated);
-          }
-          showToast(`Report "${updated.title}" successfully updated!`);
+        onReportSubmitted={async () => {
+          await refreshReports();
+          showToast('Your report was sent to the ECHO report team.');
         }}
       />
 
@@ -610,5 +581,13 @@ export default function Reports() {
 
       <Footer />
     </div>
+  );
+}
+
+export default function Reports() {
+  return (
+    <ProtectedRoute>
+      <ReportsContent />
+    </ProtectedRoute>
   );
 }

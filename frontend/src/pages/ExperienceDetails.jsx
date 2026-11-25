@@ -1013,8 +1013,7 @@ export default function ExperienceDetails() {
       <ReportModal
         isOpen={isReportModalOpen}
         onClose={() => setIsReportModalOpen(false)}
-        experienceTitle={title}
-        experienceLocation={location}
+        initialPlace={location}
       />
 
       {/* Trip Preferences Modal */}

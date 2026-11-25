@@ -1,26 +1,25 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { 
   X, 
   Flag, 
   Upload, 
   Check, 
   AlertCircle, 
-  Sparkles,
-  MapPin,
-  Layers,
   Info,
-  Edit3
 } from 'lucide-react';
-import { reportsStorage, REPORT_CATEGORIES } from '../../services/reportsStorage';
+import { REPORT_CATEGORIES } from '../../services/reportsStorage';
 import { tripsStorage } from '../../services/tripsStorage';
+import { formatReportDescription, reportService } from '../../services/report.service';
+import { useAuth } from '../../context/AuthContext';
 
 // Supported image MIME types
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_FILE_SIZE_BYTES = 3 * 1024 * 1024; // 3 MB
 
 /**
- * Compress and downscale an image to avoid localStorage QuotaExceededError.
- * Resizes to a maximum dimension of 1000px and outputs JPEG at 0.8 quality (~50-120KB).
+ * Compress and downscale the attachment preview for a lighter, faster upload.
+ * Resizes to a maximum dimension of 1000px and outputs JPEG at 0.8 quality.
  */
 function compressImage(file) {
   return new Promise((resolve, reject) => {
@@ -65,58 +64,51 @@ export default function ReportModal({
   initialTripTitle = '', 
   initialTripId = null,
   initialPlace = '',
-  editReport = null, // When passed, modal functions in Edit mode
   onReportSubmitted,
-  onReportUpdated
 }) {
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState(REPORT_CATEGORIES[0]);
   const [selectedTripId, setSelectedTripId] = useState('');
   const [relatedPlace, setRelatedPlace] = useState('');
   const [description, setDescription] = useState('');
   const [attachmentUrl, setAttachmentUrl] = useState('');
+  const [attachmentFile, setAttachmentFile] = useState(null);
   const [attachmentPreview, setAttachmentPreview] = useState(null);
   const [isProcessingImage, setIsProcessingImage] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
   const [availableTrips, setAvailableTrips] = useState([]);
-
-  const isEditMode = Boolean(editReport && editReport.id);
 
   // Load trips and initialize form state
   useEffect(() => {
     if (isOpen) {
       const all = tripsStorage.getAllTrips();
+      // Reset the form when this dialog opens with its current place/trip context.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setAvailableTrips(all);
 
-      if (editReport) {
-        // Edit mode pre-population
-        setTitle(editReport.title || '');
-        setCategory(editReport.category || REPORT_CATEGORIES[0]);
-        setSelectedTripId(editReport.relatedTripId || '');
-        setRelatedPlace(editReport.relatedPlace || '');
-        setDescription(editReport.description || '');
-        setAttachmentUrl(editReport.attachmentUrl || '');
-        setAttachmentPreview(editReport.attachmentUrl || null);
+      setTitle('');
+      setCategory(REPORT_CATEGORIES[0]);
+      if (initialTripId) {
+        setSelectedTripId(initialTripId);
+      } else if (all.length > 0) {
+        setSelectedTripId(all[0].id);
       } else {
-        // Create mode pre-population
-        setTitle('');
-        setCategory(REPORT_CATEGORIES[0]);
-        if (initialTripId) {
-          setSelectedTripId(initialTripId);
-        } else if (all.length > 0) {
-          setSelectedTripId(all[0].id);
-        } else {
-          setSelectedTripId('');
-        }
-        setRelatedPlace(initialPlace || '');
-        setDescription('');
-        setAttachmentUrl('');
-        setAttachmentPreview(null);
+        setSelectedTripId('');
       }
+      setRelatedPlace(initialPlace || '');
+      setDescription('');
+      setAttachmentUrl('');
+      setAttachmentFile(null);
+      setAttachmentPreview(null);
       setErrors({});
       setIsProcessingImage(false);
+      setIsSubmitting(false);
     }
-  }, [isOpen, editReport, initialTripId, initialPlace]);
+  }, [isOpen, initialTripId, initialPlace]);
 
   // Handle ESC key press
   useEffect(() => {
@@ -170,10 +162,11 @@ export default function ReportModal({
     setErrors((prev) => ({ ...prev, attachment: null, general: null }));
 
     try {
-      // Compress and resize for safe storage in localStorage
+      // Compress and resize the preview before upload.
       const compressedDataUrl = await compressImage(file);
       setAttachmentPreview(compressedDataUrl);
-      setAttachmentUrl(compressedDataUrl);
+      setAttachmentUrl('');
+      setAttachmentFile(file);
     } catch (err) {
       console.error('[ReportModal] Image compression error:', err);
       setErrors((prev) => ({ 
@@ -188,11 +181,17 @@ export default function ReportModal({
   const handleRemoveAttachment = () => {
     setAttachmentPreview(null);
     setAttachmentUrl('');
+    setAttachmentFile(null);
     setErrors((prev) => ({ ...prev, attachment: null, general: null }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!isAuthenticated) {
+      setErrors({ general: 'Please sign in before submitting a report.', requireLogin: true });
+      return;
+    }
 
     // Validation
     const newErrors = {};
@@ -210,73 +209,48 @@ export default function ReportModal({
 
     const matchedTrip = availableTrips.find((t) => t.id === selectedTripId);
     const relatedTripTitle = matchedTrip ? matchedTrip.title : (initialTripTitle || 'General Experience');
-    const place = relatedPlace.trim() || (matchedTrip ? matchedTrip.destination : 'Sinai & Western Desert');
+    const placeName = relatedPlace.trim() || (matchedTrip ? matchedTrip.destination : 'Sinai & Western Desert');
 
-    if (isEditMode) {
-      // Execute update while preserving original id and submittedAt
-      const updatePayload = {
-        title: title.trim(),
-        category,
-        description: description.trim(),
-        relatedTripId: selectedTripId || null,
-        relatedTripTitle,
-        relatedPlace: place,
-        attachmentUrl: attachmentUrl || null
-      };
+    setIsSubmitting(true);
+    setErrors({});
+    try {
+      const mappedCategory = reportService.categoryToApi(category);
+      const reportDescription = formatReportDescription({ title, category, relatedTripTitle, description });
 
-      const result = reportsStorage.updateReport(editReport.id, updatePayload);
-
-      if (!result.success) {
-        setErrors({ general: result.message || 'Failed to update report in local storage.' });
-        return;
+      let photo;
+      if (attachmentFile) {
+        photo = await reportService.uploadPhoto(attachmentFile);
+      } else if (attachmentUrl.trim()) {
+        photo = { url: attachmentUrl.trim() };
       }
 
-      if (onReportUpdated) {
-        onReportUpdated(result.report);
+      const response = await reportService.create({
+        targetType: 'place',
+        place: { name: placeName },
+        category: mappedCategory.category,
+        reason: mappedCategory.reason,
+        description: reportDescription,
+        ...(photo && { photo }),
+      });
+
+      if (onReportSubmitted) {
+        await onReportSubmitted({
+          ...(response?.data?.report || response?.report || {}),
+          title: title.trim(),
+        });
       }
-      onClose();
-    } else {
-      // Execute creation
-      // Get user name if logged in
-      let reporterName = 'Active Voyager';
-      try {
-        const storedUser = localStorage.getItem('user');
-        if (storedUser) {
-          const parsed = JSON.parse(storedUser);
-          if (parsed?.name) reporterName = `${parsed.name} (Voyager)`;
-        }
-      } catch {}
-
-      const createPayload = {
-        title: title.trim(),
-        category,
-        description: description.trim(),
-        relatedTripId: selectedTripId || null,
-        relatedTripTitle,
-        relatedPlace: place,
-        attachmentUrl: attachmentUrl || null,
-        reporter: reporterName
-      };
-
-      const result = reportsStorage.createReport(createPayload);
-
-      if (!result.success) {
-        setErrors({ general: result.message || 'Storage quota exceeded. Please select a smaller photo or clear older reports.' });
-        return;
-      }
-
-      // Reset form
       setTitle('');
       setDescription('');
       setRelatedPlace('');
       setAttachmentUrl('');
+      setAttachmentFile(null);
       setAttachmentPreview(null);
       setErrors({});
-
-      if (onReportSubmitted) {
-        onReportSubmitted(result.report);
-      }
       onClose();
+    } catch (error) {
+      setErrors({ general: error.message || 'Could not submit your report. Please try again.' });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -299,25 +273,14 @@ export default function ReportModal({
         <div className="flex items-start justify-between gap-4 border-b border-[#E7E2D7] pb-4">
           <div>
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#936C17] mb-1">
-              {isEditMode ? (
-                <>
-                  <Edit3 size={14} className="text-[#936C17]" />
-                  <span>Edit Report · ID: {editReport.id}</span>
-                </>
-              ) : (
-                <>
-                  <Flag size={14} className="text-[#936C17]" />
-                  <span>Traveler Field Report & Feedback</span>
-                </>
-              )}
+              <Flag size={14} className="text-[#936C17]" />
+              <span>Traveler Field Report & Feedback</span>
             </div>
             <h2 className="text-2xl font-serif font-bold text-[#1D1C15]">
-              {isEditMode ? 'Edit Traveler Report' : 'Submit a Report'}
+              Submit a Report
             </h2>
             <p className="text-xs text-[#626053] mt-1">
-              {isEditMode 
-                ? 'Update your report observations, location details, category, or photo attachment.' 
-                : 'Share inaccuracies, route conditions, pricing discrepancies, safety observations, or recommendations.'}
+              Share inaccuracies, route conditions, pricing discrepancies, safety observations, or recommendations.
             </p>
           </div>
 
@@ -335,7 +298,7 @@ export default function ReportModal({
         <div className="bg-[#E6F3F5] border border-[#CEE7EB] p-3.5 rounded-xl text-xs text-[#006375] flex items-start gap-2.5">
           <Info size={16} className="shrink-0 mt-0.5 text-[#006375]" />
           <p className="text-[11px] leading-relaxed">
-            <strong className="font-bold">Local Traveler Registry:</strong> Reports are saved into your browser's private local storage. They are <strong>not dispatched to a live server, tour operator, or emergency service</strong>. All entries persist across browser refreshes.
+            <strong className="font-bold">Private report tracking:</strong> Reports are sent securely to ECHO and are visible to you and the authorized report team.
           </p>
         </div>
 
@@ -343,7 +306,18 @@ export default function ReportModal({
         {errors.general && (
           <div className="bg-rose-50 border border-rose-200 text-rose-800 p-3.5 rounded-xl text-xs flex items-start gap-2">
             <AlertCircle size={16} className="shrink-0 text-rose-600 mt-0.5" />
-            <span className="leading-relaxed">{errors.general}</span>
+            <div className="leading-relaxed">
+              <span>{errors.general}</span>
+              {errors.requireLogin && (
+                <button
+                  type="button"
+                  onClick={() => navigate('/login', { state: { from: location } })}
+                  className="ml-2 font-bold underline"
+                >
+                  Sign in
+                </button>
+              )}
+            </div>
           </div>
         )}
 
@@ -503,6 +477,7 @@ export default function ReportModal({
                     value={attachmentUrl.startsWith('data:') ? '' : attachmentUrl}
                     onChange={(e) => {
                       setAttachmentUrl(e.target.value);
+                      setAttachmentFile(null);
                       setAttachmentPreview(e.target.value || null);
                       setErrors((prev) => ({ ...prev, attachment: null }));
                     }}
@@ -530,11 +505,11 @@ export default function ReportModal({
             </button>
             <button
               type="submit"
-              disabled={isProcessingImage}
+              disabled={isProcessingImage || isSubmitting}
               className="px-6 py-2.5 bg-[#006375] hover:bg-[#004d5b] text-white font-bold rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <Check size={15} />
-              <span>{isEditMode ? 'Save Changes' : 'Submit Report'}</span>
+              <span>{isSubmitting ? 'Submitting...' : 'Submit Report'}</span>
             </button>
           </div>
 

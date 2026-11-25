@@ -24,9 +24,10 @@ const adminService = {
   uploads: {
     single: (formData) => api.post('/upload/single', formData),
     multiple: (formData) => api.post('/upload/multiple', formData),
+    remove: (publicId) => api.delete('/upload', { params: { publicId } }),
   },
   memories: {
-    getAll: (params = {}) => api.get('/memories', { params: { ...params, all: true } }),
+    getAll: (params = {}) => api.get('/memories/admin', { params }),
     getById: (id) => api.get(`/memories/${encodeURIComponent(id)}`),
     moderate: (id, status, notes = '') =>
       api.patch(`/memories/${encodeURIComponent(id)}/moderation`, {

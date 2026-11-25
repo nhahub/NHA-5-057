@@ -482,7 +482,7 @@ const handleUpdateReport = async (e) => {
                     </div>
                     <div className="grid grid-cols-2 gap-2 text-[11px]">
                       <div><strong>Place Name:</strong> {selectedReport.place.name || '—'}</div>
-                      <div><strong>Location / City:</strong> {selectedReport.place.location || '—'}</div>
+                      <div><strong>Governorate:</strong> {selectedReport.place.governorate || selectedReport.place.location || '—'}</div>
                       <div><strong>Category:</strong> {selectedReport.place.category || '—'}</div>
                       {selectedReport.place.coordinates?.lat && selectedReport.place.coordinates?.lng && (
                         <div>

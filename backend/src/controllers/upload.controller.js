@@ -11,6 +11,7 @@ const Experience = require("../models/experience.model");
 const Memory = require("../models/memory.model");
 const User = require("../models/user.model");
 const ImageAsset = require("../models/image-asset.model");
+const Report = require("../models/report.model");
 
 const getUploadFolder = (value, fallback) => {
   const folder = String(value || fallback).trim().replace(/\\/g, "/");
@@ -132,6 +133,7 @@ exports.deleteImage = catchAsync(async (req, res, next) => {
     memoryUsesUrl,
     userUsesImage,
     userUsesUrl,
+    reportUsesImage,
   ] = await Promise.all([
     Experience.exists({ "imageAssets.publicId": publicId }),
     asset ? Experience.exists({ images: asset.url }) : null,
@@ -143,6 +145,7 @@ exports.deleteImage = catchAsync(async (req, res, next) => {
     asset ? Memory.exists({ images: asset.url }) : null,
     User.exists({ imagePublicId: publicId }),
     asset ? User.exists({ image: asset.url }) : null,
+    Report.exists({ "photo.publicId": publicId }),
   ]);
     if (
       experienceUsesImage ||
@@ -154,7 +157,8 @@ exports.deleteImage = catchAsync(async (req, res, next) => {
       memoryUsesImage ||
       memoryUsesUrl ||
       userUsesImage ||
-      userUsesUrl
+      userUsesUrl ||
+      reportUsesImage
     ) {
       return next(new AppError("This image is still referenced by a database record", 409));
     }
