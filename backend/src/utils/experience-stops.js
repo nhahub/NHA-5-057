@@ -61,10 +61,12 @@ function normalizeCoordinates(input) {
 /**
  * Get mapLabelDisplay: returns custom mapLabel if provided, otherwise first 2 words of name.
  */
-function getMapLabelDisplay(name, mapLabel) {
+function getMapLabelDisplay(name, mapLabel, city, governorate) {
   if (typeof mapLabel === "string" && mapLabel.trim().length > 0) {
     return mapLabel.trim();
   }
+  if (typeof city === "string" && city.trim()) return city.trim();
+  if (typeof governorate === "string" && governorate.trim()) return governorate.trim();
   if (typeof name === "string" && name.trim().length > 0) {
     return name.trim().split(/\s+/).slice(0, 2).join(" ");
   }
@@ -328,7 +330,7 @@ function toPublicExperience(doc) {
   if (!doc) return null;
   const obj = typeof doc.toObject === "function" ? doc.toObject({ virtuals: true }) : JSON.parse(JSON.stringify(doc));
 
-  obj.mapLabelDisplay = getMapLabelDisplay(obj.name, obj.mapLabel);
+  obj.mapLabelDisplay = getMapLabelDisplay(obj.name, obj.mapLabel, obj.city, obj.governorate);
 
   if (Array.isArray(obj.stops)) {
     obj.stops = obj.stops

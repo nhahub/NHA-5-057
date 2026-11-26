@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
-  Compass, Calendar, MapPin, DollarSign, Plus, 
-  ArrowRight, CheckCircle2, Clock, Sparkles, RefreshCw, AlertCircle,
+  Compass, Calendar, MapPin, Plus,
+  ArrowRight, CheckCircle2, Clock, RefreshCw,
   Activity, Flag
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
@@ -15,76 +15,69 @@ const Trips = () => {
   const navigate = useNavigate();
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const loadAllTrips = async () => {
+  const loadTrips = async ({ requestedPage = 1, append = false } = {}) => {
+    if (append) setLoadingMore(true);
+    else setLoading(true);
     try {
-      setLoading(true);
-      let backendTrips = [];
-      const token = localStorage.getItem('token');
-      if (token) {
-        try {
-          const res = await tripsApi.getTrips();
-          const list = res?.data?.trips || res?.trips || res?.data || [];
-          if (Array.isArray(list)) {
-            backendTrips = list;
-          }
-        } catch (err) {
-          console.warn('Trips fetch from database:', err?.message);
-        }
-      }
-
-      // Read local trips from tripsStorage
-      const localTrips = tripsStorage.getAllTrips() || [];
-      const normalizedLocal = localTrips.map((t) => {
-        const places = Array.isArray(t.plannedPlaces) ? t.plannedPlaces : [];
-        const visitedCount = places.filter((p) => p.visited).length;
-        const totalPlaces = places.length;
-        return {
-          _id: t.id,
-          id: t.id,
-          title: t.title,
-          destination: t.destination,
-          status: t.status === 'confirmed' ? 'Confirmed' : (t.status === 'in-progress' ? 'Ongoing' : 'Planned'),
-          budget: t.targetBudget || t.allocatedCost || 0,
-          coverImage: t.coverImage || places[0]?.photos?.[0] || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
-          notes: t.notes || (totalPlaces > 0 ? `${totalPlaces} planned sanctuaries across ${t.destination}.` : 'Curated slow-travel expedition.'),
-          startDate: t.startDate,
-          endDate: t.endDate,
-          dateRange: t.dateRange,
-          experiences: places,
-          visitedCount,
-          totalPlaces,
+      if (localStorage.getItem('token')) {
+        const res = await tripsApi.getTrips({ page: requestedPage, limit: 12 });
+        const data = res?.data || {};
+        const backendTrips = Array.isArray(data.trips) ? data.trips : [];
+        const normalizedTrips = backendTrips.map((trip) => {
+          const cached = tripsStorage.getTripById(String(trip._id));
+          const experiences = Array.isArray(trip.experiences) ? trip.experiences : [];
+          const plannedPlaces = cached?.plannedPlaces || [];
+          return {
+            ...trip,
+            id: String(trip._id),
+            status: cached?.status === 'confirmed' ? 'Completed' : 'Planned',
+            coverImage: experiences.find((experience) => experience?.images?.[0])?.images?.[0] || '',
+            visitedCount: plannedPlaces.filter((place) => place.visited).length,
+            totalPlaces: plannedPlaces.length,
+          };
+        });
+        setTrips((current) => append ? [...current, ...normalizedTrips] : normalizedTrips);
+        setPage(Number(res?.page) || requestedPage);
+        setTotalPages(Number(res?.totalPages) || 1);
+      } else {
+        const localTrips = (tripsStorage.getAllTrips() || []).map((trip) => ({
+          ...trip,
+          _id: trip.id,
+          status: trip.status === 'confirmed' ? 'Completed' : 'Planned',
+          budget: trip.targetBudget || 0,
+          coverImage: trip.coverImage || trip.plannedPlaces?.find((place) => place.photos?.[0])?.photos?.[0] || '',
+          visitedCount: (trip.plannedPlaces || []).filter((place) => place.visited).length,
+          totalPlaces: (trip.plannedPlaces || []).length,
           isLocal: true,
-        };
-      });
-
-      // Combine backend + local avoiding duplicate titles or IDs
-      const combined = [...backendTrips];
-      normalizedLocal.forEach((lt) => {
-        const exists = combined.some(
-          (bt) => (bt._id && bt._id === lt._id) || (bt.id && bt.id === lt.id) || (bt.title && bt.title === lt.title)
-        );
-        if (!exists) {
-          combined.push(lt);
-        }
-      });
-
-      setTrips(combined);
+        }));
+        setTrips(localTrips);
+        setPage(1);
+        setTotalPages(1);
+      }
     } catch (err) {
-      console.warn('Trips aggregation error:', err);
-      setTrips([]);
+      console.error('Could not load trips:', err);
+      if (!append) setTrips([]);
     } finally {
       setLoading(false);
+      setLoadingMore(false);
     }
   };
 
   useEffect(() => {
-    loadAllTrips();
+    loadTrips();
   }, []);
 
+  const loadMoreTrips = () => {
+    if (page < totalPages && !loadingMore) loadTrips({ requestedPage: page + 1, append: true });
+  };
+
   const handlePlanCreated = (newTrip) => {
-    loadAllTrips();
+    loadTrips();
     const targetId = newTrip?.id || newTrip?._id;
     if (targetId) {
       navigate(`/trips/${targetId}/progress`);
@@ -166,12 +159,12 @@ const Trips = () => {
                   className="bg-white rounded-3xl overflow-hidden border border-[#EFE8DA] shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
                 >
                   {/* Trip Cover Image */}
-                  <div className="relative h-48 w-full bg-[#1D1C15] overflow-hidden">
-                    <img
-                      src={trip.coverImage || trip.experiences?.[0]?.images?.[0] || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80'}
+                  <div className="relative h-48 w-full bg-[#E6F3F5] overflow-hidden">
+                    {trip.coverImage && <img
+                      src={trip.coverImage}
                       alt={trip.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90"
-                    />
+                    />}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20"></div>
 
                     {/* Status Badge */}
@@ -223,9 +216,15 @@ const Trips = () => {
                         )}
                       </div>
 
-                      <p className="text-xs text-[#446271] line-clamp-3 leading-relaxed">
-                        {trip.notes || 'A curated cultural residency exploring regional history, slow transport, and local culinary traditions.'}
-                      </p>
+                      {trip.notes && <p className="text-xs text-[#446271] line-clamp-3 leading-relaxed">{trip.notes}</p>}
+                      {!!trip.experiences?.length && (
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {trip.experiences.map((experience) => {
+                            const experienceId = experience?._id || experience?.id;
+                            return experienceId ? <Link key={experienceId} to={`/experiences/${experienceId}`} className="rounded-lg bg-[#E6F3F5] px-2.5 py-1 text-[11px] font-semibold text-[#006375] hover:underline">{experience.name || 'View experience'}</Link> : null;
+                          })}
+                        </div>
+                      )}
                     </div>
 
                     {/* Card Bottom Info & Actions */}
@@ -266,6 +265,19 @@ const Trips = () => {
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {!loading && page < totalPages && (
+          <div className="mt-8 flex justify-center">
+            <button
+              type="button"
+              onClick={loadMoreTrips}
+              disabled={loadingMore}
+              className="rounded-full border border-[#006375]/30 bg-white px-6 py-3 text-sm font-semibold text-[#006375] hover:bg-[#E6F3F5] disabled:cursor-wait disabled:opacity-60"
+            >
+              {loadingMore ? 'Loading trips…' : 'Load more trips'}
+            </button>
           </div>
         )}
 

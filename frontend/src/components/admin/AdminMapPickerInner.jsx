@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
-import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, GeoJSON, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { AlertCircle, Navigation, Trash2, CheckCircle2, MapPin } from 'lucide-react';
@@ -8,6 +8,7 @@ import {
   MAP_PAN_BOUNDS,
   isWithinEgypt,
 } from './experience/experienceFormUtils';
+import { getGovernorateFeature, getLocalityFeature, isPointInGovernorate, isPointInLocality } from '../../data/egyptGovernorateGeometry';
 
 const pinIcon = L.divIcon({
   className: 'admin-marker-pin',
@@ -23,13 +24,43 @@ const pinIcon = L.divIcon({
 function MapResizer() {
   const map = useMap();
   useEffect(() => {
-    const t1 = setTimeout(() => map.invalidateSize(), 100);
-    const t2 = setTimeout(() => map.invalidateSize(), 400);
+    const resizeMap = () => map.invalidateSize({ pan: false, animate: false });
+    const t1 = setTimeout(resizeMap, 100);
+    const t2 = setTimeout(resizeMap, 400);
+    const container = map.getContainer();
+    let frameId;
+    const observer = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => {
+          cancelAnimationFrame(frameId);
+          frameId = requestAnimationFrame(resizeMap);
+        })
+      : null;
+
+    observer?.observe(container);
+    window.addEventListener('resize', resizeMap);
+
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
+      cancelAnimationFrame(frameId);
+      observer?.disconnect();
+      window.removeEventListener('resize', resizeMap);
     };
   }, [map]);
+  return null;
+}
+
+function LocationViewport({ feature, resetVersion, maxZoom }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!feature) {
+      map.setMaxBounds(MAP_PAN_BOUNDS);
+      return;
+    }
+    const bounds = L.geoJSON(feature).getBounds();
+    map.fitBounds(bounds, { padding: [20, 20], maxZoom, animate: false });
+    map.setMaxBounds(bounds.pad(0.12));
+  }, [feature, map, maxZoom, resetVersion]);
   return null;
 }
 
@@ -59,6 +90,8 @@ export default function AdminMapPickerInner({
   label = 'Location coordinates',
   disabled = false,
   height = 'h-72',
+  governorate = '',
+  city = '',
 }) {
   const [latInput, setLatInput] = useState(() => (value?.lat != null ? Number(value.lat).toFixed(6) : ''));
   const [lngInput, setLngInput] = useState(() => (value?.lng != null ? Number(value.lng).toFixed(6) : ''));
@@ -66,6 +99,11 @@ export default function AdminMapPickerInner({
   const [validationError, setValidationError] = useState('');
   const [tileError, setTileError] = useState(false);
   const [flyTarget, setFlyTarget] = useState(null);
+  const [regionViewVersion, setRegionViewVersion] = useState(0);
+  const governorateFeature = useMemo(() => getGovernorateFeature(governorate), [governorate]);
+  const localityFeature = useMemo(() => getLocalityFeature(governorate, city), [governorate, city]);
+  const selectedBoundary = localityFeature || governorateFeature;
+  const boundaryLabel = localityFeature ? city : governorate;
 
   // Sync state with incoming props during render (React recommended pattern)
   if (value !== prevVal) {
@@ -79,8 +117,14 @@ export default function AdminMapPickerInner({
     value &&
       typeof value.lat === 'number' &&
       typeof value.lng === 'number' &&
-      isWithinEgypt(value.lat, value.lng)
+      isWithinEgypt(value.lat, value.lng) &&
+      (localityFeature
+        ? isPointInLocality(governorate, city, value.lat, value.lng)
+        : governorateFeature
+          ? isPointInGovernorate(governorate, value.lat, value.lng)
+          : true)
   );
+  const existingPositionOutsideBoundary = Boolean(value && !hasValidPosition && selectedBoundary);
 
   const initialCenter = useMemo(() => {
     if (hasValidPosition) {
@@ -98,7 +142,15 @@ export default function AdminMapPickerInner({
         setValidationError(
           `Coordinates (${lat}, ${lng}) fall outside Egypt bounds [22.0° to 31.7° N, 24.7° to 36.9° E].`
         );
-        return;
+        return false;
+      }
+      if (localityFeature && !isPointInLocality(governorate, city, lat, lng)) {
+        setValidationError(`Choose a point inside ${boundaryLabel}.`);
+        return false;
+      }
+      if (!localityFeature && governorate && !isPointInGovernorate(governorate, lat, lng)) {
+        setValidationError(`Choose a point inside ${governorate}.`);
+        return false;
       }
 
       setValidationError('');
@@ -107,8 +159,9 @@ export default function AdminMapPickerInner({
       if (typeof onChange === 'function') {
         onChange({ lat, lng });
       }
+      return true;
     },
-    [onChange]
+    [boundaryLabel, city, governorate, localityFeature, onChange]
   );
 
   const handleInputBlur = () => {
@@ -134,6 +187,14 @@ export default function AdminMapPickerInner({
       );
       return;
     }
+    if (localityFeature && !isPointInLocality(governorate, city, lat, lng)) {
+      setValidationError(`Choose a point inside ${boundaryLabel}.`);
+      return;
+    }
+    if (!localityFeature && governorate && !isPointInGovernorate(governorate, lat, lng)) {
+      setValidationError(`Choose a point inside ${governorate}.`);
+      return;
+    }
 
     setValidationError('');
     const cleanLat = Number(lat.toFixed(6));
@@ -157,7 +218,11 @@ export default function AdminMapPickerInner({
   };
 
   const handleResetEgyptView = () => {
-    setFlyTarget(EGYPT_CENTER);
+    if (selectedBoundary) {
+      setRegionViewVersion((version) => version + 1);
+    } else {
+      setFlyTarget(EGYPT_CENTER);
+    }
   };
 
   return (
@@ -184,7 +249,7 @@ export default function AdminMapPickerInner({
             className="inline-flex items-center gap-1 text-xs font-semibold text-nile-blue hover:underline cursor-pointer"
           >
             <Navigation className="size-3" />
-            Egypt view
+            {boundaryLabel ? `${boundaryLabel} view` : 'Egypt view'}
           </button>
         </div>
       </div>
@@ -198,21 +263,30 @@ export default function AdminMapPickerInner({
           maxBounds={MAP_PAN_BOUNDS}
           scrollWheelZoom={!disabled}
           zoomControl={!disabled}
-          attributionControl={false}
+          attributionControl={true}
           className="h-full w-full"
         >
+          <LocationViewport feature={selectedBoundary} resetVersion={regionViewVersion} maxZoom={localityFeature ? 12 : 8} />
           <TileLayer
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution=""
+            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
             eventHandlers={{
               tileerror: () => setTileError(true),
             }}
           />
+          {selectedBoundary && (
+            <GeoJSON
+              key={selectedBoundary.properties?.shapeID || `${governorate}-${city}`}
+              data={selectedBoundary}
+              interactive={false}
+              style={{ color: '#147d92', weight: 2, opacity: 0.9, fillColor: '#147d92', fillOpacity: 0.08 }}
+            />
+          )}
           <MapResizer />
           {!disabled && <MapClickHandler disabled={disabled} onPick={handlePickCoordinates} />}
           {flyTarget && <MapFlyTo target={flyTarget} />}
 
-          {hasValidPosition && (
+      {hasValidPosition && (
             <Marker
               position={[value.lat, value.lng]}
               icon={pinIcon}
@@ -221,7 +295,8 @@ export default function AdminMapPickerInner({
                 dragend: (event) => {
                   if (disabled) return;
                   const pos = event.target.getLatLng();
-                  handlePickCoordinates(pos.lat, pos.lng);
+                  const accepted = handlePickCoordinates(pos.lat, pos.lng);
+                  if (!accepted && hasValidPosition) event.target.setLatLng([value.lat, value.lng]);
                 },
               }}
             />
@@ -236,7 +311,9 @@ export default function AdminMapPickerInner({
 
         {!disabled && (
           <div className="absolute bottom-2 left-2 z-[400] pointer-events-none rounded-lg bg-white/90 px-2 py-1 text-[10px] font-medium text-muted shadow-xs backdrop-blur-xs">
-            {hasValidPosition ? 'Drag pin or click map to change location' : 'Click anywhere in Egypt to drop a pin'}
+            {hasValidPosition
+              ? 'Drag pin or click map to change location'
+              : `Click inside ${boundaryLabel || 'Egypt'} to drop a pin`}
           </div>
         )}
       </div>
@@ -282,15 +359,15 @@ export default function AdminMapPickerInner({
         </label>
       </div>
 
-      {validationError ? (
+      {validationError || existingPositionOutsideBoundary ? (
         <div role="alert" className="flex items-center gap-1.5 text-xs font-semibold text-danger">
           <AlertCircle className="size-3.5 shrink-0" />
-          <span>{validationError}</span>
+          <span>{validationError || `The saved coordinates are outside ${boundaryLabel}. Choose a new point inside the selected area.`}</span>
         </div>
       ) : hasValidPosition ? (
         <div className="flex items-center gap-1.5 text-xs font-semibold text-palm-green">
           <CheckCircle2 className="size-3.5 shrink-0" />
-          <span>Location saved within Egypt bounds</span>
+          <span>Location saved inside {boundaryLabel || 'Egypt'}</span>
         </div>
       ) : (
         <p className="text-[11px] text-muted">

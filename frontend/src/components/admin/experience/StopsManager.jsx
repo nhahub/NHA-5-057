@@ -2,7 +2,7 @@ import { Plus, Compass, AlertCircle } from 'lucide-react';
 import StopEditor from './StopEditor';
 import { MAX_STOPS, createEmptyStop } from './experienceFormUtils';
 
-export default function StopsManager({ stops = [], onChange, disabled = false }) {
+export default function StopsManager({ stops = [], onChange, governorate = '', city = '', disabled = false }) {
   const handleAddStop = () => {
     if (disabled || stops.length >= MAX_STOPS) return;
     const newStop = createEmptyStop(stops.length);
@@ -99,6 +99,8 @@ export default function StopsManager({ stops = [], onChange, disabled = false })
               onToggleActive={() => handleToggleStopActive(stopIndex)}
               onMoveUp={() => handleMoveStop(stopIndex, -1)}
               onMoveDown={() => handleMoveStop(stopIndex, 1)}
+              experienceGovernorate={governorate}
+              experienceCity={city}
               disabled={disabled}
             />
           ))}

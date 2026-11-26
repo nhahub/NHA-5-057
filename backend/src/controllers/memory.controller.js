@@ -1,5 +1,6 @@
 const Memory = require("../models/memory.model.js");
 const Experience = require("../models/experience.model.js");
+const Trip = require("../models/trip.model.js");
 const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/AppError");
 const { logAudit } = require("../utils/audit");
@@ -27,7 +28,7 @@ const hasValidImageUrls = (images) => images.every((image) => {
 
 // 1. Create Memory (Supports file upload to Cloudinary OR image URL)
 exports.createMemory = catchAsync(async (req, res, next) => {
-    let { experience, title, description, images, image, rating } = req.body;
+    let { experience, tripId, title, description, images, image, rating } = req.body;
     images = parseImages(images);
     const uploaded = [];
 
@@ -51,6 +52,16 @@ exports.createMemory = catchAsync(async (req, res, next) => {
     const experienceExists = await Experience.findOne({ _id: experience, isActive: true });
     if (!experienceExists) return next(new AppError("Experience not found", 404));
 
+    let linkedTrip = null;
+    if (tripId) {
+        linkedTrip = await Trip.findOne({ _id: tripId, user: req.user.id, isActive: true });
+        if (!linkedTrip) return next(new AppError("Trip not found or you are not authorized to link it", 404));
+        const tripExperienceIds = linkedTrip.experiences.map((id) => String(id));
+        if (!tripExperienceIds.includes(String(experience))) {
+            return next(new AppError("The selected experience is not part of this trip", 400));
+        }
+    }
+
     if (req.file) {
         uploaded.push(await uploadToCloudinary(req.file.buffer, "echo-egypt/memories"));
         images = uploaded.map((asset) => asset.url);
@@ -72,6 +83,7 @@ exports.createMemory = catchAsync(async (req, res, next) => {
         memory = await Memory.create({
             user: req.user.id,
             experience,
+            ...(linkedTrip && { trip: linkedTrip._id }),
             title,
             description,
             images,
@@ -116,13 +128,18 @@ async function listMemories(req, res, next, { staffModerationView = false } = {}
     }
     const skip = (page - 1) * limit;
 
+    const tripMatch = req.user?.role === "admin"
+        ? {}
+        : { user: req.user?.id || null };
+
     const [memories, total] = await Promise.all([
         Memory.find(filter)
             .sort({ createdAt: -1 })
             .skip(skip)
             .limit(limit)
             .populate("user", "name image")
-            .populate("experience", "name location"),
+            .populate("experience", "name location governorate city images price duration durationDays durationUnit category moods places")
+            .populate({ path: "trip", select: "title destination startDate endDate", match: tripMatch }),
         Memory.countDocuments(filter)
     ]);
 
@@ -153,7 +170,12 @@ exports.getMemoryById = catchAsync(async (req, res, next) => {
 
     const memory = await Memory.findOne({ _id: id, isActive: true })
         .populate("user", "name image badge role")
-        .populate("experience", "name location images price category duration")
+        .populate("experience", "name location governorate city images price category duration durationDays durationUnit places stops")
+        .populate({
+            path: "trip",
+            select: "title destination startDate endDate",
+            match: req.user?.role === "admin" ? {} : { user: req.user?.id || null },
+        })
         .populate("comments.user", "name image badge role");
 
     if (!canViewMemory(memory, req.user?.role)) return next(new AppError("Memory not found", 404));
@@ -261,7 +283,8 @@ exports.getUserMemories = catchAsync(async (req, res, next) => {
     })
         .sort({ createdAt: -1 })
         .populate("user", "name image badge")
-        .populate("experience", "name location images price category duration");
+        .populate("experience", "name location governorate city images price category duration durationDays durationUnit places stops")
+        .populate({ path: "trip", select: "title destination startDate endDate", match: { user: userId } });
 
     res.status(200).json({
         status: "success",

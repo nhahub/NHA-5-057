@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { X, CalendarRange, Clock, AlertTriangle } from 'lucide-react';
 import { tripsStorage } from '../services/tripsStorage';
+import { tripManager } from '../services/tripManager';
+import { getExperienceDurationDays, getTripDaysFromPreference } from '../utils/experienceDuration';
 
 // Format date string as "MMM DD" e.g. "Nov 24"
 function fmtDate(iso) {
@@ -30,25 +32,31 @@ export default function PreferencesModal({ isOpen, onClose, experienceData = {},
 
   // Conflict error
   const [conflictError, setConflictError] = useState(null);
+  const [saving, setSaving] = useState(false);
 
   const travelTypes = ['Solo', 'Couple', 'Friends', 'Family'];
-  const durations = ['1 day', '2 days', 'Flexible'];
+  const experienceDays = getExperienceDurationDays(experienceData);
+  const durations = Array.from({ length: Math.max(14, experienceDays || 0) }, (_, index) => `${index + 1} days`).concat('Flexible');
 
   // Reset state when modal opens
   useEffect(() => {
     if (isOpen) {
       setConflictError(null);
+      setSaving(false);
       setStartDate('');
       setEndDate('');
       setStartTime('09:00');
       setEndTime('20:00');
+      const initialDays = getExperienceDurationDays(experienceData);
+      setDuration(`${initialDays || 2} days`);
     }
-  }, [isOpen]);
+  }, [isOpen, experienceData.durationDays, experienceData.durationUnit, experienceData.duration]);
 
   // Auto-set end date when start date changes (based on selected duration)
   useEffect(() => {
     if (startDate && duration !== 'Flexible') {
-      const days = duration.includes('1') ? 1 : 2;
+      const days = getTripDaysFromPreference(duration);
+      if (!days) return;
       const start = new Date(startDate);
       start.setDate(start.getDate() + days - 1);
       setEndDate(start.toISOString().split('T')[0]);
@@ -72,8 +80,9 @@ export default function PreferencesModal({ isOpen, onClose, experienceData = {},
 
   if (!isOpen) return null;
 
-  const handleGeneratePlan = (e) => {
+  const handleGeneratePlan = async (e) => {
     e.preventDefault();
+    if (saving) return;
     setConflictError(null);
 
     // Date validation
@@ -90,21 +99,12 @@ export default function PreferencesModal({ isOpen, onClose, experienceData = {},
       return;
     }
 
-    // Conflict check
-    const conflict = tripsStorage.findDateConflict(startDate, startTime, endDate, endTime);
-    if (conflict) {
-      setConflictError(
-        `You already have "${conflict.title}" scheduled from ${fmtDate(conflict.startDate)} to ${fmtDate(conflict.endDate)}. Choose different dates.`
-      );
-      return;
-    }
-
     // Build dateRange label
     const dateRangeLabel = startDate === endDate
       ? fmtDate(startDate)
       : `${fmtDate(startDate)} – ${fmtDate(endDate)}`;
 
-    const result = tripsStorage.createOrGetInProgressTrip(experienceData, {
+    const preferences = {
       budget,
       people,
       travelType,
@@ -114,12 +114,34 @@ export default function PreferencesModal({ isOpen, onClose, experienceData = {},
       startTime,
       endTime,
       dateRange: dateRangeLabel,
-    });
+    };
+
+    setSaving(true);
+    let trip;
+    if (localStorage.getItem('token')) {
+      const result = await tripManager.createTripFromExperience(experienceData, preferences);
+      if (!result.success) {
+        setConflictError(result.message || 'The trip could not be saved. Please try again.');
+        setSaving(false);
+        return;
+      }
+      trip = result.trip;
+    } else {
+      const conflict = tripsStorage.findDateConflict(startDate, startTime, endDate, endTime);
+      if (conflict) {
+        setConflictError(`You already have "${conflict.title}" scheduled from ${fmtDate(conflict.startDate)} to ${fmtDate(conflict.endDate)}. Choose different dates.`);
+        setSaving(false);
+        return;
+      }
+      const result = tripsStorage.createOrGetInProgressTrip(experienceData, preferences);
+      trip = result?.trip || result;
+    }
+
     onClose();
     if (onPlanCreated) {
-      onPlanCreated(result?.trip || result);
+      await onPlanCreated(trip);
     } else {
-      const targetId = result?.trip?.id || result?.id;
+      const targetId = trip?._id || trip?.id;
       navigate(targetId ? `/trips/${targetId}/progress` : '/trips');
     }
   };
@@ -292,31 +314,23 @@ export default function PreferencesModal({ isOpen, onClose, experienceData = {},
           {/* Duration */}
           <div>
             <span className="block text-[13px] font-semibold text-[#1D1C15] mb-2">Duration</span>
-            <div className="flex flex-wrap gap-2.5">
-              {durations.map((dur) => (
-                <button
-                  key={dur}
-                  type="button"
-                  onClick={() => setDuration(dur)}
-                  className={`px-5 py-2 rounded-full text-[13px] font-medium transition-all cursor-pointer ${
-                    duration === dur
-                      ? 'bg-[#006375] text-white shadow-xs'
-                      : 'bg-white border border-[#E7E2D7] text-[#1D1C15] hover:border-[#006375]/50 hover:bg-[#F5EFE6]/50'
-                  }`}
-                >
-                  {dur}
-                </button>
-              ))}
-            </div>
+            <select value={duration} onChange={(event) => setDuration(event.target.value)} className="w-full rounded-xl border border-[#E7E2D7] bg-white px-3.5 py-3 text-sm text-[#1D1C15] focus:border-[#006375] focus:outline-none">
+              {durations.map((days) => {
+                if (days === 'Flexible') return <option key={days} value={days}>{days}</option>;
+                const count = Number.parseInt(days, 10);
+                return <option key={days} value={days}>{count} {count === 1 ? 'day' : 'days'}</option>;
+              })}
+            </select>
           </div>
 
           {/* Submit */}
           <div className="pt-2">
             <button
               type="submit"
-              className="w-full py-3.5 px-6 bg-[#006375] hover:bg-[#004d5b] text-white font-semibold text-[15px] rounded-xl shadow-sm transition-all duration-150 cursor-pointer text-center"
+              disabled={saving}
+              className="w-full py-3.5 px-6 bg-[#006375] hover:bg-[#004d5b] disabled:cursor-wait disabled:opacity-70 text-white font-semibold text-[15px] rounded-xl shadow-sm transition-all duration-150 cursor-pointer text-center"
             >
-              Generate My Plan
+              {saving ? 'Saving your trip…' : 'Generate My Plan'}
             </button>
           </div>
 

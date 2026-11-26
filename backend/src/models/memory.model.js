@@ -35,6 +35,12 @@ const memorySchema = new mongoose.Schema({
         ref: "Experience",
         required: true
     },
+    trip: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Trip",
+        default: null,
+        index: true,
+    },
     title: {
         type: String,
         required: true,

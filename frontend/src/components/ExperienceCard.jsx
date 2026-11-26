@@ -25,7 +25,9 @@ export default function ExperienceCard({ experience, layout = 'vertical' }) {
 
   const title = experience.name || experience.title || 'Egyptian Sanctuary';
   const subtitle = experience.description || experience.subtitle || '';
-  const matchPercentage = experience.matchPercentage || 92;
+  const matchPercentage = experience.matchPercentage !== undefined && experience.matchPercentage !== null && Number.isFinite(Number(experience.matchPercentage))
+    ? Number(experience.matchPercentage)
+    : null;
   const badge = experience.badge || experience.category || experience.location;
   const moodTags = experience.moods || experience.moodTags || [];
   const sharedMemoriesCount = experience.reviewsCount !== undefined ? experience.reviewsCount : (experience.sharedMemoriesCount || 0);
@@ -50,9 +52,7 @@ export default function ExperienceCard({ experience, layout = 'vertical' }) {
             alt={title}
             className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
           />
-          <div className="absolute top-3 left-3 bg-[#c4e4f6] text-[#006375] text-[12px] font-bold px-2.5 py-0.5 rounded-full shadow-sm">
-            {matchPercentage}% Match
-          </div>
+          {matchPercentage !== null && <div className="absolute top-3 left-3 bg-[#c4e4f6] text-[#006375] text-[12px] font-bold px-2.5 py-0.5 rounded-full shadow-sm">{matchPercentage}% Match</div>}
         </div>
 
         <div className="flex-1 flex flex-col justify-between gap-3 w-full">
@@ -101,9 +101,7 @@ export default function ExperienceCard({ experience, layout = 'vertical' }) {
               alt={title}
               className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
             />
-            <div className="absolute top-3 left-3 bg-[#c4e4f6] text-[#006375] text-[12px] font-bold px-2.5 py-0.5 rounded-full shadow-sm">
-              {matchPercentage}% Match
-            </div>
+            {matchPercentage !== null && <div className="absolute top-3 left-3 bg-[#c4e4f6] text-[#006375] text-[12px] font-bold px-2.5 py-0.5 rounded-full shadow-sm">{matchPercentage}% Match</div>}
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -155,10 +153,12 @@ export default function ExperienceCard({ experience, layout = 'vertical' }) {
 
           {/* Top badges */}
           <div className="absolute top-3 left-3 flex gap-1.5 items-center">
+            {matchPercentage !== null && (
             <span className="backdrop-blur-[6px] bg-[#fff9ee]/90 text-[#006375] text-[12px] font-bold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1">
               <Sparkles className="w-3 h-3 text-[#147d92]" />
               {matchPercentage}% Match
             </span>
+            )}
             {badge && (
               <span className="backdrop-blur-[6px] bg-[#fff9ee]/80 text-[#1d1c15] text-[12px] font-semibold px-2 py-1 rounded-full shadow-sm">
                 {badge}

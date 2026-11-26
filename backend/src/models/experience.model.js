@@ -155,6 +155,18 @@ const stopImageSchema = new mongoose.Schema(
 
 const stopSchema = new mongoose.Schema(
   {
+    governorate: {
+      type: String,
+      enum: [
+        "Alexandria", "Aswan", "Asyut", "Beheira", "Beni Suef", "Cairo", "Dakahlia",
+        "Damietta", "Faiyum", "Gharbiyya", "Giza", "Ismailia", "Kafr el-Sheikh",
+        "Luxor", "Matrouh", "Minya", "Monufia", "New Valley", "North Sinai", "Port Said",
+        "Qalyubia", "Qena", "Red Sea", "Sohag", "South Sinai", "Suez", "Al Sharqia",
+      ],
+      trim: true,
+      default: undefined,
+    },
+    city: { type: String, trim: true, maxlength: 100, default: undefined },
     name: {
       type: String,
       required: [true, "Stop name is required"],
@@ -181,6 +193,7 @@ const stopSchema = new mongoose.Schema(
       type: coordinatesSchema,
       default: undefined,
     },
+    mapUrl: { type: String, default: "", trim: true, maxlength: 2048 },
     images: {
       type: [stopImageSchema],
       validate: {
@@ -263,11 +276,33 @@ const experienceSchema = new mongoose.Schema(
       required: true,
       min: 1,
     },
+    // duration remains as a compatibility field for existing API consumers.
+    durationDays: {
+      type: Number,
+      min: 1,
+      validate: { validator: Number.isInteger, message: "Trip duration must be a whole number of days" },
+    },
+    // Unset on historical records, which were recorded in hours.
+    durationUnit: {
+      type: String,
+      enum: ["hours", "days"],
+    },
     location: {
       type: String,
       required: true,
       trim: true,
     },
+    governorate: {
+      type: String,
+      trim: true,
+      enum: [
+        "Alexandria", "Aswan", "Asyut", "Beheira", "Beni Suef", "Cairo", "Dakahlia", "Damietta",
+        "Faiyum", "Gharbiyya", "Giza", "Ismailia", "Kafr el-Sheikh", "Luxor", "Matrouh", "Minya",
+        "Monufia", "New Valley", "North Sinai", "Port Said", "Qalyubia", "Qena", "Red Sea", "Sohag",
+        "South Sinai", "Suez", "Al Sharqia",
+      ],
+    },
+    city: { type: String, trim: true, default: "" },
     moods: {
       type: [String],
       required: [true, "At least one mood is required"],
@@ -315,6 +350,7 @@ const experienceSchema = new mongoose.Schema(
       type: coordinatesSchema,
       default: undefined,
     },
+    mapUrl: { type: String, default: "", trim: true, maxlength: 2048 },
     stops: {
       type: [stopSchema],
       validate: {
@@ -337,7 +373,7 @@ const experienceSchema = new mongoose.Schema(
 );
 
 experienceSchema.virtual("mapLabelDisplay").get(function () {
-  return getMapLabelDisplay(this.name, this.mapLabel);
+  return getMapLabelDisplay(this.name, this.mapLabel, this.city, this.governorate);
 });
 
 // Enforce service price semantics at experience level

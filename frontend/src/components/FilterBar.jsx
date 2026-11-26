@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { MapPin, DollarSign, Calendar, Users, ChevronDown } from 'lucide-react';
+import { EGYPT_GOVERNORATES } from '../data/egyptLocations';
 
 export default function FilterBar({ filters, onFilterChange }) {
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -25,7 +26,7 @@ export default function FilterBar({ filters, onFilterChange }) {
           </button>
           {openDropdown === 'location' && (
             <div className="absolute top-full left-0 mt-1.5 w-44 bg-white border border-[#ede8dd] rounded-[12px] shadow-lg py-1.5 z-30">
-              {['Egypt Wide', 'Alexandria', 'Cairo', 'Dahab', 'Siwa', 'Luxor', 'Aswan', 'Red Sea'].map((loc) => (
+              {['Egypt Wide', ...EGYPT_GOVERNORATES.map(({ name }) => name)].map((loc) => (
                 <button
                   key={loc}
                   type="button"
@@ -82,17 +83,17 @@ export default function FilterBar({ filters, onFilterChange }) {
             className="bg-white hover:bg-neutral-50 border border-[#e7e2d7] text-[#1d1c15] text-[13px] font-semibold px-3 py-2 rounded-[12px] shadow-sm flex items-center gap-2 transition-colors"
           >
             <Calendar className="w-3.5 h-3.5 text-[#3e484c]" />
-            <span>{filters?.duration || 'Weekend'}</span>
+              <span>{filters?.duration || 'Any Duration'}</span>
             <ChevronDown className="w-3.5 h-3.5 text-[#6e797c]" />
           </button>
           {openDropdown === 'duration' && (
             <div className="absolute top-full left-0 mt-1.5 w-40 bg-white border border-[#ede8dd] rounded-[12px] shadow-lg py-1.5 z-30">
-              {['Any Duration', 'Half Day', '1 Day', 'Weekend', '3-4 Days'].map((d) => (
+              {['Any Duration', '1 Day', '2-3 Days', '4+ Days'].map((d) => (
                 <button
                   key={d}
                   type="button"
                   onClick={() => {
-                    onFilterChange('duration', d);
+                    onFilterChange('duration', d === 'Any Duration' ? null : d);
                     setOpenDropdown(null);
                   }}
                   className="w-full text-left px-3.5 py-1.5 text-[13px] hover:bg-[#f3ede2] text-[#1d1c15] transition-colors"

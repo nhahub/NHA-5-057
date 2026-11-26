@@ -25,35 +25,50 @@ const Memories = () => {
   const [error, setError] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState('All Archives');
   const [searchQuery, setSearchQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   // 🔄 Fetch 100% Live Memories directly from MongoDB backend
   useEffect(() => {
     let isMounted = true;
-    const fetchMemories = async () => {
+    const timer = setTimeout(async () => {
       try {
         setLoading(true);
         setError(null);
-        const res = await memoriesApi.getMemories({ limit: 50 });
-        const list = res?.data?.memories || res?.memories || res?.data || [];
+        const res = await memoriesApi.getMemories({ page: 1, limit: 24, ...(searchQuery.trim() && { search: searchQuery.trim() }) });
+        const list = res?.data?.memories || [];
         if (isMounted) {
           setMemories(Array.isArray(list) ? list : []);
+          setPage(Number(res?.page) || 1);
+          setTotalPages(Number(res?.totalPages) || 1);
         }
       } catch (err) {
-        console.warn('Failed to load memories from MongoDB:', err?.message);
         if (isMounted) {
-          setError('Unable to load archives.');
+          setError(err.message || 'Unable to load archives.');
           setMemories([]);
         }
       } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
+        if (isMounted) setLoading(false);
       }
-    };
+    }, searchQuery ? 250 : 0);
+    return () => { isMounted = false; clearTimeout(timer); };
+  }, [searchQuery]);
 
-    fetchMemories();
-    return () => { isMounted = false; };
-  }, []);
+  const loadMore = async () => {
+    if (loadingMore || page >= totalPages) return;
+    setLoadingMore(true);
+    try {
+      const nextPage = page + 1;
+      const res = await memoriesApi.getMemories({ page: nextPage, limit: 24, ...(searchQuery.trim() && { search: searchQuery.trim() }) });
+      setMemories((current) => [...current, ...(res?.data?.memories || [])]);
+      setPage(Number(res?.page) || nextPage);
+    } catch (err) {
+      setError(err.message || 'Unable to load more memories.');
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const filteredMemories = memories.filter((memory) => {
     const memoryLocation = memory.location || memory.experience?.location || '';
@@ -190,6 +205,14 @@ const Memories = () => {
                 <span>Publish First Memory</span>
               </Link>
             </div>
+          </div>
+        )}
+        {error && <p role="alert" className="mt-4 text-center text-sm text-red-700">{error}</p>}
+        {page < totalPages && (
+          <div className="mt-8 text-center">
+            <button type="button" onClick={loadMore} disabled={loadingMore} className="rounded-full border border-[#006375] px-5 py-2.5 text-sm font-semibold text-[#006375] disabled:opacity-60">
+              {loadingMore ? 'Loading…' : 'Load more memories'}
+            </button>
           </div>
         )}
       </main>

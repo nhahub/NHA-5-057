@@ -9,6 +9,7 @@ import FilterBar from '../components/FilterBar';
 import MapPreview from '../components/MapPreview';
 import MemoryCard from '../components/MemoryCard';
 import api, { experiencesApi, memoriesApi } from '../services/api';
+import { formatExperienceDuration, getExperienceDurationDays } from '../utils/experienceDuration';
 
 const CITY_COORDINATES = {
   cairo: { lat: 30.0444, lng: 31.2357 },
@@ -28,6 +29,9 @@ export default function Explore() {
   const [experiences, setExperiences] = useState([]);
   const [memories, setMemories] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [experiencePage, setExperiencePage] = useState(1);
+  const [experiencePages, setExperiencePages] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedMood, setSelectedMood] = useState(null);
   const [filters, setFilters] = useState({
@@ -44,8 +48,8 @@ export default function Explore() {
       setLoading(true);
       try {
         const [expRes, memRes] = await Promise.all([
-          experiencesApi.getExperiences({ limit: 50 }).catch(() => ({ data: { experiences: [] } })),
-          memoriesApi.getMemories({ limit: 50 }).catch(() => ({ data: { memories: [] } })),
+          experiencesApi.getExperiences({ page: 1, limit: 50 }),
+          memoriesApi.getMemories({ page: 1, limit: 8 }),
         ]);
 
         if (isMounted) {
@@ -53,6 +57,8 @@ export default function Explore() {
           const memList = memRes?.data?.memories || memRes?.memories || memRes?.data || [];
           setExperiences(Array.isArray(expList) ? expList : (expRes?.data?.data?.experiences || []));
           setMemories(Array.isArray(memList) ? memList : (memRes?.data?.data?.memories || []));
+          setExperiencePage(Number(expRes?.page) || 1);
+          setExperiencePages(Number(expRes?.totalPages) || 1);
         }
       } catch (err) {
         console.warn('Failed to load MongoDB data in Explore:', err?.message);
@@ -68,6 +74,26 @@ export default function Explore() {
     fetchLiveData();
     return () => { isMounted = false; };
   }, []);
+
+  const loadMoreExperiences = async () => {
+    if (loadingMore || experiencePage >= experiencePages) return;
+    setLoadingMore(true);
+    try {
+      const nextPage = experiencePage + 1;
+      const response = await experiencesApi.getExperiences({ page: nextPage, limit: 50 });
+      const next = response?.data?.experiences || [];
+      setExperiences((current) => {
+        const ids = new Set(current.map((item) => String(item._id || item.id)));
+        return [...current, ...next.filter((item) => !ids.has(String(item._id || item.id)))];
+      });
+      setExperiencePage(Number(response?.page) || nextPage);
+      setExperiencePages(Number(response?.totalPages) || experiencePages);
+    } catch (error) {
+      console.error('Could not load more experiences:', error);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const handleFilterChange = (key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
@@ -118,7 +144,8 @@ export default function Explore() {
 
       // Location filter
       if (filters.location && filters.location !== 'Egypt Wide') {
-        if (!location.includes(filters.location.toLowerCase())) {
+        const selectedLocation = filters.location.toLowerCase();
+        if (!(exp.governorate || location).toLowerCase().includes(selectedLocation)) {
           return false;
         }
       }
@@ -127,6 +154,11 @@ export default function Explore() {
       if (filters.budget && exp.price > filters.budget) {
         return false;
       }
+
+      const durationDays = getExperienceDurationDays(exp);
+      if (filters.duration === '1 Day' && durationDays !== 1) return false;
+      if (filters.duration === '2-3 Days' && !(durationDays >= 2 && durationDays <= 3)) return false;
+      if (filters.duration === '4+ Days' && !(durationDays >= 4)) return false;
 
       return true;
     });
@@ -137,20 +169,21 @@ export default function Explore() {
     return experiences
       .map((exp) => {
         const locKey = Object.keys(CITY_COORDINATES).find((city) =>
-          (exp.location || '').toLowerCase().includes(city)
+          (exp.city || exp.location || '').toLowerCase().includes(city)
         );
-        if (!locKey) return null;
-        const coords = CITY_COORDINATES[locKey];
+        const hasCoordinates = Number.isFinite(Number(exp.coordinates?.lat)) && Number.isFinite(Number(exp.coordinates?.lng));
+        if (!hasCoordinates && !locKey) return null;
+        const coords = hasCoordinates ? exp.coordinates : CITY_COORDINATES[locKey];
         return {
           id: exp._id || exp.id,
           name: exp.name || exp.title || exp.location,
           match: `${exp.rating ? (exp.rating * 20).toFixed(0) : 95}% Match`,
           type: exp.category || 'Heritage & Oasis',
-          lat: coords.lat,
-          lng: coords.lng,
+          lat: Number(coords.lat),
+          lng: Number(coords.lng),
           title: exp.name || exp.title,
           price: exp.price,
-          duration: `${exp.duration || 1}h`,
+          duration: formatExperienceDuration(exp),
           image: exp.images?.[0] || '/hero-pyramids.jpg',
         };
       })
@@ -291,6 +324,13 @@ export default function Explore() {
                   Reset All Filters
                 </button>
               </div>
+            </div>
+          )}
+          {!loading && experiencePage < experiencePages && (
+            <div className="text-center">
+              <button type="button" onClick={loadMoreExperiences} disabled={loadingMore} className="rounded-full border border-[#006375] px-5 py-2.5 text-sm font-semibold text-[#006375] disabled:opacity-60">
+                {loadingMore ? 'Loading…' : 'Load more experiences'}
+              </button>
             </div>
           )}
         </section>

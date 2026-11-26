@@ -3,6 +3,19 @@
 export const TRIPS_COLLECTION_KEY = 'echo_trips_collection';
 export const ACTIVE_TRIP_ID_KEY = 'echo_active_trip_id';
 
+function getPreferenceDays(duration, startDate, endDate) {
+  const parsedDays = Number.parseInt(String(duration || ''), 10);
+  if (Number.isInteger(parsedDays) && parsedDays > 0) return parsedDays;
+  if (startDate && endDate) {
+    const start = new Date(`${startDate}T00:00:00`);
+    const end = new Date(`${endDate}T00:00:00`);
+    if (!Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime())) {
+      return Math.max(1, Math.round((end - start) / 86_400_000) + 1);
+    }
+  }
+  return 2;
+}
+
 function getUserId() {
   try {
     const raw = localStorage.getItem('user');
@@ -50,14 +63,15 @@ export const tripsStorage = {
         .map((t) => {
           const plannedPlaces = Array.isArray(t.plannedPlaces)
             ? t.plannedPlaces.map((p, idx) => ({
+                ...p,
                 id: p.id || `place-${idx + 1}`,
                 order: p.order || idx + 1,
-                name: p.name || `Planned Stop ${idx + 1}`,
-                address: p.address || t.destination,
-                duration: p.duration || '2 Hours',
-                timeSlot: p.timeSlot || 'Daytime',
+                name: p.name || '',
+                address: p.address || '',
+                duration: p.duration || '',
+                timeSlot: p.timeSlot || '',
                 photos: Array.isArray(p.photos) ? p.photos : [],
-                estimatedCost: typeof p.estimatedCost === 'number' ? p.estimatedCost : 500,
+                estimatedCost: Number.isFinite(Number(p.estimatedCost)) ? Number(p.estimatedCost) : 0,
                 visited: Boolean(p.visited),
                 visitedAt: p.visitedAt || null,
                 whatDid: p.whatDid || '',
@@ -85,18 +99,24 @@ export const tripsStorage = {
           const computedActualExpenses = placesPaidTotal + expensesTotal;
 
           return {
-            id: t.id || `trip-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
-            title: t.title || 'Egyptian Journey',
-            destination: t.destination || 'Egypt',
+            id: t.id || t._id || `trip-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
+            title: t.title || '',
+            destination: t.destination || '',
             status: t.status === 'confirmed' ? 'confirmed' : 'in-progress',
-            days: typeof t.days === 'number' ? t.days : 2,
-            duration: t.duration || '2 Days / 1 Night',
-            dateRange: t.dateRange || 'Flexible Dates',
-            targetBudget: typeof t.targetBudget === 'number' ? t.targetBudget : 3000,
-            allocatedCost: typeof t.allocatedCost === 'number' ? t.allocatedCost : 2750,
+            days: typeof t.days === 'number' ? t.days : 0,
+            duration: t.duration || '',
+            dateRange: t.dateRange || '',
+            targetBudget: typeof t.targetBudget === 'number' ? t.targetBudget : (Number(t.budget) || 0),
+            allocatedCost: typeof t.allocatedCost === 'number' ? t.allocatedCost : 0,
             actualExpenses: computedActualExpenses > 0 ? computedActualExpenses : (typeof t.actualExpenses === 'number' ? t.actualExpenses : 0),
-            travelers: t.travelers || '2 Voyagers',
-            travelType: t.travelType || 'Couple',
+            travelers: t.travelers || '',
+            travelType: t.travelType || '',
+            experiences: Array.isArray(t.experiences) ? t.experiences : [],
+            memories: Array.isArray(t.memories) ? t.memories : [],
+            notes: t.notes || '',
+            coverImage: t.coverImage || '',
+            budget: Number(t.budget) || 0,
+            apiManaged: Boolean(t.apiManaged || t._id),
             activeModules: Array.isArray(t.activeModules) ? t.activeModules : [],
             addedSpots: Array.isArray(t.addedSpots) ? t.addedSpots : [],
             plannedPlaces,
@@ -238,7 +258,7 @@ export const tripsStorage = {
       }
       if (preferences.duration) {
         existing.duration = preferences.duration;
-        existing.days = preferences.duration.includes('1') ? 1 : 2;
+        existing.days = getPreferenceDays(preferences.duration, preferences.startDate, preferences.endDate);
         updated = true;
       }
       if (preferences.people) {
@@ -278,7 +298,7 @@ export const tripsStorage = {
       destination: destination,
       coverImage: experienceData?.image || experienceData?.heroImage || experienceData?.images?.[0] || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
       status: 'in-progress',
-      days: preferences.duration?.includes('1') ? 1 : 2,
+      days: getPreferenceDays(preferences.duration, preferences.startDate, preferences.endDate),
       duration: preferences.duration || '2 Days / 1 Night',
       dateRange: preferences.dateRange || 'Upcoming',
       startDate: preferences.startDate || null,

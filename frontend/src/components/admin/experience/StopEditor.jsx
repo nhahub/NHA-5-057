@@ -21,6 +21,7 @@ import {
   MAX_SERVICES_PER_STOP,
   createEmptyService,
 } from './experienceFormUtils';
+import { EGYPT_GOVERNORATES, getGovernorate } from '../../../data/egyptLocations';
 import { uploadApi } from '../../../services/api';
 
 export default function StopEditor({
@@ -31,9 +32,11 @@ export default function StopEditor({
   onToggleActive,
   onMoveUp,
   onMoveDown,
+  experienceGovernorate = '',
+  experienceCity = '',
   disabled = false,
 }) {
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(stop.isExpanded ?? false);
   const [mapModalOpen, setMapModalOpen] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadError, setUploadError] = useState('');
@@ -49,6 +52,10 @@ export default function StopEditor({
       typeof stop.coordinates.lat === 'number' &&
       typeof stop.coordinates.lng === 'number'
   );
+  const selectedGovernorate = stop.governorate || experienceGovernorate;
+  const selectedCity = stop.governorate
+    ? (stop.city || '')
+    : (stop.city ?? experienceCity);
 
   const handleField = (field, value) => {
     if (disabled) return;
@@ -60,7 +67,24 @@ export default function StopEditor({
 
   // Coordinates management
   const handleCoordsChange = (coords) => {
-    handleField('coordinates', coords);
+    if (disabled) return;
+    onChange({
+      ...stop,
+      coordinates: coords,
+      mapUrl: '',
+      governorate: stop.governorate || experienceGovernorate,
+      city: stop.governorate ? (stop.city || '') : (stop.city ?? experienceCity),
+    });
+  };
+
+  const handleGovernorateChange = (event) => {
+    if (disabled) return;
+    onChange({ ...stop, governorate: event.target.value, city: '', coordinates: null, mapUrl: '' });
+  };
+
+  const handleCityChange = (event) => {
+    if (disabled) return;
+    onChange({ ...stop, governorate: selectedGovernorate, city: event.target.value, coordinates: null, mapUrl: '' });
   };
 
   // Image upload
@@ -188,6 +212,7 @@ export default function StopEditor({
             onClick={() => setIsExpanded(!isExpanded)}
             className="p-1 rounded-xl hover:bg-surface text-ink dark:text-warm-cream cursor-pointer"
             aria-label={isExpanded ? 'Collapse stop' : 'Expand stop'}
+            aria-expanded={isExpanded}
           >
             {isExpanded ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
           </button>
@@ -322,10 +347,45 @@ export default function StopEditor({
             <div className="flex flex-col justify-between p-3.5 rounded-2xl border border-line bg-surface dark:bg-black/20 dark:border-white/10">
               <div>
                 <span className="font-bold text-ink dark:text-warm-cream block">Stop Location on Map</span>
+                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <label className="text-[11px] font-semibold text-muted">
+                    Governorate
+                    <select
+                      disabled={disabled}
+                      value={selectedGovernorate}
+                      onChange={handleGovernorateChange}
+                      className="mt-1 h-9 w-full rounded-lg border border-line bg-white px-2.5 text-xs text-body dark:border-white/10 dark:bg-black/30 dark:text-warm-cream"
+                    >
+                      <option value="">Choose governorate</option>
+                      {EGYPT_GOVERNORATES.map(({ name }) => <option key={name} value={name}>{name}</option>)}
+                    </select>
+                  </label>
+                  <label className="text-[11px] font-semibold text-muted">
+                    City / district (optional)
+                    <select
+                      disabled={disabled || !selectedGovernorate}
+                      value={selectedCity}
+                      onChange={handleCityChange}
+                      className="mt-1 h-9 w-full rounded-lg border border-line bg-white px-2.5 text-xs text-body disabled:opacity-50 dark:border-white/10 dark:bg-black/30 dark:text-warm-cream"
+                    >
+                      <option value="">Any location in governorate</option>
+                      {selectedCity && !getGovernorate(selectedGovernorate)?.cities.includes(selectedCity) && (
+                        <option value={selectedCity}>{selectedCity} (existing record; governorate boundary)</option>
+                      )}
+                      {getGovernorate(selectedGovernorate)?.cities.map((locality) => (
+                        <option key={locality} value={locality}>{locality}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
                 <p className="mt-1 text-[11px] text-muted">
                   {hasCoords
                     ? `Pinned at: ${stop.coordinates.lat.toFixed(4)}, ${stop.coordinates.lng.toFixed(4)}`
-                    : 'No specific coordinates set for this stop.'}
+                    : selectedCity
+                      ? `The map will only accept a point inside ${selectedCity}.`
+                      : selectedGovernorate
+                        ? `The map will only accept a point inside ${selectedGovernorate}.`
+                        : 'Choose a governorate to limit the map to this stop’s area.'}
                 </p>
               </div>
               <div className="mt-3 flex items-center gap-2">
@@ -348,6 +408,17 @@ export default function StopEditor({
                   </button>
                 )}
               </div>
+              <label className="mt-3 block text-[11px] font-semibold text-muted">
+                Google Maps link (optional)
+                <input
+                  type="url"
+                  value={stop.mapUrl || ''}
+                  onChange={(event) => handleField('mapUrl', event.target.value)}
+                  placeholder="https://maps.google.com/..."
+                  disabled={disabled}
+                  className="mt-1 h-9 w-full rounded-lg border border-line bg-white px-2.5 text-xs text-body disabled:opacity-50 dark:border-white/10 dark:bg-black/30 dark:text-warm-cream"
+                />
+              </label>
             </div>
 
             <div className="flex flex-col justify-between p-3.5 rounded-2xl border border-line bg-surface dark:bg-black/20 dark:border-white/10">
@@ -550,6 +621,8 @@ export default function StopEditor({
               value={stop.coordinates}
               onChange={handleCoordsChange}
               label="Stop pin location"
+              governorate={selectedGovernorate}
+              city={selectedCity}
               height="h-80"
             />
 

@@ -12,6 +12,7 @@ import ReportModal from '../components/ReportModal';
 import PreferencesModal from '../components/PreferencesModal';
 import ConciergeBookingModal from '../components/ConciergeBookingModal';
 import { tripsStorage } from '../services/tripsStorage';
+import { formatExperienceDuration } from '../utils/experienceDuration';
 import {
   Sparkles,
   MapPin,
@@ -36,6 +37,34 @@ import {
   Image as ImageIcon,
   ExternalLink,
 } from 'lucide-react';
+
+function ExpandableText({ text, lines = 5, className = '' }) {
+  const [expanded, setExpanded] = useState(false);
+  const content = typeof text === 'string' ? text.trim() : '';
+  if (!content) return null;
+
+  const canExpand = content.length > 280;
+  return (
+    <div className="min-w-0">
+      <p
+        className={className}
+        style={{
+          overflowWrap: 'anywhere',
+          ...(canExpand && !expanded
+            ? { display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: lines, overflow: 'hidden' }
+            : {}),
+        }}
+      >
+        {content}
+      </p>
+      {canExpand && (
+        <button type="button" className="mt-2 min-h-10 text-sm font-semibold text-[#147d92] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#147d92]" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>
+          {expanded ? 'Show less' : 'Read more'}
+        </button>
+      )}
+    </div>
+  );
+}
 
 function escapeHtml(str) {
   if (typeof str !== 'string') return '';
@@ -139,13 +168,9 @@ export default function ExperienceDetails() {
   };
 
   const handlePlanCreated = async (newTrip) => {
-    try {
-      await tripManager.addExperienceToTrip(experience);
-    } catch {
-      // non-blocking if offline
-    }
+    tripManager.markExperienceInTrip(experience?._id || experience?.id || id);
     setIsAdded(true);
-    triggerToast('Expedition scheduled! Opening your Trip Progress...');
+    triggerToast('Trip saved. Opening your itinerary...');
     const targetId = newTrip?.id || newTrip?._id;
     if (targetId) {
       setTimeout(() => {
@@ -198,7 +223,7 @@ export default function ExperienceDetails() {
       try {
         const [expRes, memRes] = await Promise.all([
           api.get('/experiences').catch(() => ({ data: { experiences: [] } })),
-          api.get('/memories').catch(() => ({ data: { memories: [] } })),
+          api.get('/memories', { params: { experience: id, page: 1, limit: 6 } }).catch(() => ({ data: { memories: [] } })),
         ]);
 
         if (!isMounted) return;
@@ -210,13 +235,7 @@ export default function ExperienceDetails() {
         }
 
         const memList = memRes?.data?.memories || memRes?.memories || memRes?.data || [];
-        if (Array.isArray(memList)) {
-          const matched = memList.filter((m) => {
-            const expId = m.experience?._id || m.experience?.id || m.experience;
-            return String(expId) === String(id);
-          });
-          setExperienceMemories(matched);
-        }
+        setExperienceMemories(Array.isArray(memList) ? memList : []);
       } catch {
         if (isMounted) {
           setRelatedExperiences([]);
@@ -271,46 +290,31 @@ export default function ExperienceDetails() {
   }
 
   const title = experience.name || experience.title || 'Untitled Experience';
-  const matchPercentage = experience.matchPercentage || 95;
+  const matchPercentage = experience.matchPercentage !== undefined && experience.matchPercentage !== null && Number.isFinite(Number(experience.matchPercentage))
+    ? Number(experience.matchPercentage)
+    : null;
   const location = experience.location || 'Egypt';
-  const duration = experience.duration ? `${experience.duration} ${typeof experience.duration === 'number' ? 'Hours' : ''}` : 'Flexible';
+  const duration = formatExperienceDuration(experience, { fallback: 'Flexible' });
   const price = experience.price || 0;
   const heroImage = experience.images?.[0] || experience.heroImage || experience.image || '/hero-pyramids.jpg';
-  const moodTags = (Array.isArray(experience.moods) && experience.moods.length > 0)
-    ? experience.moods
-    : (Array.isArray(experience.moodTags) && experience.moodTags.length > 0 ? experience.moodTags : ['Culture', 'History']);
+  const moodTags = Array.isArray(experience.moods) ? experience.moods : [];
 
-  const matchDna = (Array.isArray(experience.matchDna) && experience.matchDna.length > 0)
-    ? experience.matchDna
-    : [
-        {
-          title: 'Slow-Paced Immersion',
-          desc: 'Curated timing allowing you to linger, observe, and connect without tourist rush.',
-        },
-        {
-          title: 'Authentic Heritage Context',
-          desc: `Direct encounters with local culture and time-honored traditions in ${location}.`,
-        },
-        {
-          title: 'Conscious Travel Footprint',
-          desc: 'Designed in partnership with local guides to support native communities.',
-        },
-      ];
+  const matchDna = Array.isArray(experience.matchDna) ? experience.matchDna : [];
 
   const rawNarrative = experience.description || experience.editorialNarrative || '';
   const editorialNarrative = typeof rawNarrative === 'string'
     ? {
-        chapter: 'CHAPTER 1: THE ESSENCE',
+        chapter: 'EXPERIENCE DETAILS',
         headline: title,
-        text1: rawNarrative || `Immerse yourself in this curated slow-travel voyage through ${location}.`,
-        text2: `Designed for conscious travelers seeking mindful connection, heritage appreciation, and tranquil discovery in ${location}.`,
-        quote: 'Slow travel is not just about moving through places, but letting places move through you.',
-        quoteAuthor: 'Echo Egypt Heritage Ledger',
+        text1: rawNarrative,
+        text2: '',
+        quote: '',
+        quoteAuthor: '',
       }
     : {
-        chapter: rawNarrative?.chapter || 'CHAPTER 1: THE ESSENCE',
+        chapter: rawNarrative?.chapter || 'EXPERIENCE DETAILS',
         headline: rawNarrative?.headline || title,
-        text1: rawNarrative?.text1 || rawNarrative?.description || `Immerse yourself in ${location}.`,
+        text1: rawNarrative?.text1 || rawNarrative?.description || '',
         text2: rawNarrative?.text2 || '',
         quote: rawNarrative?.quote,
         quoteAuthor: rawNarrative?.quoteAuthor || 'Echo Egypt Archive',
@@ -332,51 +336,102 @@ export default function ExperienceDetails() {
         // Fall back to a Google Maps search built from the venue details.
       }
     }
-    const query = [place.name, place.address, location].filter(Boolean).join(', ');
+    const hasCoords = Number.isFinite(Number(place.lat)) && Number.isFinite(Number(place.lng));
+    const query = hasCoords
+      ? `${Number(place.lat)},${Number(place.lng)}`
+      : [place.name, place.address, location].filter(Boolean).join(', ');
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
   };
 
-  const coordsLat = Number(experience?.coordinates?.lat) || 30.0444;
-  const coordsLng = Number(experience?.coordinates?.lng) || 31.2357;
-
-  const milestones = (Array.isArray(experience.milestones) && experience.milestones.length > 0)
-    ? experience.milestones
-    : [
-        {
-          id: 1,
-          title: 'Heritage Meeting & Welcome',
-          time: '09:00 AM',
-          desc: `Meet your slow-travel guide and embark into ${location}.`,
-          lat: coordsLat,
-          lng: coordsLng,
-        },
-        {
-          id: 2,
-          title: 'Living Sanctuary Immersion',
-          time: '12:00 PM',
-          desc: 'Unhurried exploration of historic pathways and local crafts.',
-          lat: coordsLat + 0.008,
-          lng: coordsLng + 0.008,
-        },
-        {
-          id: 3,
-          title: 'Sunset Tea & Local Hospitality',
-          time: '04:30 PM',
-          desc: 'Panoramic viewpoints and authentic Egyptian hospitality.',
-          lat: coordsLat - 0.006,
-          lng: coordsLng - 0.004,
-        },
-      ];
+  const activeStops = (Array.isArray(experience.stops) ? experience.stops : [])
+    .filter((stop) => stop && stop.isActive !== false)
+    .sort((a, b) => (a.order || 0) - (b.order || 0));
+  const milestones = activeStops.map((stop, index) => ({
+    id: stop._id || index + 1,
+    number: index + 1,
+    title: stop.name,
+    time: stop.time || '',
+    desc: stop.description || '',
+    lat: Number(stop.coordinates?.lat),
+    lng: Number(stop.coordinates?.lng),
+    mapUrl: getGoogleMapsUrl({
+      mapUrl: stop.mapUrl,
+      lat: stop.coordinates?.lat,
+      lng: stop.coordinates?.lng,
+      name: stop.name,
+      address: stop.shortName,
+    }),
+    address: stop.shortName || '',
+    services: Array.isArray(stop.services) ? stop.services.filter((service) => service && service.isActive !== false) : [],
+    images: Array.isArray(stop.images) ? stop.images : [],
+  }));
+  const includedItems = [
+    ...places.map((place, index) => ({
+      id: place._id || `venue-${index + 1}`,
+      name: place.name,
+      description: place.details || '',
+      address: place.address || '',
+      image: place.photo || '',
+      mapUrl: getGoogleMapsUrl(place),
+      label: 'Venue',
+    })),
+    ...milestones.map((stop) => ({
+      id: stop.id,
+      name: stop.title,
+      description: stop.desc,
+      services: stop.services,
+      address: stop.address,
+      image: stop.images[0]?.url || stop.images[0] || '',
+      mapUrl: stop.mapUrl,
+      label: `Stop #${stop.number}`,
+    })),
+  ];
+  const hasExperienceCoordinates = Number.isFinite(Number(experience.coordinates?.lat))
+    && Number.isFinite(Number(experience.coordinates?.lng));
+  const firstStopWithCoordinates = milestones.find((stop) => Number.isFinite(stop.lat) && Number.isFinite(stop.lng));
+  const hasMapCoordinates = hasExperienceCoordinates || Boolean(firstStopWithCoordinates);
+  const coordsLat = hasExperienceCoordinates ? Number(experience.coordinates.lat) : (firstStopWithCoordinates?.lat ?? 26.8);
+  const coordsLng = hasExperienceCoordinates ? Number(experience.coordinates.lng) : (firstStopWithCoordinates?.lng ?? 30.8);
+  const experienceMapUrl = getGoogleMapsUrl({
+    mapUrl: experience.mapUrl,
+    lat: experience.coordinates?.lat,
+    lng: experience.coordinates?.lng,
+    name: title,
+    address: location,
+  });
+  const tripItineraryPlaces = [
+    ...places.map((place, index) => ({
+      id: place._id || `venue-${index + 1}`,
+      kind: 'venue',
+      name: place.name,
+      address: place.address || '',
+      description: place.details || '',
+      photos: place.photo ? [place.photo] : [],
+      mapUrl: getGoogleMapsUrl(place),
+      experienceId: experience._id || experience.id,
+    })),
+    ...milestones.map((stop) => ({
+      id: stop.id,
+      kind: 'stop',
+      name: stop.title,
+      address: stop.address || '',
+      description: stop.desc || '',
+      photos: stop.images.map((image) => image.url || image).filter(Boolean),
+      coordinates: Number.isFinite(stop.lat) && Number.isFinite(stop.lng) ? { lat: stop.lat, lng: stop.lng } : null,
+      services: stop.services,
+      experienceId: experience._id || experience.id,
+    })),
+  ];
 
   const memories = experienceMemories.length > 0
     ? experienceMemories
     : (Array.isArray(experience.memories) ? experience.memories : []);
 
   return (
-    <div className="min-h-screen bg-[#fff9ee] text-[#1d1c15] selection:bg-[#ffdea6] flex flex-col justify-between font-sans">
+    <div className="min-h-screen w-full min-w-0 overflow-x-clip bg-[#fff9ee] text-[#1d1c15] selection:bg-[#ffdea6] flex flex-col justify-between font-sans">
       <Navbar />
       {/* Main Editorial Content Container */}
-      <div className="flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 flex flex-col gap-8 md:gap-14 pb-28">
+      <div className="min-w-0 flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 flex flex-col gap-8 md:gap-14 pb-28">
 
         {/* Top Breadcrumbs & Back Navigation */}
         <nav className="flex items-center justify-between gap-4 text-[13px] font-medium text-[#6e797c] border-b border-[#ede8dd]/60 pb-4">
@@ -409,7 +464,7 @@ export default function ExperienceDetails() {
               to="/explore"
               className="flex items-center gap-1.5 text-[#147d92] hover:text-[#006375] font-bold text-[13px] transition-colors"
             >
-              <span>← Back to Explore</span>
+              <span>â† Back to Explore</span>
             </Link>
           </div>
         </nav>
@@ -427,13 +482,17 @@ export default function ExperienceDetails() {
             <div className="absolute inset-0 bg-gradient-to-t from-[rgba(50,48,41,0.95)] via-[rgba(50,48,41,0.5)] to-transparent pointer-events-none" />
 
             {/* Overlaid Metadata Content */}
-            <div className="relative z-10 flex flex-col gap-4 max-w-[900px] text-white">
+            <div className="relative z-10 flex min-w-0 max-w-full flex-col gap-4 sm:max-w-[900px] text-white">
               {/* Top Row: Match Pill & Mood Badges */}
               <div className="flex flex-wrap items-center gap-2.5">
-                <div className="bg-[#fff9ee]/95 backdrop-blur-[6px] text-[#1d1c15] text-[13px] font-bold px-3.5 py-1.5 rounded-full shadow-md flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-[#765400]" />
-                  <span>{matchPercentage}% Match For You</span>
-                </div>
+                {matchPercentage !== null && (
+                  <div className="bg-[#fff9ee]/95 backdrop-blur-[6px] text-[#1d1c15] text-[13px] font-bold px-3.5 py-1.5 rounded-full shadow-md flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4 text-[#765400]" />
+                    <span>{matchPercentage}% Match For You</span>
+                  </div>
+                )}
+
+                {experience.category && <span className="[overflow-wrap:anywhere] backdrop-blur-[6px] bg-[#fff9ee]/20 text-[#fff9ee] text-[12px] font-semibold px-3 py-1 rounded-full border border-white/10">{experience.category}</span>}
 
                 {moodTags.map((tag) => (
                   <span
@@ -446,7 +505,7 @@ export default function ExperienceDetails() {
               </div>
 
               {/* Heading 1 - Title */}
-              <h1 className="text-[38px] sm:text-[52px] md:text-[64px] font-extrabold tracking-tight leading-[1.05] drop-shadow-md text-white">
+              <h1 className="[overflow-wrap:anywhere] text-[38px] sm:text-[52px] md:text-[64px] font-extrabold tracking-tight leading-[1.05] drop-shadow-md text-white">
                 {title}
               </h1>
 
@@ -454,14 +513,14 @@ export default function ExperienceDetails() {
               <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-[#ede8dd] text-[14px] font-semibold pt-1">
                 <div className="flex items-center gap-1.5">
                   <MapPin className="w-4 h-4 text-[#ffdea6]" />
-                  <span>{location}</span>
+                  <span className="[overflow-wrap:anywhere]">{location}</span>
                 </div>
-                <span className="text-[#bec8cc]/60">•</span>
+                <span className="text-[#bec8cc]/60">â€¢</span>
                 <div className="flex items-center gap-1.5">
                   <Clock className="w-4 h-4 text-[#ffdea6]" />
                   <span>{duration}</span>
                 </div>
-                <span className="text-[#bec8cc]/60">•</span>
+                <span className="text-[#bec8cc]/60">â€¢</span>
                 <div className="flex items-center gap-1.5">
                   <DollarSign className="w-4 h-4 text-[#ffdea6]" />
                   <span>From {price.toLocaleString()} EGP / traveler</span>
@@ -472,8 +531,9 @@ export default function ExperienceDetails() {
         </section>
 
         {/* Section 02 & 03: Dual Essay (Match DNA + Editorial Narrative) */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <section className={`grid grid-cols-1 ${matchDna.length ? 'lg:grid-cols-12' : ''} gap-8 items-start`}>
           {/* Left Column (5 cols): Why This Matches You */}
+          {matchDna.length > 0 && (
           <div className="lg:col-span-5 bg-[#f3ede2] rounded-[20px] p-6 sm:p-8 border border-[#ede8dd] shadow-sm flex flex-col gap-6">
             <div className="flex items-center justify-between border-b border-[#e7e2d7] pb-4">
               <div className="flex items-center gap-2">
@@ -482,9 +542,7 @@ export default function ExperienceDetails() {
                   Why This Matches You
                 </h2>
               </div>
-              <span className="bg-[#ffdea6] text-[#271900] text-[13px] font-bold px-2.5 py-1 rounded-[6px]">
-                {matchPercentage}%
-              </span>
+              {matchPercentage !== null && <span className="bg-[#ffdea6] text-[#271900] text-[13px] font-bold px-2.5 py-1 rounded-[6px]">{matchPercentage}%</span>}
             </div>
 
             {/* Checklist */}
@@ -495,10 +553,10 @@ export default function ExperienceDetails() {
                     <Check className="w-3.5 h-3.5 stroke-[3]" />
                   </div>
                   <div>
-                    <h4 className="text-[#1d1c15] font-semibold text-[15px] leading-snug">
+                    <h4 className="[overflow-wrap:anywhere] text-[#1d1c15] font-semibold text-[15px] leading-snug">
                       {item.title}
                     </h4>
-                    <p className="text-[#3e484c] text-[13px] leading-[19px] mt-0.5">
+                    <p className="[overflow-wrap:anywhere] text-[#3e484c] text-[13px] leading-[19px] mt-0.5">
                       {item.desc}
                     </p>
                   </div>
@@ -506,47 +564,34 @@ export default function ExperienceDetails() {
               ))}
             </div>
 
-            {/* Aesthetic Radar / DNA Tag */}
-            <div className="bg-white/80 rounded-[14px] p-4 border border-[#ede8dd] flex items-center gap-3 mt-2">
-              <div className="w-9 h-9 rounded-full bg-[#147d92]/10 text-[#147d92] flex items-center justify-center shrink-0">
-                <Compass className="w-5 h-5" />
-              </div>
-              <div>
-                <span className="text-[#1d1c15] text-[13px] font-bold block">
-                  Aesthetic: Bohemian Profile
-                </span>
-                <span className="text-[#6e797c] text-[11px]">
-                  Applied yesterday from your recent book-marking history.
-                </span>
-              </div>
-            </div>
           </div>
+          )}
 
           {/* Right Column (7 cols): Editorial Narrative */}
-          <div className="lg:col-span-7 flex flex-col gap-6 lg:pl-4">
+          <div className={`${matchDna.length ? 'lg:col-span-7 lg:pl-4' : ''} flex flex-col gap-6`}>
             <div>
               <span className="text-[#765400] text-[12px] font-bold tracking-widest uppercase">
                 {editorialNarrative?.chapter || 'CHAPTER 1: THE SETTING'}
               </span>
-              <h2 className="text-[#1d1c15] text-[30px] md:text-[38px] font-semibold tracking-tight leading-[1.15] mt-1">
+              <h2 className="[overflow-wrap:anywhere] text-[#1d1c15] text-[30px] md:text-[38px] font-semibold tracking-tight leading-[1.15] mt-1">
                 {editorialNarrative?.headline || 'Melancholic Romance on the Mediterranean Shore'}
               </h2>
             </div>
 
             <div className="text-[#3e484c] text-[16px] md:text-[17px] leading-[29px] flex flex-col gap-4">
-              <p>{editorialNarrative?.text1}</p>
-              <p>{editorialNarrative?.text2}</p>
+              <ExpandableText text={editorialNarrative?.text1} lines={3} />
+              <ExpandableText text={editorialNarrative?.text2} lines={3} />
             </div>
 
             {/* Pull Quote */}
             {editorialNarrative?.quote && (
               <div className="bg-[#f9f3e8] border-l-4 border-[#147d92] rounded-r-[16px] p-5 md:p-6 flex flex-col gap-2 mt-2">
                 <Quote className="w-6 h-6 text-[#147d92]/40" />
-                <p className="text-[#1d1c15] font-serif italic text-[17px] md:text-[18px] leading-[28px]">
-                  {editorialNarrative.quote}
+                <p className="[overflow-wrap:anywhere] text-[#1d1c15] font-serif italic text-[17px] md:text-[18px] leading-[28px]">
+                  <span className="[overflow-wrap:anywhere]">{editorialNarrative.quote}</span>
                 </p>
-                <span className="text-[#765400] text-[12px] font-semibold tracking-wide">
-                  — {editorialNarrative.quoteAuthor}
+                <span className="[overflow-wrap:anywhere] text-[#765400] text-[12px] font-semibold tracking-wide">
+                  â€” {editorialNarrative.quoteAuthor}
                 </span>
               </div>
             )}
@@ -565,11 +610,11 @@ export default function ExperienceDetails() {
               </h2>
             </div>
             <span className="text-[#6e797c] text-[13px] italic">
-              Featured restaurants, stops, and heritage venues curated for this experience.
+              <span className="[overflow-wrap:anywhere]">Featured restaurants, stops, and heritage venues curated for this experience.</span>
             </span>
           </div>
 
-          {places.length === 0 ? (
+          {includedItems.length === 0 ? (
             <div className="bg-white rounded-[16px] p-8 border border-[#ede8dd] text-center text-[#6e797c] flex flex-col items-center justify-center gap-2 shadow-xs">
               <MapPin className="w-8 h-8 text-[#147d92]/40" />
               <p className="font-semibold text-sm text-[#1d1c15]">No specific venues or stops added yet.</p>
@@ -577,17 +622,17 @@ export default function ExperienceDetails() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {places.map((place, idx) => (
+              {includedItems.map((place) => (
                 <div
-                  key={place._id || idx}
-                  className="bg-white rounded-[16px] border border-[#ede8dd] shadow-sm flex flex-col justify-between overflow-hidden hover:shadow-md transition-all group"
+                  key={place.id}
+                  className="min-w-0 bg-white rounded-[16px] border border-[#ede8dd] shadow-sm flex flex-col justify-between overflow-hidden hover:shadow-md transition-all group"
                 >
                   <div>
                     {/* Photo */}
                     <div className="relative w-full h-44 bg-[#f3ede2] overflow-hidden">
                       <img
-                        src={place.photo || heroImage}
-                        alt={place.name}
+                        src={place.image || heroImage}
+                        alt={place.name || title}
                         loading="lazy"
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                         onError={(e) => {
@@ -596,24 +641,49 @@ export default function ExperienceDetails() {
                         }}
                       />
                       <div className="absolute top-3 left-3 bg-[#1d1c15]/75 backdrop-blur-xs text-[#f3ede2] text-[10px] font-semibold tracking-wider uppercase px-2.5 py-1 rounded-full">
-                        Stop #{idx + 1}
+                        {place.label}
                       </div>
                     </div>
 
                     {/* Content */}
                     <div className="p-5 flex flex-col gap-2">
-                      <h4 className="text-[#1d1c15] text-[17px] font-bold leading-snug">
+                      <h4 className="[overflow-wrap:anywhere] text-[#1d1c15] text-[17px] font-bold leading-snug">
                         {place.name}
                       </h4>
-                      {place.details && (
-                        <p className="text-[#3e484c] text-[13px] leading-[21px] line-clamp-3">
-                          {place.details}
+                      {place.description && (
+                        <p className="[overflow-wrap:anywhere] text-[#3e484c] text-[13px] leading-[21px] line-clamp-3">
+                          {place.description}
                         </p>
                       )}
                       {place.address && (
                         <div className="flex items-start gap-1.5 text-[#6e797c] text-[12px] mt-1">
                           <MapPin className="w-3.5 h-3.5 text-[#147d92] shrink-0 mt-0.5" />
-                          <span className="line-clamp-2">{place.address}</span>
+                          <span className="[overflow-wrap:anywhere] line-clamp-2">{place.address}</span>
+                        </div>
+                      )}
+                      {place.services?.length > 0 && (
+                        <div className="mt-2 border-t border-[#ede8dd] pt-3">
+                          <h5 className="text-xs font-bold uppercase tracking-wide text-[#765400]">Services at this stop</h5>
+                          <ul className="mt-2 space-y-2">
+                            {place.services.map((service) => (
+                              <li key={service._id || service.name} className="min-w-0 rounded-lg bg-[#f9f3e8] px-3 py-2">
+                                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                                  <span className="[overflow-wrap:anywhere] text-sm font-semibold text-[#1d1c15]">{service.name}</span>
+                                  <span className="shrink-0 text-[11px] font-semibold text-[#147d92]">
+                                    {service.isIncluded !== false ? 'Included' : `${Number(service.price || 0).toLocaleString()} ${service.currency || 'EGP'}`}
+                                  </span>
+                                </div>
+                                {service.description && (
+                                  <p className="mt-1 line-clamp-2 [overflow-wrap:anywhere] text-xs leading-relaxed text-[#6e797c]">{service.description}</p>
+                                )}
+                                {service.options?.length > 0 && (
+                                  <p className="mt-1 [overflow-wrap:anywhere] text-[11px] text-[#6e797c]">
+                                    Options: {service.options.map((option) => option.name).join(', ')}
+                                  </p>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
                         </div>
                       )}
                     </div>
@@ -622,7 +692,7 @@ export default function ExperienceDetails() {
                   {/* Google Maps Button */}
                   <div className="px-5 pb-5 pt-3 border-t border-[#f3ede2]">
                     <a
-                      href={getGoogleMapsUrl(place)}
+                      href={place.mapUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#f3ede2] hover:bg-[#147d92] text-[#147d92] hover:text-white font-semibold text-[13px] transition-all border border-[#ede8dd] hover:border-transparent group-hover:bg-[#147d92] group-hover:text-white shadow-xs"
@@ -685,7 +755,7 @@ export default function ExperienceDetails() {
                           />
                           <div>
                             <div className="text-[#1d1c15] font-bold text-[15px]">{memAuthor}</div>
-                            <div className="text-[#6e797c] text-[12px]">{memRole} • {memDate}</div>
+                            <div className="text-[#6e797c] text-[12px]">{memRole} â€¢ {memDate}</div>
                           </div>
                         </div>
                         <span className="text-[#6e797c] text-[11px] bg-[#f3ede2] px-2.5 py-1 rounded-full">
@@ -694,7 +764,7 @@ export default function ExperienceDetails() {
                       </div>
 
                       <p className="text-[#1d1c15] text-[15px] leading-[26px] italic">
-                        “{mem.description || mem.title}”
+                        â€œ{mem.description || mem.title}â€
                       </p>
 
                       {/* Photo Gallery Grid */}
@@ -722,7 +792,7 @@ export default function ExperienceDetails() {
                       </span>
 
                       <Link
-                        to="/create-memory"
+                        to={`/memories/create?experienceId=${encodeURIComponent(experience._id || experience.id)}`}
                         className="text-[#147d92] hover:text-[#0e5c6b] text-[13px] font-semibold border border-[#147d92]/30 px-3.5 py-1.5 rounded-[8px] hover:bg-[#147d92]/5 transition-colors flex items-center gap-1.5"
                       >
                         <span>Share Memory</span>
@@ -745,7 +815,7 @@ export default function ExperienceDetails() {
                 This sanctuary is waiting for its first slow voyager chronicle. Journey here and be the first to record your living impressions.
               </p>
               <Link
-                to="/create-memory"
+                to={`/memories/create?experienceId=${encodeURIComponent(experience._id || experience.id)}`}
                 className="mt-2 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-semibold px-5 py-2.5 rounded-full shadow-xs transition-all"
               >
                 Share the First Memory
@@ -807,7 +877,7 @@ export default function ExperienceDetails() {
                         <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
                         <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-[6px] px-3.5 py-2 rounded-[10px] text-[12px] font-bold text-[#1d1c15] shadow-sm flex items-center gap-1.5">
                           <MapPin className="w-3.5 h-3.5 text-[#936c17] shrink-0" />
-                          <span>Coordinates: {Number(coordsLat).toFixed(4)}° N, {Number(coordsLng).toFixed(4)}° E • {location} Hub</span>
+                          <span>Coordinates: {Number(coordsLat).toFixed(4)}Â° N, {Number(coordsLng).toFixed(4)}Â° E â€¢ {location} Hub</span>
                         </div>
                       </div>
                     }
@@ -817,44 +887,45 @@ export default function ExperienceDetails() {
                       zoom={12}
                       scrollWheelZoom={false}
                       zoomControl={false}
-                      attributionControl={false}
+                      attributionControl={true}
                       className="w-full h-full min-h-[360px] z-0"
                     >
-                      {/* CARTO Voyager Tile Layer */}
                       <TileLayer
-                        url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-                        subdomains="abcd"
+                        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
                         maxZoom={20}
                         className="echo-map-tiles"
+                        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
                       />
                       {milestones
-                        .filter((ms) => ms.lat && ms.lng)
+                        .filter((ms) => Number.isFinite(ms.lat) && Number.isFinite(ms.lng))
                         .map((ms) => (
                           <Marker
                             key={ms.id}
                             position={[ms.lat, ms.lng]}
-                            {...(typeof createMilestonePinIcon === 'function' && createMilestonePinIcon(ms.id) ? { icon: createMilestonePinIcon(ms.id) } : {})}
+                            {...(typeof createMilestonePinIcon === 'function' && createMilestonePinIcon(ms.number) ? { icon: createMilestonePinIcon(ms.number) } : {})}
                           >
                             <Popup className="echo-custom-popup">
                               <div className="p-3 w-[220px]">
                                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#147d92] bg-[#c4e4f6]/40 px-2 py-0.5 rounded-full">
-                                  Stop {ms.id} • {ms.time}
+                                  Stop {ms.number}
                                 </span>
-                                <h4 className="text-[13px] font-bold text-[#1d1c15] mt-1.5">
+                                <h4 className="[overflow-wrap:anywhere] text-[13px] font-bold text-[#1d1c15] mt-1.5">
                                   {ms.title}
                                 </h4>
-                                <p className="text-[11px] text-[#6e797c] mt-1 leading-snug">
-                                  {ms.desc}
-                                </p>
+                                {ms.desc && <p className="mt-1 line-clamp-2 [overflow-wrap:anywhere] text-[11px] leading-snug text-[#6e797c]">{ms.desc}</p>}
+                                {ms.mapUrl && <a href={ms.mapUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-[11px] font-semibold text-[#147d92] hover:underline">Open in Google Maps</a>}
                               </div>
                             </Popup>
                           </Marker>
                         ))}
                     </MapContainer>
                   </MapErrorBoundary>
+                  <a href={experienceMapUrl} target="_blank" rel="noopener noreferrer" className="absolute bottom-4 right-4 z-[400] rounded-[10px] border border-[#ede8dd] bg-[#fff9ee]/95 px-3.5 py-2 text-xs font-bold text-[#147d92] shadow-sm hover:bg-[#147d92] hover:text-white">
+                    Open experience in Google Maps
+                  </a>
                   <div className="absolute bottom-4 left-4 bg-[#fff9ee]/95 backdrop-blur-[6px] px-3.5 py-2 rounded-[10px] text-[12px] font-bold text-[#1d1c15] shadow-sm z-[400] border border-[#ede8dd] flex items-center gap-1.5 pointer-events-none">
                     <MapPin className="w-3.5 h-3.5 text-[#936c17] shrink-0" />
-                    <span>{location} Route • {milestones.length} Curated Milestones</span>
+                    <span>{hasMapCoordinates ? `${location} Â· ${activeStops.length} itinerary stops` : 'Experience coordinates have not been added'}</span>
                   </div>
                 </div>
               ) : (
@@ -867,7 +938,7 @@ export default function ExperienceDetails() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
                   <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-[6px] px-3.5 py-2 rounded-[10px] text-[12px] font-bold text-[#1d1c15] shadow-sm flex items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5 text-[#936c17] shrink-0" />
-                    <span>Coordinates: {Number(coordsLat).toFixed(4)}° N, {Number(coordsLng).toFixed(4)}° E • {location} Hub</span>
+                    <span>Coordinates: {Number(coordsLat).toFixed(4)}Â° N, {Number(coordsLng).toFixed(4)}Â° E â€¢ {location} Hub</span>
                   </div>
                 </div>
               )}
@@ -876,21 +947,19 @@ export default function ExperienceDetails() {
             {/* Milestones Checklist */}
             <div className="lg:col-span-4 bg-[#f9f3e8] rounded-[20px] p-6 border border-[#ede8dd] flex flex-col justify-between gap-4">
               <div>
-                <h3 className="text-[#1d1c15] text-[18px] font-bold">{location} Milestones</h3>
-                <p className="text-[#6e797c] text-[12px] mt-0.5">Sequential stops along the private chauffeured itinerary:</p>
+                <h3 className="[overflow-wrap:anywhere] text-[#1d1c15] text-[18px] font-bold">{location} Milestones</h3>
+                <p className="text-[#6e797c] text-[12px] mt-0.5">Stops along this experience route:</p>
 
                 <div className="flex flex-col gap-3.5 mt-4">
-                  {milestones.map((ms) => (
+                  {milestones.length === 0 ? (
+                    <p className="rounded-xl border border-dashed border-[#d8d1c4] p-4 text-xs text-[#6e797c]">No itinerary stops have been added to this experience.</p>
+                  ) : milestones.map((ms) => (
                     <div key={ms.id} className="flex items-start gap-3">
-                      <span className="w-6 h-6 rounded-full bg-[#147d92] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                        {ms.id}
-                      </span>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h5 className="font-bold text-[14px] text-[#1d1c15]">{ms.title}</h5>
-                          <span className="text-[#765400] text-[11px] font-bold">{ms.time}</span>
-                        </div>
-                        <p className="text-[#6e797c] text-[12px] leading-snug mt-0.5">{ms.desc}</p>
+                      <span className="w-6 h-6 rounded-full bg-[#147d92] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">{ms.number}</span>
+                      <div className="min-w-0 flex-1">
+                        <h5 className="[overflow-wrap:anywhere] font-bold text-[14px] text-[#1d1c15]">{ms.title}</h5>
+                        {ms.address && <p className="[overflow-wrap:anywhere] text-[#765400] text-[11px] font-semibold">{ms.address}</p>}
+                        {ms.desc && <ExpandableText text={ms.desc} lines={2} className="text-[#6e797c] text-[12px] leading-snug mt-0.5" />}
                       </div>
                     </div>
                   ))}
@@ -898,8 +967,8 @@ export default function ExperienceDetails() {
               </div>
 
               <div className="pt-3 border-t border-[#ede8dd] text-[#147d92] text-[12px] font-semibold flex items-center justify-between">
-                <span>Includes digital GPS offline map</span>
-                <span>▲</span>
+                <span>{hasMapCoordinates ? 'Map uses saved experience or stop coordinates.' : 'Map coordinates have not been added yet.'}</span>
+                <span aria-hidden="true">âŒ–</span>
               </div>
             </div>
           </div>
@@ -918,7 +987,7 @@ export default function ExperienceDetails() {
                 </h2>
               </div>
               <Link to="/explore" className="text-[#147d92] hover:underline text-[13px] font-semibold">
-                View all cultural escapes →
+                View all cultural escapes â†’
               </Link>
             </div>
 
@@ -929,28 +998,26 @@ export default function ExperienceDetails() {
                 const expImage = exp.images?.[0] || exp.heroImage || exp.image || '/hero-pyramids.jpg';
                 const expPrice = exp.price || 0;
                 const expLocation = exp.location || 'Egypt';
-                const expMatch = exp.matchPercentage || 95;
+                const expCategory = exp.category || '';
 
                 return (
                   <div
                     key={expId}
-                    className="bg-white rounded-[16px] overflow-hidden border border-[#ede8dd] shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow"
+                    className="min-w-0 bg-white rounded-[16px] overflow-hidden border border-[#ede8dd] shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow"
                   >
                     <div>
                       <div className="relative h-[180px]">
                         <img src={expImage} alt={expTitle} className="w-full h-full object-cover" />
-                        <span className="absolute top-2.5 left-2.5 bg-[#fff9ee]/90 text-[#006375] text-[11px] font-bold px-2.5 py-0.5 rounded-full">
-                          {expMatch}% Match
-                        </span>
+                        {expCategory && <span className="absolute top-2.5 left-2.5 bg-[#fff9ee]/90 text-[#006375] text-[11px] font-bold px-2.5 py-0.5 rounded-full">{expCategory}</span>}
                       </div>
                       <div className="p-4 flex flex-col gap-1.5">
                         <span className="text-[#6e797c] text-[11px] font-semibold">{expLocation}</span>
-                        <h4 className="text-[#1d1c15] font-bold text-[17px] leading-snug">
+                        <h4 className="[overflow-wrap:anywhere] text-[#1d1c15] font-bold text-[17px] leading-snug">
                           <Link to={`/experiences/${expId}`} className="hover:text-[#147d92]">
                             {expTitle}
                           </Link>
                         </h4>
-                        <p className="text-[#3e484c] text-[13px] line-clamp-2 mt-1">
+                        <p className="[overflow-wrap:anywhere] text-[#3e484c] text-[13px] line-clamp-2 mt-1">
                           {typeof exp.description === 'string' ? exp.description : exp.subtitle || ''}
                         </p>
                       </div>
@@ -985,20 +1052,13 @@ export default function ExperienceDetails() {
             <div>
               <div className="text-[#1d1c15] text-[22px] md:text-[24px] font-extrabold leading-none">
                 {price.toLocaleString()} EGP{' '}
-                <span className="text-[#6e797c] text-[13px] font-normal">/ person</span>
+                <span className="text-[#6e797c] text-[13px] font-normal">EGP</span>
               </div>
               <div className="text-[#6e797c] text-[11px] mt-1 font-medium">
-                All inclusive curated itinerary • Best time: Oct–Apr
+                {duration}{experience.category ? ` Â· ${experience.category}` : ''}
               </div>
             </div>
 
-            <div className="hidden lg:flex items-center gap-2 pl-4 border-l border-[#ede8dd] text-[11px] text-[#6e797c]">
-              <span>Transport: 650 EGP</span>
-              <span>•</span>
-              <span>Stay: 300 EGP</span>
-              <span>•</span>
-              <span>Activities: 900 EGP</span>
-            </div>
           </div>
 
           {/* Action Buttons */}
@@ -1058,6 +1118,8 @@ export default function ExperienceDetails() {
         isOpen={isReportModalOpen}
         onClose={() => setIsReportModalOpen(false)}
         initialPlace={location}
+        initialTargetType="experience"
+        initialTargetId={experience?._id || experience?.id || id}
       />
 
       {/* Trip Preferences Modal */}
@@ -1065,30 +1127,14 @@ export default function ExperienceDetails() {
         isOpen={isPreferencesModalOpen}
         onClose={() => setIsPreferencesModalOpen(false)}
         experienceData={{
+          id: experience._id || experience.id,
           title,
           location,
           image: heroImage,
           price,
           duration,
-          itinerary: experience.itinerary || {
-            places: (Array.isArray(experience.places) && experience.places.length > 0)
-              ? experience.places.map((p, idx) => ({
-                  order: idx + 1,
-                  name: p.name,
-                  address: p.address || `${location} • Stop ${idx + 1}`,
-                  duration: '2.5 Hours',
-                  timeSlot: '10:00 AM',
-                  photos: p.photo ? [p.photo] : [heroImage],
-                }))
-              : milestones.map((m, idx) => ({
-                  order: idx + 1,
-                  name: m.title,
-                  address: `${location} • Stop ${idx + 1}`,
-                  duration: '2.5 Hours',
-                  timeSlot: m.time || '10:00 AM',
-                  photos: [heroImage],
-                })),
-          },
+          durationDays: experience.durationDays ?? (experience.durationUnit === 'days' ? experience.duration : undefined),
+          itinerary: { places: tripItineraryPlaces },
         }}
         onPlanCreated={handlePlanCreated}
       />

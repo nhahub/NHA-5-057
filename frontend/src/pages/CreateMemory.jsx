@@ -1,15 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { 
   Camera, ArrowLeft, Check, AlertCircle, Sparkles, 
   UploadCloud, Star, MapPin, X, RefreshCw, Compass, Image as ImageIcon
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { experiencesApi, memoriesApi } from '../services/api';
+import { experiencesApi, memoriesApi, tripsApi } from '../services/api';
 
 const CreateMemory = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const tripId = searchParams.get('tripId') || '';
+  const preselectedExperienceId = searchParams.get('experienceId') || '';
   const fileInputRef = useRef(null);
 
   // Form States
@@ -27,6 +30,7 @@ const CreateMemory = () => {
 
   // Experiences List from MongoDB
   const [experiences, setExperiences] = useState([]);
+  const [linkedTrip, setLinkedTrip] = useState(null);
   const [loadingExperiences, setLoadingExperiences] = useState(true);
 
   // Feedback & Loading States
@@ -41,12 +45,22 @@ const CreateMemory = () => {
     const fetchExperiences = async () => {
       try {
         setLoadingExperiences(true);
-        const res = await experiencesApi.getExperiences({ limit: 50 });
+        const [res, tripRes] = await Promise.all([
+          experiencesApi.getExperiences({ limit: 100 }),
+          tripId ? tripsApi.getTripById(tripId).catch(() => null) : Promise.resolve(null),
+        ]);
         const exps = res?.data?.experiences || [];
-        setExperiences(exps);
-        if (exps.length > 0) {
-          setSelectedExperience(exps[0]._id);
-        }
+        const trip = tripRes?.data?.trip || null;
+        setLinkedTrip(trip);
+        const tripExperiences = Array.isArray(trip?.experiences) ? trip.experiences : [];
+        const options = [...tripExperiences, ...exps].filter((item, index, all) =>
+          item && (item._id || item.id) && all.findIndex((candidate) => String(candidate?._id || candidate?.id) === String(item._id || item.id)) === index
+        );
+        setExperiences(options);
+        const preferredId = preselectedExperienceId || tripExperiences[0]?._id || tripExperiences[0]?.id;
+        setSelectedExperience(options.some((item) => String(item._id || item.id) === String(preferredId))
+          ? String(preferredId)
+          : String(options[0]?._id || options[0]?.id || ''));
       } catch (err) {
         console.error('Failed to load experiences:', err);
         setExperiences([]);
@@ -57,7 +71,7 @@ const CreateMemory = () => {
     };
 
     fetchExperiences();
-  }, []);
+  }, [tripId, preselectedExperienceId]);
 
   // ========================================================
   // 2. Handle Image File Selection
@@ -132,6 +146,7 @@ const CreateMemory = () => {
         formData.append('title', title.trim());
         formData.append('description', description.trim());
         formData.append('experience', selectedExperience);
+        if (tripId) formData.append('tripId', tripId);
         formData.append('rating', rating);
 
         response = await memoriesApi.createMemory(formData);
@@ -141,6 +156,7 @@ const CreateMemory = () => {
           title: title.trim(),
           description: description.trim(),
           experience: selectedExperience,
+          ...(tripId && { tripId }),
           images: [finalImageUrl],
           rating: Number(rating),
         };
@@ -152,7 +168,7 @@ const CreateMemory = () => {
       
       // Redirect back to profile after a brief moment
       setTimeout(() => {
-        navigate('/profile');
+        navigate(tripId ? `/trips/${tripId}/progress` : '/profile');
       }, 1200);
 
     } catch (err) {
@@ -192,6 +208,12 @@ const CreateMemory = () => {
             Record personal impressions, analog photographs, and acoustic notes from your Egyptian expedition into the collective cultural ledger.
           </p>
         </div>
+
+        {linkedTrip && (
+          <div className="mb-6 rounded-2xl border border-[#CEE7EB] bg-[#EAF5F6] p-4 text-sm text-[#174B56]">
+            This memory will be linked to <strong>{linkedTrip.title}</strong> and the selected experience in that trip.
+          </div>
+        )}
 
         {/* Form Container */}
         <form

@@ -61,7 +61,7 @@ function extractJsonFromResponse(rawText) {
 // Fetch active experiences from database
 async function getExperiencesCatalog(limit = 8) {
   const experiences = await Experience.find({ isActive: true })
-    .select("name title location category price duration description")
+    .select("name title location governorate city category price duration durationDays durationUnit description")
     .limit(limit)
     .lean();
 
