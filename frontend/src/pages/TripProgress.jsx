@@ -29,9 +29,86 @@ import {
   Flag
 } from 'lucide-react';
 import { tripsStorage } from '../services/tripsStorage';
+import { tripsApi } from '../services/api';
 import ReportModal from '../components/ReportModal';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+
+function toProgressTrip(apiTrip, savedTrip) {
+  const experiences = Array.isArray(apiTrip.experiences) ? apiTrip.experiences.filter((item) => item && typeof item === 'object') : [];
+  const previousPlaces = new Map((savedTrip?.plannedPlaces || []).map((place) => [String(place.id), place]));
+  const plannedPlaces = experiences.flatMap((experience) => {
+    const experienceId = String(experience._id || experience.id);
+    const stops = (Array.isArray(experience.stops) ? experience.stops : [])
+      .filter((stop) => stop && stop.isActive !== false)
+      .sort((a, b) => (a.order || 0) - (b.order || 0))
+      .map((stop, index) => ({
+        id: `${experienceId}:stop:${stop._id || index}`,
+        experienceId,
+        experienceName: experience.name,
+        kind: 'stop',
+        order: index + 1,
+        name: stop.name || '',
+        address: stop.shortName || '',
+        description: stop.description || '',
+        coordinates: stop.coordinates || null,
+        photos: (stop.images || []).map((image) => image?.url || image).filter(Boolean),
+        services: (stop.services || []).filter((service) => service && service.isActive !== false),
+      }));
+    const venues = (Array.isArray(experience.places) ? experience.places : []).map((place, index) => ({
+      id: `${experienceId}:venue:${place._id || index}`,
+      experienceId,
+      experienceName: experience.name,
+      kind: 'venue',
+      order: stops.length + index + 1,
+      name: place.name || '',
+      address: place.address || '',
+      description: place.details || '',
+      mapUrl: place.mapUrl || '',
+      photos: place.photo ? [place.photo] : [],
+      services: [],
+    }));
+    return [...stops, ...venues];
+  }).map((place) => {
+    const previous = previousPlaces.get(place.id);
+    return {
+      ...previous,
+      ...place,
+      visited: previous?.visited || false,
+      visitedAt: previous?.visitedAt || null,
+      whatDid: previous?.whatDid || '',
+      paidAmount: previous?.paidAmount || 0,
+      rating: previous?.rating || 0,
+      review: previous?.review || '',
+      notes: previous?.notes || '',
+    };
+  });
+
+  return {
+    ...savedTrip,
+    id: String(apiTrip._id || apiTrip.id),
+    title: apiTrip.title || '',
+    destination: apiTrip.destination || '',
+    startDate: apiTrip.startDate || null,
+    endDate: apiTrip.endDate || null,
+    startTime: apiTrip.startTime || '',
+    endTime: apiTrip.endTime || '',
+    duration: apiTrip.duration || '',
+    travelers: apiTrip.travelers || '',
+    travelType: apiTrip.travelType || '',
+    budget: Number(apiTrip.budget) || 0,
+    targetBudget: Number(apiTrip.budget) || 0,
+    notes: apiTrip.notes || '',
+    experiences,
+    memories: Array.isArray(apiTrip.memories) ? apiTrip.memories : [],
+    plannedPlaces,
+    expenses: savedTrip?.expenses || [],
+    actualExpenses: savedTrip?.actualExpenses || 0,
+    allocatedCost: 0,
+    apiManaged: true,
+    status: savedTrip?.status || 'in-progress',
+  };
+}
 
 export default function TripProgress() {
   const { tripId } = useParams();
@@ -45,6 +122,8 @@ export default function TripProgress() {
   const [activeGlobally, setActiveGlobally] = useState(() => {
     return tripsStorage.getActiveTripId() === tripId;
   });
+  const [tripLoading, setTripLoading] = useState(false);
+  const [tripLoadError, setTripLoadError] = useState('');
 
   // Active section tab: 'places' | 'expenses' | 'reviews'
   const [activeTab, setActiveTab] = useState('places');
@@ -78,13 +157,34 @@ export default function TripProgress() {
 
   const [toast, setToast] = useState({ show: false, msg: '' });
 
-  // Reload trip data on tripId change or storage update
+  // Load saved trip/experience details from MongoDB and merge local visit notes.
   useEffect(() => {
-    const loaded = tripsStorage.getTripById(tripId);
-    if (loaded) {
-      setTrip(loaded);
-      setActiveGlobally(tripsStorage.getActiveTripId() === loaded.id);
-    }
+    let mounted = true;
+    const loadTrip = async () => {
+      const cached = tripsStorage.getTripById(tripId);
+      if (cached) setTrip(cached);
+      if (!localStorage.getItem('token') || !/^[a-f\d]{24}$/i.test(tripId || '')) return;
+      setTripLoading(true);
+      setTripLoadError('');
+      try {
+        const response = await tripsApi.getTripById(tripId);
+        const persisted = response?.data?.trip;
+        if (!persisted) throw new Error('The saved trip was not returned by the server.');
+        const normalized = toProgressTrip(persisted, cached);
+        tripsStorage.saveTrip(normalized);
+        const stored = tripsStorage.getTripById(tripId) || normalized;
+        if (mounted) {
+          setTrip(stored);
+          setActiveGlobally(tripsStorage.getActiveTripId() === stored.id);
+        }
+      } catch (error) {
+        if (mounted) setTripLoadError(error.message || 'Could not load the saved trip.');
+      } finally {
+        if (mounted) setTripLoading(false);
+      }
+    };
+    loadTrip();
+    return () => { mounted = false; };
   }, [tripId]);
 
   const refreshTrip = () => {
@@ -145,10 +245,10 @@ export default function TripProgress() {
   const generalExpensesTotal = expensesList.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
   const totalActualExpenses = placesExpensesTotal + generalExpensesTotal;
 
-  const targetBudget = trip.targetBudget || 3000;
-  const allocatedCost = trip.allocatedCost || 2750;
+  const targetBudget = Number(trip.targetBudget) || 0;
+  const allocatedCost = Number(trip.allocatedCost) || 0;
   const remainingBudget = targetBudget - totalActualExpenses;
-  const isOverBudget = totalActualExpenses > targetBudget;
+  const isOverBudget = targetBudget > 0 && totalActualExpenses > targetBudget;
   const isInProgress = trip.status === 'in-progress';
 
   // Rated places with reviews
@@ -271,6 +371,8 @@ export default function TripProgress() {
       <Navbar />
 
       <main className="flex-1 w-full max-w-[1440px] mx-auto py-6 sm:py-10 px-4 sm:px-8 lg:px-14 text-[#1D1C15] space-y-8">
+      {tripLoading && <div role="status" className="rounded-xl border border-[#CEE7EB] bg-white p-3 text-sm text-[#006375]">Refreshing saved trip details…</div>}
+      {tripLoadError && <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{tripLoadError} Showing any locally saved progress.</div>}
       
       {/* Toast Notification */}
       {toast.show && (
@@ -334,6 +436,14 @@ export default function TripProgress() {
             <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#1D1C15] tracking-tight">
               {trip.title}
             </h1>
+            {!!trip.experiences?.length && localStorage.getItem('token') && (
+              <Link
+                to={`/memories/create?tripId=${encodeURIComponent(trip.id)}&experienceId=${encodeURIComponent(trip.experiences[0]._id || trip.experiences[0].id)}`}
+                className="inline-flex min-h-10 items-center rounded-xl bg-[#006375] px-4 py-2 text-xs font-semibold text-white hover:bg-[#004f5e]"
+              >
+                Share a memory from this trip
+              </Link>
+            )}
 
             <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-[#626053]">
               <span className="flex items-center gap-1 font-medium">
@@ -447,11 +557,9 @@ export default function TripProgress() {
             <CreditCard size={15} className="text-[#936C17]" />
           </div>
           <span className="text-2xl font-serif font-bold text-[#1D1C15] block">
-            {targetBudget.toLocaleString()} EGP
+            {targetBudget > 0 ? `${targetBudget.toLocaleString()} EGP` : 'Not set'}
           </span>
-          <span className="text-xs text-[#626053] block">
-            Allocated Plan: {allocatedCost.toLocaleString()} EGP
-          </span>
+          {allocatedCost > 0 && <span className="text-xs text-[#626053] block">Allocated Plan: {allocatedCost.toLocaleString()} EGP</span>}
         </div>
 
         {/* Card 3: Actual Expenses */}
@@ -475,7 +583,7 @@ export default function TripProgress() {
             <ShieldCheck size={15} className={isOverBudget ? "text-amber-600" : "text-[#006375]"} />
           </div>
 
-          <div className="flex items-baseline gap-1.5">
+          {targetBudget > 0 ? <><div className="flex items-baseline gap-1.5">
             <span className={`text-2xl font-serif font-bold ${isOverBudget ? 'text-amber-700' : 'text-[#006375]'}`}>
               {Math.abs(remainingBudget).toLocaleString()} EGP
             </span>
@@ -492,7 +600,7 @@ export default function TripProgress() {
             {isOverBudget 
               ? `⚠ Over cap by ${Math.abs(remainingBudget).toLocaleString()} EGP` 
               : `✓ Under target budget`}
-          </span>
+          </span></> : <p className="text-xs text-[#626053]">No budget was set for this trip.</p>}
         </div>
 
       </div>
@@ -612,7 +720,7 @@ export default function TripProgress() {
                     <div className="space-y-2 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#E6F3F5] text-[#006375]">
-                          Stop 0{place.order || idx + 1}
+                          {place.kind === 'venue' ? 'Venue' : `Stop ${String(place.order || idx + 1).padStart(2, '0')}`}
                         </span>
 
                         {place.visited ? (
@@ -631,20 +739,27 @@ export default function TripProgress() {
                       <h3 className="text-lg font-serif font-bold text-[#1D1C15]">
                         {place.name}
                       </h3>
+                      {place.experienceName && <p className="text-[11px] font-semibold text-[#006375]">{place.experienceName}</p>}
 
-                      <div className="flex items-center gap-1.5 text-xs text-[#626053]">
+                      {place.address && <div className="flex items-center gap-1.5 text-xs text-[#626053]">
                         <MapPin size={13} className="text-[#006375] shrink-0" />
                         <span>{place.address}</span>
-                      </div>
+                      </div>}
+                      {place.description && <p className="max-w-3xl text-xs leading-relaxed text-[#626053]">{place.description}</p>}
+                      {place.mapUrl && <a href={place.mapUrl} target="_blank" rel="noreferrer" className="inline-flex text-xs font-semibold text-[#006375] hover:underline">Open map</a>}
+                      {!!place.services?.length && <ul className="space-y-1.5 rounded-xl bg-white p-3 text-xs text-[#626053]">
+                        {place.services.map((service) => <li key={service._id || service.name}>
+                          <span className="font-semibold text-[#1D1C15]">{service.name}</span>
+                          {service.description && <span>: {service.description}</span>}
+                          {service.isIncluded === false && <span> · {Number(service.price || 0).toLocaleString()} {service.currency || 'EGP'} {service.pricingType === 'per_person' ? 'per person' : 'per group'}</span>}
+                          {!!service.options?.length && <ul className="ml-4 mt-1 list-disc">{service.options.map((option) => <li key={option._id || option.name}>{option.name}{option.isDefault ? ' (default)' : ''} · {Number(option.price || 0).toLocaleString()} {service.currency || 'EGP'}</li>)}</ul>}
+                        </li>)}
+                      </ul>}
 
-                      <div className="flex flex-wrap items-center gap-3 text-xs text-[#888577] pt-1">
-                        <span className="flex items-center gap-1">
-                          <Clock size={12} className="text-[#936C17]" />
-                          {place.duration} · {place.timeSlot}
-                        </span>
-                        <span>•</span>
-                        <span>Estimated Cost: <strong className="text-[#006375]">{place.estimatedCost} EGP</strong></span>
-                      </div>
+                      {(place.duration || place.timeSlot || Number(place.estimatedCost) > 0) && <div className="flex flex-wrap items-center gap-3 text-xs text-[#888577] pt-1">
+                        {(place.duration || place.timeSlot) && <span className="flex items-center gap-1"><Clock size={12} className="text-[#936C17]" />{[place.duration, place.timeSlot].filter(Boolean).join(' · ')}</span>}
+                        {Number(place.estimatedCost) > 0 && <span>Estimated Cost: <strong className="text-[#006375]">{Number(place.estimatedCost).toLocaleString()} EGP</strong></span>}
+                      </div>}
 
                       {/* Logged details if visited */}
                       {place.visited && (

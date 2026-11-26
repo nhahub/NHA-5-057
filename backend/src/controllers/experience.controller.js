@@ -4,6 +4,7 @@ const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/AppError");
 const { logAudit } = require("../utils/audit");
 const { uploadImagesToCloudinary, deleteUploadedImages } = require("../services/cloudinary.service");
+const { getLocalityFeature, isPointInGovernorate, isPointInLocality } = require("../utils/egypt-governorates");
 const {
     parseJsonField,
     normalizeCoordinates,
@@ -20,6 +21,33 @@ const parseStringArray = (value) => {
     } catch {
         return value.split(",").map((item) => item.trim()).filter(Boolean);
     }
+};
+
+const parsePlacesArray = (value) => {
+    if (value === undefined || value === null || value === "") return [];
+    let places = value;
+    if (typeof places === "string") {
+        try {
+            places = JSON.parse(places);
+        } catch {
+            throw new AppError("Places must be a valid JSON array", 400);
+        }
+    }
+    if (!Array.isArray(places)) {
+        throw new AppError("Places must be an array", 400);
+    }
+    return places.map((place, index) => {
+        if (!place || typeof place !== "object" || Array.isArray(place) || typeof place.name !== "string" || !place.name.trim()) {
+            throw new AppError(`Place at position ${index + 1} must have a name`, 400);
+        }
+        return {
+            name: place.name.trim(),
+            photo: typeof place.photo === "string" ? place.photo.trim() : "",
+            details: typeof place.details === "string" ? place.details.trim() : "",
+            address: typeof place.address === "string" ? place.address.trim() : "",
+            mapUrl: typeof place.mapUrl === "string" ? place.mapUrl.trim() : "",
+        };
+    });
 };
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -40,6 +68,23 @@ const hasValidImageUrls = (images) => images.every((image) => {
     }
 });
 
+const validateStopLocations = (stops, experienceGovernorate, experienceCity) => {
+    if (!Array.isArray(stops)) return null;
+    for (let index = 0; index < stops.length; index += 1) {
+        const stop = stops[index];
+        if (!stop?.coordinates) continue;
+        const governorate = stop.governorate || experienceGovernorate;
+        const city = stop.governorate ? (stop.city || "") : experienceCity;
+        if (!governorate) return `Stop #${index + 1}: Choose a governorate before setting coordinates`;
+        const hasLocalityBoundary = city && getLocalityFeature(governorate, city);
+        const isInside = hasLocalityBoundary
+            ? isPointInLocality(governorate, city, stop.coordinates.lat, stop.coordinates.lng)
+            : isPointInGovernorate(governorate, stop.coordinates.lat, stop.coordinates.lng);
+        if (!isInside) return `Stop #${index + 1}: Coordinates must be inside ${hasLocalityBoundary ? city : governorate}`;
+    }
+    return null;
+};
+
 // Create Experience (Admin / Guide)
 exports.createExperience = catchAsync(async (req, res, next) => {
     let {
@@ -48,21 +93,35 @@ exports.createExperience = catchAsync(async (req, res, next) => {
         images,
         price,
         duration,
+        durationDays,
+        durationUnit,
         location,
+        governorate,
+        city,
         moods,
         category,
         rating,
         mapLabel,
         coordinates,
+        mapUrl,
         stops,
+        places,
     } = req.body;
 
     images = parseStringArray(images);
     moods = parseStringArray(moods);
     const files = req.files || [];
 
-    if (!name || !description || (!files.length && !images?.length) || price === undefined || duration === undefined || !location || !moods?.length || !category) {
-        return next(new AppError("Please provide all required fields (name, description, images, price, duration, location, moods, category)", 400));
+    const dayBased = durationDays !== undefined && durationDays !== "";
+    const requestedDuration = dayBased ? Number(durationDays) : Number(duration);
+    const cleanGovernorate = typeof governorate === "string" ? governorate.trim() : "";
+    const cleanCity = typeof city === "string" ? city.trim() : "";
+    const resolvedLocation = cleanGovernorate
+        ? (cleanCity && cleanCity.toLocaleLowerCase() !== cleanGovernorate.toLocaleLowerCase() ? `${cleanCity}, ${cleanGovernorate}` : cleanGovernorate)
+        : location;
+
+    if (!name || !description || (!files.length && !images?.length) || price === undefined || !Number.isFinite(requestedDuration) || requestedDuration < 1 || (dayBased && !Number.isInteger(requestedDuration)) || !resolvedLocation || !moods?.length || !category) {
+        return next(new AppError("Please provide all required fields (name, description, images, price, trip duration in days, governorate/location, moods, category)", 400));
     }
     if (!files.length && !hasValidImageUrls(images)) {
         return next(new AppError("Images must be valid HTTP or HTTPS URLs", 400));
@@ -72,6 +131,12 @@ exports.createExperience = catchAsync(async (req, res, next) => {
         coordinates = parseJsonField(coordinates, "coordinates");
     }
     const normalizedCoords = normalizeCoordinates(coordinates);
+    if (normalizedCoords && cleanCity && getLocalityFeature(cleanGovernorate, cleanCity) && !isPointInLocality(cleanGovernorate, cleanCity, normalizedCoords.lat, normalizedCoords.lng)) {
+        return next(new AppError(`Experience coordinates must be inside ${cleanCity}`, 400));
+    }
+    if (normalizedCoords && cleanGovernorate && !isPointInGovernorate(cleanGovernorate, normalizedCoords.lat, normalizedCoords.lng)) {
+        return next(new AppError(`Experience coordinates must be inside ${cleanGovernorate}`, 400));
+    }
 
     if (typeof stops === "string") {
         stops = parseJsonField(stops, "stops");
@@ -82,6 +147,10 @@ exports.createExperience = catchAsync(async (req, res, next) => {
         }
         stops = mergeStops([], stops);
     }
+    const stopLocationError = validateStopLocations(stops, cleanGovernorate, cleanCity);
+    if (stopLocationError) return next(new AppError(stopLocationError, 400));
+
+    places = parsePlacesArray(places);
 
     if (mapLabel !== undefined && typeof mapLabel === "string") {
         mapLabel = mapLabel.trim();
@@ -100,14 +169,18 @@ exports.createExperience = catchAsync(async (req, res, next) => {
             images: imageUrls,
             imageAssets: uploaded.map(({ url, publicId }) => ({ url, publicId })),
             price: Number(price),
-            duration: Number(duration),
-            location,
+            duration: requestedDuration,
+            ...(durationDays !== undefined && durationDays !== "" ? { durationDays: requestedDuration, durationUnit: "days" } : { durationUnit: durationUnit === "days" ? "days" : "hours" }),
+            location: resolvedLocation,
+        ...(cleanGovernorate && { governorate: cleanGovernorate, city: cleanCity }),
             moods,
             category,
             ...(rating !== undefined && { rating: Number(rating) }),
             ...(mapLabel !== undefined && { mapLabel }),
             ...(normalizedCoords !== undefined && { coordinates: normalizedCoords }),
+            ...(typeof mapUrl === "string" && { mapUrl: mapUrl.trim() }),
             ...(stops !== undefined && { stops }),
+            places,
         });
     } catch (error) {
         await deleteUploadedImages(uploaded);
@@ -142,6 +215,10 @@ exports.getAll = catchAsync(async (req, res, next) => {
         duration,
         minDuration,
         maxDuration,
+        durationDays,
+        minDurationDays,
+        maxDurationDays,
+        governorate,
         search,
         sort,
         page = 1,
@@ -152,7 +229,11 @@ exports.getAll = catchAsync(async (req, res, next) => {
 
     // 1. Location / City
     const targetLocation = location || city;
-    if (targetLocation) {
+    if (governorate) {
+        filter.governorate = { $regex: governorate, $options: "i" };
+    } else if (city) {
+        filter.$and = [...(filter.$and || []), { $or: [{ city: { $regex: city, $options: "i" } }, { location: { $regex: city, $options: "i" } }] }];
+    } else if (targetLocation) {
         filter.location = { $regex: targetLocation, $options: "i" };
     }
 
@@ -178,7 +259,13 @@ exports.getAll = catchAsync(async (req, res, next) => {
     }
 
     // 5. Duration (Hours or Days)
-    if (duration !== undefined && duration !== "") {
+    if (durationDays !== undefined && durationDays !== "") {
+        filter.durationDays = Number(durationDays);
+    } else if (minDurationDays !== undefined || maxDurationDays !== undefined) {
+        filter.durationDays = {};
+        if (minDurationDays !== undefined && minDurationDays !== "") filter.durationDays.$gte = Number(minDurationDays);
+        if (maxDurationDays !== undefined && maxDurationDays !== "") filter.durationDays.$lte = Number(maxDurationDays);
+    } else if (duration !== undefined && duration !== "") {
         filter.duration = Number(duration);
     } else if (minDuration !== undefined || maxDuration !== undefined) {
         filter.duration = {};
@@ -331,15 +418,21 @@ exports.updateExperience = catchAsync(async (req, res, next) => {
         images,
         price,
         duration,
+        durationDays,
+        durationUnit,
         location,
+        governorate,
+        city,
         moods,
         category,
         rating,
         reviewsCount,
         mapLabel,
         coordinates,
+        mapUrl,
         stops,
         expectedUpdatedAt,
+        places,
     } = req.body;
 
     const currentExperience = await Experience.findById(id);
@@ -362,8 +455,34 @@ exports.updateExperience = catchAsync(async (req, res, next) => {
     if (name !== undefined) { currentExperience.name = name; hasUpdate = true; }
     if (description !== undefined) { currentExperience.description = description; hasUpdate = true; }
     if (price !== undefined) { currentExperience.price = Number(price); hasUpdate = true; }
-    if (duration !== undefined) { currentExperience.duration = Number(duration); hasUpdate = true; }
-    if (location !== undefined) { currentExperience.location = location; hasUpdate = true; }
+    if (durationDays !== undefined) {
+        const days = Number(durationDays);
+        if (!Number.isInteger(days) || days < 1) return next(new AppError("Trip duration must be a whole number of days (at least 1)", 400));
+        currentExperience.duration = days;
+        currentExperience.durationDays = days;
+        currentExperience.durationUnit = "days";
+        hasUpdate = true;
+    } else if (duration !== undefined) {
+        currentExperience.duration = Number(duration);
+        currentExperience.durationUnit = durationUnit === "days" ? "days" : "hours";
+        if (durationUnit === "days") currentExperience.durationDays = Number(duration);
+        hasUpdate = true;
+    }
+    if (governorate !== undefined) {
+        currentExperience.governorate = String(governorate).trim();
+        currentExperience.city = typeof city === "string" ? city.trim() : "";
+        currentExperience.location = currentExperience.city && currentExperience.city.toLocaleLowerCase() !== currentExperience.governorate.toLocaleLowerCase()
+            ? `${currentExperience.city}, ${currentExperience.governorate}`
+            : currentExperience.governorate;
+        hasUpdate = true;
+    } else if (city !== undefined) {
+        currentExperience.city = String(city).trim();
+        currentExperience.location = [currentExperience.city, currentExperience.governorate || location].filter(Boolean).join(", ");
+        hasUpdate = true;
+    } else if (location !== undefined) {
+        currentExperience.location = location;
+        hasUpdate = true;
+    }
     if (category !== undefined) { currentExperience.category = category; hasUpdate = true; }
     if (rating !== undefined) { currentExperience.rating = Number(rating); hasUpdate = true; }
     if (reviewsCount !== undefined) { currentExperience.reviewsCount = Number(reviewsCount); hasUpdate = true; }
@@ -373,8 +492,19 @@ exports.updateExperience = catchAsync(async (req, res, next) => {
         hasUpdate = true;
     }
 
+    if (places !== undefined) {
+        currentExperience.places = parsePlacesArray(places);
+        currentExperience.markModified("places");
+        hasUpdate = true;
+    }
+
     if (mapLabel !== undefined) {
         currentExperience.mapLabel = typeof mapLabel === "string" ? mapLabel.trim() : mapLabel;
+        hasUpdate = true;
+    }
+
+    if (mapUrl !== undefined) {
+        currentExperience.mapUrl = typeof mapUrl === "string" ? mapUrl.trim() : "";
         hasUpdate = true;
     }
 
@@ -420,6 +550,24 @@ exports.updateExperience = catchAsync(async (req, res, next) => {
             currentExperience.images = parsedImages;
             currentExperience.imageAssets = [];
             hasUpdate = true;
+        }
+
+        if (coordinates !== undefined || governorate !== undefined || city !== undefined) {
+            const hasExperienceLocalityBoundary = currentExperience.city && getLocalityFeature(currentExperience.governorate, currentExperience.city);
+            if (currentExperience.coordinates && hasExperienceLocalityBoundary && !isPointInLocality(currentExperience.governorate, currentExperience.city, currentExperience.coordinates.lat, currentExperience.coordinates.lng)) {
+                return next(new AppError(`Experience coordinates must be inside ${currentExperience.city}`, 400));
+            }
+            if (currentExperience.coordinates && currentExperience.governorate && !isPointInGovernorate(currentExperience.governorate, currentExperience.coordinates.lat, currentExperience.coordinates.lng)) {
+                return next(new AppError(`Experience coordinates must be inside ${currentExperience.governorate}`, 400));
+            }
+        }
+        if (stops !== undefined || governorate !== undefined || city !== undefined) {
+            const stopLocationError = validateStopLocations(
+                currentExperience.stops,
+                currentExperience.governorate,
+                currentExperience.city
+            );
+            if (stopLocationError) return next(new AppError(stopLocationError, 400));
         }
 
         if (!hasUpdate) return next(new AppError("No data provided for update", 400));

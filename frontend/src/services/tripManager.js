@@ -1,4 +1,5 @@
 import { tripsApi } from './api';
+import { getExperienceDurationDays } from '../utils/experienceDuration';
 
 function getUserId() {
   try {
@@ -74,6 +75,59 @@ export const tripManager = {
     }
   },
 
+  async createTripFromExperience(experience, preferences) {
+    const token = localStorage.getItem('token');
+    if (!token) return { needAuth: true, success: false };
+
+    const experienceId = experience?._id || experience?.id;
+    if (!experienceId) return { success: false, message: 'This experience is missing its database ID.' };
+
+    const parseMoney = (value) => Number(String(value ?? '').replace(/[^0-9.]/g, '')) || 0;
+    try {
+      let page = 1;
+      let totalPages = 1;
+      while (page <= totalPages) {
+        const listResponse = await tripsApi.getTrips({ page, limit: 100 });
+        const listData = listResponse?.data || {};
+        const trips = listData.trips || [];
+        totalPages = listResponse?.totalPages || listData.totalPages || 1;
+        const requestedStart = new Date(`${preferences.startDate}T${preferences.startTime || '00:00'}`);
+        const requestedEnd = new Date(`${preferences.endDate}T${preferences.endTime || '23:59'}`);
+        const conflict = trips.find((trip) => {
+          if (!trip.startDate || !trip.endDate) return false;
+          const existingStart = new Date(`${String(trip.startDate).slice(0, 10)}T${trip.startTime || '00:00'}`);
+          const existingEnd = new Date(`${String(trip.endDate).slice(0, 10)}T${trip.endTime || '23:59'}`);
+          return requestedStart < existingEnd && requestedEnd > existingStart;
+        });
+        if (conflict) {
+          return { success: false, conflictTitle: conflict.title, message: `These dates overlap with “${conflict.title}”. Choose different dates.` };
+        }
+        page += 1;
+      }
+
+      const response = await tripsApi.createTrip({
+        title: experience.title || experience.name || 'Egypt trip',
+        destination: experience.location || 'Egypt',
+        startDate: new Date(`${preferences.startDate}T00:00:00`).toISOString(),
+        endDate: new Date(`${preferences.endDate}T00:00:00`).toISOString(),
+        budget: parseMoney(preferences.budget),
+        experiences: [experienceId],
+        notes: preferences.notes || '',
+        startTime: preferences.startTime || '',
+        endTime: preferences.endTime || '',
+        duration: preferences.duration || '',
+        travelers: preferences.people || '',
+        travelType: preferences.travelType || '',
+      });
+      const trip = response?.data?.trip || response?.trip;
+      if (!trip?._id) return { success: false, message: 'The server did not return the saved trip.' };
+      this.markExperienceInTrip(experienceId);
+      return { success: true, trip };
+    } catch (error) {
+      return { success: false, message: error.message || 'Could not save this trip to your account.' };
+    }
+  },
+
   async addExperienceToTrip(experience) {
     if (!experience) {
       return { success: false, message: 'No experience provided.' };
@@ -132,8 +186,11 @@ export const tripManager = {
       }
 
       // 3. No trip exists: create a brand new planned trip for the user!
+      const tripDays = getExperienceDurationDays(experience) || 1;
       const start = new Date();
-      const end = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+      start.setHours(12, 0, 0, 0);
+      const end = new Date(start);
+      end.setDate(end.getDate() + tripDays - 1);
 
       const createRes = await tripsApi.createTrip({
         title: `Expedition: ${expName}`,
@@ -142,6 +199,7 @@ export const tripManager = {
         endDate: end.toISOString(),
         budget: expPrice * 2,
         experiences: [expId],
+        duration: `${tripDays} ${tripDays === 1 ? 'Day' : 'Days'}`,
         notes: `Created from curated experience: ${expName}.`,
       });
 

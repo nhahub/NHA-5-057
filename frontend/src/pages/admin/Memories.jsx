@@ -261,6 +261,7 @@ export default function Memories() {
                         <span className="truncate">{memory.experience.name}</span>
                       </div>
                     )}
+                    {memory.trip?.title && <p className="truncate pl-[18px] text-[10px]">Trip: {memory.trip.title}</p>}
                   </div>
 
                   {/* Moderation Actions Bar */}
@@ -379,6 +380,7 @@ export default function Memories() {
               <div className="rounded-xl bg-surface p-3 space-y-1.5 text-muted">
                 <p><strong>Traveler:</strong> {inspecting.user?.name} ({inspecting.user?.email || 'N/A'})</p>
                 <p><strong>Associated Experience:</strong> {inspecting.experience?.name || 'General Story'}</p>
+                <p><strong>Associated Trip:</strong> {inspecting.trip?.title || 'Not linked to a trip'}</p>
                 <p><strong>Rating:</strong> {inspecting.rating} / 5 Stars</p>
                 <p><strong>Active Reports:</strong> {inspecting.reportCount || 0}</p>
                 {inspecting.moderationNotes && (

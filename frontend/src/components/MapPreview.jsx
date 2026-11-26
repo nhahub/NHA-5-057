@@ -4,6 +4,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Plus, Minus, Navigation, Sparkles, ArrowRight } from 'lucide-react';
+import { formatExperienceDuration } from '../utils/experienceDuration';
 
 const CITY_COORDINATES = {
   cairo: { lat: 30.0444, lng: 31.2357 },
@@ -23,7 +24,7 @@ function getCoordsForLocation(loc = '') {
   for (const [city, coords] of Object.entries(CITY_COORDINATES)) {
     if (clean.includes(city)) return coords;
   }
-  return { lat: 29.9792, lng: 31.1342 }; // Default to Giza / Nile
+  return null;
 }
 
 // Map control overlay component for custom Figma-style zoom/reset buttons
@@ -31,7 +32,7 @@ function MapControls({ center, zoom }) {
   const map = useMap();
 
   return (
-    <div className="absolute bottom-4 right-4 flex flex-col gap-2 z-[400]">
+    <div className="absolute bottom-14 right-4 flex flex-col gap-2 z-[400]">
       <button
         type="button"
         onClick={() => map.zoomIn()}
@@ -86,7 +87,7 @@ function createPinIcon(pin, isSelected) {
       : 'box-shadow: 0 4px 12px -2px rgba(29, 28, 21, 0.12);';
 
     const safeName = escapeHtml(pin.name);
-    const safeMatch = escapeHtml(pin.match);
+    const safeLocation = escapeHtml(pin.location);
 
     return leafletLib.divIcon({
       className: 'custom-map-pin',
@@ -118,7 +119,7 @@ function createPinIcon(pin, isSelected) {
               ${safeName}
             </span>
             <span style="font-family: 'Manrope', sans-serif; font-size: 10px; font-weight: 600; color: #6e797c;">
-              ${safeMatch}
+              ${safeLocation}
             </span>
           </div>
         </div>
@@ -140,29 +141,36 @@ export default function MapPreview({ experiences = [] }) {
 
   // Convert real MongoDB experiences into map pins
   const pins = useMemo(() => {
-    return experiences.map((exp, idx) => {
-      const coords = getCoordsForLocation(exp.location);
+    const records = Array.isArray(experiences) ? experiences : [];
+    return records.map((exp, idx) => {
+      if (!exp || typeof exp !== 'object') return null;
+      const hasCoordinates = Number.isFinite(Number(exp.coordinates?.lat))
+        && Number.isFinite(Number(exp.coordinates?.lng));
+      const fallbackCoords = hasCoordinates ? null : getCoordsForLocation(`${exp.city || ''} ${exp.governorate || ''} ${exp.location || ''}`);
+      if (!hasCoordinates && !fallbackCoords) return null;
+      const labelFallback = exp.city || exp.governorate || String(exp.name || '').trim().split(/\s+/).slice(0, 2).join(' ');
+      const exactLabel = typeof exp.mapLabel === 'string' ? exp.mapLabel.trim() : '';
       return {
         id: exp._id || exp.id || `pin-${idx}`,
         experienceId: exp._id || exp.id,
-        name: exp.name || 'Sanctuary',
+        name: exp.mapLabelDisplay || exactLabel || labelFallback || 'Experience',
         title: exp.name || 'Sanctuary Experience',
         location: exp.location || 'Egypt',
-        lat: coords.lat + (idx * 0.05), // slight offset if identical city
-        lng: coords.lng + (idx * 0.05),
+        lat: hasCoordinates ? Number(exp.coordinates.lat) : fallbackCoords.lat,
+        lng: hasCoordinates ? Number(exp.coordinates.lng) : fallbackCoords.lng,
         price: exp.price || 0,
-        duration: exp.duration ? `${exp.duration} Days` : 'Curated',
-        match: '95% Match',
+        duration: formatExperienceDuration(exp),
         type: exp.category || 'Cultural',
         image: exp.images?.[0] || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80',
       };
-    });
+    }).filter(Boolean);
   }, [experiences]);
 
   // Memoize pin icons so they only regenerate when selection changes
   const icons = useMemo(() => {
     const map = {};
     pins.forEach((pin) => {
+      if (!pin) return;
       map[pin.id] = createPinIcon(pin, selectedPinId === pin.id);
     });
     return map;
@@ -202,15 +210,14 @@ export default function MapPreview({ experiences = [] }) {
           maxZoom={12}
           scrollWheelZoom={false}
           zoomControl={false}
-          attributionControl={false}
+          attributionControl={true}
           className="w-full h-full z-0"
         >
-          {/* CARTO Voyager Tile Layer */}
           <TileLayer
-            url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-            subdomains="abcd"
+            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
             maxZoom={20}
             className="echo-map-tiles"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
           />
 
           <MapControls center={egyptCenter} zoom={initialZoom} />
@@ -235,9 +242,6 @@ export default function MapPreview({ experiences = [] }) {
                     />
                     <div className="absolute top-2 left-2 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#fff9ee]/90 backdrop-blur-[4px] text-[#147d92] shadow-sm">
                       {pin.type}
-                    </div>
-                    <div className="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#147d92] text-white shadow-sm">
-                      {pin.match}
                     </div>
                   </div>
 

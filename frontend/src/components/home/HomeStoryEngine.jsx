@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MapPin, Heart, Bookmark, Share2, ArrowRight } from 'lucide-react';
 import { savedManager } from '../../services/savedManager';
+import { formatExperienceDuration } from '../../utils/experienceDuration';
 
 export default function HomeStoryEngine({ memory, experience, handleShare }) {
   const navigate = useNavigate();
@@ -33,7 +34,7 @@ export default function HomeStoryEngine({ memory, experience, handleShare }) {
 
   const expName = experience?.name || 'Egyptian Expedition';
   const expPrice = experience?.price ? Number(experience.price).toLocaleString('en-US') : 'Inquire';
-  const expDuration = experience?.duration ? `${experience.duration} Days Residency` : 'Curated Expedition';
+  const expDuration = formatExperienceDuration(experience, { fallback: 'Curated Expedition' });
 
   const miniBoxes = [
     { label: 'Category', val: experience?.category || 'Curated Sanctuary', color: 'text-[#936C17]' },

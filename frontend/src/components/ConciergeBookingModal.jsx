@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { formatExperienceDuration, getExperienceDurationDays, getTripDaysFromPreference } from '../utils/experienceDuration';
 import { useNavigate } from 'react-router-dom';
 import { 
   X, 
@@ -75,7 +76,8 @@ export default function ConciergeBookingModal({
   const [confirmedBooking, setConfirmedBooking] = useState(null);
 
   const travelTypes = ['Solo', 'Couple', 'Friends', 'Family'];
-  const durations = ['1 day', '2 days', 'Flexible'];
+  const experienceDays = getExperienceDurationDays(experience);
+  const durations = Array.from({ length: Math.max(14, experienceDays || 0) }, (_, index) => `${index + 1} days`).concat('Flexible');
 
   // Pre-fill user info if authenticated
   useEffect(() => {
@@ -95,13 +97,16 @@ export default function ConciergeBookingModal({
       if (experience?.price) {
         setBudget(Number(experience.price).toLocaleString());
       }
+      const initialDays = getExperienceDurationDays(experience);
+      setDuration(`${initialDays || 2} days`);
     }
   }, [isOpen, experience]);
 
   // Auto-set end date when start date changes based on duration
   useEffect(() => {
     if (startDate && duration !== 'Flexible') {
-      const days = duration.includes('1') ? 1 : 2;
+      const days = getTripDaysFromPreference(duration);
+      if (!days) return;
       const start = new Date(startDate);
       start.setDate(start.getDate() + days - 1);
       setEndDate(start.toISOString().split('T')[0]);
@@ -128,7 +133,7 @@ export default function ConciergeBookingModal({
   const title = experience.name || experience.title || 'Egyptian Sanctuary';
   const location = experience.location || 'Egypt';
   const image = experience.images?.[0] || experience.image || experience.heroImage || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80';
-  const expDuration = experience.duration ? `${experience.duration} ${typeof experience.duration === 'number' ? 'Hours' : ''}` : 'Curated Slow Day';
+  const expDuration = formatExperienceDuration(experience, { fallback: 'Curated Slow Day' });
 
   const budgetPerPersonNum = Number(String(budget).replace(/[^0-9]/g, '')) || defaultPrice;
   const totalPrice = budgetPerPersonNum * travelers;
@@ -441,22 +446,13 @@ export default function ConciergeBookingModal({
               {/* Duration */}
               <div className="space-y-1.5">
                 <span className="block text-xs font-bold text-[#1D1C15]">Duration</span>
-                <div className="flex flex-wrap gap-1.5">
-                  {durations.map((dur) => (
-                    <button
-                      key={dur}
-                      type="button"
-                      onClick={() => setDuration(dur)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
-                        duration === dur
-                          ? 'bg-[#006375] text-white shadow-2xs font-semibold'
-                          : 'bg-white border border-[#E7E2D7] text-[#1D1C15] hover:border-[#006375]/50 hover:bg-[#F5EFE6]/50'
-                      }`}
-                    >
-                      {dur}
-                    </button>
-                  ))}
-                </div>
+                <select value={duration} onChange={(event) => setDuration(event.target.value)} className="w-full rounded-xl border border-[#E7E2D7] bg-white px-3 py-2.5 text-xs text-[#1D1C15] focus:border-[#006375] focus:outline-none">
+                  {durations.map((dur) => {
+                    if (dur === 'Flexible') return <option key={dur} value={dur}>{dur}</option>;
+                    const count = Number.parseInt(dur, 10);
+                    return <option key={dur} value={dur}>{count} {count === 1 ? 'day' : 'days'}</option>;
+                  })}
+                </select>
               </div>
             </div>
 

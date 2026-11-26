@@ -22,12 +22,14 @@ import {
   Send,
   Camera,
   Trash2,
+  Flag,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import MemoryCard from '../components/MemoryCard';
 import { memoriesApi, experiencesApi } from '../services/api';
 import { savedManager } from '../services/savedManager';
+import ReportModal from '../components/ReportModal';
 import { useAuth } from '../context/AuthContext';
 import {
   DEFAULT_FALLBACK_IMAGE,
@@ -142,6 +144,7 @@ export default function MemoryDetails() {
   const [isLiking, setIsLiking] = useState(false);
   const [saved, setSaved] = useState(() => savedManager.isMemorySaved(id));
   const [copied, setCopied] = useState(false);
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -472,6 +475,11 @@ export default function MemoryDetails() {
               {safeText(associatedExperience?.name, 'SACRED VOYAGER CHRONICLE')}
             </span>
           </div>
+          {memory.trip?.title && memory.trip?._id && (
+            <Link to={`/trips/${memory.trip._id}/progress`} className="inline-flex items-center gap-1 text-xs font-semibold text-[#006375] hover:underline">
+              <Calendar size={13} /> Part of trip: {memory.trip.title}
+            </Link>
+          )}
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#1D1C15] tracking-tight leading-tight break-words">
             {title}
@@ -575,6 +583,14 @@ export default function MemoryDetails() {
                 aria-label={saved ? 'Saved' : 'Save to Profile'}
               >
                 <Bookmark size={15} className={saved ? 'fill-[#006375]' : ''} />
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsReportModalOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#EFE8DA] bg-white px-3 py-1.5 text-xs font-semibold text-[#446271] hover:border-amber-600 hover:text-amber-700"
+                aria-label="Report this memory"
+              >
+                <Flag size={14} /> Report
               </button>
             </div>
           </div>
@@ -958,14 +974,14 @@ export default function MemoryDetails() {
                     zoom={11}
                     scrollWheelZoom={false}
                     className="w-full h-full"
-                    attributionControl={false}
+                      attributionControl={true}
                   >
                     {/* CARTO Voyager Tile Layer */}
-                    <TileLayer
-                      url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-                      subdomains="abcd"
+                      <TileLayer
+                        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
                       maxZoom={20}
                       className="echo-map-tiles"
+                        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
                     />
                     <Marker
                       position={[Number(mapCoords.lat) || 30.0444, Number(mapCoords.lng) || 31.2357]}
@@ -1043,6 +1059,13 @@ export default function MemoryDetails() {
       </main>
 
       <Footer />
+      <ReportModal
+        isOpen={isReportModalOpen}
+        onClose={() => setIsReportModalOpen(false)}
+        initialPlace={location}
+        initialTargetType="memory"
+        initialTargetId={memory?._id || id}
+      />
     </div>
   );
 }

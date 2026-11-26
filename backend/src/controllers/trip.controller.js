@@ -5,7 +5,7 @@ const AppError = require("../utils/AppError");
 
 // 1. Create Trip (Strictly assigns creator as req.user.id)
 exports.createTrip = catchAsync(async (req, res, next) => {
-    const { title, destination, startDate, endDate, experiences, budget, notes } = req.body;
+    const { title, destination, startDate, endDate, experiences, budget, notes, startTime, endTime, duration, travelers, travelType } = req.body;
 
     if (!title || !destination || !startDate || !endDate || budget === undefined || budget === null) {
         return next(new AppError("Please provide all required fields (title, destination, startDate, endDate, budget)", 400));
@@ -30,7 +30,12 @@ exports.createTrip = catchAsync(async (req, res, next) => {
         endDate,
         experiences: experiences || [],
         budget: Number(budget),
-        notes
+        notes,
+        startTime,
+        endTime,
+        duration,
+        travelers,
+        travelType,
     });
 
     res.status(201).json({
@@ -69,7 +74,16 @@ exports.getMyTrips = catchAsync(async (req, res, next) => {
             .skip((page - 1) * limit)
             .limit(limit)
             .populate("user", "name email image")
-            .populate("experiences", "name images location price duration"),
+            .populate("experiences", "name description images location governorate city price duration durationDays durationUnit category moods mapLabel coordinates places stops isActive")
+            .populate({
+                path: "memories",
+                match: req.user.role === "admin"
+                    ? { isActive: true }
+                    : { isActive: true, moderationStatus: { $ne: "hidden" }, user: req.user.id },
+                select: "title images rating experience trip createdAt moderationStatus",
+                populate: { path: "experience", select: "name location" },
+                options: { sort: { createdAt: -1 } },
+            }),
         Trip.countDocuments(filter),
     ]);
 
@@ -95,7 +109,16 @@ exports.getTripById = catchAsync(async (req, res, next) => {
 
     const trip = await Trip.findOne(query)
         .populate("user", "name email image")
-        .populate("experiences", "name images location price duration");
+        .populate("experiences", "name description images imageAssets location governorate city price duration durationDays durationUnit category moods mapLabel mapLabelDisplay coordinates places stops isActive")
+        .populate({
+            path: "memories",
+            match: req.user.role === "admin"
+                ? { isActive: true }
+                : { isActive: true, moderationStatus: { $ne: "hidden" }, user: req.user.id },
+            select: "title images rating experience createdAt moderationStatus",
+            populate: { path: "experience", select: "name location" },
+            options: { sort: { createdAt: -1 } },
+        });
 
     if (!trip) {
         return next(new AppError("Trip not found or you are not authorized to view it", 404));
@@ -110,7 +133,7 @@ exports.getTripById = catchAsync(async (req, res, next) => {
 // 4. Update Trip (Strict: User can ONLY update their own trip)
 exports.updateTrip = catchAsync(async (req, res, next) => {
     const { id } = req.params;
-    const { title, destination, startDate, endDate, experiences, budget, notes } = req.body;
+    const { title, destination, startDate, endDate, experiences, budget, notes, startTime, endTime, duration, travelers, travelType } = req.body;
 
     // Strict ownership verification: user must equal req.user.id
     const trip = await Trip.findOne({ _id: id, user: req.user.id, isActive: true });
@@ -127,6 +150,11 @@ exports.updateTrip = catchAsync(async (req, res, next) => {
     if (endDate !== undefined) updateData.endDate = endDate;
     if (budget !== undefined) updateData.budget = Number(budget);
     if (notes !== undefined) updateData.notes = notes;
+    if (startTime !== undefined) updateData.startTime = startTime;
+    if (endTime !== undefined) updateData.endTime = endTime;
+    if (duration !== undefined) updateData.duration = duration;
+    if (travelers !== undefined) updateData.travelers = travelers;
+    if (travelType !== undefined) updateData.travelType = travelType;
 
     if (experiences !== undefined) {
         const foundExperiences = await Experience.countDocuments({ _id: { $in: experiences }, isActive: true });

@@ -10,6 +10,7 @@ import AdminStats from '../../components/admin/AdminStats';
 import StatusBadge from '../../components/admin/StatusBadge';
 import { AdminError, AdminLoading } from '../../components/admin/AdminDataState';
 import { PageHeader } from './Dashboard';
+import { formatExperienceDuration } from '../../utils/experienceDuration';
 import adminService from '../../services/admin.service';
 import useAdminResource from '../../hooks/useAdminResource';
 
@@ -384,12 +385,12 @@ export default function Experiences() {
               <p className="font-bold text-ink text-sm">{viewing.location}</p>
               <p className="text-muted">
                 Category: <span className="font-semibold text-ink">{viewing.category}</span> · Duration:{' '}
-                <span className="font-semibold text-ink">{viewing.duration} hrs</span>
+                <span className="font-semibold text-ink">{formatExperienceDuration(viewing)}</span>
               </p>
               <p className="text-muted">
                 Topography Map Label:{' '}
                 <span className="font-bold text-nile-blue">
-                  &ldquo;{viewing.mapLabel || viewing.mapLabelDisplay || viewing.name?.split(/\s+/).slice(0, 2).join(' ') || '—'}&rdquo;
+                  &ldquo;{viewing.mapLabel || viewing.mapLabelDisplay || viewing.city || viewing.governorate || viewing.name?.split(/\s+/).slice(0, 2).join(' ') || '—'}&rdquo;
                 </span>
               </p>
             </div>

@@ -24,6 +24,11 @@ const tripSchema = new mongoose.Schema({
         type: Date,
         required: true
     },
+    startTime: { type: String, trim: true, default: "" },
+    endTime: { type: String, trim: true, default: "" },
+    duration: { type: String, trim: true, default: "" },
+    travelers: { type: String, trim: true, default: "" },
+    travelType: { type: String, trim: true, default: "" },
     experiences: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: "Experience"
@@ -49,5 +54,15 @@ const tripSchema = new mongoose.Schema({
 tripSchema.index({ user: 1, isActive: 1 });
 tripSchema.index({ startDate: -1 });
 tripSchema.index({ createdAt: -1 });
+
+tripSchema.virtual("memories", {
+    ref: "Memory",
+    localField: "_id",
+    foreignField: "trip",
+    justOne: false,
+});
+
+tripSchema.set("toJSON", { virtuals: true });
+tripSchema.set("toObject", { virtuals: true });
 
 module.exports = mongoose.model("Trip", tripSchema);

@@ -64,6 +64,8 @@ export default function ReportModal({
   initialTripTitle = '', 
   initialTripId = null,
   initialPlace = '',
+  initialTargetType = 'place',
+  initialTargetId = null,
   onReportSubmitted,
 }) {
   const { isAuthenticated } = useAuth();
@@ -224,9 +226,10 @@ export default function ReportModal({
         photo = { url: attachmentUrl.trim() };
       }
 
+      const isEntityReport = ['experience', 'memory', 'user'].includes(initialTargetType) && initialTargetId;
       const response = await reportService.create({
-        targetType: 'place',
-        place: { name: placeName },
+        targetType: isEntityReport ? initialTargetType : 'place',
+        ...(isEntityReport ? { targetId: initialTargetId } : { place: { name: placeName } }),
         category: mappedCategory.category,
         reason: mappedCategory.reason,
         description: reportDescription,

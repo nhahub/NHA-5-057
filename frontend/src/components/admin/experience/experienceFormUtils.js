@@ -97,6 +97,9 @@ export function cleanStopsForPayload(stops = []) {
       name: (stop.name || '').trim(),
       shortName: (stop.shortName || '').trim() || undefined,
       description: (stop.description || '').trim() || undefined,
+      governorate: (stop.governorate || '').trim() || undefined,
+      city: (stop.city || '').trim() || undefined,
+      mapUrl: (stop.mapUrl || '').trim(),
       order: typeof stop.order === 'number' ? stop.order : stopIndex,
       allowCustomRequest: stop.allowCustomRequest !== false,
       isActive: stop.isActive !== false,
@@ -117,7 +120,8 @@ export function cleanStopsForPayload(stops = []) {
         lng: Number(stop.coordinates.lng),
       };
     } else {
-      cleanStop.coordinates = undefined;
+      // Keep an explicit null so the API can clear a previously saved pin.
+      cleanStop.coordinates = null;
     }
 
     if (Array.isArray(stop.images)) {

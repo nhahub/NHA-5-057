@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import MainLayout from '../layouts/MainLayout';
 import { savedManager } from '../services/savedManager';
+import { formatExperienceDuration } from '../utils/experienceDuration';
 
 export default function Saved() {
   const navigate = useNavigate();
@@ -207,7 +208,7 @@ export default function Saved() {
                             <>
                               <span>•</span>
                               <Clock size={12} />
-                              <span>{exp.duration} {typeof exp.duration === 'number' ? 'Days' : ''}</span>
+                              <span>{formatExperienceDuration(exp, { fallback: 'Flexible' })}</span>
                             </>
                           )}
                         </div>

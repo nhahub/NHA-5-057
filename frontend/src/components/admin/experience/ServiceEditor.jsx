@@ -40,7 +40,7 @@ export default function ServiceEditor({
   onMoveDown,
   disabled = false,
 }) {
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(service.isExpanded ?? false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const fileInputRef = useRef(null);
@@ -159,6 +159,7 @@ export default function ServiceEditor({
             onClick={() => setIsExpanded(!isExpanded)}
             className="p-1 rounded-lg hover:bg-surface text-ink dark:text-warm-cream cursor-pointer"
             aria-label={isExpanded ? 'Collapse service' : 'Expand service'}
+            aria-expanded={isExpanded}
           >
             {isExpanded ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
           </button>

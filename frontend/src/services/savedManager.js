@@ -64,6 +64,8 @@ export const savedManager = {
         description: experience.description || experience.subtitle || '',
         price: experience.price || 0,
         duration: experience.duration || 1,
+        durationDays: experience.durationDays,
+        durationUnit: experience.durationUnit,
         location: experience.location || 'Egypt',
         category: experience.category || 'Curated',
         moods: experience.moods || experience.moodTags || [],
