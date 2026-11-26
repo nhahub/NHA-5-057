@@ -1,4 +1,5 @@
 const Experience = require("../models/experience.model.js");
+const Memory = require("../models/memory.model.js");
 const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/AppError");
 
@@ -58,18 +59,120 @@ function extractJsonFromResponse(rawText) {
   }
 }
 
-// Fetch active experiences from database
-async function getExperiencesCatalog(limit = 8) {
-  const experiences = await Experience.find({ isActive: true })
-    .select("name title location governorate city category price duration durationDays durationUnit description")
-    .limit(limit)
+function extractSearchRegex(queryText = "") {
+  const words = String(queryText)
+    .trim()
+    .split(/[\s,،.!?]+/)
+    .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .filter((w) => w.length >= 3)
+    .slice(0, 8);
+  return words.length ? new RegExp(words.join("|"), "i") : null;
+}
+
+// Fetch real active experiences & traveler memories from the site database
+async function getSiteKnowledgeContext({ queryText = "", budget = null, limit = 24 } = {}) {
+  const regex = extractSearchRegex(queryText);
+  const expSelect = "name title location governorate city category price duration durationDays durationUnit description images rating";
+  const baseFilter = { isActive: true };
+  if (Number(budget) > 0) baseFilter.price = { $lte: Number(budget) };
+
+  let experiences = [];
+  if (regex) {
+    experiences = await Experience.find({
+      ...baseFilter,
+      $or: [
+        { name: regex },
+        { title: regex },
+        { location: regex },
+        { governorate: regex },
+        { city: regex },
+        { category: regex },
+        { description: regex },
+      ],
+    })
+      .select(expSelect)
+      .limit(limit)
+      .lean();
+  }
+
+  if (experiences.length < limit) {
+    const existingIds = experiences.map((e) => e._id);
+    const extra = await Experience.find({
+      isActive: true,
+      ...(existingIds.length ? { _id: { $nin: existingIds } } : {}),
+    })
+      .select(expSelect)
+      .limit(limit - experiences.length)
+      .lean();
+    experiences = [...experiences, ...extra];
+  }
+
+  const memFilter = { isActive: true, moderationStatus: { $ne: "hidden" } };
+  if (regex) {
+    memFilter.$or = [{ title: regex }, { description: regex }];
+  }
+  let memories = await Memory.find(memFilter)
+    .select("title description rating experience")
+    .populate("experience", "name title location")
+    .sort({ likesCount: -1, createdAt: -1 })
+    .limit(6)
     .lean();
 
-  const formattedContext = experiences.map(e => 
-    `- [ID: ${e._id}] "${e.name || e.title}" in ${e.location} (${e.category}) ~ Approx. ${e.price} EGP.`
-  ).join("\n");
+  if (!memories.length && regex) {
+    memories = await Memory.find({ isActive: true, moderationStatus: { $ne: "hidden" } })
+      .select("title description rating experience")
+      .populate("experience", "name title location")
+      .sort({ likesCount: -1, createdAt: -1 })
+      .limit(4)
+      .lean();
+  }
 
-  return { experiences, formattedContext };
+  const formattedExperiences = experiences.length
+    ? experiences
+        .map((e) => {
+          const title = e.name || e.title;
+          const place = [e.city, e.governorate, e.location].filter(Boolean).join(", ");
+          const dur = e.duration || (e.durationDays ? `${e.durationDays} ${e.durationUnit || "days"}` : "");
+          return `- [ID: ${e._id}] "${title}" | Place: ${place} | Category: ${e.category || "Heritage"} | Price: ${e.price ?? 0} EGP${dur ? ` | Duration: ${dur}` : ""} | Summary: ${(e.description || "").slice(0, 140)}`;
+        })
+        .join("\n")
+    : "No active experiences found in database.";
+
+  const formattedMemories = memories.length
+    ? memories
+        .map((m) => {
+          const expName = m.experience?.name || m.experience?.title || "";
+          return `- "${m.title}" (${m.rating}/5)${expName ? ` @ ${expName}` : ""}: ${(m.description || "").slice(0, 120)}`;
+        })
+        .join("\n")
+    : "No traveler memories recorded yet.";
+
+  return {
+    experiences,
+    memories,
+    formattedContext: `REAL EXPERIENCES IN ECHO EGYPT DATABASE:\n${formattedExperiences}\n\nREAL TRAVELER MEMORIES ON ECHO EGYPT:\n${formattedMemories}`,
+  };
+}
+
+function matchRelevantExperiences(experiences, responseText = "", queryText = "") {
+  const lowerReply = String(responseText).toLowerCase();
+  const lowerQuery = String(queryText).toLowerCase();
+  const scored = experiences
+    .map((e) => {
+      const title = (e.name || e.title || "").toLowerCase();
+      const loc = (e.location || e.city || e.governorate || "").toLowerCase();
+      let score = 0;
+      if (title && lowerReply.includes(title)) score += 3;
+      if (loc && lowerReply.includes(loc)) score += 2;
+      if (title && lowerQuery.includes(title)) score += 2;
+      if (loc && lowerQuery.includes(loc)) score += 2;
+      return { e, score };
+    })
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map((item) => item.e);
+
+  return (scored.length ? scored : experiences).slice(0, 3);
 }
 
 // Curate bespoke expedition with AI
@@ -80,11 +183,14 @@ exports.curateTrip = catchAsync(async (req, res, next) => {
     return next(new AppError("Please provide details or preferences for your desired journey.", 400));
   }
 
-  const { experiences, formattedContext } = await getExperiencesCatalog(8);
-
   // Strictly detect if user prompt is in Arabic or English
   const userText = `${prompt || ''} ${destination || ''}`.trim();
   const isArabicRequest = /[\u0600-\u06FF]/.test(userText);
+
+  const { experiences, formattedContext } = await getSiteKnowledgeContext({
+    queryText: userText,
+    budget,
+  });
 
   const systemInstruction = isArabicRequest
     ? `
@@ -170,7 +276,7 @@ MANDATORY: Write your entire response 100% in English only. Do not reply in Arab
     status: "success",
     data: {
       plan: planText,
-      matchedExperiences: experiences.slice(0, 3),
+      matchedExperiences: matchRelevantExperiences(experiences, planText, userText),
     },
   });
 });
@@ -282,7 +388,9 @@ exports.exploreVisual = catchAsync(async (req, res, next) => {
     return next(new AppError("Please upload an image file or provide an imageBase64 / imageUrl.", 400));
   }
 
-  const { experiences, formattedContext } = await getExperiencesCatalog(8);
+  const { experiences, formattedContext } = await getSiteKnowledgeContext({
+    queryText: userInquiry,
+  });
 
   const prompt = userLang === "ar"
     ? `
@@ -336,22 +444,14 @@ Recommend 1 to 3 matching experiences from this list.
   );
 
   // Extract matched experiences from catalog
-  let matchedExperiences = experiences.filter(e => {
-    const titleMatch = (e.name || e.title) && visualResponse.includes(e.name || e.title);
-    const locMatch = e.location && visualResponse.includes(e.location);
-    return titleMatch || locMatch;
-  });
-
-  if (!matchedExperiences.length) {
-    matchedExperiences = experiences.slice(0, 3);
-  }
+  const matchedExperiences = matchRelevantExperiences(experiences, visualResponse, userInquiry);
 
   res.status(200).json({
     status: "success",
     data: {
       plan: visualResponse,
       reply: visualResponse,
-      matchedExperiences: matchedExperiences.slice(0, 3),
+      matchedExperiences,
     },
   });
 });

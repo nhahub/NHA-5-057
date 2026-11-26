@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { AdminError, AdminLoading } from '../../components/admin/AdminDataState';
 import { AdminButton } from '../../components/admin/AdminModal';
 import adminService from '../../services/admin.service';
-import useAdminResource from '../../hooks/useAdminResource';
+import useAdminResource from '../../hooks/admin/useAdminResource';
 import { ExperienceForm } from './CreateExperience';
 
 export default function EditExperience() {

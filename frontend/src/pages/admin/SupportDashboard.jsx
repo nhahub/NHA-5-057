@@ -19,7 +19,7 @@ import { AdminError, AdminLoading } from '../../components/admin/AdminDataState'
 import { AdminButton } from '../../components/admin/AdminModal';
 import { PageHeader, AdminFooter } from './Dashboard';
 import adminService from '../../services/admin.service';
-import useAdminResource from '../../hooks/useAdminResource';
+import useAdminResource from '../../hooks/admin/useAdminResource';
 
 export default function SupportDashboard() {
   const requestStats = useCallback(() => adminService.reports.getStats(), []);

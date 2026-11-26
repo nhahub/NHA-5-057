@@ -4,7 +4,7 @@ import { useMaintenance } from './maintenanceContext';
 import { useAuth } from '../context/AuthContext';
 import MaintenanceScreen from './MaintenanceScreen';
 
-const EXEMPT_PATHS = ['/admin', '/login', '/register', '/maintenance'];
+const EXEMPT_PATHS = ['/admin', '/login', '/maintenance'];
 
 function isPathExempt(pathname) {
   if (!pathname) return false;

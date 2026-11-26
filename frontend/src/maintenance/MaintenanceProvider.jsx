@@ -45,32 +45,8 @@ export function MaintenanceProvider({ children }) {
 
   // 1. Initial mount fetch
   useEffect(() => {
-    let active = true;
-    const init = async () => {
-      try {
-        const timeoutPromise = new Promise((_, reject) =>
-          setTimeout(() => reject(new Error('Settings fetch timed out')), 3000)
-        );
-        const res = await Promise.race([settingsApi.getPublic(), timeoutPromise]);
-        if (!active) return;
-        const mm = res?.data?.maintenanceMode || {};
-        setState({
-          status: 'ready',
-          enabled: Boolean(mm.enabled),
-          message: mm.message || defaultMaintenanceState.message,
-          estimatedEndAt: mm.estimatedEndAt || null,
-          allowedRoles: Array.isArray(mm.allowedRoles) && mm.allowedRoles.length > 0 ? mm.allowedRoles : ['admin'],
-        });
-      } catch {
-        if (!active) return;
-        setState((prev) => ({ ...prev, status: 'ready' }));
-      }
-    };
-    init();
-    return () => {
-      active = false;
-    };
-  }, []);
+    fetchPublicSettings(true);
+  }, [fetchPublicSettings]);
 
   // 2. Periodic polling: every 30s normally, every 10s if maintenance is active
   useEffect(() => {
