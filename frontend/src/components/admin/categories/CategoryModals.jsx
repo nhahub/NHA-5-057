@@ -24,7 +24,7 @@ export default function CategoryModals({
           ariaLabel={modalMode === 'create' ? 'Add Classification' : 'Edit Classification'}
           onClose={() => !submitting && onCloseForm()}
         >
-          <div className="w-full max-w-lg space-y-5 rounded-2xl bg-white p-6 shadow-xl">
+          <div className="w-full max-w-lg space-y-5 rounded-2xl bg-white p-4 shadow-xl sm:p-6">
             <div className="border-b border-line pb-3">
               <h3 className="text-lg font-bold text-[#1D1C15]">
                 {modalMode === 'create'
@@ -102,7 +102,7 @@ export default function CategoryModals({
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-line">
+              <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-line">
                 <AdminButton type="button" onClick={onCloseForm} disabled={submitting}>Cancel</AdminButton>
                 <AdminButton type="submit" variant="primary" disabled={submitting}>
                   {submitting ? 'Saving…' : modalMode === 'create' ? 'Create' : 'Save Changes'}
@@ -115,7 +115,7 @@ export default function CategoryModals({
 
       {deletingItem && (
         <AdminModal ariaLabel="Delete classification" onClose={() => !submitting && onCloseDelete()}>
-          <div className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-xl">
+          <div className="w-full max-w-md space-y-4 rounded-2xl bg-white p-4 shadow-xl sm:p-6">
             <h3 className="text-lg font-bold text-[#1D1C15]">
               Delete {deletingItem.type === 'mood' ? 'Mood' : 'Category'}?
             </h3>
@@ -127,7 +127,7 @@ export default function CategoryModals({
                 <AlertCircle size={15} className="shrink-0" /><span>{actionError}</span>
               </div>
             )}
-            <div className="flex items-center justify-end gap-2.5 pt-2">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
               <AdminButton onClick={onCloseDelete} disabled={submitting}>Cancel</AdminButton>
               <AdminButton variant="danger" onClick={onConfirmDelete} disabled={submitting}>
                 {submitting ? 'Deleting…' : 'Delete'}

@@ -120,7 +120,7 @@ export default function Dashboard() {
               <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-muted flex items-center gap-2">
                 <AlertTriangle size={14} className="text-amber-500" />Needs attention
               </h2>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 min-[375px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
                 <AttentionCard label="Open reports" value={attention.openReports} to="/admin/reports?status=pending" color="red" />
                 <AttentionCard label="Unassigned reports" value={attention.unassignedReports} to="/admin/reports?assignedTo=unassigned" color="amber" />
                 <AttentionCard label="High-priority reports" value={attention.highPriorityReports} to="/admin/reports?priority=high" color="red" />
@@ -149,7 +149,7 @@ export default function Dashboard() {
             recentAudit={data?.recentAudit || []}
           />
 
-          <section className="grid min-w-0 gap-4 lg:grid-cols-2" aria-label="Recent database records">
+          <section className="grid min-w-0 gap-4 xl:grid-cols-2" aria-label="Recent database records">
             <article className="min-w-0 space-y-4">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>

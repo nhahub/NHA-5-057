@@ -101,7 +101,7 @@ export default function AuditDetailDrawer({ entry, onClose }) {
                 <tbody>
                   {entry.changes.map((c, i) => (
                     <tr key={i} className="border-b border-line last:border-0">
-                      <td className="px-3 py-2 font-mono font-semibold text-ink">{c.field}</td>
+                      <td className="px-3 py-2 font-mono font-semibold text-ink break-all">{c.field}</td>
                       <td className="px-3 py-2 text-muted break-all max-w-[150px]">{c.from || '—'}</td>
                       <td className="px-3 py-2 text-nile-blue break-all max-w-[150px]">{c.to || '—'}</td>
                     </tr>

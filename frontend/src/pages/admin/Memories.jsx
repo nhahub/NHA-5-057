@@ -61,7 +61,7 @@ export default function Memories() {
       {m.loading && !m.response ? (
         <AdminLoading label="Loading community memories…" />
       ) : m.memories.length ? (
-        <section className="grid min-w-0 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="grid min-w-0 gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {m.memories.map((memory) => (
             <AdminMemoryCard
               key={memory._id}

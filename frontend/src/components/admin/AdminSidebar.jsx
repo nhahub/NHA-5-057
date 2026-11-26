@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Compass, ExternalLink, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { ExternalLink, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -59,17 +59,27 @@ export default function AdminSidebar() {
         } ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
       >
         <div className="shrink-0 flex items-center justify-between min-h-[76px] px-4 border-b border-white/10">
-          <Link to="/admin" onClick={closeMobile} className={`flex items-center gap-3 min-w-0 ${collapsed ? 'lg:justify-center' : ''}`}>
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-egyptian-gold to-amber-600 text-nile-navy shadow-md">
-              <Compass size={22} strokeWidth={2.2} />
-            </div>
-            <div className={`${collapsed ? 'lg:hidden' : ''} flex flex-col min-w-0`}>
-              <h2 className="font-serif text-lg font-bold tracking-tight text-white leading-none">
-                ECHO <span className="text-egyptian-gold font-normal italic">Egypt</span>
+          <Link
+            to="/admin"
+            onClick={closeMobile}
+            aria-label="ECHO dashboard"
+            title={collapsed ? 'Dashboard' : undefined}
+            className={`flex min-w-0 items-center gap-3 ${collapsed ? 'lg:justify-center' : ''}`}
+          >
+            <span className={`${collapsed ? 'lg:flex' : 'hidden'} hidden size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-egyptian-gold to-amber-600 text-nile-navy shadow-md`}>
+              <LayoutDashboard size={21} strokeWidth={2.1} aria-hidden="true" />
+            </span>
+            <div className={`${collapsed ? 'lg:hidden' : ''} min-w-0`}>
+              <h2 className="font-serif text-2xl font-bold italic tracking-tight leading-none">
+                {isReportsManager ? (
+                  <span className="text-white not-italic">Support</span>
+                ) : (
+                  <span aria-label="ECHO">
+                    <span className="text-papyrus-sand">ECH</span>
+                    <span className="text-egyptian-gold">O</span>
+                  </span>
+                )}
               </h2>
-              <span className="mt-1 text-[11px] font-semibold tracking-wider uppercase text-papyrus-sand/70">
-                {isReportsManager ? 'Trust & Safety' : 'Admin Portal'}
-              </span>
             </div>
           </Link>
 

@@ -136,7 +136,7 @@ export default function SettingsPage() {
           </aside>
         )}
 
-        <div className="flex justify-end gap-3 pt-2">
+        <div className="flex flex-wrap justify-end gap-3 pt-2">
           <AdminButton disabled={!isDirty || saving} onClick={handleReset}>
             Cancel Changes
           </AdminButton>

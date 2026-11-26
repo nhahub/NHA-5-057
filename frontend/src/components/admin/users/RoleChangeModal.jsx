@@ -35,7 +35,7 @@ export default function RoleChangeModal({ user, targetRole, onClose, onSuccess }
 
   return (
     <AdminModal ariaLabel="Confirm Role Change" onClose={onClose}>
-      <div className="w-full max-w-md space-y-4 rounded-3xl bg-white p-6 shadow-xl">
+      <div className="w-full max-w-md space-y-4 rounded-3xl bg-white p-4 shadow-xl sm:p-6">
         <h2 className="text-lg font-bold text-ink">Change Account Role?</h2>
 
         <p className="text-xs text-muted leading-relaxed">
@@ -71,7 +71,7 @@ export default function RoleChangeModal({ user, targetRole, onClose, onSuccess }
           )}
         </div>
 
-        <div className="flex justify-end gap-2 pt-2 border-t border-line">
+        <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-line">
           <AdminButton onClick={onClose} disabled={busy}>
             Cancel
           </AdminButton>
