@@ -66,6 +66,38 @@ const experienceSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    places: {
+      type: [
+        {
+          name: {
+            type: String,
+            required: [true, "Place name is required"],
+            trim: true,
+          },
+          photo: {
+            type: String,
+            default: "",
+            trim: true,
+          },
+          details: {
+            type: String,
+            default: "",
+            trim: true,
+          },
+          address: {
+            type: String,
+            default: "",
+            trim: true,
+          },
+          mapUrl: {
+            type: String,
+            default: "",
+            trim: true,
+          },
+        },
+      ],
+      default: [],
+    },
     isActive: {
       type: Boolean,
       default: true,

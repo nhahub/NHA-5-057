@@ -15,6 +15,28 @@ const parseStringArray = (value) => {
     }
 };
 
+const parsePlacesArray = (value) => {
+    if (!value) return [];
+    let list = value;
+    if (typeof value === "string") {
+        try {
+            list = JSON.parse(value);
+        } catch {
+            return [];
+        }
+    }
+    if (!Array.isArray(list)) return [];
+    return list
+        .filter((item) => item && typeof item === "object" && item.name && String(item.name).trim())
+        .map((item) => ({
+            name: String(item.name).trim(),
+            photo: item.photo ? String(item.photo).trim() : "",
+            details: item.details ? String(item.details).trim() : "",
+            address: item.address ? String(item.address).trim() : "",
+            mapUrl: item.mapUrl ? String(item.mapUrl).trim() : "",
+        }));
+};
+
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const getPagination = (query) => {
@@ -35,7 +57,7 @@ const hasValidImageUrls = (images) => images.every((image) => {
 
 // Create Experience (Admin / Guide)
 exports.createExperience = catchAsync(async (req, res, next) => {
-    let { name, description, images, price, duration, location, moods, category, rating } = req.body;
+    let { name, description, images, price, duration, location, moods, category, rating, places } = req.body;
 
     images = parseStringArray(images);
     moods = parseStringArray(moods);
@@ -65,6 +87,7 @@ exports.createExperience = catchAsync(async (req, res, next) => {
             location,
             moods,
             category,
+            places: parsePlacesArray(places),
             ...(rating !== undefined && { rating: Number(rating) })
         });
     } catch (error) {
@@ -237,7 +260,7 @@ exports.getExperienceById = catchAsync(async (req, res, next) => {
 // Update Experience
 exports.updateExperience = catchAsync(async (req, res, next) => {
     const { id } = req.params;
-    let { name, description, images, price, duration, location, moods, category, rating, reviewsCount } = req.body;
+    let { name, description, images, price, duration, location, moods, category, rating, reviewsCount, places } = req.body;
 
     const updateData = {};
 
@@ -255,6 +278,10 @@ exports.updateExperience = catchAsync(async (req, res, next) => {
 
     if (moods !== undefined) {
         updateData.moods = parseStringArray(moods);
+    }
+
+    if (places !== undefined) {
+        updateData.places = parsePlacesArray(places);
     }
 
     let uploaded = [];

@@ -34,6 +34,7 @@ import {
   Quote,
   Map as MapIcon,
   Image as ImageIcon,
+  ExternalLink,
 } from 'lucide-react';
 
 function escapeHtml(str) {
@@ -315,26 +316,41 @@ export default function ExperienceDetails() {
         quoteAuthor: rawNarrative?.quoteAuthor || 'Echo Egypt Archive',
       };
 
-  const rawWhatsIncluded = (Array.isArray(experience.whatsIncluded) && experience.whatsIncluded.length > 0)
-    ? experience.whatsIncluded
-    : [
-        { title: 'Private Local Guide', desc: 'Licensed heritage keepers guiding your voyage.', tag: 'HERITAGE' },
-        { title: 'Authentic Refreshments', desc: 'Curated seasonal Egyptian tastings and tea.', tag: 'CULINARY' },
-        { title: 'Permits & Access', desc: 'All sanctuary admissions and route logistics arranged.', tag: 'CONCIERGE' },
-        { title: 'Chauffeured Transit', desc: 'Comfortable, air-conditioned slow mobility.', tag: 'MOBILITY' },
-      ];
+  const defaultPlaces = [
+    {
+      name: 'Naguib Mahfouz Heritage Cafe & Restaurant',
+      details: 'Iconic authentic Egyptian culinary experience featuring traditional coffee, mint tea, and storied Egyptian feasts.',
+      address: `Historic Quarter, ${location}`,
+      photo: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80',
+      mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Naguib Mahfouz Cafe ' + location)}`,
+    },
+    {
+      name: 'Al-Azhar Citadel View Dining',
+      details: 'Panoramic evening dining overlooking historic monuments, serving authentic grilled delicacies and mezze.',
+      address: `Sanctuary Gardens, ${location}`,
+      photo: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80',
+      mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Al Azhar Dining ' + location)}`,
+    },
+    {
+      name: 'El Fishawy Historic Lounge',
+      details: 'The legendary gathering place of writers and travelers, serving spiced infusions in a storied brass-lantern ambiance.',
+      address: `Old Alleyways, ${location}`,
+      photo: 'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80',
+      mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('El Fishawy ' + location)}`,
+    },
+  ];
 
-  const whatsIncluded = rawWhatsIncluded.map((item, idx) => {
-    if (typeof item === 'string') {
-      const defaultTags = ['HERITAGE', 'CULINARY', 'CONCIERGE', 'MOBILITY'];
-      return {
-        title: item,
-        desc: 'Included in this curated slow-travel itinerary.',
-        tag: defaultTags[idx % defaultTags.length],
-      };
+  const places = (Array.isArray(experience.places) && experience.places.length > 0)
+    ? experience.places
+    : (experience.places === undefined ? defaultPlaces : []);
+
+  const getGoogleMapsUrl = (place) => {
+    if (place.mapUrl && typeof place.mapUrl === 'string' && place.mapUrl.trim()) {
+      return place.mapUrl.trim();
     }
-    return item;
-  });
+    const query = [place.name, place.address, location].filter(Boolean).join(', ');
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+  };
 
   const coordsLat = Number(experience?.coordinates?.lat) || 30.0444;
   const coordsLng = Number(experience?.coordinates?.lng) || 31.2357;
@@ -553,7 +569,7 @@ export default function ExperienceDetails() {
           </div>
         </section>
 
-        {/* Section 04: What's Included & Quick Details */}
+        {/* Section 04: What's Included - Curated Places & Stops */}
         <section className="flex flex-col gap-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between border-b border-[#ede8dd] pb-4 gap-2">
             <div>
@@ -565,35 +581,77 @@ export default function ExperienceDetails() {
               </h2>
             </div>
             <span className="text-[#6e797c] text-[13px] italic">
-              All logistics arranged with verified heritage keepers.
+              Featured restaurants, stops, and heritage venues curated for this experience.
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {whatsIncluded.map((item, idx) => (
-              <div
-                key={idx}
-                className="bg-white rounded-[16px] p-5 border border-[#ede8dd] shadow-sm flex flex-col justify-between gap-4 hover:shadow-md transition-shadow"
-              >
-                <div className="flex flex-col gap-3">
-                  <div className="w-10 h-10 rounded-[12px] bg-[#f3ede2] text-[#147d92] flex items-center justify-center">
-                    {idx === 0 && <Hotel className="w-5 h-5" />}
-                    {idx === 1 && <Coffee className="w-5 h-5" />}
-                    {idx === 2 && <Camera className="w-5 h-5" />}
-                    {idx === 3 && <Car className="w-5 h-5" />}
-                  </div>
-                  <h4 className="text-[#1d1c15] text-[17px] font-bold">{item.title}</h4>
-                  <p className="text-[#3e484c] text-[13px] leading-[21px]">{item.desc}</p>
-                </div>
+          {places.length === 0 ? (
+            <div className="bg-white rounded-[16px] p-8 border border-[#ede8dd] text-center text-[#6e797c] flex flex-col items-center justify-center gap-2 shadow-xs">
+              <MapPin className="w-8 h-8 text-[#147d92]/40" />
+              <p className="font-semibold text-sm text-[#1d1c15]">No specific venues or stops added yet.</p>
+              <p className="text-xs">Places and dining recommendations for this experience will be curated by our heritage specialists.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {places.map((place, idx) => (
+                <div
+                  key={place._id || idx}
+                  className="bg-white rounded-[16px] border border-[#ede8dd] shadow-sm flex flex-col justify-between overflow-hidden hover:shadow-md transition-all group"
+                >
+                  <div>
+                    {/* Photo */}
+                    <div className="relative w-full h-44 bg-[#f3ede2] overflow-hidden">
+                      <img
+                        src={place.photo || heroImage}
+                        alt={place.name}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = heroImage;
+                        }}
+                      />
+                      <div className="absolute top-3 left-3 bg-[#1d1c15]/75 backdrop-blur-xs text-[#f3ede2] text-[10px] font-semibold tracking-wider uppercase px-2.5 py-1 rounded-full">
+                        Stop #{idx + 1}
+                      </div>
+                    </div>
 
-                <div className="pt-2 border-t border-[#f3ede2]">
-                  <span className="text-[#765400] text-[11px] font-semibold">
-                    {item.tag}
-                  </span>
+                    {/* Content */}
+                    <div className="p-5 flex flex-col gap-2">
+                      <h4 className="text-[#1d1c15] text-[17px] font-bold leading-snug">
+                        {place.name}
+                      </h4>
+                      {place.details && (
+                        <p className="text-[#3e484c] text-[13px] leading-[21px] line-clamp-3">
+                          {place.details}
+                        </p>
+                      )}
+                      {place.address && (
+                        <div className="flex items-start gap-1.5 text-[#6e797c] text-[12px] mt-1">
+                          <MapPin className="w-3.5 h-3.5 text-[#147d92] shrink-0 mt-0.5" />
+                          <span className="line-clamp-2">{place.address}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Google Maps Button */}
+                  <div className="px-5 pb-5 pt-3 border-t border-[#f3ede2]">
+                    <a
+                      href={getGoogleMapsUrl(place)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#f3ede2] hover:bg-[#147d92] text-[#147d92] hover:text-white font-semibold text-[13px] transition-all border border-[#ede8dd] hover:border-transparent group-hover:bg-[#147d92] group-hover:text-white shadow-xs"
+                    >
+                      <MapPin className="w-4 h-4" />
+                      <span>View on Google Maps</span>
+                      <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+                    </a>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Section 05: Real Memories From This Journey */}
@@ -1028,14 +1086,23 @@ export default function ExperienceDetails() {
           price,
           duration,
           itinerary: experience.itinerary || {
-            places: milestones.map((m, idx) => ({
-              order: idx + 1,
-              name: m.title,
-              address: `${location} • Stop ${idx + 1}`,
-              duration: '2.5 Hours',
-              timeSlot: m.time || '10:00 AM',
-              photos: [heroImage],
-            })),
+            places: (Array.isArray(experience.places) && experience.places.length > 0)
+              ? experience.places.map((p, idx) => ({
+                  order: idx + 1,
+                  name: p.name,
+                  address: p.address || `${location} • Stop ${idx + 1}`,
+                  duration: '2.5 Hours',
+                  timeSlot: '10:00 AM',
+                  photos: p.photo ? [p.photo] : [heroImage],
+                }))
+              : milestones.map((m, idx) => ({
+                  order: idx + 1,
+                  name: m.title,
+                  address: `${location} • Stop ${idx + 1}`,
+                  duration: '2.5 Hours',
+                  timeSlot: m.time || '10:00 AM',
+                  photos: [heroImage],
+                })),
           },
         }}
         onPlanCreated={handlePlanCreated}
