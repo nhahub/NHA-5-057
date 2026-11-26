@@ -22,6 +22,33 @@ const parseStringArray = (value) => {
     }
 };
 
+const parsePlacesArray = (value) => {
+    if (value === undefined || value === null || value === "") return [];
+    let places = value;
+    if (typeof places === "string") {
+        try {
+            places = JSON.parse(places);
+        } catch {
+            throw new AppError("Places must be a valid JSON array", 400);
+        }
+    }
+    if (!Array.isArray(places)) {
+        throw new AppError("Places must be an array", 400);
+    }
+    return places.map((place, index) => {
+        if (!place || typeof place !== "object" || Array.isArray(place) || typeof place.name !== "string" || !place.name.trim()) {
+            throw new AppError(`Place at position ${index + 1} must have a name`, 400);
+        }
+        return {
+            name: place.name.trim(),
+            photo: typeof place.photo === "string" ? place.photo.trim() : "",
+            details: typeof place.details === "string" ? place.details.trim() : "",
+            address: typeof place.address === "string" ? place.address.trim() : "",
+            mapUrl: typeof place.mapUrl === "string" ? place.mapUrl.trim() : "",
+        };
+    });
+};
+
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const getPagination = (query) => {
@@ -55,6 +82,7 @@ exports.createExperience = catchAsync(async (req, res, next) => {
         mapLabel,
         coordinates,
         stops,
+        places,
     } = req.body;
 
     images = parseStringArray(images);
@@ -83,6 +111,8 @@ exports.createExperience = catchAsync(async (req, res, next) => {
         stops = mergeStops([], stops);
     }
 
+    places = parsePlacesArray(places);
+
     if (mapLabel !== undefined && typeof mapLabel === "string") {
         mapLabel = mapLabel.trim();
     }
@@ -108,6 +138,7 @@ exports.createExperience = catchAsync(async (req, res, next) => {
             ...(mapLabel !== undefined && { mapLabel }),
             ...(normalizedCoords !== undefined && { coordinates: normalizedCoords }),
             ...(stops !== undefined && { stops }),
+            places,
         });
     } catch (error) {
         await deleteUploadedImages(uploaded);
@@ -340,6 +371,7 @@ exports.updateExperience = catchAsync(async (req, res, next) => {
         coordinates,
         stops,
         expectedUpdatedAt,
+        places,
     } = req.body;
 
     const currentExperience = await Experience.findById(id);
@@ -370,6 +402,12 @@ exports.updateExperience = catchAsync(async (req, res, next) => {
 
     if (moods !== undefined) {
         currentExperience.moods = parseStringArray(moods);
+        hasUpdate = true;
+    }
+
+    if (places !== undefined) {
+        currentExperience.places = parsePlacesArray(places);
+        currentExperience.markModified("places");
         hasUpdate = true;
     }
 

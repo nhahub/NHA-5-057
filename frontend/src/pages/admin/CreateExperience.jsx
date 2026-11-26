@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ImagePlus, Save, AlertTriangle, RefreshCw, AlertCircle, MapPin } from 'lucide-react';
+import { ImagePlus, Save, AlertTriangle, RefreshCw, AlertCircle, MapPin, Plus, Trash2 } from 'lucide-react';
 import AdminModal, { AdminButton } from '../../components/admin/AdminModal';
 import { AdminError, AdminLoading } from '../../components/admin/AdminDataState';
 import AdminMapPicker from '../../components/admin/AdminMapPicker';
@@ -19,6 +19,7 @@ const emptyExperience = {
   category: '',
   moods: [],
   images: [],
+  places: [],
   mapLabel: '',
   coordinates: null,
   stops: [],
@@ -42,6 +43,7 @@ export function ExperienceForm({
     ...initialData,
     moods: initialData.moods || [],
     images: initialData.images || [],
+    places: Array.isArray(initialData.places) ? initialData.places : [],
     mapLabel: initialData.mapLabel || '',
     coordinates: initialData.coordinates || null,
     stops: Array.isArray(initialData.stops) ? initialData.stops : [],
@@ -51,6 +53,7 @@ export function ExperienceForm({
   const [mapLabelDirty, setMapLabelDirty] = useState(false);
   const [coordinatesDirty, setCoordinatesDirty] = useState(false);
   const [stopsDirty, setStopsDirty] = useState(false);
+  const [placesDirty, setPlacesDirty] = useState(false);
   const [baseFormDirty, setBaseFormDirty] = useState(false);
 
   const [imageFile, setImageFile] = useState(null);
@@ -59,7 +62,7 @@ export function ExperienceForm({
   const [staleConflict, setStaleConflict] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const isDirty = baseFormDirty || mapLabelDirty || coordinatesDirty || stopsDirty || Boolean(imageFile);
+  const isDirty = baseFormDirty || mapLabelDirty || coordinatesDirty || stopsDirty || placesDirty || Boolean(imageFile);
 
   // Unsaved changes browser warning
   useEffect(() => {
@@ -103,6 +106,32 @@ export function ExperienceForm({
   const handleStopsChange = (newStops) => {
     setStopsDirty(true);
     setForm((current) => ({ ...current, stops: newStops }));
+  };
+
+  const addPlace = () => {
+    setPlacesDirty(true);
+    setForm((current) => ({
+      ...current,
+      places: [...current.places, { name: '', photo: '', details: '', address: '', mapUrl: '' }],
+    }));
+  };
+
+  const updatePlace = (index, field, value) => {
+    setPlacesDirty(true);
+    setForm((current) => ({
+      ...current,
+      places: current.places.map((place, placeIndex) =>
+        placeIndex === index ? { ...place, [field]: value } : place
+      ),
+    }));
+  };
+
+  const removePlace = (index) => {
+    setPlacesDirty(true);
+    setForm((current) => ({
+      ...current,
+      places: current.places.filter((_, placeIndex) => placeIndex !== index),
+    }));
   };
 
   const toggleMood = (mood) => {
@@ -213,6 +242,18 @@ export function ExperienceForm({
       payload.stops = cleanStopsForPayload(form.stops);
     }
 
+    if (placesDirty || mode === 'create') {
+      payload.places = form.places
+        .filter((place) => place && typeof place.name === 'string' && place.name.trim())
+        .map((place) => ({
+          name: place.name.trim(),
+          photo: typeof place.photo === 'string' ? place.photo.trim() : '',
+          details: typeof place.details === 'string' ? place.details.trim() : '',
+          address: typeof place.address === 'string' ? place.address.trim() : '',
+          mapUrl: typeof place.mapUrl === 'string' ? place.mapUrl.trim() : '',
+        }));
+    }
+
     if (mode === 'edit' && initialData.updatedAt) {
       payload.expectedUpdatedAt = initialData.updatedAt;
     }
@@ -245,6 +286,7 @@ export function ExperienceForm({
       setMapLabelDirty(false);
       setCoordinatesDirty(false);
       setStopsDirty(false);
+      setPlacesDirty(false);
 
       navigate('/admin/experiences', { replace: true });
     } catch (requestError) {
@@ -473,6 +515,56 @@ export function ExperienceForm({
             </div>
             {!optionsLoading && !moods.length && (
               <p className="mt-2 text-sm text-red-600">Mood options could not be loaded. Refresh the page.</p>
+            )}
+          </fieldset>
+
+          {/* Included places and venues */}
+          <fieldset className="space-y-4 rounded-2xl border border-line p-4 dark:border-white/10 dark:bg-nile-navy/40">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <legend className="text-sm font-bold text-ink dark:text-warm-cream">Included Places &amp; Venues</legend>
+                <p className="text-xs text-body/70 dark:text-papyrus-sand/70">Add restaurants, cafes, or heritage venues shown on the experience page.</p>
+              </div>
+              <AdminButton type="button" onClick={addPlace} disabled={saving}>
+                <Plus className="size-4" /> Add place
+              </AdminButton>
+            </div>
+
+            {form.places.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-line p-4 text-center text-xs text-muted dark:border-white/10">
+                No places added. The public page will show an empty state until venues are added.
+              </p>
+            ) : (
+              <div className="space-y-4">
+                {form.places.map((place, index) => (
+                  <div key={place._id || index} className="space-y-3 rounded-xl border border-line bg-surface/60 p-4 dark:border-white/10 dark:bg-nile-navy/80">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-xs font-bold uppercase tracking-wider text-gold-ink">Place #{index + 1}</span>
+                      <button type="button" onClick={() => removePlace(index)} disabled={saving} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-red-600 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">
+                        <Trash2 className="size-3.5" /> Remove
+                      </button>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Field label="Place or restaurant name" required>
+                        <input required maxLength={120} value={place.name || ''} onChange={(event) => updatePlace(index, 'name', event.target.value)} className={inputClass} />
+                      </Field>
+                      <Field label="Photo URL">
+                        <input type="url" value={place.photo || ''} onChange={(event) => updatePlace(index, 'photo', event.target.value)} className={inputClass} placeholder="https://..." />
+                      </Field>
+                      <Field label="Address or area">
+                        <input maxLength={300} value={place.address || ''} onChange={(event) => updatePlace(index, 'address', event.target.value)} className={inputClass} />
+                      </Field>
+                      <Field label="Google Maps link (optional)">
+                        <input type="url" value={place.mapUrl || ''} onChange={(event) => updatePlace(index, 'mapUrl', event.target.value)} className={inputClass} placeholder="https://maps.google.com/..." />
+                      </Field>
+                    </div>
+                    <Field label="Details">
+                      <textarea maxLength={2000} rows={3} value={place.details || ''} onChange={(event) => updatePlace(index, 'details', event.target.value)} className="w-full rounded-xl border border-line bg-cream p-3 text-sm text-body dark:border-white/10 dark:bg-nile-navy dark:text-papyrus-sand" />
+                    </Field>
+                    {place.photo && <img src={place.photo} alt={`${place.name || 'Place'} preview`} className="h-20 w-32 rounded-lg border border-line object-cover" onError={(event) => { event.currentTarget.hidden = true; }} />}
+                  </div>
+                ))}
+              </div>
             )}
           </fieldset>
 
