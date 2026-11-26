@@ -119,7 +119,7 @@ export function useProfileData() {
           platesCount: m.images?.length || 1,
           likes: m.likes?.length || 0,
           author: { name: m.user?.name || profileUser.name, avatar: m.user?.image || profileUser.image, badge: m.user?.badge },
-          image: m.images?.[0] || 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=600&q=80',
+          image: m.images?.[0] || '/hero-pyramids.jpg',
           experience: m.experience,
         }))
       );

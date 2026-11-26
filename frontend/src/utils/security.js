@@ -1,7 +1,6 @@
 // 🛡️ ECHO Egypt - Frontend Security & Defensive Utilities Protects against XSS, malicious URLs, invalid dates, and malformed API data.
 
-export const DEFAULT_FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=1200&q=80';
+export const DEFAULT_FALLBACK_IMAGE = '/hero-pyramids.jpg';
 
 // Validates and sanitizes URLs to prevent XSS (e.g. javascript: schemes). Only allows http:, https:, relative paths, and safe image blobs/data URIs.
 export function sanitizeUrl(url, fallback = DEFAULT_FALLBACK_IMAGE) {

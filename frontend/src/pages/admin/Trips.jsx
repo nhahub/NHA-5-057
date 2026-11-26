@@ -8,7 +8,7 @@ import AdminStats from '../../components/admin/AdminStats';
 import AdminTable from '../../components/admin/AdminTable';
 import { AdminError, AdminLoading } from '../../components/admin/AdminDataState';
 import adminService from '../../services/admin.service';
-import useAdminResource from '../../hooks/useAdminResource';
+import useAdminResource from '../../hooks/admin/useAdminResource';
 import { AdminFooter, PageHeader } from './Dashboard';
 
 const PAGE_SIZE = 10;

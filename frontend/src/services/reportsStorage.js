@@ -146,7 +146,7 @@ export const reportsStorage = {
       relatedTripTitle: reportData.relatedTripTitle || 'General Experience',
       relatedPlace: reportData.relatedPlace || '',
       status: 'Submitted',
-      statusNote: 'Logged to local traveler dossier. In local demonstration mode, status is simulated in-browser.',
+      statusNote: 'Logged to your traveler dossier and awaiting review.',
       attachmentUrl: reportData.attachmentUrl || null,
       submittedAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
