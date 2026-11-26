@@ -1,14 +1,30 @@
-import React, { useState } from 'react';
-import { MapPin, Heart, MessageCircle, Bookmark, Share2 } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { MapPin, Heart, Bookmark, Share2, ArrowRight } from 'lucide-react';
+import { savedManager } from '../../services/savedManager';
+import { formatExperienceDuration } from '../../utils/experienceDuration';
 
-export default function HomeStoryEngine({ memory, experience, handleShare, handleAddToTrip }) {
+export default function HomeStoryEngine({ memory, experience, handleShare }) {
+  const navigate = useNavigate();
+  const memoryId = memory?._id || memory?.id;
+  const expId = experience?._id || experience?.id;
+  const [liked, setLiked] = useState(false);
+  const [likesCount, setLikesCount] = useState(memory?.likes?.length || 1);
+  const [saved, setSaved] = useState(() => (memoryId ? savedManager.isMemorySaved(memoryId) : false));
+
+  useEffect(() => {
+    if (!memoryId) return;
+    setSaved(savedManager.isMemorySaved(memoryId));
+  }, [memoryId]);
+
   if (!memory || !experience) {
     return null;
   }
 
-  const [liked, setLiked] = useState(false);
-  const [likesCount, setLikesCount] = useState(memory?.likes?.length || 1);
-  const [saved, setSaved] = useState(false);
+  const handleToggleSaveMemory = () => {
+    const res = savedManager.toggleSaveMemory(memory);
+    setSaved(res.saved);
+  };
 
   const authorName = memory?.user?.name || memory?.authorName || 'Traveler';
   const memoryTitle = memory?.title || 'Authentic Sanctuary Memory';
@@ -18,7 +34,7 @@ export default function HomeStoryEngine({ memory, experience, handleShare, handl
 
   const expName = experience?.name || 'Egyptian Expedition';
   const expPrice = experience?.price ? Number(experience.price).toLocaleString('en-US') : 'Inquire';
-  const expDuration = experience?.duration ? `${experience.duration} Days Residency` : 'Curated Expedition';
+  const expDuration = formatExperienceDuration(experience, { fallback: 'Curated Expedition' });
 
   const miniBoxes = [
     { label: 'Category', val: experience?.category || 'Curated Sanctuary', color: 'text-[#936C17]' },
@@ -87,13 +103,12 @@ export default function HomeStoryEngine({ memory, experience, handleShare, handl
                 <Heart size={15} className={liked ? 'fill-red-500 text-red-500' : ''} />
                 <span className="font-semibold">{likesCount}</span>
               </button>
-              <div className="flex items-center gap-1.5"><MessageCircle size={15} /><span>42</span></div>
             </div>
 
             <div className="flex items-center gap-3">
-              <button type="button" onClick={() => setSaved(!saved)} className="flex items-center gap-1 hover:text-[#006375] cursor-pointer">
+              <button type="button" onClick={handleToggleSaveMemory} className="flex items-center gap-1 hover:text-[#006375] cursor-pointer" title={saved ? "Remove from saved" : "Save memory"}>
                 <Bookmark size={15} className={saved ? 'fill-[#006375] text-[#006375]' : ''} />
-                <span>Save</span>
+                <span>{saved ? 'Saved' : 'Save'}</span>
               </button>
               <button type="button" onClick={handleShare} className="flex items-center gap-1 hover:text-[#006375] cursor-pointer">
                 <Share2 size={15} />
@@ -147,21 +162,19 @@ export default function HomeStoryEngine({ memory, experience, handleShare, handl
             ))}
           </div>
 
-          {/* Action Buttons */}
-          <div className="pt-2 flex flex-col sm:flex-row items-center gap-2.5">
+          {/* Action Button */}
+          <div className="pt-2">
             <button
               type="button"
-              onClick={() => handleAddToTrip?.(expName)}
-              className="w-full sm:flex-1 py-3 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer"
+              onClick={() => {
+                if (expId) {
+                  navigate(`/experiences/${expId}`);
+                }
+              }}
+              className="w-full py-3 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5"
             >
-              Book This Experience
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAddToTrip?.(expName)}
-              className="w-full sm:w-auto px-5 py-3 bg-white hover:bg-[#FFF9EE] text-[#1D1C15] border border-[#E7E2D7] text-xs font-semibold rounded-xl transition-all cursor-pointer"
-            >
-              Add to My Trip
+              <span>Explore & Book This Experience</span>
+              <ArrowRight size={14} />
             </button>
           </div>
         </div>

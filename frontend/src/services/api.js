@@ -1,67 +1,66 @@
 import axios from 'axios';
 
-/**
- * 🌐 إعداد مثيل Axios الأساسي
- */
+// Axios instance setup
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api',
-  timeout: 15000,
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  timeout: 30000,
 });
 
-/**
- * 🔒 Request Interceptor: حقن التوكن تلقائياً
- */
+// Attach auth token to request
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+    if (config.data instanceof FormData && config.headers) {
+      if (typeof config.headers.delete === 'function') {
+        config.headers.delete('Content-Type');
+        config.headers.delete('content-type');
+      } else {
+        delete config.headers['Content-Type'];
+        delete config.headers['content-type'];
+      }
+    }
     return config;
   },
   (error) => Promise.reject(error)
 );
 
-/**
- * 📥 Response Interceptor: تبسيط البيانات ومعالجة الأخطاء
- */
+// Handle response and auth errors
 api.interceptors.response.use(
   (response) => response.data,
   (error) => {
     if (error.response?.status === 401) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      if (
-        typeof window !== 'undefined' &&
-        !window.location.pathname.includes('/login')
-      ) {
-        window.location.href = '/login';
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('echo:auth-expired'));
+        }
       }
-    }
 
-    const message =
-      error.response?.data?.message ||
-      error.message ||
-      'حدث خطأ غير متوقع أثناء الاتصال بالخادم';
-    const apiError = new Error(message);
-    apiError.status = error.response?.status;
-    apiError.code = error.code;
-    apiError.data = error.response?.data;
-    return Promise.reject(apiError);
-  }
+      if (
+        error.response?.status === 503 &&
+        error.response?.data?.code === 'MAINTENANCE_MODE'
+      ) {
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('echo:maintenance'));
+        }
+      }
+
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        'An unexpected error occurred while communicating with the server.';
+
+      return Promise.reject(new Error(message));
+    }
 );
 
-// ============================================================================
-// 1. 🔐 AUTHENTICATION APIS (المصادقة وتسجيل الدخول)
-// ============================================================================
+// Auth
 export const authApi = {
-  // إنشاء حساب جديد
   signup: (userData) => api.post('/auth/signup', userData),
-
-  // تسجيل الدخول بالبريد وكلمة المرور
   login: (credentials) => api.post('/auth/login', credentials),
-
-  // تسجيل الدخول بواسطة جوجل (OAuth ID Token / Credential)
   googleLogin: (credentialOrData) => {
     const payload =
       typeof credentialOrData === 'string'
@@ -69,95 +68,91 @@ export const authApi = {
         : credentialOrData;
     return api.post('/auth/google', payload);
   },
-
-  // جلب بيانات المستخدم المسجل حالياً
+  exchangeOAuthCode: (code) => api.post('/auth/exchange-code', { code }),
   getMe: () => api.get('/auth/me'),
-
-  // تسجيل الخروج
   logout: () => api.post('/auth/logout'),
 };
 
-// ============================================================================
-// 2. 👤 USER PROFILE APIS (الملف الشخصي والحساب)
-// ============================================================================
+// Users
 export const userApi = {
-  // تحديث البيانات الشخصية (الاسم، الهاتف، البايو)
   updateProfile: (data) => api.patch('/users/me', data),
-
-  // تغيير كلمة المرور
   changePassword: (passwords) => api.patch('/users/change-password', passwords),
-
-  // تحديث الصورة الشخصية (FormData)
   updateProfileImage: (formData) => api.patch('/users/update-me-image', formData),
-
-  // حذف الحساب الشخصي
   deleteAccount: () => api.delete('/users/delete-me'),
 };
 
-// ============================================================================
-// 3. 🏛️ EXPERIENCES APIS (المعالم والتجارب السياحية)
-// ============================================================================
+// Upload
+export const uploadApi = {
+  uploadSingle: (formData) => api.post('/upload/single', formData),
+  uploadMultiple: (formData) => api.post('/upload/multiple', formData),
+};
+
+// Experiences
 export const experiencesApi = {
-  // استعراض جميع المعالم مع الفلاتر والبحث والصفحات (mood, budget, duration, location, search)
   getExperiences: (params = {}) => api.get('/experiences', { params }),
-
-  // جلب تفاصيل معلم سياحي محدد بالـ ID
   getExperienceById: (id) => api.get(`/experiences/${id}`),
-
-  // إضافة معلم سياحي جديد (Admin / Guide)
   createExperience: (data) => api.post('/experiences', data),
-
-  // تعديل بيانات معلم سياحي
   updateExperience: (id, data) => api.patch(`/experiences/${id}`, data),
-
-  // حذف معلم سياحي
   deleteExperience: (id) => api.delete(`/experiences/${id}`),
 };
 
-// ============================================================================
-// 4. 📸 MEMORIES APIS (جدار الذكريات ومشاركات السياح)
-// ============================================================================
+// Memories
 export const memoriesApi = {
-  // جلب منشورات الذكريات للمجتمع
   getMemories: (params = {}) => api.get('/memories', { params }),
-
-  // جلب تفاصيل ذكرى محددة مع التعليقات
+  getUserMemories: (userId) => api.get(`/memories/user/${userId}`),
   getMemoryById: (id) => api.get(`/memories/${id}`),
-
-  // نشر ذكرى جديدة مع صورة (FormData أو JSON)
-  createMemory: (data) => {
-    if (data instanceof FormData) {
-      return api.post('/memories', data);
-    }
-    return api.post('/memories', data);
-  },
-
-  // الإعجاب / إلغاء الإعجاب بذكرى
+  createMemory: (data) => api.post('/memories', data),
   likeMemory: (id) => api.post(`/memories/${id}/like`),
-
-  // حذف منشور ذكرى
+  addComment: (id, data) => api.post(`/memories/${id}/comments`, data),
+  deleteComment: (id, commentId) => api.delete(`/memories/${id}/comments/${commentId}`),
   deleteMemory: (id) => api.delete(`/memories/${id}`),
 };
 
-// ============================================================================
-// 5. 🗺️ TRIPS PLANNER APIS (تخطيط وتنظيم الرحلات)
-// ============================================================================
+// Trips
 export const tripsApi = {
-  // جلب رحلات المستخدم المجدولة والسابقة
   getTrips: (params = {}) => api.get('/trips', { params }),
-
-  // جلب تفاصيل رحلة محددة مع جدول الأيام
   getTripById: (id) => api.get(`/trips/${id}`),
-
-  // إنشاء وتخطيط رحلة جديدة
   createTrip: (tripData) => api.post('/trips', tripData),
-
-  // تعديل خط سير أو تفاصيل رحلة
   updateTrip: (id, tripData) => api.patch(`/trips/${id}`, tripData),
-
-  // إلغاء أو حذف رحلة
+  addExperienceToTrip: (id, experienceId) => api.patch(`/trips/${id}/experiences`, { experienceId }),
   deleteTrip: (id) => api.delete(`/trips/${id}`),
 };
 
-// Admin endpoints are centralized in admin.service.js.
+// Admin
+export const adminApi = {
+  getAdminStats: () => api.get('/admin/stats'),
+  getUsers: (params = {}) => api.get('/users', { params }),
+  getUserById: (id) => api.get(`/users/${id}`),
+  updateUserRole: (id, role) => api.patch(`/users/role/${id}`, { role }),
+  deleteUser: (id) => api.delete(`/users/${id}`),
+  getCategories: () => api.get('/admin/categories'),
+  getReports: (params = {}) => api.get('/reports', { params }),
+
+  // جلب إعدادات المنصة
+  getSettings: () => api.get('/admin/settings'),
+};
+
+// ============================================================================
+// 6.5 🚩 REPORTS & SETTINGS APIS (البلاغات والإعدادات العامة)
+// ============================================================================
+export const reportsApi = {
+  create: (data) => api.post('/reports', data),
+};
+
+export const settingsApi = {
+  getPublic: () => api.get('/settings/public'),
+};
+
+// Weather
+export const weatherApi = {
+  getWeather: (params = {}) => api.get('/weather', { params }),
+};
+
+// AI
+export const aiApi = {
+  curateTrip: (data) => api.post('/ai/curate-trip', data),
+  craftStory: (data) => api.post('/ai/craft-story', data),
+  exploreVisual: (data) => api.post('/ai/explore-visual', data),
+};
+
 export default api;

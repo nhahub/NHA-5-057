@@ -1,77 +1,47 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
-import { authApi } from '../services/api';
-import { useAuth } from '../context/AuthContext';
+import React, { useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import AuthLayout from '../layouts/AuthLayout';
+import { useAuthForm } from '../hooks/useAuthForm';
+import { useAuth } from '../context/AuthContext';
 
 export default function Login() {
+  const {
+    isLogin,
+    formData,
+    loading,
+    error,
+    handleSubmit: baseHandleSubmit,
+    switchTab,
+    handleGoogleLogin,
+    updateField,
+  } = useAuthForm();
+
+  const { isReportsManager, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, isAuthenticated } = useAuth();
-
-  const [isLogin, setIsLogin] = useState(!location.pathname.includes('/register'));
-  const [formData, setFormData] = useState({ name: '', email: '', password: '', confirmPassword: '' });
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
 
   useEffect(() => {
-    setIsLogin(!location.pathname.includes('/register'));
-  }, [location.pathname]);
-
-  // If already authenticated and not handling error, redirect to profile
-  useEffect(() => {
-    const errorParam = new URLSearchParams(window.location.search).get('error');
-    if (errorParam) {
-      setError(decodeURIComponent(errorParam));
-    } else if (isAuthenticated) {
-      navigate('/profile', { replace: true });
+    if (isAuthenticated && (isReportsManager || user?.role === 'reports_manager')) {
+      const target = location.state?.from?.pathname || location.state?.from || '/admin';
+      navigate(target, { replace: true });
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, isReportsManager, user, navigate, location.state]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-
-    if (!isLogin) {
-      if (!formData.name.trim() || formData.name.trim().length < 2) {
-        return setError('Please enter your full name (at least 2 characters).');
-      }
-      if (formData.password.length < 8) {
-        return setError('Password must be at least 8 characters long.');
-      }
-      if (formData.password !== formData.confirmPassword) {
-        return setError('Passwords do not match.');
-      }
-    }
-
-    setLoading(true);
-
+    await baseHandleSubmit(e);
     try {
-      const payload = isLogin
-        ? { email: formData.email.trim(), password: formData.password }
-        : { name: formData.name.trim(), email: formData.email.trim(), password: formData.password };
-
-      const res = isLogin ? await authApi.login(payload) : await authApi.signup(payload);
-      const token = res?.token;
-      const user = res?.data?.user || res?.user;
-
-      login(token, user);
-      navigate('/profile');
-    } catch (err) {
-      setError(err.message || 'An error occurred during authentication. Please try again.');
-      setLoading(false);
-    }
+      const stored = localStorage.getItem('user');
+      const parsed = stored ? JSON.parse(stored) : null;
+      if (parsed?.role === 'reports_manager') {
+        const target = location.state?.from?.pathname || location.state?.from || '/admin';
+        navigate(target, { replace: true });
+      }
+    } catch { }
   };
 
-  const switchTab = (toLogin) => {
-    setIsLogin(toLogin);
-    setError('');
-    window.history.replaceState(null, '', toLogin ? '/login' : '/register');
-  };
-
-  const inputClass = "w-full h-10 px-3.5 bg-[#F9F3E8] rounded-xl text-xs sm:text-sm text-[#1D1C15] placeholder-[#8A857C] focus:outline-none focus:ring-2 focus:ring-[#006375] transition-all border-none";
-  const labelClass = "block text-xs font-medium text-[#1D1C15] mb-1";
+  const inputCls = "w-full h-10 px-3.5 bg-[#F9F3E8] rounded-xl text-xs sm:text-sm text-[#1D1C15] placeholder-[#8A857C] focus:outline-none focus:ring-2 focus:ring-[#006375] transition-all border-none";
 
   return (
     <AuthLayout
@@ -79,29 +49,23 @@ export default function Login() {
       title="Welcome to ECHO Egypt"
       subtitle="Sign in to save your stories, or create an account to find your Travel DNA."
     >
-      {/* Tabs */}
       <div className="flex items-center gap-1.5 mb-3.5">
-        <button
-          type="button"
-          onClick={() => switchTab(true)}
-          className={`h-9 px-4 text-xs sm:text-sm font-medium rounded-full transition-all cursor-pointer ${
-            isLogin ? 'bg-[#006375] text-white shadow-xs font-semibold' : 'bg-white text-[#1D1C15] hover:bg-white/80 border border-[#E7E2D7]'
-          }`}
-        >
-          Login
-        </button>
-        <button
-          type="button"
-          onClick={() => switchTab(false)}
-          className={`h-9 px-5 text-xs sm:text-sm font-medium rounded-full transition-all cursor-pointer ${
-            !isLogin ? 'bg-[#006375] text-white shadow-xs font-semibold' : 'bg-white text-[#1D1C15] hover:bg-white/80 border border-[#E7E2D7]'
-          }`}
-        >
-          Sign Up
-        </button>
+        {[
+          { label: 'Login', active: isLogin, val: true },
+          { label: 'Sign Up', active: !isLogin, val: false },
+        ].map((t) => (
+          <button
+            key={t.label}
+            type="button"
+            onClick={() => switchTab(t.val)}
+            className={`h-9 px-4 text-xs sm:text-sm font-medium rounded-full transition-all cursor-pointer ${t.active ? 'bg-[#006375] text-white shadow-xs font-semibold' : 'bg-white text-[#1D1C15] hover:bg-white/80 border border-[#E7E2D7]'
+              }`}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
 
-      {/* Error Alert */}
       {error && (
         <div className="mb-3.5 p-3 bg-red-50 text-red-700 text-xs rounded-xl border border-red-100 flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
@@ -109,56 +73,55 @@ export default function Login() {
         </div>
       )}
 
-      {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-3">
         {!isLogin && (
           <div>
-            <label className={labelClass}>Full Name</label>
+            <label className="block text-xs font-medium text-[#1D1C15] mb-1">Full Name</label>
             <input
               type="text"
               required
               placeholder="e.g. Layla Hassan"
               value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className={inputClass}
+              onChange={(e) => updateField('name', e.target.value)}
+              className={inputCls}
             />
           </div>
         )}
 
         <div>
-          <label className={labelClass}>Email Address</label>
+          <label className="block text-xs font-medium text-[#1D1C15] mb-1">Email Address</label>
           <input
             type="email"
             required
             placeholder="voyager@echoegypt.com"
             value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            className={inputClass}
+            onChange={(e) => updateField('email', e.target.value)}
+            className={inputCls}
           />
         </div>
 
         <div>
-          <label className={labelClass}>Password</label>
+          <label className="block text-xs font-medium text-[#1D1C15] mb-1">Password</label>
           <input
             type="password"
             required
             placeholder="••••••••"
             value={formData.password}
-            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-            className={inputClass}
+            onChange={(e) => updateField('password', e.target.value)}
+            className={inputCls}
           />
         </div>
 
         {!isLogin && (
           <div>
-            <label className={labelClass}>Confirm Password</label>
+            <label className="block text-xs font-medium text-[#1D1C15] mb-1">Confirm Password</label>
             <input
               type="password"
               required
               placeholder="••••••••"
               value={formData.confirmPassword}
-              onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-              className={inputClass}
+              onChange={(e) => updateField('confirmPassword', e.target.value)}
+              className={inputCls}
             />
           </div>
         )}
@@ -168,24 +131,18 @@ export default function Login() {
           disabled={loading}
           className="w-full h-10 bg-[#006375] hover:bg-[#004f5e] text-white rounded-xl font-semibold text-xs sm:text-sm transition-all shadow-xs cursor-pointer flex items-center justify-center disabled:opacity-50 mt-3.5"
         >
-          {loading ? 'Processing...' : (isLogin ? 'Sign In' : 'Sign Up')}
+          {loading ? 'Processing...' : isLogin ? 'Sign In' : 'Sign Up'}
         </button>
       </form>
 
-      {/* Divider */}
       <div className="relative my-3 flex items-center justify-center">
-        <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-[#E7E2D7]"></div>
-        </div>
-        <span className="relative px-2.5 bg-[#FFF9EE] text-[10px] sm:text-[11px] text-[#3E484C] font-medium uppercase tracking-wider">
-          or
-        </span>
+        <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-[#E7E2D7]"></div></div>
+        <span className="relative px-2.5 bg-[#FFF9EE] text-[10px] sm:text-[11px] text-[#3E484C] font-medium uppercase tracking-wider">or</span>
       </div>
 
-      {/* Continue with Google */}
       <button
         type="button"
-        onClick={() => { window.location.href = 'http://localhost:5000/api/auth/google'; }}
+        onClick={handleGoogleLogin}
         className="w-full h-10 bg-white border border-[#E7E2D7] hover:bg-[#FAF8F5] text-[#1D1C15] text-xs sm:text-sm font-medium rounded-xl flex items-center justify-center gap-2.5 transition-all cursor-pointer shadow-xs"
       >
         <svg className="w-4 h-4" viewBox="0 0 24 24">
@@ -197,7 +154,6 @@ export default function Login() {
         <span>Continue with Google</span>
       </button>
 
-      {/* Bottom Link */}
       <Link
         to="/explore"
         className="mt-3.5 pt-2.5 border-t border-[#EFE8DA] flex items-center justify-between text-xs text-[#3E484C] hover:text-[#006375] transition-colors group cursor-pointer"

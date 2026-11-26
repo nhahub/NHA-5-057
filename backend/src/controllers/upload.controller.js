@@ -6,10 +6,12 @@ const {
 } = require("../services/cloudinary.service");
 const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/AppError");
+const { logAudit } = require("../utils/audit");
 const Experience = require("../models/experience.model");
 const Memory = require("../models/memory.model");
 const User = require("../models/user.model");
 const ImageAsset = require("../models/image-asset.model");
+const Report = require("../models/report.model");
 
 const getUploadFolder = (value, fallback) => {
   const folder = String(value || fallback).trim().replace(/\\/g, "/");
@@ -19,9 +21,7 @@ const getUploadFolder = (value, fallback) => {
   return folder;
 };
 
-/**
- * 📤 Upload a single image to Cloudinary
- */
+// 📤 Upload a single image to Cloudinary
 exports.uploadSingleImage = catchAsync(async (req, res, next) => {
   if (!req.file) {
     return next(new AppError("Please provide an image file to upload", 400));
@@ -60,9 +60,7 @@ exports.uploadSingleImage = catchAsync(async (req, res, next) => {
   });
 });
 
-/**
- * 📤 Upload multiple images to Cloudinary (up to 5 images)
- */
+// 📤 Upload multiple images to Cloudinary (up to 5 images)
 exports.uploadMultipleImages = catchAsync(async (req, res, next) => {
   if (!req.files || req.files.length === 0) {
     return next(new AppError("Please provide at least one image file", 400));
@@ -120,28 +118,64 @@ exports.deleteImage = catchAsync(async (req, res, next) => {
   }
 
   const asset = await ImageAsset.findOne({ publicId });
-  const [experienceUsesImage, experienceUsesUrl, memoryUsesImage, memoryUsesUrl, userUsesImage, userUsesUrl] = await Promise.all([
+  const [
+    experienceUsesImage,
+    experienceUsesUrl,
+    experienceUsesStopImage,
+    experienceUsesStopUrl,
+    experienceUsesServiceImage,
+    experienceUsesServiceUrl,
+    memoryUsesImage,
+    memoryUsesUrl,
+    userUsesImage,
+    userUsesUrl,
+    reportUsesImage,
+  ] = await Promise.all([
     Experience.exists({ "imageAssets.publicId": publicId }),
     asset ? Experience.exists({ images: asset.url }) : null,
+    Experience.exists({ "stops.images.publicId": publicId }),
+    asset ? Experience.exists({ "stops.images.url": asset.url }) : null,
+    Experience.exists({ "stops.services.image.publicId": publicId }),
+    asset ? Experience.exists({ "stops.services.image.url": asset.url }) : null,
     Memory.exists({ "imageAssets.publicId": publicId }),
     asset ? Memory.exists({ images: asset.url }) : null,
     User.exists({ imagePublicId: publicId }),
     asset ? User.exists({ image: asset.url }) : null,
+    Report.exists({ "photo.publicId": publicId }),
   ]);
-  if (experienceUsesImage || experienceUsesUrl || memoryUsesImage || memoryUsesUrl || userUsesImage || userUsesUrl) {
-    return next(new AppError("This image is still referenced by a database record", 409));
-  }
+    if (
+      experienceUsesImage ||
+      experienceUsesUrl ||
+      experienceUsesStopImage ||
+      experienceUsesStopUrl ||
+      experienceUsesServiceImage ||
+      experienceUsesServiceUrl ||
+      memoryUsesImage ||
+      memoryUsesUrl ||
+      userUsesImage ||
+      userUsesUrl ||
+      reportUsesImage
+    ) {
+      return next(new AppError("This image is still referenced by a database record", 409));
+    }
 
-  const result = await deleteFromCloudinary(publicId);
-  if (result.result !== "ok" && result.result !== "not found") {
-    return next(new AppError("Cloudinary did not confirm image deletion", 502));
-  }
-  if (asset) await ImageAsset.findByIdAndDelete(asset._id);
+    const result = await deleteFromCloudinary(publicId);
+    if (result.result !== "ok" && result.result !== "not found") {
+      return next(new AppError("Cloudinary did not confirm image deletion", 502));
+    }
+    if (asset) await ImageAsset.findByIdAndDelete(asset._id);
 
-  res.status(200).json({
-    status: "success",
-    message: "Image deleted successfully",
-    data: { publicId, result: result.result },
+    logAudit(req, {
+      action: "upload.delete",
+      resourceType: "upload",
+      resourceId: publicId,
+      summary: `Deleted image asset ${publicId}`,
+    });
+
+    res.status(200).json({
+      status: "success",
+      message: "Image deleted successfully",
+      data: { publicId, result: result.result },
+    });
   });
-});
 

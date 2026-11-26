@@ -1,13 +1,31 @@
-import { X } from 'lucide-react';
+import React from 'react';
+import {
+  X,
+  Moon,
+  Coffee,
+  Scroll,
+  Sunset,
+  Compass,
+  Waves,
+  SunMedium,
+  Camera,
+  Sun,
+  Sparkles,
+  UtensilsCrossed,
+} from 'lucide-react';
 
-const MOOD_OPTIONS = [
-  { id: 'quiet-corners', label: 'Quiet Corners', icon: '🌙' },
-  { id: 'local-hosts', label: 'Local Hosts', icon: '☕' },
-  { id: 'oral-histories', label: 'Oral Histories', icon: '📜' },
-  { id: 'golden-hour', label: 'Golden Hour', icon: '🌅' },
-  { id: 'slow-travel', label: 'Slow Travel', icon: '🧭' },
-  { id: 'beach-relaxation', label: 'Beach & Marine', icon: '🌊' },
-  { id: 'desert-solitude', label: 'Desert Solitude', icon: '🏜️' },
+export const MOOD_OPTIONS = [
+  { id: 'sunset', label: 'Sunset', icon: Sunset },
+  { id: 'beach', label: 'Beach', icon: Waves },
+  { id: 'photography', label: 'Photography', icon: Camera },
+  { id: 'adventure', label: 'Adventure', icon: Compass },
+  { id: 'nature', label: 'Nature', icon: SunMedium },
+  { id: 'relaxation', label: 'Relaxation', icon: Coffee },
+  { id: 'history', label: 'History', icon: Scroll },
+  { id: 'golden-hour', label: 'Golden Hour', icon: Sun },
+  { id: 'quiet-corners', label: 'Quiet Corners', icon: Moon },
+  { id: 'slow-travel', label: 'Slow Travel', icon: Sparkles },
+  { id: 'food', label: 'Food', icon: UtensilsCrossed },
 ];
 
 export default function MoodSelector({ selectedMood, onSelectMood, onClear }) {
@@ -25,30 +43,34 @@ export default function MoodSelector({ selectedMood, onSelectMood, onClear }) {
           <button
             type="button"
             onClick={onClear}
-            className="text-[#147d92] hover:text-[#0e5c6b] text-[12px] font-semibold flex items-center gap-1 transition-colors"
+            className="text-[#147d92] hover:text-[#0e5c6b] text-[12px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
           >
-            <X className="w-3 h-3" />
-            Clear selection
+            <X className="w-3.5 h-3.5" />
+            <span>Clear mood ({selectedMood})</span>
           </button>
         )}
       </div>
 
-      {/* Mood Chips Horizontal Scroll */}
-      <div className="flex gap-2.5 items-center overflow-x-auto pb-1 scrollbar-none">
+      {/* Mood Chips Palette - Wrapped gracefully so all moods are visible without overflow */}
+      <div className="flex flex-wrap gap-2 sm:gap-2.5 items-center pt-1">
         {MOOD_OPTIONS.map((mood) => {
-          const isSelected = selectedMood === mood.label || selectedMood === mood.id;
+          const isSelected =
+            selectedMood?.toLowerCase() === mood.label.toLowerCase() ||
+            selectedMood?.toLowerCase() === mood.id.toLowerCase();
+          const IconComponent = mood.icon;
+
           return (
             <button
               key={mood.id}
               type="button"
               onClick={() => onSelectMood(isSelected ? null : mood.label)}
-              className={`px-3.5 py-2 rounded-full text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 active:scale-95 ${
+              className={`px-3.5 py-1.5 sm:py-2 rounded-full text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-2 shrink-0 active:scale-95 cursor-pointer ${
                 isSelected
-                  ? 'bg-[#147d92] text-white shadow-sm ring-2 ring-[#147d92]/30'
+                  ? 'bg-[#006375] text-white shadow-md ring-2 ring-[#006375]/30 scale-105'
                   : 'bg-[#f3ede2] hover:bg-[#eae1d2] text-[#1d1c15]'
               }`}
             >
-              <span>{mood.icon}</span>
+              <IconComponent className={`w-3.5 h-3.5 ${isSelected ? 'text-white' : 'text-[#936c17]'}`} />
               <span>{mood.label}</span>
             </button>
           );

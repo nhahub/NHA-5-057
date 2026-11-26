@@ -1,11 +1,12 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MapPin, CheckCircle2 } from 'lucide-react';
+import { MapPin, CheckCircle2, ArrowRight } from 'lucide-react';
 
-const ExperienceCard = ({ experience, onAddToTrip }) => {
+const ExperienceCard = ({ experience }) => {
   const navigate = useNavigate();
   const { id, _id, name, image, images, location, matchPercent = 95, category = 'Cultural', moods = [], description, host = 'Master Archivist Mona El-Sayed' } = experience;
 
+  const expId = _id || id;
   const displayImage = image || images?.[0] || 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=1000&q=80';
   const displayCategory = moods?.length > 0 ? moods.slice(0, 2).join(' • ').toUpperCase() : category?.toUpperCase();
 
@@ -36,22 +37,14 @@ const ExperienceCard = ({ experience, onAddToTrip }) => {
             <CheckCircle2 size={13} className="text-[#006375] shrink-0" />
             <span className="truncate">{host}</span>
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => navigate(`/experiences/${_id || id}`)}
-              className="flex-1 py-2 bg-[#F5EFE6] hover:bg-[#EFE8DA] text-[#006375] text-xs font-semibold rounded-xl transition-all cursor-pointer text-center"
-            >
-              Explore Details
-            </button>
-            <button
-              type="button"
-              onClick={() => onAddToTrip?.(name)}
-              className="px-3 py-2 bg-white hover:bg-[#FFF9EE] border border-[#E7E2D7] text-[#1D1C15] text-xs font-semibold rounded-xl transition-all cursor-pointer"
-            >
-              Add To My Trip
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => navigate(`/experiences/${expId}`)}
+            className="w-full py-2.5 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-semibold rounded-xl transition-all cursor-pointer text-center flex items-center justify-center gap-1.5 shadow-xs"
+          >
+            <span>Explore Experience</span>
+            <ArrowRight size={13} />
+          </button>
         </div>
       </div>
     </article>

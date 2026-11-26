@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Calendar, AlertCircle, Edit3, LogOut, ShieldCheck } from 'lucide-react';
 
@@ -12,6 +13,12 @@ const ProfileHeaderCard = ({ user = {}, handleLogout }) => {
     joined = 'Nov 2026',
   } = user;
 
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [image]);
+
   const initial = name ? name.charAt(0).toUpperCase() : 'U';
 
   return (
@@ -19,8 +26,14 @@ const ProfileHeaderCard = ({ user = {}, handleLogout }) => {
       <div className="bg-white rounded-2xl p-6 sm:p-7 border border-[#EFE8DA] shadow-md flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-6 flex-1">
           <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-2 border-white shadow-sm shrink-0 bg-[#006375] text-white flex items-center justify-center text-3xl font-serif">
-            {image ? (
-              <img src={image} alt={name} className="w-full h-full object-cover" />
+            {image && !imgError ? (
+              <img
+                src={image}
+                alt={name}
+                referrerPolicy="no-referrer"
+                onError={() => setImgError(true)}
+                className="w-full h-full object-cover"
+              />
             ) : (
               <span>{initial}</span>
             )}

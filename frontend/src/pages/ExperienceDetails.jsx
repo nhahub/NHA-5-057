@@ -1,685 +1,198 @@
-import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
-import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import {
-  Sparkles,
-  MapPin,
-  Clock,
-  DollarSign,
-  Check,
-  Bookmark,
-  Share2,
-  Plus,
-  Compass,
-  ArrowRight,
-  Heart,
-  Hotel,
-  Coffee,
-  Camera,
-  Car,
-  ChevronRight,
-  Quote,
-  Map as MapIcon,
-  Image as ImageIcon,
-} from 'lucide-react';
-import { EXPERIENCES } from '../data/experiencesData';
+import { CheckCircle2, Compass, Flag, ChevronRight } from 'lucide-react';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
+import ReportModal from '../components/ReportModal';
+import PreferencesModal from '../components/PreferencesModal';
+import ConciergeBookingModal from '../components/ConciergeBookingModal';
+import useExperienceDetails from '../hooks/useExperienceDetails';
+import ExperienceHeroSection from '../components/experience/ExperienceHeroSection';
+import ExperienceNarrativeSection from '../components/experience/ExperienceNarrativeSection';
+import ExperiencePlacesSection from '../components/experience/ExperiencePlacesSection';
+import ExperienceMemoriesSection from '../components/experience/ExperienceMemoriesSection';
+import ExperienceMapSection from '../components/experience/ExperienceMapSection';
+import ExperienceRelatedSection from '../components/experience/ExperienceRelatedSection';
+import ExperienceBookingBar from '../components/experience/ExperienceBookingBar';
 
-const escapeHtml = (str) => {
-  if (typeof str !== 'string') return '';
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-};
-
-const createMilestonePinIcon = (numberStr) => {
-  const safeNum = escapeHtml(String(numberStr));
-  return L.divIcon({
-    className: 'custom-milestone-pin',
-    html: `
-      <div style="
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        background: #147d92;
-        color: #ffffff;
-        font-family: Manrope, sans-serif;
-        font-size: 12px;
-        font-weight: 800;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: 2.5px solid #ffffff;
-        box-shadow: 0 4px 12px rgba(20, 125, 146, 0.45);
-        cursor: pointer;
-      ">
-        ${safeNum}
-      </div>
-    `,
-    iconSize: [32, 32],
-    iconAnchor: [16, 16],
-    popupAnchor: [0, -18],
-  });
-};
-
+/**
+ * ExperienceDetails page: orchestrates state via `useExperienceDetails` and composes modular UI sections.
+ */
 export default function ExperienceDetails() {
   const { id } = useParams();
+  const vm = useExperienceDetails(id);
 
-  // Find experience by id from dataset
-  const experience = EXPERIENCES.find((e) => e.id === id);
-
-  const [isSaved, setIsSaved] = useState(false);
-  const [isAdded, setIsAdded] = useState(false);
-  const [, setSelectedPhoto] = useState(null);
-  const [milestoneViewMode, setMilestoneViewMode] = useState('map');
-
-  // Edge case: Handle invalid or non-existent Experience ID gracefully
-  if (!experience) {
+  if (vm.loading) {
     return (
-      <div className="min-h-[75vh] flex flex-col items-center justify-center p-6 text-center gap-4 bg-[#fff9ee]">
-        <div className="w-16 h-16 rounded-full bg-[#f3ede2] text-[#147d92] flex items-center justify-center shadow-sm border border-[#ede8dd]">
-          <Compass className="w-8 h-8" />
+      <div className="min-h-screen bg-[#FFF9EE] flex flex-col justify-between font-sans">
+        <Navbar />
+        <div className="flex-1 flex flex-col items-center justify-center p-8 gap-3">
+          <div className="w-8 h-8 border-2 border-[#006375] border-t-transparent rounded-full animate-spin" />
+          <span className="text-xs font-semibold tracking-wider text-[#006375] uppercase">
+            Loading Experience from Archive...
+          </span>
         </div>
-        <h2 className="text-[26px] md:text-[30px] font-bold text-[#1d1c15]">Experience Not Found</h2>
-        <p className="text-[#6e797c] text-[15px] max-w-md">
-          The requested voyage could not be located. It may have been archived or the link is expired.
-        </p>
-        <div className="flex items-center gap-3 mt-2">
-          <Link
-            to="/explore"
-            className="bg-[#147d92] hover:bg-[#006375] text-white px-6 py-2.5 rounded-[12px] font-semibold text-[14px] transition-colors shadow-sm"
-          >
-            Return to Explore
-          </Link>
-          <Link
-            to="/search"
-            className="bg-white border border-[#ede8dd] text-[#1d1c15] hover:bg-[#f3ede2] px-6 py-2.5 rounded-[12px] font-semibold text-[14px] transition-colors"
-          >
-            Search Experiences
-          </Link>
-        </div>
+        <Footer />
       </div>
     );
   }
 
-  const {
-    title,
-    matchPercentage,
-    location,
-    duration,
-    price,
-    heroImage,
-    moodTags = ['Sunset', 'Photography', 'Relaxation'],
-    matchDna = [],
-    editorialNarrative,
-    whatsIncluded = [],
-    milestones = [],
-    memories = [],
-  } = experience;
+  if (!vm.experience) {
+    return (
+      <div className="min-h-screen bg-[#FFF9EE] flex flex-col justify-between font-sans">
+        <Navbar />
+        <div className="flex-1 flex flex-col items-center justify-center p-8 text-center gap-4">
+          <div className="w-16 h-16 rounded-full bg-[#f3ede2] text-[#147d92] flex items-center justify-center shadow-xs border border-[#ede8dd]">
+            <Compass className="w-8 h-8" />
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1D1C15]">Experience Not Found</h2>
+          <p className="text-[#6e797c] text-sm max-w-md">
+            The requested experience could not be found or may have been updated. Explore other authentic Egyptian sanctuaries.
+          </p>
+          <Link
+            to="/experiences"
+            className="bg-[#006375] hover:bg-[#004f5e] text-white px-6 py-2.5 rounded-full font-semibold text-xs tracking-wider transition-all shadow-xs"
+          >
+            Return to Experiences
+          </Link>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  const { experience } = vm;
 
   return (
-    <div className="min-h-screen bg-[#fff9ee] text-[#1d1c15] pb-28 selection:bg-[#ffdea6]">
-      {/* Main Editorial Content Container */}
-      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 flex flex-col gap-8 md:gap-14">
+    <div className="min-h-screen w-full min-w-0 overflow-x-clip bg-[#fff9ee] text-[#1d1c15] selection:bg-[#ffdea6] flex flex-col justify-between font-sans">
+      <Navbar />
 
-        {/* Top Breadcrumbs & Back Navigation */}
+      <div className="min-w-0 flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 flex flex-col gap-8 md:gap-14 pb-28">
+        {/* Top Breadcrumbs & Report Action */}
         <nav className="flex items-center justify-between gap-4 text-[13px] font-medium text-[#6e797c] border-b border-[#ede8dd]/60 pb-4">
           <div className="flex items-center gap-2 overflow-hidden text-ellipsis whitespace-nowrap">
-            <Link to="/explore" className="hover:text-[#147d92] transition-colors">
-              Explore
-            </Link>
+            <Link to="/explore" className="hover:text-[#147d92] transition-colors">Explore</Link>
             <ChevronRight className="w-3.5 h-3.5 text-[#bec8cc] shrink-0" />
-            <Link to="/search" className="hover:text-[#147d92] transition-colors">
-              Experiences
-            </Link>
+            <Link to="/search" className="hover:text-[#147d92] transition-colors">Experiences</Link>
             <ChevronRight className="w-3.5 h-3.5 text-[#bec8cc] shrink-0" />
-            <span className="text-[#1d1c15] font-semibold truncate max-w-[200px] sm:max-w-[400px]">
-              {title}
-            </span>
+            <span className="text-[#1d1c15] font-semibold truncate max-w-[200px] sm:max-w-[400px]">{vm.title}</span>
           </div>
 
-          <Link
-            to="/explore"
-            className="flex items-center gap-1.5 text-[#147d92] hover:text-[#006375] font-bold text-[13px] transition-colors shrink-0"
-          >
-            <span>← Back to Explore</span>
-          </Link>
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => vm.setIsReportModalOpen(true)}
+              className="flex items-center gap-1.5 text-xs font-semibold text-[#888577] hover:text-[#936c17] transition-colors py-1 px-2.5 rounded-full border border-[#ede8dd] hover:bg-[#f3ede2] cursor-pointer"
+              title="Report this experience"
+            >
+              <Flag className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Report</span>
+            </button>
+            <Link to="/explore" className="flex items-center gap-1.5 text-[#147d92] hover:text-[#006375] font-bold text-[13px] transition-colors">
+              <span>← Back to Explore</span>
+            </Link>
+          </div>
         </nav>
 
-        {/* Section 01: Hero Cinematic Banner */}
-        <section className="relative w-full rounded-[24px] overflow-hidden shadow-[0px_20px_25px_-5px_rgba(0,0,0,0.1),0px_8px_10px_-6px_rgba(0,0,0,0.1)] border border-[#ede8dd]">
-          <div className="relative h-[480px] md:h-[540px] w-full flex flex-col justify-end p-6 sm:p-10 md:p-12">
-            {/* Background Image */}
-            <img
-              src={heroImage}
-              alt={title}
-              className="absolute inset-0 w-full h-full object-cover"
-            />
-            {/* Editorial Dark Scrim Gradient (Matching Figma) */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[rgba(50,48,41,0.95)] via-[rgba(50,48,41,0.5)] to-transparent pointer-events-none" />
+        <ExperienceHeroSection
+          title={vm.title}
+          heroImage={vm.heroImage}
+          matchPercentage={vm.matchPercentage}
+          category={experience.category}
+          moodTags={vm.moodTags}
+          location={vm.location}
+          duration={vm.duration}
+          price={vm.price}
+        />
 
-            {/* Overlaid Metadata Content */}
-            <div className="relative z-10 flex flex-col gap-4 max-w-[900px] text-white">
-              {/* Top Row: Match Pill & Mood Badges */}
-              <div className="flex flex-wrap items-center gap-2.5">
-                <div className="bg-[#fff9ee]/95 backdrop-blur-[6px] text-[#1d1c15] text-[13px] font-bold px-3.5 py-1.5 rounded-full shadow-md flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-[#765400]" />
-                  <span>{matchPercentage}% Match For You</span>
-                </div>
+        <ExperienceNarrativeSection
+          matchDna={vm.matchDna}
+          matchPercentage={vm.matchPercentage}
+          editorialNarrative={vm.editorialNarrative}
+        />
 
-                {moodTags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="backdrop-blur-[6px] bg-[#fff9ee]/20 text-[#fff9ee] text-[12px] font-semibold px-3 py-1 rounded-full border border-white/10"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
+        <ExperiencePlacesSection includedItems={vm.includedItems} title={vm.title} heroImage={vm.heroImage} />
 
-              {/* Heading 1 - Title */}
-              <h1 className="text-[38px] sm:text-[52px] md:text-[64px] font-extrabold tracking-tight leading-[1.05] drop-shadow-md text-white">
-                {title}
-              </h1>
+        <ExperienceMemoriesSection
+          memories={vm.memories}
+          experienceId={experience._id || experience.id}
+          heroImage={vm.heroImage}
+          onSelectPhoto={vm.setSelectedPhoto}
+        />
 
-              {/* Geographic Metadata Bar */}
-              <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-[#ede8dd] text-[14px] font-semibold pt-1">
-                <div className="flex items-center gap-1.5">
-                  <MapPin className="w-4 h-4 text-[#ffdea6]" />
-                  <span>{location}</span>
-                </div>
-                <span className="text-[#bec8cc]/60">•</span>
-                <div className="flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-[#ffdea6]" />
-                  <span>{duration}</span>
-                </div>
-                <span className="text-[#bec8cc]/60">•</span>
-                <div className="flex items-center gap-1.5">
-                  <DollarSign className="w-4 h-4 text-[#ffdea6]" />
-                  <span>From {price.toLocaleString()} EGP / traveler</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+        <ExperienceMapSection
+          location={vm.location}
+          title={vm.title}
+          heroImage={vm.heroImage}
+          coordsLat={vm.coordsLat}
+          coordsLng={vm.coordsLng}
+          hasMapCoordinates={vm.hasMapCoordinates}
+          experienceMapUrl={vm.experienceMapUrl}
+          milestones={vm.milestones}
+          activeStopsCount={vm.activeStopsCount}
+          milestoneViewMode={vm.milestoneViewMode}
+          setMilestoneViewMode={vm.setMilestoneViewMode}
+        />
 
-        {/* Section 02 & 03: Dual Essay (Match DNA + Editorial Narrative) */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column (5 cols): Why This Matches You */}
-          <div className="lg:col-span-5 bg-[#f3ede2] rounded-[20px] p-6 sm:p-8 border border-[#ede8dd] shadow-sm flex flex-col gap-6">
-            <div className="flex items-center justify-between border-b border-[#e7e2d7] pb-4">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-[#765400]" />
-                <h2 className="text-[#1d1c15] text-[20px] md:text-[22px] font-semibold">
-                  Why This Matches You
-                </h2>
-              </div>
-              <span className="bg-[#ffdea6] text-[#271900] text-[13px] font-bold px-2.5 py-1 rounded-[6px]">
-                {matchPercentage}%
-              </span>
-            </div>
-
-            {/* Checklist */}
-            <div className="flex flex-col gap-4">
-              {matchDna.map((item, idx) => (
-                <div key={idx} className="flex items-start gap-3">
-                  <div className="w-6 h-6 rounded-full bg-[#c4e4f6] text-[#006375] flex items-center justify-center shrink-0 mt-0.5">
-                    <Check className="w-3.5 h-3.5 stroke-[3]" />
-                  </div>
-                  <div>
-                    <h4 className="text-[#1d1c15] font-semibold text-[15px] leading-snug">
-                      {item.title}
-                    </h4>
-                    <p className="text-[#3e484c] text-[13px] leading-[19px] mt-0.5">
-                      {item.desc}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Aesthetic Radar / DNA Tag */}
-            <div className="bg-white/80 rounded-[14px] p-4 border border-[#ede8dd] flex items-center gap-3 mt-2">
-              <div className="w-9 h-9 rounded-full bg-[#147d92]/10 text-[#147d92] flex items-center justify-center shrink-0">
-                <Compass className="w-5 h-5" />
-              </div>
-              <div>
-                <span className="text-[#1d1c15] text-[13px] font-bold block">
-                  Aesthetic: Bohemian Profile
-                </span>
-                <span className="text-[#6e797c] text-[11px]">
-                  Applied yesterday from your recent book-marking history.
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column (7 cols): Editorial Narrative */}
-          <div className="lg:col-span-7 flex flex-col gap-6 lg:pl-4">
-            <div>
-              <span className="text-[#765400] text-[12px] font-bold tracking-widest uppercase">
-                {editorialNarrative?.chapter || 'CHAPTER 1: THE SETTING'}
-              </span>
-              <h2 className="text-[#1d1c15] text-[30px] md:text-[38px] font-semibold tracking-tight leading-[1.15] mt-1">
-                {editorialNarrative?.headline || 'Melancholic Romance on the Mediterranean Shore'}
-              </h2>
-            </div>
-
-            <div className="text-[#3e484c] text-[16px] md:text-[17px] leading-[29px] flex flex-col gap-4">
-              <p>{editorialNarrative?.text1}</p>
-              <p>{editorialNarrative?.text2}</p>
-            </div>
-
-            {/* Pull Quote */}
-            {editorialNarrative?.quote && (
-              <div className="bg-[#f9f3e8] border-l-4 border-[#147d92] rounded-r-[16px] p-5 md:p-6 flex flex-col gap-2 mt-2">
-                <Quote className="w-6 h-6 text-[#147d92]/40" />
-                <p className="text-[#1d1c15] font-serif italic text-[17px] md:text-[18px] leading-[28px]">
-                  {editorialNarrative.quote}
-                </p>
-                <span className="text-[#765400] text-[12px] font-semibold tracking-wide">
-                  — {editorialNarrative.quoteAuthor}
-                </span>
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* Section 04: What's Included & Quick Details */}
-        <section className="flex flex-col gap-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between border-b border-[#ede8dd] pb-4 gap-2">
-            <div>
-              <span className="text-[#765400] text-[12px] font-bold tracking-widest uppercase">
-                CURATED ARCHITECTURE
-              </span>
-              <h2 className="text-[#1d1c15] text-[26px] md:text-[32px] font-semibold tracking-tight mt-1">
-                What Is Included
-              </h2>
-            </div>
-            <span className="text-[#6e797c] text-[13px] italic">
-              All logistics arranged with verified heritage keepers.
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {whatsIncluded.map((item, idx) => (
-              <div
-                key={idx}
-                className="bg-white rounded-[16px] p-5 border border-[#ede8dd] shadow-sm flex flex-col justify-between gap-4 hover:shadow-md transition-shadow"
-              >
-                <div className="flex flex-col gap-3">
-                  <div className="w-10 h-10 rounded-[12px] bg-[#f3ede2] text-[#147d92] flex items-center justify-center">
-                    {idx === 0 && <Hotel className="w-5 h-5" />}
-                    {idx === 1 && <Coffee className="w-5 h-5" />}
-                    {idx === 2 && <Camera className="w-5 h-5" />}
-                    {idx === 3 && <Car className="w-5 h-5" />}
-                  </div>
-                  <h4 className="text-[#1d1c15] text-[17px] font-bold">{item.title}</h4>
-                  <p className="text-[#3e484c] text-[13px] leading-[21px]">{item.desc}</p>
-                </div>
-
-                <div className="pt-2 border-t border-[#f3ede2]">
-                  <span className="text-[#765400] text-[11px] font-semibold">
-                    {item.tag}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Section 05: Real Memories From This Journey */}
-        <section className="flex flex-col gap-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between border-b border-[#ede8dd] pb-4 gap-2">
-            <div>
-              <span className="text-[#936c17] text-[12px] font-bold tracking-widest uppercase">
-                VIVID EXPERIENCES
-              </span>
-              <h2 className="text-[#1d1c15] text-[26px] md:text-[32px] font-semibold tracking-tight mt-1">
-                Real Memories From This Journey
-              </h2>
-            </div>
-
-            <Link
-              to="/memories"
-              className="text-[#147d92] hover:text-[#0e5c6b] text-[14px] font-semibold flex items-center gap-1 transition-colors"
-            >
-              <span>Explore all 24 memories</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {memories.map((mem) => (
-              <div
-                key={mem.id}
-                className="bg-white rounded-[18px] p-6 border border-[#ede8dd] shadow-sm flex flex-col justify-between gap-5"
-              >
-                <div className="flex flex-col gap-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={mem.avatar}
-                        alt={mem.author}
-                        className="w-10 h-10 rounded-full object-cover border border-[#147d92]"
-                      />
-                      <div>
-                        <div className="text-[#1d1c15] font-bold text-[15px]">{mem.author}</div>
-                        <div className="text-[#6e797c] text-[12px]">{mem.authorRole} • {mem.date}</div>
-                      </div>
-                    </div>
-                    <span className="text-[#6e797c] text-[11px] bg-[#f3ede2] px-2.5 py-1 rounded-full">
-                      {mem.photosCount} Photos included
-                    </span>
-                  </div>
-
-                  <p className="text-[#1d1c15] text-[15px] leading-[26px] italic">
-                    {mem.quote}
-                  </p>
-
-                  {/* Photo Gallery Grid */}
-                  <div className="grid grid-cols-3 gap-2 h-[110px] rounded-[10px] overflow-hidden mt-1">
-                    {mem.photos.map((p, i) => (
-                      <div
-                        key={i}
-                        onClick={() => setSelectedPhoto(p)}
-                        className="h-full overflow-hidden cursor-pointer"
-                      >
-                        <img
-                          src={p}
-                          alt=""
-                          className="w-full h-full object-cover hover:scale-105 transition-transform"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="border-t border-[#f3ede2] pt-3 flex items-center justify-between">
-                  <span className="text-[#6e797c] text-[12px] font-semibold flex items-center gap-1.5">
-                    <Heart className="w-3.5 h-3.5 text-[#e11d48]" />
-                    {mem.likes} travelers inspired
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      alert(`Inspired by ${mem.author}'s memory! Preparing experience itinerary...`);
-                    }}
-                    className="text-[#147d92] hover:text-[#0e5c6b] text-[13px] font-semibold border border-[#147d92]/30 px-3.5 py-1.5 rounded-[8px] hover:bg-[#147d92]/5 transition-colors flex items-center gap-1.5"
-                  >
-                    <span>I Want This Memory</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Section 06: Coastline & Curated Milestones */}
-        <section className="flex flex-col gap-6">
-          <div>
-            <span className="text-[#446271] text-[12px] font-bold tracking-widest uppercase">
-              GEOGRAPHY & TERRITORY
-            </span>
-            <h2 className="text-[#1d1c15] text-[26px] md:text-[32px] font-semibold tracking-tight mt-1">
-              Alexandria Coastline & Curated Milestones
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            {/* Map Preview Canvas */}
-            <div className="lg:col-span-8 bg-[#f3ede2] rounded-[20px] overflow-hidden border border-[#ede8dd] relative min-h-[360px] flex flex-col">
-              {/* View toggle */}
-              <div className="absolute top-4 right-4 z-[400] flex items-center gap-1 bg-[#fff9ee]/95 backdrop-blur-[6px] border border-[#ede8dd] rounded-[10px] p-1 shadow-sm">
-                <button
-                  type="button"
-                  onClick={() => setMilestoneViewMode('map')}
-                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-[7px] text-[11px] font-bold transition-colors cursor-pointer ${
-                    milestoneViewMode === 'map'
-                      ? 'bg-[#147d92] text-white shadow-sm'
-                      : 'text-[#6e797c] hover:text-[#1d1c15]'
-                  }`}
-                >
-                  <MapIcon className="w-3.5 h-3.5" />
-                  <span>Interactive Map</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMilestoneViewMode('photo')}
-                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-[7px] text-[11px] font-bold transition-colors cursor-pointer ${
-                    milestoneViewMode === 'photo'
-                      ? 'bg-[#147d92] text-white shadow-sm'
-                      : 'text-[#6e797c] hover:text-[#1d1c15]'
-                  }`}
-                >
-                  <ImageIcon className="w-3.5 h-3.5" />
-                  <span>Scenic Photo</span>
-                </button>
-              </div>
-
-              {milestoneViewMode === 'map' ? (
-                <div className="w-full h-full min-h-[360px] relative">
-                  <MapContainer
-                    center={[31.218, 29.915]}
-                    zoom={12}
-                    scrollWheelZoom={false}
-                    zoomControl={false}
-                    className="w-full h-full min-h-[360px] z-0"
-                  >
-                    <TileLayer
-                      url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                      attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                      className="echo-map-tiles"
-                    />
-                    {milestones
-                      .filter((ms) => ms.lat && ms.lng)
-                      .map((ms) => (
-                        <Marker
-                          key={ms.id}
-                          position={[ms.lat, ms.lng]}
-                          icon={createMilestonePinIcon(ms.id)}
-                        >
-                          <Popup className="echo-custom-popup">
-                            <div className="p-3 w-[220px]">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#147d92] bg-[#c4e4f6]/40 px-2 py-0.5 rounded-full">
-                                Stop {ms.id} • {ms.time}
-                              </span>
-                              <h4 className="text-[13px] font-bold text-[#1d1c15] mt-1.5">
-                                {ms.title}
-                              </h4>
-                              <p className="text-[11px] text-[#6e797c] mt-1 leading-snug">
-                                {ms.desc}
-                              </p>
-                            </div>
-                          </Popup>
-                        </Marker>
-                      ))}
-                  </MapContainer>
-                  <div className="absolute bottom-4 left-4 bg-[#fff9ee]/95 backdrop-blur-[6px] px-3.5 py-2 rounded-[10px] text-[12px] font-bold text-[#1d1c15] shadow-sm z-[400] border border-[#ede8dd]">
-                    📍 Alexandria Coastline Route • 3 Verified Milestones
-                  </div>
-                </div>
-              ) : (
-                <div className="relative w-full h-full min-h-[360px]">
-                  <img
-                    src={heroImage}
-                    alt="Coastline"
-                    className="w-full h-full object-cover opacity-85"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                  <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-[6px] px-3.5 py-2 rounded-[10px] text-[12px] font-bold text-[#1d1c15] shadow-sm">
-                    📍 Coordinates: 31.2156° N, 29.8872° E • Mediterranean Hub
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Milestones Checklist */}
-            <div className="lg:col-span-4 bg-[#f9f3e8] rounded-[20px] p-6 border border-[#ede8dd] flex flex-col justify-between gap-4">
-              <div>
-                <h3 className="text-[#1d1c15] text-[18px] font-bold">Coastline Milestones</h3>
-                <p className="text-[#6e797c] text-[12px] mt-0.5">Sequential stops along the private chauffeured itinerary:</p>
-
-                <div className="flex flex-col gap-3.5 mt-4">
-                  {milestones.map((ms) => (
-                    <div key={ms.id} className="flex items-start gap-3">
-                      <span className="w-6 h-6 rounded-full bg-[#147d92] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                        {ms.id}
-                      </span>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h5 className="font-bold text-[14px] text-[#1d1c15]">{ms.title}</h5>
-                          <span className="text-[#765400] text-[11px] font-bold">{ms.time}</span>
-                        </div>
-                        <p className="text-[#6e797c] text-[12px] leading-snug mt-0.5">{ms.desc}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="pt-3 border-t border-[#ede8dd] text-[#147d92] text-[12px] font-semibold flex items-center justify-between">
-                <span>Includes digital GPS offline map</span>
-                <span>▲</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 07: Travelers Who Loved This Also Explored */}
-        <section className="flex flex-col gap-6">
-          <div className="flex items-center justify-between border-b border-[#ede8dd] pb-4">
-            <div>
-              <span className="text-[#765400] text-[12px] font-bold tracking-widest uppercase">
-                PARALLEL VOYAGES
-              </span>
-              <h2 className="text-[#1d1c15] text-[26px] md:text-[32px] font-semibold tracking-tight mt-1">
-                Travelers Who Loved This Also Explored
-              </h2>
-            </div>
-            <Link to="/explore" className="text-[#147d92] hover:underline text-[13px] font-semibold">
-              View all cultural escapes →
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {EXPERIENCES.slice(1, 4).map((exp) => (
-              <div
-                key={exp.id}
-                className="bg-white rounded-[16px] overflow-hidden border border-[#ede8dd] shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow"
-              >
-                <div>
-                  <div className="relative h-[180px]">
-                    <img src={exp.image} alt={exp.title} className="w-full h-full object-cover" />
-                    <span className="absolute top-2.5 left-2.5 bg-[#fff9ee]/90 text-[#006375] text-[11px] font-bold px-2.5 py-0.5 rounded-full">
-                      {exp.matchPercentage}% Match
-                    </span>
-                  </div>
-                  <div className="p-4 flex flex-col gap-1.5">
-                    <span className="text-[#6e797c] text-[11px] font-semibold">{exp.location}</span>
-                    <h4 className="text-[#1d1c15] font-bold text-[17px] leading-snug">
-                      <Link to={`/experiences/${exp.id}`} className="hover:text-[#147d92]">
-                        {exp.title}
-                      </Link>
-                    </h4>
-                    <p className="text-[#3e484c] text-[13px] line-clamp-2 mt-1">{exp.subtitle}</p>
-                  </div>
-                </div>
-
-                <div className="p-4 pt-0 border-t border-[#f3ede2] flex items-center justify-between mt-2">
-                  <span className="text-[#765400] font-bold text-[14px]">
-                    {exp.price.toLocaleString()} EGP
-                  </span>
-                  <Link
-                    to={`/experiences/${exp.id}`}
-                    className="text-[#147d92] hover:underline text-[13px] font-semibold flex items-center gap-1"
-                  >
-                    <span>Explore</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
+        <ExperienceRelatedSection relatedExperiences={vm.relatedExperiences} />
       </div>
 
-      {/* Floating Sticky Bottom Booking Bar (Matching Figma) */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-[10px] border-t border-[#ede8dd] shadow-[0px_-4px_20px_rgba(0,0,0,0.06)] z-40 py-3.5 px-4 sm:px-8">
-        <div className="max-w-[1240px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          {/* Price & Summary */}
-          <div className="flex items-center gap-4 sm:gap-6 w-full sm:w-auto justify-between sm:justify-start">
-            <div>
-              <div className="text-[#1d1c15] text-[22px] md:text-[24px] font-extrabold leading-none">
-                {price.toLocaleString()} EGP{' '}
-                <span className="text-[#6e797c] text-[13px] font-normal">/ person</span>
-              </div>
-              <div className="text-[#6e797c] text-[11px] mt-1 font-medium">
-                All inclusive curated itinerary • Best time: Oct–Apr
-              </div>
-            </div>
+      <ExperienceBookingBar
+        price={vm.price}
+        duration={vm.duration}
+        category={experience.category}
+        isSaved={vm.isSaved}
+        onToggleSave={vm.handleToggleSave}
+        onShare={() => {
+          navigator.clipboard?.writeText(window.location.href);
+          vm.triggerToast('Experience link copied to clipboard!');
+        }}
+        onReport={() => vm.setIsReportModalOpen(true)}
+        onBook={() => vm.setIsBookingModalOpen(true)}
+      />
 
-            <div className="hidden lg:flex items-center gap-2 pl-4 border-l border-[#ede8dd] text-[11px] text-[#6e797c]">
-              <span>Transport: 650 EGP</span>
-              <span>•</span>
-              <span>Stay: 300 EGP</span>
-              <span>•</span>
-              <span>Activities: 900 EGP</span>
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
-            <button
-              type="button"
-              onClick={() => setIsSaved(!isSaved)}
-              className="p-2.5 rounded-[10px] border border-[#ede8dd] hover:bg-[#f3ede2] text-[#3e484c] transition-colors"
-              title="Save Experience"
-            >
-              <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-[#765400] text-[#765400]' : ''}`} />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                navigator.clipboard?.writeText(window.location.href);
-                alert('Experience link copied to clipboard!');
-              }}
-              className="p-2.5 rounded-[10px] border border-[#ede8dd] hover:bg-[#f3ede2] text-[#3e484c] transition-colors"
-              title="Share"
-            >
-              <Share2 className="w-4 h-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsAdded(!isAdded)}
-              className="bg-[#f3ede2] hover:bg-[#ebdcc8] text-[#1d1c15] text-[13px] font-semibold px-4 py-2.5 rounded-[10px] transition-colors flex items-center gap-1.5"
-            >
-              {isAdded ? <Check className="w-4 h-4 text-[#147d92]" /> : <Plus className="w-4 h-4" />}
-              <span>{isAdded ? 'Added' : 'Add to My Trip'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                alert(`Booking initiated for "${title}"! Connecting to concierge...`);
-              }}
-              className="bg-[#147d92] hover:bg-[#0e6374] text-white text-[14px] font-semibold px-6 py-2.5 rounded-[10px] transition-all flex items-center gap-2 shadow-sm shrink-0 active:scale-95"
-            >
-              <span>I Want This Experience</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
+      {vm.toast.show && (
+        <div className="fixed bottom-24 right-6 z-50 bg-[#1D1C15] text-[#FFDEA6] px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs font-semibold animate-in fade-in slide-in-from-bottom-3 border border-[#E7E2D7]/20">
+          <CheckCircle2 size={16} className="text-emerald-400" />
+          <span>{vm.toast.msg}</span>
         </div>
-      </div>
+      )}
+
+      <ReportModal
+        isOpen={vm.isReportModalOpen}
+        onClose={() => vm.setIsReportModalOpen(false)}
+        initialPlace={vm.location}
+        initialTargetType="experience"
+        initialTargetId={experience._id || experience.id || id}
+      />
+
+      <PreferencesModal
+        isOpen={vm.isPreferencesModalOpen}
+        onClose={() => vm.setIsPreferencesModalOpen(false)}
+        experienceData={{
+          id: experience._id || experience.id,
+          title: vm.title,
+          location: vm.location,
+          image: vm.heroImage,
+          price: vm.price,
+          duration: vm.duration,
+          durationDays: experience.durationDays ?? (experience.durationUnit === 'days' ? experience.duration : undefined),
+          itinerary: { places: vm.tripItineraryPlaces },
+        }}
+        onPlanCreated={vm.handlePlanCreated}
+      />
+
+      <ConciergeBookingModal
+        isOpen={vm.isBookingModalOpen}
+        onClose={() => vm.setIsBookingModalOpen(false)}
+        experience={{ ...experience, title: vm.title, location: vm.location, heroImage: vm.heroImage, price: vm.price, duration: vm.duration, milestones: vm.milestones }}
+        onBookingConfirmed={() => {
+          vm.setIsAdded(true);
+          vm.triggerToast(`Expedition scheduled for "${vm.title}"!`);
+        }}
+      />
+
+      <Footer />
     </div>
   );
 }

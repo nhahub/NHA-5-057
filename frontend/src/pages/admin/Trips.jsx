@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Download, Map, MapPin, Users } from 'lucide-react';
 import AdminDrawer from '../../components/admin/AdminDrawer';
 import AdminModal, { AdminButton } from '../../components/admin/AdminModal';
@@ -7,12 +8,15 @@ import AdminStats from '../../components/admin/AdminStats';
 import AdminTable from '../../components/admin/AdminTable';
 import { AdminError, AdminLoading } from '../../components/admin/AdminDataState';
 import adminService from '../../services/admin.service';
-import useAdminResource from '../../hooks/useAdminResource';
+import useAdminResource from '../../hooks/admin/useAdminResource';
 import { AdminFooter, PageHeader } from './Dashboard';
 
 const PAGE_SIZE = 10;
 
 export default function Trips() {
+  const [searchParams] = useSearchParams();
+  const userIdFilter = searchParams.get('user');
+
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -26,7 +30,16 @@ export default function Trips() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  const requestPage = useCallback(() => adminService.trips.getAll({ page, limit: PAGE_SIZE, ...(search && { destination: search }) }), [page, search]);
+  const requestPage = useCallback(
+    () =>
+      adminService.trips.getAll({
+        page,
+        limit: PAGE_SIZE,
+        ...(search && { destination: search }),
+        ...(userIdFilter && { user: userIdFilter }),
+      }),
+    [page, search, userIdFilter]
+  );
   const { data: response, loading, error, reload } = useAdminResource(requestPage);
   const trips = response?.data?.trips || [];
   const total = response?.total || 0;
@@ -75,10 +88,10 @@ export default function Trips() {
     <AdminStats items={[{ label: 'Matching trip plans', value: String(total), description: 'Database results for current filter', icon: Map }, { label: 'Loaded on this page', value: String(trips.length), description: 'Newest plans first', icon: Users }, { label: 'Destinations on this page', value: String(new Set(trips.map((trip) => trip.destination)).size), description: 'Current result page', icon: MapPin }]} />
     <AdminSearch value={searchInput} onChange={setSearchInput} placeholder="Filter trips by destination" />
     {loading && !response ? <AdminLoading label="Loading trip plans…" /> : <AdminTable columns={columns} rows={trips} page={page} onPageChange={setPage} serverPagination serverPageSize={PAGE_SIZE} totalRows={total} totalPages={totalPages} label={`Showing ${trips.length} trip plans on page ${page}`} />}
-    <p className="rounded-xl bg-accent-soft p-4 text-xs text-nile-blue dark:bg-sidebar-active dark:text-papyrus-sand">A saved trip plan is not a confirmed reservation. Booking and payment workflows are not implemented in this backend.</p>
+    <p className="rounded-xl bg-accent-soft p-4 text-xs text-nile-blue">A saved trip plan is not a confirmed reservation. Booking and payment workflows are not implemented in this backend.</p>
     <AdminFooter />
-    <AdminDrawer open={Boolean(viewing)} title={viewing?.title} onClose={() => setViewing(null)}>{viewing && <div className="space-y-3"><p><strong>Destination:</strong> {viewing.destination}</p><p><strong>Owner:</strong> {viewing.user?.name || 'Unknown user'} · {viewing.user?.email || '—'}</p><p><strong>Dates:</strong> {formatDate(viewing.startDate)} – {formatDate(viewing.endDate)}</p><p><strong>Budget:</strong> {Number(viewing.budget || 0).toLocaleString()} EGP</p><p><strong>Experiences:</strong> {viewing.experiences?.map((item) => item.name).filter(Boolean).join(', ') || 'None added'}</p>{viewing.notes && <p><strong>Notes:</strong> {viewing.notes}</p>}</div>}</AdminDrawer>
-    {deleting && <AdminModal ariaLabel="Delete trip plan" onClose={() => setDeleting(null)}><div className="space-y-4 rounded-3xl bg-white p-6 shadow-xl dark:bg-nile-navy"><h2 className="text-lg font-bold">Delete trip plan?</h2><p className="text-sm text-muted">“{deleting.title}” will be soft-deleted from the database.</p><div className="flex justify-end gap-2"><AdminButton onClick={() => setDeleting(null)}>Cancel</AdminButton><AdminButton variant="danger" disabled={busy} onClick={removeTrip}>{busy ? 'Deleting…' : 'Delete plan'}</AdminButton></div></div></AdminModal>}
+    <AdminDrawer open={Boolean(viewing)} title={viewing?.title} onClose={() => setViewing(null)}>{viewing && <div className="space-y-3"><p><strong>Destination:</strong> {viewing.destination}</p><p><strong>Owner:</strong> {viewing.user?.name || 'Unknown user'} · {viewing.user?.email || '—'}</p><p><strong>Dates:</strong> {formatDate(viewing.startDate)} – {formatDate(viewing.endDate)}</p><p><strong>Budget:</strong> {Number(viewing.budget || 0).toLocaleString()} EGP</p><section><strong>Experiences ({viewing.experiences?.length || 0}):</strong><ul className="mt-1 list-inside list-disc">{viewing.experiences?.map((item) => <li key={item._id}>{item.name}</li>)}</ul></section><section><strong>Linked memories ({viewing.memories?.length || 0}):</strong>{viewing.memories?.length ? <ul className="mt-1 list-inside list-disc">{viewing.memories.map((memory) => <li key={memory._id}>{memory.title}</li>)}</ul> : <p>No memories linked to this trip yet.</p>}<Link className="inline-block text-nile-blue hover:underline" to="/admin/memories">Open memory manager</Link></section>{viewing.notes && <p><strong>Notes:</strong> {viewing.notes}</p>}</div>}</AdminDrawer>
+    {deleting && <AdminModal ariaLabel="Delete trip plan" onClose={() => setDeleting(null)}><div className="space-y-4 rounded-3xl bg-white p-6 shadow-xl"><h2 className="text-lg font-bold">Delete trip plan?</h2><p className="text-sm text-muted">“{deleting.title}” will be soft-deleted from the database.</p><div className="flex justify-end gap-2"><AdminButton onClick={() => setDeleting(null)}>Cancel</AdminButton><AdminButton variant="danger" disabled={busy} onClick={removeTrip}>{busy ? 'Deleting…' : 'Delete plan'}</AdminButton></div></div></AdminModal>}
   </main>;
 }
 

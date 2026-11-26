@@ -1,33 +1,36 @@
-import { useEffect, useState } from 'react';
+import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { authApi } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 export default function AdminAccess({ children }) {
   const location = useLocation();
-  const [state, setState] = useState(() => ({ loading: Boolean(localStorage.getItem('token')), allowed: false }));
+  const { isAuthenticated, isStaff, loading } = useAuth();
 
-  useEffect(() => {
-    let active = true;
-    if (!localStorage.getItem('token')) return () => { active = false; };
-
-    authApi.getMe()
-      .then((response) => {
-        const user = response.data?.user;
-        if (user) localStorage.setItem('user', JSON.stringify(user));
-        if (active) setState({ loading: false, allowed: user?.role === 'admin' });
-      })
-      .catch(() => {
-        if (active) setState({ loading: false, allowed: false });
-      });
-
-    return () => { active = false; };
-  }, []);
-
-  if (state.loading) {
-    return <main className="grid min-h-screen place-items-center bg-surface text-sm text-muted dark:bg-nile-navy">Verifying administrator access…</main>;
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#FFF9EE] flex flex-col items-center justify-center gap-3">
+        <div className="w-8 h-8 border-2 border-[#006375] border-t-transparent rounded-full animate-spin" />
+        <span className="text-xs font-semibold text-[#006375] tracking-wider uppercase">
+          Verifying staff credentials...
+        </span>
+      </div>
+    );
   }
-  if (!state.allowed) {
-    return <Navigate to="/login" replace state={{ from: location.pathname, message: localStorage.getItem('token') ? 'Administrator access is required.' : '' }} />;
+
+    if (!isAuthenticated || !isStaff) {
+      return (
+        <Navigate
+          to="/login"
+          replace
+          state={{
+            from: location.pathname,
+            message: isAuthenticated
+            ?'Staff privileges are required to access this portal.'
+              : 'Please sign in with staff credentials.',
+          }}
+        />
+      );
+    }
+
+    return children;
   }
-  return children;
-}

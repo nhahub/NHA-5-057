@@ -1,36 +1,45 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Bookmark, Sparkles, MessageSquare, ArrowUpRight, Plus, Check } from 'lucide-react';
+import { Bookmark, Sparkles, MessageSquare, ArrowUpRight } from 'lucide-react';
+import { savedManager } from '../services/savedManager';
 
 export default function ExperienceCard({ experience, layout = 'vertical' }) {
-  const [isSaved, setIsSaved] = useState(false);
-  const [isAdded, setIsAdded] = useState(false);
+  const id = experience?._id || experience?.id;
+  const [isSaved, setIsSaved] = useState(() => savedManager.isExperienceSaved(id));
+
+  useEffect(() => {
+    if (!id) return;
+    setIsSaved(savedManager.isExperienceSaved(id));
+    const handleSavedChange = (e) => {
+      if (!e.detail?.id || String(e.detail.id) === String(id)) {
+        setIsSaved(savedManager.isExperienceSaved(id));
+      }
+    };
+    window.addEventListener('echo:saved-changed', handleSavedChange);
+    return () => {
+      window.removeEventListener('echo:saved-changed', handleSavedChange);
+    };
+  }, [id]);
 
   if (!experience) return null;
 
-  const {
-    id,
-    title,
-    subtitle,
-    matchPercentage = 90,
-    badge,
-    moodTags = [],
-    sharedMemoriesCount = 12,
-    price,
-    priceUnit = 'traveler',
-    image,
-  } = experience;
+  const title = experience.name || experience.title || 'Egyptian Sanctuary';
+  const subtitle = experience.description || experience.subtitle || '';
+  const matchPercentage = experience.matchPercentage !== undefined && experience.matchPercentage !== null && Number.isFinite(Number(experience.matchPercentage))
+    ? Number(experience.matchPercentage)
+    : null;
+  const badge = experience.badge || experience.category || experience.location;
+  const moodTags = experience.moods || experience.moodTags || [];
+  const sharedMemoriesCount = experience.reviewsCount !== undefined ? experience.reviewsCount : (experience.sharedMemoriesCount || 0);
+  const price = typeof experience.price === 'number' ? experience.price.toLocaleString() : (experience.price || '0');
+  const priceUnit = experience.priceUnit || 'traveler';
+  const image = experience.images?.[0] || experience.image || 'https://images.unsplash.com/photo-1572252009286-268acec5ca0a?auto=format&fit=crop&w=800&q=80';
 
   const handleSave = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsSaved(!isSaved);
-  };
-
-  const handleAddToTrip = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsAdded(!isAdded);
+    const res = savedManager.toggleSaveExperience(experience);
+    setIsSaved(res.saved);
   };
 
   // Editorial Wide layout (horizontal: image on left, content on right)
@@ -43,9 +52,7 @@ export default function ExperienceCard({ experience, layout = 'vertical' }) {
             alt={title}
             className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
           />
-          <div className="absolute top-3 left-3 bg-[#c4e4f6] text-[#006375] text-[12px] font-bold px-2.5 py-0.5 rounded-full shadow-sm">
-            {matchPercentage}% Match
-          </div>
+          {matchPercentage !== null && <div className="absolute top-3 left-3 bg-[#c4e4f6] text-[#006375] text-[12px] font-bold px-2.5 py-0.5 rounded-full shadow-sm">{matchPercentage}% Match</div>}
         </div>
 
         <div className="flex-1 flex flex-col justify-between gap-3 w-full">
@@ -70,24 +77,13 @@ export default function ExperienceCard({ experience, layout = 'vertical' }) {
               {price.toLocaleString()} EGP <span className="text-[#6e797c] font-normal text-[12px]">/ {priceUnit}</span>
             </span>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={handleAddToTrip}
-                className="bg-[#f3ede2] hover:bg-[#ede3d2] text-[#1d1c15] text-[12px] font-semibold px-3 py-2 rounded-[10px] transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
-              >
-                {isAdded ? <Check className="w-3.5 h-3.5 text-[#147d92]" /> : <Plus className="w-3.5 h-3.5" />}
-                {isAdded ? 'Added' : 'Add to Trip'}
-              </button>
-
-              <Link
-                to={`/experiences/${id}`}
-                className="bg-[#147d92] hover:bg-[#0f6778] text-white text-[12px] font-semibold px-3 py-2 rounded-[10px] transition-colors flex items-center gap-1.5 whitespace-nowrap"
-              >
-                <span>View Route</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
+            <Link
+              to={`/experiences/${id}`}
+              className="bg-[#147d92] hover:bg-[#0f6778] text-white text-[12.5px] font-semibold px-4 py-2 rounded-[10px] transition-colors flex items-center gap-1.5 whitespace-nowrap shadow-sm"
+            >
+              <span>Explore Experience</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
         </div>
       </div>
@@ -105,9 +101,7 @@ export default function ExperienceCard({ experience, layout = 'vertical' }) {
               alt={title}
               className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
             />
-            <div className="absolute top-3 left-3 bg-[#c4e4f6] text-[#006375] text-[12px] font-bold px-2.5 py-0.5 rounded-full shadow-sm">
-              {matchPercentage}% Match
-            </div>
+            {matchPercentage !== null && <div className="absolute top-3 left-3 bg-[#c4e4f6] text-[#006375] text-[12px] font-bold px-2.5 py-0.5 rounded-full shadow-sm">{matchPercentage}% Match</div>}
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -132,24 +126,13 @@ export default function ExperienceCard({ experience, layout = 'vertical' }) {
             {price.toLocaleString()} EGP <span className="text-[#6e797c] font-normal text-[12px]">/ {priceUnit}</span>
           </span>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={handleAddToTrip}
-              className="bg-[#f3ede2] hover:bg-[#ede3d2] text-[#1d1c15] text-[12px] font-semibold px-3 py-2 rounded-[10px] transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
-            >
-              {isAdded ? <Check className="w-3.5 h-3.5 text-[#147d92]" /> : <Plus className="w-3.5 h-3.5" />}
-              {isAdded ? 'Added' : 'Add to Trip'}
-            </button>
-
-            <Link
-              to={`/experiences/${id}`}
-              className="bg-[#147d92] hover:bg-[#0f6778] text-white text-[12px] font-semibold px-3 py-2 rounded-[10px] transition-colors flex items-center gap-1.5 whitespace-nowrap"
-            >
-              <span>View Route</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
+          <Link
+            to={`/experiences/${id}`}
+            className="bg-[#147d92] hover:bg-[#0f6778] text-white text-[12.5px] font-semibold px-4 py-2 rounded-[10px] transition-colors flex items-center gap-1.5 whitespace-nowrap shadow-sm shrink-0"
+          >
+            <span>Explore Experience</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
       </div>
     );
@@ -170,10 +153,12 @@ export default function ExperienceCard({ experience, layout = 'vertical' }) {
 
           {/* Top badges */}
           <div className="absolute top-3 left-3 flex gap-1.5 items-center">
+            {matchPercentage !== null && (
             <span className="backdrop-blur-[6px] bg-[#fff9ee]/90 text-[#006375] text-[12px] font-bold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1">
               <Sparkles className="w-3 h-3 text-[#147d92]" />
               {matchPercentage}% Match
             </span>
+            )}
             {badge && (
               <span className="backdrop-blur-[6px] bg-[#fff9ee]/80 text-[#1d1c15] text-[12px] font-semibold px-2 py-1 rounded-full shadow-sm">
                 {badge}
@@ -225,24 +210,13 @@ export default function ExperienceCard({ experience, layout = 'vertical' }) {
           </div>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <button
-            type="button"
-            onClick={handleAddToTrip}
-            className="w-full bg-[#f3ede2] hover:bg-[#ebdcc8] text-[#1d1c15] text-[13px] font-semibold py-2 rounded-[10px] transition-colors flex items-center justify-center gap-1.5"
-          >
-            {isAdded ? <Check className="w-4 h-4 text-[#147d92]" /> : <Plus className="w-4 h-4" />}
-            {isAdded ? 'Added to Trip' : 'Add to My Trip'}
-          </button>
-
-          <Link
-            to={`/experiences/${id}`}
-            className="w-full bg-[#147d92] hover:bg-[#0f6778] text-white text-[13px] font-semibold py-2.5 rounded-[10px] transition-colors flex items-center justify-center gap-1.5 shadow-sm"
-          >
-            Explore Experience
-            <ArrowUpRight className="w-4 h-4" />
-          </Link>
-        </div>
+        <Link
+          to={`/experiences/${id}`}
+          className="w-full bg-[#147d92] hover:bg-[#0f6778] text-white text-[13.5px] font-semibold py-2.5 rounded-[10px] transition-all flex items-center justify-center gap-1.5 shadow-sm hover:shadow active:scale-[0.99]"
+        >
+          Explore Experience
+          <ArrowUpRight className="w-4 h-4" />
+        </Link>
       </div>
     </article>
   );
