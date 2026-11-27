@@ -103,7 +103,7 @@ export default function AdminSidebar() {
 
         <div className="shrink-0 p-3 border-t border-white/10 bg-nile-navy/95 space-y-1">
           <a
-            href="/" target="_blank" rel="noopener noreferrer"
+            href="/home" target="_blank" rel="noopener noreferrer"
             title={collapsed ? 'View public website' : undefined}
             className={`flex items-center gap-3 min-h-[42px] px-3.5 py-2 rounded-xl text-papyrus-sand/80 hover:bg-white/10 hover:text-white transition-colors text-sm font-medium ${collapsed ? 'lg:justify-center lg:px-2' : ''}`}
           >

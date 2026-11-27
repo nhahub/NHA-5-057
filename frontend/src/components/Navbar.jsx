@@ -7,7 +7,7 @@ import { useMaintenance } from '../maintenance/maintenanceContext';
 import { NavbarAvatar, NavbarBanners, NavbarMobileDrawer } from './navbar/NavbarParts';
 
 const NAV_LINKS = [
-  { label: 'Home', href: '/' },
+  { label: 'Home', href: '/home' },
   { label: 'Experiences', href: '/experiences' },
   { label: 'Memories', href: '/memories' },
   { label: 'Trips', href: '/trips' },
@@ -37,9 +37,9 @@ export default function Navbar() {
   }, []);
 
   const handleLinkClick = (href, e) => {
-    if (href.startsWith('/#') && (location.pathname === '/' || location.pathname === '/home')) {
+    if (href.startsWith('/home#') && (location.pathname === '/' || location.pathname === '/home')) {
       e.preventDefault();
-      document.getElementById(href.replace('/#', ''))?.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById(href.replace('/home#', ''))?.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
@@ -48,7 +48,7 @@ export default function Navbar() {
       <NavbarBanners platformSettings={platformSettings} isAdmin={isAdmin} />
 
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 h-[72px] flex items-center justify-between relative">
-        <Link to="/" className="text-3xl sm:text-[34px] font-serif italic font-bold tracking-wider hover:opacity-90 transition-all inline-flex items-center select-none">
+        <Link to="/home" className="text-3xl sm:text-[34px] font-serif italic font-bold tracking-wider hover:opacity-90 transition-all inline-flex items-center select-none">
           <span className="text-[#1D1C15]">EC</span>
           <span className="text-[#B47B10]">HO</span>
         </Link>

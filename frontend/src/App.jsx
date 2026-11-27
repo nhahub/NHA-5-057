@@ -3,6 +3,7 @@ import {
   BrowserRouter as Router,
   Routes,
   Route,
+  Navigate,
   useLocation,
 } from 'react-router-dom';
 
@@ -62,6 +63,20 @@ function AdminLoadingFallback() {
   );
 }
 
+function EntryRoute() {
+  const { isAuthenticated, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#FFF9EE]">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#006375] border-t-transparent" />
+      </div>
+    );
+  }
+
+  return <Navigate to={isAuthenticated ? '/profile' : '/login'} replace />;
+}
+
 // Protected Route Component
 import ProtectedRoute from './components/ProtectedRoute';
 
@@ -82,7 +97,7 @@ export default function App() {
       <MaintenanceShell>
         <Routes>
           {/* Public Routes */}
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<EntryRoute />} />
           <Route path="/home" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Login />} />
@@ -230,7 +245,6 @@ export default function App() {
               }
             />
           </Route>
-
           {/* 404 Fallback */}
           <Route
             path="*"
@@ -238,7 +252,7 @@ export default function App() {
               <div className="flex flex-col items-center justify-center min-h-screen bg-[#FFF9EE] text-[#1D1C15]">
                 <h1 className="text-4xl font-serif mb-2">404</h1>
                 <p className="text-gray-500 mb-4">Page not found</p>
-                <a href="/" className="text-[#006375] underline font-medium">
+                <a href="/home" className="text-[#006375] underline font-medium">
                   Return to Home
                 </a>
               </div>
