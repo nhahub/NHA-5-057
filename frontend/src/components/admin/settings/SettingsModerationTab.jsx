@@ -1,6 +1,4 @@
-/**
- * Content & Moderation Policies configuration tab.
- */
+// Content & Moderation Policies configuration tab.
 export default function SettingsModerationTab({ formData, onChange }) {
   const moderation = formData?.moderation || {};
 

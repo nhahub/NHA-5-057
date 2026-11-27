@@ -2,10 +2,8 @@ import api from './api';
 
 const IMAGE_UPLOAD_TIMEOUT_MS = 120_000;
 
-/**
- * Admin-facing API methods. Every method maps directly to a secured Express
- * endpoint mounted on the backend.
- */
+// Admin-facing API methods. Every method maps directly to a secured Express
+// endpoint mounted on the backend.
 const adminService = {
   dashboard: {
     getStats: (range) =>

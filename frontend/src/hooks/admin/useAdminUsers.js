@@ -35,9 +35,7 @@ function currentAdminId() {
   }
 }
 
-/**
- * Manages admin users listing, URL-synced filters, sorting, and account actions.
- */
+// Manages admin users listing, URL-synced filters, sorting, and account actions.
 export function useAdminUsers() {
   const [searchParams, setSearchParams] = useSearchParams();
 

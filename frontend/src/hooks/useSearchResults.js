@@ -2,9 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { experiencesApi, memoriesApi } from '../services/api';
 
-/**
- * Manages global search query and experiences/memories results.
- */
+// Manages global search query and experiences/memories results.
 export function useSearchResults() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [query, setQuery] = useState(searchParams.get('q') || '');

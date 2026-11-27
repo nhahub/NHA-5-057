@@ -1,19 +1,15 @@
-/**
- * Pure safety guards for User Management operations.
- * Zero database/Mongoose dependencies for testability.
- */
+// Pure safety guards for User Management operations.
+// Zero database/Mongoose dependencies for testability.
 
-/**
- * Asserts whether a user can be deactivated.
- * Throws errors with appropriate HTTP status codes and machine-readable error codes.
- *
- * @param {Object} params
- * @param {Object} params.actor - The user initiating the deactivation (from req.user)
- * @param {Object} params.target - The user document/object being deactivated
- * @param {string} [params.reason] - Explanation for deactivation
- * @param {Function} params.countActiveAdmins - Async or sync function returning active admin count
- * @param {boolean} [params.isSelfDeactivation=false] - True if called from self-deletion endpoint (/delete-me)
- */
+// Asserts whether a user can be deactivated.
+// Throws errors with appropriate HTTP status codes and machine-readable error codes.
+//
+// @param {Object} params
+// @param {Object} params.actor - The user initiating the deactivation (from req.user)
+// @param {Object} params.target - The user document/object being deactivated
+// @param {string} [params.reason] - Explanation for deactivation
+// @param {Function} params.countActiveAdmins - Async or sync function returning active admin count
+// @param {boolean} [params.isSelfDeactivation=false] - True if called from self-deletion endpoint (/delete-me)
 async function assertCanDeactivate({
   actor,
   target,
@@ -70,15 +66,13 @@ async function assertCanDeactivate({
   return true;
 }
 
-/**
- * Asserts whether a user's role can be modified.
- *
- * @param {Object} params
- * @param {Object} params.actor - The user initiating role change (from req.user)
- * @param {Object} params.target - The user document/object whose role is being changed
- * @param {string} params.newRole - The target role ('user' | 'reports_manager' | 'admin')
- * @param {Function} params.countActiveAdmins - Async or sync function returning active admin count
- */
+// Asserts whether a user's role can be modified.
+//
+// @param {Object} params
+// @param {Object} params.actor - The user initiating role change (from req.user)
+// @param {Object} params.target - The user document/object whose role is being changed
+// @param {string} params.newRole - The target role ('user' | 'reports_manager' | 'admin')
+// @param {Function} params.countActiveAdmins - Async or sync function returning active admin count
 async function assertCanChangeRole({ actor, target, newRole, countActiveAdmins }) {
   if (!target) {
     const err = new Error("Target user not found");
@@ -129,9 +123,7 @@ async function assertCanChangeRole({ actor, target, newRole, countActiveAdmins }
   return true;
 }
 
-/**
- * Filter updates for PATCH /api/users/:id to prevent mass assignment / privilege escalation.
- */
+// Filter updates for PATCH /api/users/:id to prevent mass assignment / privilege escalation.
 const ALLOWED_USER_UPDATE_FIELDS = [
   "name",
   "email",
@@ -152,9 +144,7 @@ function sanitizeUserUpdates(body = {}) {
   return updates;
 }
 
-/**
- * Safe presentation helper for user objects in admin responses.
- */
+// Safe presentation helper for user objects in admin responses.
 function sanitizeAdminUser(userDoc) {
   if (!userDoc) return null;
   const user = userDoc.toObject ? userDoc.toObject() : { ...userDoc };

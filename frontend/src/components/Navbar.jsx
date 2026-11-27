@@ -15,9 +15,7 @@ const NAV_LINKS = [
   { label: 'Reports', href: '/reports' },
 ];
 
-/**
- * Primary sticky site navigation bar with announcement banners, desktop links, and mobile drawer.
- */
+// Primary sticky site navigation bar with announcement banners, desktop links, and mobile drawer.
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [savedCount, setSavedCount] = useState(() => savedManager.getTotalCount());

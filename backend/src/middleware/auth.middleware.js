@@ -25,11 +25,9 @@ exports.protect = catchAsync(async(req,res,next)=>{
     next()
 });
 
-/**
- * Optional authentication for public reads that have staff-specific views.
- * Invalid, expired, missing, or deactivated credentials intentionally behave
- * as an anonymous request and never interrupt the public response.
- */
+// Optional authentication for public reads that have staff-specific views.
+// Invalid, expired, missing, or deactivated credentials intentionally behave
+// as an anonymous request and never interrupt the public response.
 exports.optionalAuth = async (req, res, next) => {
     const authorization = req.headers?.authorization;
     const token = authorization && authorization.startsWith("Bearer ")

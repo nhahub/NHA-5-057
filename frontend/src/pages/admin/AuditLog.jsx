@@ -61,9 +61,7 @@ const COLUMNS = [
   },
 ];
 
-/**
- * Admin Audit Log page: read-only security and operations trail with filters and inspection drawer.
- */
+// Admin Audit Log page: read-only security and operations trail with filters and inspection drawer.
 export default function AuditLog() {
   const a = useAuditLog();
 

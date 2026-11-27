@@ -16,9 +16,7 @@ export const REPORT_STATUS_TABS = [
   { id: 'dismissed', label: 'Dismissed' },
 ];
 
-/**
- * Manages admin reports queue filtering, pagination, assignee lookup, and triage/delete mutations.
- */
+// Manages admin reports queue filtering, pagination, assignee lookup, and triage/delete mutations.
 export function useAdminReports() {
   const [searchParams] = useSearchParams();
   const { isReportsManager, isAdmin, user: currentUser } = useAuth();

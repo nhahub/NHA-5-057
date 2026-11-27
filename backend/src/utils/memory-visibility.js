@@ -4,7 +4,7 @@ function isMemoryStaff(role) {
   return STAFF_ROLES.includes(role);
 }
 
-/** Every public listing requires an active memory; only staff may see hidden ones. */
+// Every public listing requires an active memory; only staff may see hidden ones.
 function buildMemoryListFilter(role, staffModerationView = false, includeInactive = false) {
   const canIncludeInactive = staffModerationView && includeInactive && isMemoryStaff(role);
   const filter = canIncludeInactive ? {} : { isActive: true };

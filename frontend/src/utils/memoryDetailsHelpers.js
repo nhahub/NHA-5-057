@@ -15,9 +15,7 @@ const CITY_COORDINATES = {
   nuweiba: { lat: 29.0345, lng: 34.6593 },
 };
 
-/**
- * Resolves approximate Egyptian coordinates from a location string, defaulting to Giza.
- */
+// Resolves approximate Egyptian coordinates from a location string, defaulting to Giza.
 export function getCoordsForLocation(loc = '') {
   const clean = safeText(loc).toLowerCase();
   for (const [city, coords] of Object.entries(CITY_COORDINATES)) {
@@ -26,9 +24,7 @@ export function getCoordsForLocation(loc = '') {
   return { lat: 29.9792, lng: 31.1342 };
 }
 
-/**
- * Generates an XSS-safe Leaflet pill pin icon for a memory location.
- */
+// Generates an XSS-safe Leaflet pill pin icon for a memory location.
 export function createPinIcon(name) {
   try {
     const safeName = escapeHtml(safeText(name, 'Sanctuary'));

@@ -3,9 +3,7 @@ import { AdminButton } from '../AdminModal';
 import AdminMapPicker from '../AdminMapPicker';
 import { ExperienceField, experienceInputClass } from './ExperienceBasicStep';
 
-/**
- * Step 2 of the admin experience form: map label, coordinates, and included venues.
- */
+// Step 2 of the admin experience form: map label, coordinates, and included venues.
 export default function ExperienceMapPlacesStep({
   form,
   mapLabelFallback,

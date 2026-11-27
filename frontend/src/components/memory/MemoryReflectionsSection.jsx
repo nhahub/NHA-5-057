@@ -2,9 +2,7 @@ import { Link } from 'react-router-dom';
 import { MessageCircle, Quote, Send, Sparkles, Trash2 } from 'lucide-react';
 import { formatSafeDate } from '../../utils/security';
 
-/**
- * Left 8-column chronicle: full story paragraphs, quote, tags, and community reflections.
- */
+// Left 8-column chronicle: full story paragraphs, quote, tags, and community reflections.
 export default function MemoryReflectionsSection({
   description,
   location,

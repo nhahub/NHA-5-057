@@ -5,9 +5,7 @@ import Footer from '../components/Footer';
 import TripCard from '../components/trips/TripCard';
 import { useTrips } from '../hooks/useTrips';
 
-/**
- * Voyager Expeditions & Itineraries page: lists saved trips.
- */
+// Voyager Expeditions & Itineraries page: lists saved trips.
 export default function Trips() {
   const t = useTrips();
 

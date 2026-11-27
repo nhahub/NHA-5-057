@@ -1,9 +1,7 @@
 import { Sparkles, Check, Quote } from 'lucide-react';
 import ExpandableText from './ExpandableText';
 
-/**
- * Sections 02 & 03: Personal Match DNA checklist paired with the editorial story & pull quote.
- */
+// Sections 02 & 03: Personal Match DNA checklist paired with the editorial story & pull quote.
 export default function ExperienceNarrativeSection({ matchDna, matchPercentage, editorialNarrative }) {
   return (
     <section className={`grid grid-cols-1 ${matchDna.length ? 'lg:grid-cols-12' : ''} gap-8 items-start`}>

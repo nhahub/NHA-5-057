@@ -2,9 +2,7 @@ import { ChevronDown, LayoutDashboard, LogOut, Search, Settings, ShieldAlert, Us
 import { Link } from 'react-router-dom';
 import { useAdminHeader } from '../../hooks/admin/useAdminHeader';
 
-/**
- * Sticky admin portal header with quick page search, notifications popover, and profile menu.
- */
+// Sticky admin portal header with quick page search, notifications popover, and profile menu.
 export default function AdminHeader() {
   const h = useAdminHeader();
 

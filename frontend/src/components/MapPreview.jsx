@@ -6,9 +6,7 @@ import { ArrowRight, Sparkles } from 'lucide-react';
 import { formatExperienceDuration } from '../utils/experienceDuration';
 import { MapControls, createMapPinIcon, getCoordsForLocation } from './map/mapPreviewUtils';
 
-/**
- * Interactive Egypt topography map preview plotting curated experiences with custom pins.
- */
+// Interactive Egypt topography map preview plotting curated experiences with custom pins.
 export default function MapPreview({ experiences = [] }) {
   const [selectedPinId, setSelectedPinId] = useState(null);
   const egyptCenter = [27.2, 31.0];

@@ -6,9 +6,7 @@ const STATUS_STYLES = {
   Dismissed: 'bg-rose-50 text-rose-800 border-rose-300',
 };
 
-/**
- * Renders a color-coded status pill for a traveler report.
- */
+// Renders a color-coded status pill for a traveler report.
 export default function ReportStatusBadge({ status, showIcon = true }) {
   const styleClass =
     STATUS_STYLES[status] || 'bg-[#E6F3F5] text-[#006375] border-[#CEE7EB]';

@@ -12,9 +12,7 @@ export const REPORT_STATUS_FILTERS = [
   'Dismissed',
 ];
 
-/**
- * Manages traveler reports fetching, pagination, filtering, KPI metrics, and modal/toast state.
- */
+// Manages traveler reports fetching, pagination, filtering, KPI metrics, and modal/toast state.
 export function useReports() {
   const [searchParams] = useSearchParams();
   const [reports, setReports] = useState([]);
@@ -39,7 +37,7 @@ export function useReports() {
     place: searchParams.get('place') || '',
   };
 
-  /** Fetch the first page of the current user's reports. */
+  // Fetch the first page of the current user's reports.
   const refreshReports = useCallback(async () => {
     setIsLoading(true);
     setLoadError('');
@@ -58,7 +56,7 @@ export function useReports() {
     }
   }, []);
 
-  /** Append the next page of reports when pagination is available. */
+  // Append the next page of reports when pagination is available.
   const loadMoreReports = useCallback(async () => {
     if (currentPage >= totalPages || isLoadingMore) return;
     setIsLoadingMore(true);
@@ -79,13 +77,13 @@ export function useReports() {
     refreshReports();
   }, [refreshReports]);
 
-  /** Display a temporary feedback toast for report actions. */
+  // Display a temporary feedback toast for report actions.
   const showToast = useCallback((msg) => {
     setToast({ show: true, msg });
     setTimeout(() => setToast({ show: false, msg: '' }), 3000);
   }, []);
 
-  /** Reset search/filter controls and open the report submission modal. */
+  // Reset search/filter controls and open the report submission modal.
   const resetAndOpenSubmit = useCallback(() => {
     setSearchQuery('');
     setStatusFilter('All');

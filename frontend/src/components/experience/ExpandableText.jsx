@@ -1,8 +1,6 @@
 import { useState } from 'react';
 
-/**
- * Renders multi-line text with an accessible "Read more / Show less" toggle when it exceeds 280 chars.
- */
+// Renders multi-line text with an accessible "Read more / Show less" toggle when it exceeds 280 chars.
 export default function ExpandableText({ text, lines = 5, className = '' }) {
   const [expanded, setExpanded] = useState(false);
   const content = typeof text === 'string' ? text.trim() : '';

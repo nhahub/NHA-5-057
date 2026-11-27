@@ -6,9 +6,7 @@ import {
 } from '../../components/admin/experience/experienceFormUtils';
 import { uploadApi } from '../../services/api';
 
-/**
- * Manages state and mutations for a single itinerary stop (fields, location, gallery, services).
- */
+// Manages state and mutations for a single itinerary stop (fields, location, gallery, services).
 export function useStopEditor({ stop, onChange, experienceGovernorate = '', experienceCity = '', disabled = false }) {
   const [isExpanded, setIsExpanded] = useState(stop.isExpanded ?? false);
   const [mapModalOpen, setMapModalOpen] = useState(false);

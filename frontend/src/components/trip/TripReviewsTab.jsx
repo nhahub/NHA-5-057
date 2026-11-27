@@ -1,8 +1,6 @@
 import { Edit2, Star } from 'lucide-react';
 
-/**
- * Tab 3: Ratings & Voyager Reviews summary for visited stops.
- */
+// Tab 3: Ratings & Voyager Reviews summary for visited stops.
 export default function TripReviewsTab({ reviewsList, avgRating, onEditVisit, onGoToPlaces }) {
   return (
     <section className="space-y-6">

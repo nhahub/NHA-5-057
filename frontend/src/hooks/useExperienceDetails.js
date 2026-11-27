@@ -6,10 +6,8 @@ import { tripManager } from '../services/tripManager';
 import { formatExperienceDuration } from '../utils/experienceDuration';
 import { getGoogleMapsUrl } from '../utils/experienceDetailsHelpers';
 
-/**
- * Encapsulates data fetching, saved/trip state, modal controls, and derived view models
- * for the ExperienceDetails page.
- */
+// Encapsulates data fetching, saved/trip state, modal controls, and derived view models
+// for the ExperienceDetails page.
 export default function useExperienceDetails(id) {
   const navigate = useNavigate();
 

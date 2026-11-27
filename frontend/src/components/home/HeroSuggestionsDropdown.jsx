@@ -18,9 +18,7 @@ const MOOD_ICONS = {
   'Golden Hour': Sunset, 'Quiet Corners': Sparkle,
 };
 
-/**
- * Live search suggestions dropdown for HomeHero (mood chips + matching experiences).
- */
+// Live search suggestions dropdown for HomeHero (mood chips + matching experiences).
 export default function HeroSuggestionsDropdown({
   trimmedQ,
   searchQuery,

@@ -6,9 +6,7 @@ import useAdminResource from './useAdminResource';
 export const AUDIT_PAGE_SIZE = 25;
 export const AUDIT_RESOURCE_TYPES = ['experience', 'category', 'user', 'report', 'memory', 'settings', 'upload'];
 
-/**
- * Manages AuditLog URL-synced filters, action options, pagination, and entry drawer state.
- */
+// Manages AuditLog URL-synced filters, action options, pagination, and entry drawer state.
 export function useAuditLog() {
   const [searchParams, setSearchParams] = useSearchParams();
 

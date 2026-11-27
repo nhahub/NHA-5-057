@@ -1,8 +1,6 @@
 import { CheckCircle2, Compass } from 'lucide-react';
 
-/**
- * Confirmation receipt view shown after scheduling a concierge booking.
- */
+// Confirmation receipt view shown after scheduling a concierge booking.
 export default function ConciergeSuccessView({ confirmedBooking, onClose, onTrackProgress }) {
   return (
     <div className="text-center py-4 space-y-5 animate-in fade-in zoom-in-95">

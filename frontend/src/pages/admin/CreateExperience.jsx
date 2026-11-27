@@ -7,16 +7,12 @@ import ExperienceMapPlacesStep from '../../components/admin/experience/Experienc
 import { EMPTY_EXPERIENCE, EXPERIENCE_FORM_STEPS, useExperienceForm } from '../../hooks/admin/useExperienceForm';
 import { PageHeader } from './Dashboard';
 
-/**
- * Admin page wrapper for creating a new experience.
- */
+// Admin page wrapper for creating a new experience.
 export default function CreateExperience() {
   return <ExperienceForm mode="create" initialData={EMPTY_EXPERIENCE} />;
 }
 
-/**
- * Multi-step admin experience form shared between CreateExperience and EditExperience.
- */
+// Multi-step admin experience form shared between CreateExperience and EditExperience.
 export function ExperienceForm({ mode = 'create', initialData = EMPTY_EXPERIENCE, experienceId, onReload }) {
   const f = useExperienceForm({ mode, initialData, experienceId });
 

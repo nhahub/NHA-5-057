@@ -2,9 +2,7 @@ import { MapPin } from 'lucide-react';
 import { AdminButton } from '../AdminModal';
 import { EGYPT_GOVERNORATES, getGovernorate } from '../../../data/egyptLocations';
 
-/**
- * Location & Traveler Customization settings grid for a single itinerary stop.
- */
+// Location & Traveler Customization settings grid for a single itinerary stop.
 export default function StopLocationSection({
   stop,
   selectedGovernorate,

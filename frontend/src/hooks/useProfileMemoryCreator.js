@@ -1,9 +1,7 @@
 import { useRef, useState } from 'react';
 import { memoriesApi } from '../services/api';
 
-/**
- * Manages inline memory creation state, photo upload/URL mode, and submission from Profile.
- */
+// Manages inline memory creation state, photo upload/URL mode, and submission from Profile.
 export function useProfileMemoryCreator({
   rawExperiencesList = [],
   user = {},

@@ -10,9 +10,7 @@ const DEFAULT_FILTERS = {
   style: 'Couple',
 };
 
-/**
- * Manages Explore page data fetching, pagination, search/mood/location/budget filtering.
- */
+// Manages Explore page data fetching, pagination, search/mood/location/budget filtering.
 export function useExplore() {
   const navigate = useNavigate();
   const [experiences, setExperiences] = useState([]);

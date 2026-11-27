@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 import { savedManager } from '../services/savedManager';
 
-/**
- * Manages Saved page state synced with `echo:saved-changed` events and toast feedback.
- */
+// Manages Saved page state synced with `echo:saved-changed` events and toast feedback.
 export function useSaved() {
   const [activeTab, setActiveTab] = useState('all');
   const [experiences, setExperiences] = useState(() => savedManager.getSavedExperiences());

@@ -25,9 +25,7 @@ function offsetIsoDate(daysFromToday) {
   return date.toISOString().split('T')[0];
 }
 
-/**
- * Manages concierge booking modal state, date conflict validation, and trip creation.
- */
+// Manages concierge booking modal state, date conflict validation, and trip creation.
 export function useConciergeBooking({ isOpen, onClose, experience, onBookingConfirmed }) {
   const navigate = useNavigate();
   const defaultPrice = Number(experience?.price) || 0;

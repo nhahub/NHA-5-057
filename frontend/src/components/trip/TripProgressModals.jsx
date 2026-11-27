@@ -1,8 +1,6 @@
 import { Star, X } from 'lucide-react';
 
-/**
- * Modals for logging a visited stop + rating/review and adding/editing actual expenses.
- */
+// Modals for logging a visited stop + rating/review and adding/editing actual expenses.
 export default function TripProgressModals({
   visitModal,
   setVisitModal,

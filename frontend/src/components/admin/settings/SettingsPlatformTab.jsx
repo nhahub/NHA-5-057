@@ -1,8 +1,6 @@
 import { AlertTriangle, DollarSign, Eye } from 'lucide-react';
 
-/**
- * System & Maintenance settings tab: maintenance mode, bypass roles, currency, and booking toggle.
- */
+// System & Maintenance settings tab: maintenance mode, bypass roles, currency, and booking toggle.
 export default function SettingsPlatformTab({
   formData,
   onChange,

@@ -7,9 +7,7 @@ const SOCIAL_FIELDS = [
   { key: 'youtube', label: 'YouTube Channel URL', placeholder: 'https://youtube.com/@echoegypt' },
 ];
 
-/**
- * General & Contact settings tab: platform identity, support contact, and social links.
- */
+// General & Contact settings tab: platform identity, support contact, and social links.
 export default function SettingsGeneralTab({ formData, onChange }) {
   return (
     <section className="space-y-6 rounded-2xl border border-line bg-white p-5 shadow-2xs sm:p-7">

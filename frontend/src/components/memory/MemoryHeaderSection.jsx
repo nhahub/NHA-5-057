@@ -2,9 +2,7 @@ import { Link } from 'react-router-dom';
 import { Bookmark, Calendar, Check, Flag, Heart, MapPin, Share2, Star } from 'lucide-react';
 import { safeText } from '../../utils/security';
 
-/**
- * Header section for MemoryDetails: kicker, title, author metadata, and engagement actions.
- */
+// Header section for MemoryDetails: kicker, title, author metadata, and engagement actions.
 export default function MemoryHeaderSection({
   memory,
   associatedExperience,

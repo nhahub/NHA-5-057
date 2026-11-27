@@ -9,9 +9,7 @@ const EXPENSE_CATEGORIES = [
   'Tips & Miscellaneous',
 ];
 
-/**
- * Tab 2: Actual Expense Tracker with category filters, ledger CRUD, and budget summary.
- */
+// Tab 2: Actual Expense Tracker with category filters, ledger CRUD, and budget summary.
 export default function TripExpensesTab({
   expensesList,
   displayedExpenses,

@@ -13,9 +13,7 @@ export { TRIPS_COLLECTION_KEY, ACTIVE_TRIP_ID_KEY };
 
 const INITIAL_TRIPS = [];
 
-/**
- * Local-first trip storage manager (per-user namespaced localStorage).
- */
+// Local-first trip storage manager (per-user namespaced localStorage).
 export const tripsStorage = {
   getAllTrips() {
     try {

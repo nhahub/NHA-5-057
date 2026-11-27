@@ -1,14 +1,10 @@
-/**
- * Pure dashboard calculation, range validation, and time-series aggregation helpers.
- * Zero database/Mongoose dependencies.
- */
+// Pure dashboard calculation, range validation, and time-series aggregation helpers.
+// Zero database/Mongoose dependencies.
 
 const ALLOWED_RANGES = [7, 30, 90];
 const DEFAULT_RANGE = 30;
 
-/**
- * Validates range query parameter, defaulting to 30 days if absent or invalid.
- */
+// Validates range query parameter, defaulting to 30 days if absent or invalid.
 function validateRange(rangeQuery) {
   const parsed = Number.parseInt(rangeQuery, 10);
   if (ALLOWED_RANGES.includes(parsed)) {
@@ -17,9 +13,7 @@ function validateRange(rangeQuery) {
   return DEFAULT_RANGE;
 }
 
-/**
- * Computes exact time boundaries for current and previous comparison periods.
- */
+// Computes exact time boundaries for current and previous comparison periods.
 function getRangeBoundaries(days = DEFAULT_RANGE, referenceDate = new Date()) {
   const validDays = validateRange(days);
   const now = new Date(referenceDate);
@@ -39,9 +33,7 @@ function getRangeBoundaries(days = DEFAULT_RANGE, referenceDate = new Date()) {
   };
 }
 
-/**
- * Formats a Date object or ISO string to YYYY-MM-DD key.
- */
+// Formats a Date object or ISO string to YYYY-MM-DD key.
 function formatDateKey(date) {
   const d = new Date(date);
   const year = d.getUTCFullYear();
@@ -50,14 +42,12 @@ function formatDateKey(date) {
   return `${year}-${month}-${day}`;
 }
 
-/**
- * Fills zero-count gaps for each calendar day in the date range.
- *
- * @param {Date} from - Range start
- * @param {Date} to - Range end
- * @param {Object} aggregatedCounts - Map of 'YYYY-MM-DD' to category counts
- * @returns {Array<{ date: string, users: number, memories: number, trips: number, reports: number }>}
- */
+// Fills zero-count gaps for each calendar day in the date range.
+//
+// @param {Date} from - Range start
+// @param {Date} to - Range end
+// @param {Object} aggregatedCounts - Map of 'YYYY-MM-DD' to category counts
+// @returns {Array<{ date: string, users: number, memories: number, trips: number, reports: number }>}
 function fillDailySeries(from, to, aggregatedCounts = {}) {
   const series = [];
   const start = new Date(from);

@@ -28,9 +28,7 @@ export function isWithinEgypt(lat, lng) {
   );
 }
 
-/**
- * Checks if a string looks like a standard MongoDB 24-character hex ObjectId.
- */
+// Checks if a string looks like a standard MongoDB 24-character hex ObjectId.
 export function isMongoId(value) {
   return typeof value === 'string' && /^[0-9a-fA-F]{24}$/.test(value);
 }
@@ -85,10 +83,8 @@ export function createEmptyStop(order = 0) {
   };
 }
 
-/**
- * Strips client-only keys (clientId, isExpanded, etc.) before sending to backend.
- * Keeps `_id` only if it is a real MongoDB ObjectId from the backend.
- */
+// Strips client-only keys (clientId, isExpanded, etc.) before sending to backend.
+// Keeps `_id` only if it is a real MongoDB ObjectId from the backend.
 export function cleanStopsForPayload(stops = []) {
   if (!Array.isArray(stops)) return [];
 
@@ -194,9 +190,7 @@ export function cleanStopsForPayload(stops = []) {
   });
 }
 
-/**
- * Validates stops hierarchy against backend business rules.
- */
+// Validates stops hierarchy against backend business rules.
 export function validateExperienceStops(stops = []) {
   const errors = [];
 

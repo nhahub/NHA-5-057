@@ -1,6 +1,4 @@
-/**
- * Homepage Announcement Banner configuration tab with live preview.
- */
+// Homepage Announcement Banner configuration tab with live preview.
 export default function SettingsBannerTab({ formData, onChange }) {
   const banner = formData?.announcementBanner || {};
 

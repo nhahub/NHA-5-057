@@ -45,9 +45,7 @@ export function exactAuditTime(iso) {
   return iso ? new Date(iso).toLocaleString() : '';
 }
 
-/**
- * Slide-over detail drawer for inspecting a single audit log entry.
- */
+// Slide-over detail drawer for inspecting a single audit log entry.
 export default function AuditDetailDrawer({ entry, onClose }) {
   if (!entry) return null;
 

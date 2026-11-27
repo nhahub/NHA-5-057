@@ -6,9 +6,7 @@ import ExperienceCard from '../components/ExperienceCard';
 import MemoryCard from '../components/MemoryCard';
 import { useSearchResults } from '../hooks/useSearchResults';
 
-/**
- * Global search results page across curated experiences and traveler memories.
- */
+// Global search results page across curated experiences and traveler memories.
 export default function SearchResults() {
   const s = useSearchResults();
 

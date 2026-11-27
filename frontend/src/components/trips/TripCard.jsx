@@ -1,9 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Activity, ArrowRight, Calendar, CheckCircle2, Clock, Compass, MapPin } from 'lucide-react';
 
-/**
- * Summary card for a single planned or completed expedition on the Trips page.
- */
+// Summary card for a single planned or completed expedition on the Trips page.
 export default function TripCard({ trip }) {
   const tripId = trip._id || trip.id;
   const isCompleted = trip.status === 'Completed';

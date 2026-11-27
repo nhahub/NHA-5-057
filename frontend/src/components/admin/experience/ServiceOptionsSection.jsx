@@ -2,9 +2,7 @@ import { Plus } from 'lucide-react';
 import OptionRow from './OptionRow';
 import { MAX_OPTIONS_PER_SERVICE } from './experienceFormUtils';
 
-/**
- * Renders the options/upgrades list inside a ServiceEditor.
- */
+// Renders the options/upgrades list inside a ServiceEditor.
 export default function ServiceOptionsSection({
   options,
   disabled,

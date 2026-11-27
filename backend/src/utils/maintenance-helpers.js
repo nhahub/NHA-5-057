@@ -3,10 +3,8 @@ const DEFAULT_MAINTENANCE_MESSAGE =
 
 const VALID_MAINTENANCE_ROLES = ["admin", "reports_manager"];
 
-/**
- * Validates and sanitizes maintenance mode settings payload.
- * Pure logic without database dependencies.
- */
+// Validates and sanitizes maintenance mode settings payload.
+// Pure logic without database dependencies.
 function validateMaintenanceSettings(input, current = {}, actorId = null) {
   if (!input || typeof input !== "object") {
     return current;
@@ -98,9 +96,7 @@ function validateMaintenanceSettings(input, current = {}, actorId = null) {
   return result;
 }
 
-/**
- * Calculates Retry-After seconds header.
- */
+// Calculates Retry-After seconds header.
 function computeRetryAfter(estimatedEndAt, nowFn = Date.now) {
   if (estimatedEndAt) {
     const endMs = new Date(estimatedEndAt).getTime();
@@ -124,9 +120,7 @@ const ALWAYS_PASS_ROUTES = [
   { method: "POST", path: "/api/auth/logout" },
 ];
 
-/**
- * Checks if a request matches an always-pass endpoint.
- */
+// Checks if a request matches an always-pass endpoint.
 function isAlwaysPassRoute(method, rawPath) {
   if (method === "OPTIONS") return true;
 

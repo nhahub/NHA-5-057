@@ -2,9 +2,7 @@ import { useRef } from 'react';
 import { AlertCircle, Check, Compass, RefreshCw, Sparkles, Star, UploadCloud, X } from 'lucide-react';
 import { useProfileMemoryCreator } from '../../hooks/useProfileMemoryCreator';
 
-/**
- * Inline memory creation card rendered inside the user's Profile page.
- */
+// Inline memory creation card rendered inside the user's Profile page.
 export default function ProfileMemoryCreator({
   showCreateMemory,
   setShowCreateMemory,

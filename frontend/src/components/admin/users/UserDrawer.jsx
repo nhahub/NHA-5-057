@@ -9,9 +9,7 @@ import UserDrawerActivity from './UserDrawerActivity';
 import { formatDate, formatDateTime, formatRelativeTime } from './userHelpers';
 import adminService from '../../../services/admin.service';
 
-/**
- * Slide-over admin user dossier drawer with activity stats, recent items, and account actions.
- */
+// Slide-over admin user dossier drawer with activity stats, recent items, and account actions.
 export default function UserDrawer({
   userId,
   currentAdminId,

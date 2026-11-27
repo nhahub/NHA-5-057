@@ -11,9 +11,7 @@ import MemoryGallerySection from '../components/memory/MemoryGallerySection';
 import MemoryReflectionsSection from '../components/memory/MemoryReflectionsSection';
 import MemorySidebar from '../components/memory/MemorySidebar';
 
-/**
- * MemoryDetails page: orchestrates memory chronicle data via `useMemoryDetails` and modular sections.
- */
+// MemoryDetails page: orchestrates memory chronicle data via `useMemoryDetails` and modular sections.
 export default function MemoryDetails() {
   const { id } = useParams();
   const navigate = useNavigate();

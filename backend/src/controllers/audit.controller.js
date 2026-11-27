@@ -3,10 +3,8 @@ const AuditLog = require("../models/audit-log.model");
 const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/AppError");
 
-/**
- * 📜 Get paginated audit logs with search and filters (Admin only)
- * GET /api/admin/audit-logs
- */
+// 📜 Get paginated audit logs with search and filters (Admin only)
+// GET /api/admin/audit-logs
 exports.getAuditLogs = catchAsync(async (req, res, next) => {
   const requestedPage = Number.parseInt(req.query.page, 10);
   const requestedLimit = Number.parseInt(req.query.limit, 10);
@@ -93,10 +91,8 @@ exports.getAuditLogs = catchAsync(async (req, res, next) => {
   });
 });
 
-/**
- * 🏷️ Get distinct action list for audit dropdown filter
- * GET /api/admin/audit-logs/actions
- */
+// 🏷️ Get distinct action list for audit dropdown filter
+// GET /api/admin/audit-logs/actions
 exports.getAuditActions = catchAsync(async (req, res, next) => {
   const actions = await AuditLog.distinct("action");
   actions.sort();

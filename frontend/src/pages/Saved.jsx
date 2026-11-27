@@ -4,9 +4,7 @@ import MainLayout from '../layouts/MainLayout';
 import { SavedExperienceCard, SavedMemoryCard } from '../components/saved/SavedCards';
 import { useSaved } from '../hooks/useSaved';
 
-/**
- * Saved Experiences & Chronicles bookmark collection page.
- */
+// Saved Experiences & Chronicles bookmark collection page.
 export default function Saved() {
   const navigate = useNavigate();
   const s = useSaved();

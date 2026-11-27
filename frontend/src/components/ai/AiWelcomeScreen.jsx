@@ -4,9 +4,7 @@ import AiHeroIllustration from './AiHeroIllustration';
 
 export { AI_MODES };
 
-/**
- * Welcome screen shown before starting an AI Archivist conversation.
- */
+// Welcome screen shown before starting an AI Archivist conversation.
 export default function AiWelcomeScreen({ activeMode, setActiveMode, onSelectPrompt }) {
   const currentMode = AI_MODES.find((m) => m.id === activeMode) || AI_MODES[0];
 

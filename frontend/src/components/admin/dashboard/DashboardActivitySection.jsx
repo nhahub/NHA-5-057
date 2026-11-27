@@ -2,9 +2,7 @@ import { CalendarDays, Flag, Images } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ActivityCard, formatAdminDate, humanAction } from './DashboardWidgets';
 
-/**
- * Activity charts/table toggle, top experiences list, and recent admin audit log.
- */
+// Activity charts/table toggle, top experiences list, and recent admin audit log.
 export default function DashboardActivitySection({
   rangeLabel,
   activity,

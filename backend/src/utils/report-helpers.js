@@ -32,7 +32,7 @@ function referenceId(value) {
   return String(value);
 }
 
-/** Public-facing allowlist for a reporter's own report; never return staff-only fields. */
+// Public-facing allowlist for a reporter's own report; never return staff-only fields.
 function toPublicReportView(report) {
   if (!report) return null;
   const source = typeof report.toObject === "function"
@@ -82,11 +82,9 @@ function toPublicReportView(report) {
   };
 }
 
-/**
- * Enforces permission rules for report resolution actions.
- * reports_manager may ONLY execute content-moderation actions on MEMORY targets (hide / restore).
- * Any action affecting users, experiences, or permanent deletion requires full administrator privileges.
- */
+// Enforces permission rules for report resolution actions.
+// reports_manager may ONLY execute content-moderation actions on MEMORY targets (hide / restore).
+// Any action affecting users, experiences, or permanent deletion requires full administrator privileges.
 function validateResolutionAction(action, userRole, targetType) {
   if (!action || action === "none") return true;
 
@@ -127,11 +125,9 @@ function validateResolutionAction(action, userRole, targetType) {
   throw forbiddenError;
 }
 
-/**
- * Sanitizes report payload according to requester's staff role (Data Minimization).
- * reports_manager receives reporter name and image only, with email stripped.
- * Admin receives full reporter details.
- */
+// Sanitizes report payload according to requester's staff role (Data Minimization).
+// reports_manager receives reporter name and image only, with email stripped.
+// Admin receives full reporter details.
 function sanitizeReportForRole(report, userRole) {
   if (!report) return null;
   const obj = typeof report.toObject === "function" ? report.toObject({ virtuals: true }) : { ...report };
@@ -153,9 +149,7 @@ function sanitizeReportForRole(report, userRole) {
   return obj;
 }
 
-/**
- * Validates place report coordinates if provided.
- */
+// Validates place report coordinates if provided.
 function validatePlaceCoordinates(coordinates) {
   if (!coordinates) return undefined;
   if (coordinates.lat == null && coordinates.lng == null) return undefined;

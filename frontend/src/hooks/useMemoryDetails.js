@@ -13,9 +13,7 @@ import {
 } from '../utils/security';
 import { getCoordsForLocation } from '../utils/memoryDetailsHelpers';
 
-/**
- * Encapsulates memory fetching, likes, saves, comments/reflections, and derived display fields.
- */
+// Encapsulates memory fetching, likes, saves, comments/reflections, and derived display fields.
 export default function useMemoryDetails(id) {
   const navigate = useNavigate();
   const { user: currentUser, isAuthenticated, isAdmin } = useAuth();

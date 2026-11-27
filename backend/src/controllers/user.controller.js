@@ -322,10 +322,8 @@ exports.getUserById = catchAsync(async (req, res, next) => {
   });
 });
 
-/**
- * GET /api/users/:id/summary
- * Detailed user activity statistics, deep links & recent records
- */
+// GET /api/users/:id/summary
+// Detailed user activity statistics, deep links & recent records
 exports.getUserSummary = catchAsync(async (req, res, next) => {
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
     return next(new AppError("User not found", 404));
@@ -395,10 +393,8 @@ exports.getUserSummary = catchAsync(async (req, res, next) => {
   });
 });
 
-/**
- * PATCH /api/users/:id/deactivate
- * Soft-deactivates user with required reason (5-300 chars)
- */
+// PATCH /api/users/:id/deactivate
+// Soft-deactivates user with required reason (5-300 chars)
 exports.deactivateUser = catchAsync(async (req, res, next) => {
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
     return next(new AppError("User not found", 404));
@@ -442,10 +438,8 @@ exports.deactivateUser = catchAsync(async (req, res, next) => {
   });
 });
 
-/**
- * PATCH /api/users/:id/reactivate
- * Reactivates a deactivated user and clears deactivation records
- */
+// PATCH /api/users/:id/reactivate
+// Reactivates a deactivated user and clears deactivation records
 exports.reactivateUser = catchAsync(async (req, res, next) => {
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
     return next(new AppError("User not found", 404));
@@ -477,10 +471,8 @@ exports.reactivateUser = catchAsync(async (req, res, next) => {
   });
 });
 
-/**
- * PATCH /api/users/:id
- * Admin updates user profile; routes isActive through safety guards
- */
+// PATCH /api/users/:id
+// Admin updates user profile; routes isActive through safety guards
 exports.updateUser = catchAsync(async (req, res, next) => {
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
     return next(new AppError("User not found", 404));
@@ -542,11 +534,9 @@ exports.updateUser = catchAsync(async (req, res, next) => {
   });
 });
 
-/**
- * DELETE /api/users/:id
- * CHANGED: No longer hard-deletes. Performs soft-deactivation guarded by assertCanDeactivate.
- * Responds with 204 No Content.
- */
+// DELETE /api/users/:id
+// CHANGED: No longer hard-deletes. Performs soft-deactivation guarded by assertCanDeactivate.
+// Responds with 204 No Content.
 exports.deleteUser = catchAsync(async (req, res, next) => {
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
     return next(new AppError("User not found", 404));
@@ -590,10 +580,8 @@ exports.deleteUser = catchAsync(async (req, res, next) => {
   });
 });
 
-/**
- * PATCH /api/users/role/:id
- * Modifies user role, protected against self-demotion and last active admin demotion
- */
+// PATCH /api/users/role/:id
+// Modifies user role, protected against self-demotion and last active admin demotion
 exports.updateUserRole = catchAsync(async (req, res, next) => {
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
     return next(new AppError("User not found", 404));

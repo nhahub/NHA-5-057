@@ -1,10 +1,8 @@
 const AppError = require("./AppError");
 const { EGYPT_BOUNDS, isWithinEgypt } = require("./egypt-bounds");
 
-/**
- * Safely parse JSON from a string or return the value if already an object/array.
- * Handles "null", empty strings, and throws descriptive errors for malformed JSON.
- */
+// Safely parse JSON from a string or return the value if already an object/array.
+// Handles "null", empty strings, and throws descriptive errors for malformed JSON.
 function parseJsonField(value, fieldName = "field") {
   if (value === undefined) return undefined;
   if (value === null) return null;
@@ -22,10 +20,8 @@ function parseJsonField(value, fieldName = "field") {
   }
 }
 
-/**
- * Normalize and validate coordinates object { lat, lng }.
- * Accepts numbers or numeric strings. Throws 400 if out of bounds or invalid.
- */
+// Normalize and validate coordinates object { lat, lng }.
+// Accepts numbers or numeric strings. Throws 400 if out of bounds or invalid.
 function normalizeCoordinates(input) {
   if (input === undefined) return undefined;
   if (input === null || input === "") return null;
@@ -58,9 +54,7 @@ function normalizeCoordinates(input) {
   return { lat, lng };
 }
 
-/**
- * Get mapLabelDisplay: returns custom mapLabel if provided, otherwise first 2 words of name.
- */
+// Get mapLabelDisplay: returns custom mapLabel if provided, otherwise first 2 words of name.
 function getMapLabelDisplay(name, mapLabel, city, governorate) {
   if (typeof mapLabel === "string" && mapLabel.trim().length > 0) {
     return mapLabel.trim();
@@ -73,9 +67,7 @@ function getMapLabelDisplay(name, mapLabel, city, governorate) {
   return "";
 }
 
-/**
- * Build Google Maps URL for given lat/lng.
- */
+// Build Google Maps URL for given lat/lng.
 function buildGoogleMapsUrl(lat, lng) {
   if (lat == null || lng == null || Number.isNaN(Number(lat)) || Number.isNaN(Number(lng))) {
     return null;
@@ -83,9 +75,7 @@ function buildGoogleMapsUrl(lat, lng) {
   return `https://www.google.com/maps?q=${lat},${lng}`;
 }
 
-/**
- * Validate and normalize service rules (pricing, options).
- */
+// Validate and normalize service rules (pricing, options).
 function normalizeServiceRules(service) {
   if (!service || typeof service !== "object") return service;
 
@@ -113,13 +103,11 @@ function normalizeServiceRules(service) {
   };
 }
 
-/**
- * Merge options array by _id:
- * - Existing options matching _id updated
- * - New options without _id appended
- * - Existing options missing from incoming set to isActive: false
- * - Unrecognized _id throws 400
- */
+// Merge options array by _id:
+// - Existing options matching _id updated
+// - New options without _id appended
+// - Existing options missing from incoming set to isActive: false
+// - Unrecognized _id throws 400
 function mergeOptions(existingOptions = [], incomingOptions = []) {
   if (!Array.isArray(incomingOptions)) return existingOptions;
 
@@ -171,13 +159,11 @@ function mergeOptions(existingOptions = [], incomingOptions = []) {
   return merged;
 }
 
-/**
- * Merge services array by _id:
- * - Existing services matching _id updated (options merged)
- * - New services without _id appended
- * - Existing services missing from incoming set to isActive: false
- * - Unrecognized _id throws 400
- */
+// Merge services array by _id:
+// - Existing services matching _id updated (options merged)
+// - New services without _id appended
+// - Existing services missing from incoming set to isActive: false
+// - Unrecognized _id throws 400
 function mergeServices(existingServices = [], incomingServices = []) {
   if (!Array.isArray(incomingServices)) return existingServices;
 
@@ -243,13 +229,11 @@ function mergeServices(existingServices = [], incomingServices = []) {
   return merged;
 }
 
-/**
- * Merge stops array by _id:
- * - Existing stops matching _id updated (services merged)
- * - New stops without _id appended
- * - Existing stops missing from incoming set to isActive: false
- * - Unrecognized _id throws 400
- */
+// Merge stops array by _id:
+// - Existing stops matching _id updated (services merged)
+// - New stops without _id appended
+// - Existing stops missing from incoming set to isActive: false
+// - Unrecognized _id throws 400
 function mergeStops(existingStops = [], incomingStops = []) {
   if (!Array.isArray(incomingStops)) return existingStops;
 
@@ -320,12 +304,10 @@ function mergeStops(existingStops = [], incomingStops = []) {
   return merged;
 }
 
-/**
- * Transform an experience document or lean object for public consumption:
- * - Filters out inactive stops, services, options
- * - Sorts stops and services by order ascending
- * - Attaches mapLabelDisplay and googleMapsUrl
- */
+// Transform an experience document or lean object for public consumption:
+// - Filters out inactive stops, services, options
+// - Sorts stops and services by order ascending
+// - Attaches mapLabelDisplay and googleMapsUrl
 function toPublicExperience(doc) {
   if (!doc) return null;
   const obj = typeof doc.toObject === "function" ? doc.toObject({ virtuals: true }) : JSON.parse(JSON.stringify(doc));

@@ -2,9 +2,7 @@ import clsx from 'clsx';
 import { Link } from 'react-router-dom';
 import { LogOut, ShieldCheck, User } from 'lucide-react';
 
-/**
- * Maintenance & announcement banners rendered above the main navbar.
- */
+// Maintenance & announcement banners rendered above the main navbar.
 export function NavbarBanners({ platformSettings, isAdmin }) {
   return (
     <>
@@ -36,9 +34,7 @@ export function NavbarBanners({ platformSettings, isAdmin }) {
   );
 }
 
-/**
- * User avatar image / initial fallback used in desktop, mobile header, and drawer.
- */
+// User avatar image / initial fallback used in desktop, mobile header, and drawer.
 export function NavbarAvatar({ user, avatarError, onError, iconSize = 19, textClass = 'text-xs' }) {
   if (user?.image && !avatarError) {
     return (
@@ -57,9 +53,7 @@ export function NavbarAvatar({ user, avatarError, onError, iconSize = 19, textCl
   return <User size={iconSize} strokeWidth={1.8} />;
 }
 
-/**
- * Collapsible mobile navigation drawer.
- */
+// Collapsible mobile navigation drawer.
 export function NavbarMobileDrawer({
   navLinks,
   isAdmin,

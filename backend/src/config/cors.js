@@ -1,6 +1,4 @@
-/**
- * CORS Configuration and Dynamic Origin Whitelist Validator.
- */
+// CORS Configuration and Dynamic Origin Whitelist Validator.
 
 const DEFAULT_ALLOWED_ORIGINS = [
   "http://localhost:5173",

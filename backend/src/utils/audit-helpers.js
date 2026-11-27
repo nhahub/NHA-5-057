@@ -1,13 +1,9 @@
-/**
- * Pure audit log formatting, redaction, and diffing helpers.
- * Zero database/Mongoose dependencies.
- */
+// Pure audit log formatting, redaction, and diffing helpers.
+// Zero database/Mongoose dependencies.
 
 const SENSITIVE_KEY_REGEX = /password|token|secret|hash|googleId|authorization|cookie/i;
 
-/**
- * Recursively redacts sensitive keys and truncates long strings to at most 200 chars.
- */
+// Recursively redacts sensitive keys and truncates long strings to at most 200 chars.
 function sanitizeValue(value, depth = 0) {
   if (value === null || value === undefined) {
     return "";
@@ -51,15 +47,13 @@ function sanitizeValue(value, depth = 0) {
   return String(value).slice(0, 200);
 }
 
-/**
- * Computes changed fields between before and after representations.
- *
- * @param {Object} before
- * @param {Object} after
- * @param {Object} options
- * @param {string[]} [options.fields] Whitelisted field names to compare
- * @returns {Array<{ field: string, from: string, to: string }>} Max 30 changes
- */
+// Computes changed fields between before and after representations.
+//
+// @param {Object} before
+// @param {Object} after
+// @param {Object} options
+// @param {string[]} [options.fields] Whitelisted field names to compare
+// @returns {Array<{ field: string, from: string, to: string }>} Max 30 changes
 function diffObjects(before = {}, after = {}, { fields } = {}) {
   const changes = [];
   const beforeObj = before?.toObject ? before.toObject() : before || {};
@@ -97,9 +91,7 @@ function diffObjects(before = {}, after = {}, { fields } = {}) {
   return changes;
 }
 
-/**
- * Extract safe IP address from request.
- */
+// Extract safe IP address from request.
 function getClientIp(req) {
   if (!req) return "";
   const forwarded = req.headers?.["x-forwarded-for"];
@@ -109,17 +101,13 @@ function getClientIp(req) {
   return String(req.ip || req.socket?.remoteAddress || "").slice(0, 80);
 }
 
-/**
- * Extract safe user agent from request.
- */
+// Extract safe user agent from request.
 function getClientUserAgent(req) {
   const ua = req?.headers?.["user-agent"] || "";
   return typeof ua === "string" ? ua.slice(0, 200) : "";
 }
 
-/**
- * Constructs a sanitized audit log document payload.
- */
+// Constructs a sanitized audit log document payload.
 function buildAuditEntry({
   req,
   action,

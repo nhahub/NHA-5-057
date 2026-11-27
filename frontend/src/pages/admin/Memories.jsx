@@ -8,9 +8,7 @@ import AdminMemoryModals from '../../components/admin/memories/AdminMemoryModals
 import { MEMORY_FILTER_TABS, useAdminMemories } from '../../hooks/admin/useAdminMemories';
 import { PageHeader } from './Dashboard';
 
-/**
- * Admin Community Memories & Hybrid Moderation Center.
- */
+// Admin Community Memories & Hybrid Moderation Center.
 export default function Memories() {
   const m = useAdminMemories();
 

@@ -3,9 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { tripsApi } from '../services/api';
 import { tripsStorage } from '../services/tripsStorage';
 
-/**
- * Manages Trips page loading (API + local fallback), pagination, and plan creation.
- */
+// Manages Trips page loading (API + local fallback), pagination, and plan creation.
 export function useTrips() {
   const navigate = useNavigate();
   const [trips, setTrips] = useState([]);

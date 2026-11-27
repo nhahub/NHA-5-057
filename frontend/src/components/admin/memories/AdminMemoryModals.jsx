@@ -2,9 +2,7 @@ import { EyeOff, RotateCcw } from 'lucide-react';
 import AdminModal, { AdminButton } from '../AdminModal';
 import StatusBadge from '../StatusBadge';
 
-/**
- * Inspection, moderation confirmation, and delete confirmation modals for admin memories.
- */
+// Inspection, moderation confirmation, and delete confirmation modals for admin memories.
 export default function AdminMemoryModals({
   inspecting,
   onCloseInspect,

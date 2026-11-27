@@ -1,9 +1,7 @@
 import { AlertCircle, Sparkles, Tag } from 'lucide-react';
 import AdminModal, { AdminButton } from '../AdminModal';
 
-/**
- * Create/Edit and Delete confirmation modals for experience categories and moods.
- */
+// Create/Edit and Delete confirmation modals for experience categories and moods.
 export default function CategoryModals({
   modalMode,
   editingItem,

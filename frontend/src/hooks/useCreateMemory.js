@@ -2,9 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { experiencesApi, memoriesApi, tripsApi } from '../services/api';
 
-/**
- * Manages CreateMemory form state, experience/trip loading, photo selection, and submission.
- */
+// Manages CreateMemory form state, experience/trip loading, photo selection, and submission.
 export function useCreateMemory() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();

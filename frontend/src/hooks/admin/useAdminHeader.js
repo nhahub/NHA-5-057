@@ -29,9 +29,7 @@ function readCurrentUser() {
   }
 }
 
-/**
- * Manages AdminHeader quick-search, dropdown menus, outside-click dismissal, and sign-out.
- */
+// Manages AdminHeader quick-search, dropdown menus, outside-click dismissal, and sign-out.
 export function useAdminHeader() {
   useAdminTheme();
   const headerRef = useRef(null);

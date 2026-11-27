@@ -2,9 +2,7 @@ import { ChevronLeft, ChevronRight, Compass, MapPin, Search, Sparkles, X } from 
 import HeroSuggestionsDropdown from './HeroSuggestionsDropdown';
 import { useHomeHero } from '../../hooks/useHomeHero';
 
-/**
- * Full-bleed homepage hero with landmark carousel, headline, and live search bar.
- */
+// Full-bleed homepage hero with landmark carousel, headline, and live search bar.
 export default function HomeHero({
   searchQuery,
   setSearchQuery,

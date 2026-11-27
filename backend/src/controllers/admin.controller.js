@@ -29,10 +29,8 @@ async function seedDefaultCategoriesIfEmpty() {
   }
 }
 
-/**
- * 📊 Admin Dashboard KPIs, Summary Statistics, Trends & Attention Counters
- * GET /api/admin/stats?range=7|30|90
- */
+// 📊 Admin Dashboard KPIs, Summary Statistics, Trends & Attention Counters
+// GET /api/admin/stats?range=7|30|90
 exports.getStats = catchAsync(async (req, res, next) => {
   const { days, from, to, prevFrom, prevTo } = getRangeBoundaries(req.query.range);
 

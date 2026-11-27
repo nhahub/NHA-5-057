@@ -1,9 +1,7 @@
 import { Calendar, Eye, Layers, MapPin } from 'lucide-react';
 import ReportStatusBadge from './ReportStatusBadge';
 
-/**
- * Summary card for a single traveler report in the reports list.
- */
+// Summary card for a single traveler report in the reports list.
 export default function ReportCard({ report, onSelect }) {
   return (
     <div className="bg-[#FFFDF9] rounded-2xl border border-[#E7E2D7] p-5 sm:p-6 shadow-xs hover:border-[#006375]/40 transition-all flex flex-col justify-between space-y-4">

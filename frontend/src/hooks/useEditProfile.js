@@ -4,9 +4,7 @@ import { authApi, userApi } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useMaintenance } from '../maintenance/maintenanceContext';
 
-/**
- * Manages EditProfile data loading, avatar upload/removal, and profile submission.
- */
+// Manages EditProfile data loading, avatar upload/removal, and profile submission.
 export function useEditProfile() {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);

@@ -1,7 +1,5 @@
-/**
- * Normalizes a persisted MongoDB trip record with locally cached visit notes,
- * ratings, and expenses for the TripProgress tracking view.
- */
+// Normalizes a persisted MongoDB trip record with locally cached visit notes,
+// ratings, and expenses for the TripProgress tracking view.
 export function toProgressTrip(apiTrip, savedTrip) {
   const experiences = Array.isArray(apiTrip.experiences)
     ? apiTrip.experiences.filter((item) => item && typeof item === 'object')

@@ -2,9 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, ExternalLink, MapPin, Sparkles, Trash2 } from 'lucide-react';
 import { formatExperienceDuration } from '../../utils/experienceDuration';
 
-/**
- * Saved experience card with remove action and link to ExperienceDetails.
- */
+// Saved experience card with remove action and link to ExperienceDetails.
 export function SavedExperienceCard({ exp, onRemove }) {
   const expId = exp._id || exp.id;
   const expImage =
@@ -66,9 +64,7 @@ export function SavedExperienceCard({ exp, onRemove }) {
   );
 }
 
-/**
- * Saved memory chronicle card with remove action.
- */
+// Saved memory chronicle card with remove action.
 export function SavedMemoryCard({ mem, onRemove }) {
   const memId = mem._id || mem.id;
   const memImg =

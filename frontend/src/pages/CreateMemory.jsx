@@ -14,9 +14,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { useCreateMemory } from '../hooks/useCreateMemory';
 
-/**
- * Page for creating and archiving a traveler memory linked to an experience or trip.
- */
+// Page for creating and archiving a traveler memory linked to an experience or trip.
 export default function CreateMemory() {
   const m = useCreateMemory();
 

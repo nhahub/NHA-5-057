@@ -54,9 +54,7 @@ const TRIP_COLUMNS = [
   { key: 'budget', label: 'BUDGET', render: (row) => `${Number(row.budget || 0).toLocaleString()} EGP` },
 ];
 
-/**
- * Admin Operations Dashboard: platform KPIs, attention alerts, activity trends, and recent tables.
- */
+// Admin Operations Dashboard: platform KPIs, attention alerts, activity trends, and recent tables.
 export default function Dashboard() {
   const [searchParams, setSearchParams] = useSearchParams();
   const range = searchParams.get('range') || '30';

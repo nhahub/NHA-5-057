@@ -2,9 +2,7 @@ import { useCallback, useState } from 'react';
 import adminService from '../../services/admin.service';
 import useAdminResource from './useAdminResource';
 
-/**
- * Manages admin categories & moods listing, create/edit modal state, and delete actions.
- */
+// Manages admin categories & moods listing, create/edit modal state, and delete actions.
 export function useAdminCategories() {
   const requestOptions = useCallback(() => adminService.categories.getOptions(), []);
   const { data: response, loading, error, reload } = useAdminResource(requestOptions);

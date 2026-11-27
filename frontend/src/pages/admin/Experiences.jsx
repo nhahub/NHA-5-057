@@ -20,9 +20,7 @@ function formatDate(value) {
   return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString();
 }
 
-/**
- * Admin Experiences Manager page: catalog search, filtering, status toggles, and inspection drawer.
- */
+// Admin Experiences Manager page: catalog search, filtering, status toggles, and inspection drawer.
 export default function Experiences() {
   const ex = useAdminExperiences();
 

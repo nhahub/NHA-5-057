@@ -17,9 +17,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { useEditProfile } from '../hooks/useEditProfile';
 
-/**
- * Voyager profile editor page for updating the cover, portrait, location, and bio.
- */
+// Voyager profile editor page for updating the cover, portrait, location, and bio.
 export default function EditProfile() {
   const p = useEditProfile();
 

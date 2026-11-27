@@ -21,9 +21,7 @@ import {
   useAdminUsers,
 } from '../../hooks/admin/useAdminUsers';
 
-/**
- * Admin User Management page: account directory, role assignments, and deactivation controls.
- */
+// Admin User Management page: account directory, role assignments, and deactivation controls.
 export default function Users() {
   const u = useAdminUsers();
 

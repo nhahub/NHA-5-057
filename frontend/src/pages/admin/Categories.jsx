@@ -7,9 +7,7 @@ import CategoryModals from '../../components/admin/categories/CategoryModals';
 import { useAdminCategories } from '../../hooks/admin/useAdminCategories';
 import { AdminFooter, PageHeader } from './Dashboard';
 
-/**
- * Admin Categories & Moods management page.
- */
+// Admin Categories & Moods management page.
 export default function Categories() {
   const c = useAdminCategories();
 

@@ -2,9 +2,7 @@ import { Link as LinkIcon, LoaderCircle, Trash2, Upload, X } from 'lucide-react'
 import { AdminButton } from '../AdminModal';
 import { MAX_STOP_IMAGES } from './experienceFormUtils';
 
-/**
- * Stop gallery upload, URL entry, and caption editor.
- */
+// Stop gallery upload, URL entry, and caption editor.
 export default function StopGallerySection({
   images,
   disabled,

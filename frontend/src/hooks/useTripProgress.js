@@ -3,10 +3,8 @@ import { tripsStorage } from '../services/tripsStorage';
 import { tripsApi } from '../services/api';
 import { toProgressTrip } from '../utils/tripProgressHelpers';
 
-/**
- * Manages TripProgress state, MongoDB/localStorage sync, visit & expense modals,
- * and derived budget/completion metrics.
- */
+// Manages TripProgress state, MongoDB/localStorage sync, visit & expense modals,
+// and derived budget/completion metrics.
 export default function useTripProgress(tripId) {
   const [trip, setTrip] = useState(() => tripsStorage.getTripById(tripId) || tripsStorage.getActiveTrip());
   const [activeGlobally, setActiveGlobally] = useState(() => tripsStorage.getActiveTripId() === tripId);

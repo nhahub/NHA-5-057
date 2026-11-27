@@ -29,9 +29,7 @@ export const EXPERIENCE_FORM_STEPS = [
   { title: 'Route & services', description: 'Optional itinerary stops and upgrades' },
 ];
 
-/**
- * Manages admin experience create/edit form state, validation, dirty tracking, and submission.
- */
+// Manages admin experience create/edit form state, validation, dirty tracking, and submission.
 export function useExperienceForm({ mode = 'create', initialData = EMPTY_EXPERIENCE, experienceId }) {
   const navigate = useNavigate();
   const fileInput = useRef(null);

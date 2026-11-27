@@ -3,10 +3,8 @@ import { Link, Navigate, useLocation } from 'react-router-dom';
 import { ShieldAlert, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
-/**
- * RoleGate guards admin routes based on allowed roles.
- * e.g. <RoleGate allow={['admin']}> ... </RoleGate>
- */
+// RoleGate guards admin routes based on allowed roles.
+// e.g. <RoleGate allow={['admin']}> ... </RoleGate>
 export default function RoleGate({ allow = ['admin'], children }) {
   const location = useLocation();
   const { isAuthenticated, role, loading } = useAuth();

@@ -6,9 +6,7 @@ export function formatMemoryDate(value) {
   return !value || Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString();
 }
 
-/**
- * Moderation card for a single community memory in the admin memories grid.
- */
+// Moderation card for a single community memory in the admin memories grid.
 export default function AdminMemoryCard({
   memory,
   isAdmin,

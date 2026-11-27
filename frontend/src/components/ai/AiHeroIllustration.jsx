@@ -1,6 +1,4 @@
-/**
- * Animated Pyramids & Nile SVG artwork shown on the AI Archivist welcome screen.
- */
+// Animated Pyramids & Nile SVG artwork shown on the AI Archivist welcome screen.
 export default function AiHeroIllustration() {
   return (
     <div className="relative w-[340px] h-[190px] sm:w-[460px] sm:h-[240px] md:w-[500px] md:h-[260px] flex items-center justify-center overflow-hidden rounded-3xl border border-[#DBC196] shadow-lg bg-gradient-to-b from-[#FDF9F0] via-[#F6ECDB] to-[#E5CFAB] shrink-0 animate-art-float">

@@ -1,8 +1,6 @@
 import { Sparkles, MapPin, Clock, DollarSign } from 'lucide-react';
 
-/**
- * Section 01: Full-width cinematic hero banner with title, match badge, moods, and key metadata.
- */
+// Section 01: Full-width cinematic hero banner with title, match badge, moods, and key metadata.
 export default function ExperienceHeroSection({
   title,
   heroImage,

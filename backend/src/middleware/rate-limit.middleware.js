@@ -1,6 +1,4 @@
-/**
- * In-memory Sliding Window Rate Limiter Factory (Zero external dependencies).
- */
+// In-memory Sliding Window Rate Limiter Factory (Zero external dependencies).
 
 function createRateLimiter({
   windowMs = 15 * 60 * 1000,

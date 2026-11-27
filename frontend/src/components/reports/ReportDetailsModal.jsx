@@ -1,9 +1,7 @@
 import { Info, X } from 'lucide-react';
 import ReportStatusBadge from './ReportStatusBadge';
 
-/**
- * Modal displaying full details, status timeline, evidence photo, and ECHO replies for a report.
- */
+// Modal displaying full details, status timeline, evidence photo, and ECHO replies for a report.
 export default function ReportDetailsModal({ report, onClose }) {
   if (!report) return null;
 

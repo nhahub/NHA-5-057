@@ -1,8 +1,6 @@
 import { CheckCircle2, Circle, Clock, Edit2, Flag, MapPin, RotateCcw, Star } from 'lucide-react';
 
-/**
- * Tab 1: Planned itinerary stops vs. actually visited stops with ratings, services, and actions.
- */
+// Tab 1: Planned itinerary stops vs. actually visited stops with ratings, services, and actions.
 export default function TripPlacesTab({
   displayedPlaces,
   totalPlacesCount,

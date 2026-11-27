@@ -13,9 +13,7 @@ export function ExperienceField({ label, required, children }) {
   );
 }
 
-/**
- * Step 1 of the admin experience form: core details, moods, and cover photo.
- */
+// Step 1 of the admin experience form: core details, moods, and cover photo.
 export default function ExperienceBasicStep({
   form,
   mode,

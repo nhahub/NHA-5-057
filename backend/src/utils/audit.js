@@ -1,23 +1,21 @@
 const AuditLog = require("../models/audit-log.model");
 const { diffObjects, buildAuditEntry } = require("./audit-helpers");
 
-/**
- * Best-effort audit logger.
- * Never throws, never interrupts or delays the HTTP response path.
- *
- * @param {Object} req - Express request
- * @param {Object} params
- * @param {string} params.action - Dotted action code (e.g., 'experience.create')
- * @param {string} params.resourceType - Type of resource ('experience', 'user', etc.)
- * @param {string} [params.resourceId] - ID of the resource
- * @param {string} [params.resourceLabel] - Human-readable label (e.g. title or name)
- * @param {string} params.summary - Brief human-readable description
- * @param {Object} [params.before] - State before mutation
- * @param {Object} [params.after] - State after mutation
- * @param {string[]} [params.fields] - Fields to inspect for diffing
- * @param {Array} [params.changes] - Pre-computed change records
- * @param {Function} [params.customWriter] - Optional injected writer for tests
- */
+// Best-effort audit logger.
+// Never throws, never interrupts or delays the HTTP response path.
+//
+// @param {Object} req - Express request
+// @param {Object} params
+// @param {string} params.action - Dotted action code (e.g., 'experience.create')
+// @param {string} params.resourceType - Type of resource ('experience', 'user', etc.)
+// @param {string} [params.resourceId] - ID of the resource
+// @param {string} [params.resourceLabel] - Human-readable label (e.g. title or name)
+// @param {string} params.summary - Brief human-readable description
+// @param {Object} [params.before] - State before mutation
+// @param {Object} [params.after] - State after mutation
+// @param {string[]} [params.fields] - Fields to inspect for diffing
+// @param {Array} [params.changes] - Pre-computed change records
+// @param {Function} [params.customWriter] - Optional injected writer for tests
 function logAudit(
   req,
   {

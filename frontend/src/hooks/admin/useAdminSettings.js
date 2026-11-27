@@ -32,9 +32,7 @@ async function removeSettingsAssets(publicIds) {
   return Promise.allSettled(publicIds.map((publicId) => adminService.uploads.remove(publicId)));
 }
 
-/**
- * Manages admin platform settings state, dirty tracking, nested field updates, and persistence.
- */
+// Manages admin platform settings state, dirty tracking, nested field updates, and persistence.
 export function useAdminSettings() {
   const [activeTab, setActiveTab] = useState('general');
   const [initialData, setInitialData] = useState(null);
@@ -90,7 +88,7 @@ export function useAdminSettings() {
     return JSON.stringify(initialData) !== JSON.stringify(formData);
   }, [initialData, formData]);
 
-  /** Update a nested property on formData using a dot-separated path. */
+  // Update a nested property on formData using a dot-separated path.
   const handleChange = useCallback((path, value) => {
     setFormData((prev) => {
       const next = JSON.parse(JSON.stringify(prev || {}));
@@ -105,7 +103,7 @@ export function useAdminSettings() {
     });
   }, []);
 
-  /** Revert all unsaved edits back to the last loaded/saved server state. */
+  // Revert all unsaved edits back to the last loaded/saved server state.
   const handleReset = useCallback(async () => {
     if (!initialData) return;
     const draftIds = getSettingsMediaPublicIds(formData);
@@ -122,7 +120,7 @@ export function useAdminSettings() {
     }
   }, [formData, initialData]);
 
-  /** Persist updated settings to the admin API. */
+  // Persist updated settings to the admin API.
   const handleSave = useCallback(
     async (e) => {
       e?.preventDefault();

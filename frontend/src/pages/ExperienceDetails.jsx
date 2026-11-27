@@ -15,9 +15,7 @@ import ExperienceMapSection from '../components/experience/ExperienceMapSection'
 import ExperienceRelatedSection from '../components/experience/ExperienceRelatedSection';
 import ExperienceBookingBar from '../components/experience/ExperienceBookingBar';
 
-/**
- * ExperienceDetails page: orchestrates state via `useExperienceDetails` and composes modular UI sections.
- */
+// ExperienceDetails page: orchestrates state via `useExperienceDetails` and composes modular UI sections.
 export default function ExperienceDetails() {
   const { id } = useParams();
   const vm = useExperienceDetails(id);

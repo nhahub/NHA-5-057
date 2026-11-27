@@ -4,9 +4,7 @@ import AdminModal, { AdminButton } from '../AdminModal';
 import StatusBadge from '../StatusBadge';
 import { formatReportDate } from './AdminReportsTable';
 
-/**
- * Triage, resolution, and delete confirmation modals for admin report moderation.
- */
+// Triage, resolution, and delete confirmation modals for admin report moderation.
 export default function AdminReportReviewModal({
   selectedReport,
   deletingReport,

@@ -20,9 +20,7 @@ import {
   useConciergeBooking,
 } from '../hooks/useConciergeBooking';
 
-/**
- * Modal for reserving a curated experience, checking trip date conflicts, and logging to Trips.
- */
+// Modal for reserving a curated experience, checking trip date conflicts, and logging to Trips.
 export default function ConciergeBookingModal({ isOpen, onClose, experience, onBookingConfirmed }) {
   const b = useConciergeBooking({ isOpen, onClose, experience, onBookingConfirmed });
 

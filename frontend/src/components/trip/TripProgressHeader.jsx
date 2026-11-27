@@ -12,9 +12,7 @@ import {
 } from 'lucide-react';
 import { tripsStorage } from '../../services/tripsStorage';
 
-/**
- * Displays the trip summary banner (status, CTAs) and the 4 KPI summary cards.
- */
+// Displays the trip summary banner (status, CTAs) and the 4 KPI summary cards.
 export default function TripProgressHeader({
   trip,
   isInProgress,

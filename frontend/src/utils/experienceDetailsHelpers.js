@@ -1,8 +1,6 @@
 import L from 'leaflet';
 
-/**
- * Escapes HTML special characters before injecting text into Leaflet divIcons.
- */
+// Escapes HTML special characters before injecting text into Leaflet divIcons.
 export function escapeHtml(str) {
   if (typeof str !== 'string') return '';
   return str
@@ -13,9 +11,7 @@ export function escapeHtml(str) {
     .replace(/'/g, '&#039;');
 }
 
-/**
- * Creates a numbered circular Leaflet pin icon for an itinerary milestone.
- */
+// Creates a numbered circular Leaflet pin icon for an itinerary milestone.
 export function createMilestonePinIcon(numberStr) {
   try {
     const safeNum = escapeHtml(String(numberStr));
@@ -54,9 +50,7 @@ export function createMilestonePinIcon(numberStr) {
   return undefined;
 }
 
-/**
- * Resolves a safe HTTPS Google Maps URL from a place's explicit link, coordinates, or fallback query.
- */
+// Resolves a safe HTTPS Google Maps URL from a place's explicit link, coordinates, or fallback query.
 export function getGoogleMapsUrl(place, fallbackLocation = '') {
   if (place?.mapUrl && typeof place.mapUrl === 'string' && place.mapUrl.trim()) {
     try {

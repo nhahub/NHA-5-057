@@ -1,8 +1,6 @@
 import { Bookmark, Share2, Flag, ArrowRight } from 'lucide-react';
 
-/**
- * Sticky bottom booking & quick-actions bar (Save, Share, Report, Book).
- */
+// Sticky bottom booking & quick-actions bar (Save, Share, Report, Book).
 export default function ExperienceBookingBar({
   price,
   duration,

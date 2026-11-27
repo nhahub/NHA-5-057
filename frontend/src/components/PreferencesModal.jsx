@@ -6,9 +6,7 @@ import {
   usePreferencesModal,
 } from '../hooks/usePreferencesModal';
 
-/**
- * Modal for configuring trip preferences (dates, budget, travelers, style) and generating a trip plan.
- */
+// Modal for configuring trip preferences (dates, budget, travelers, style) and generating a trip plan.
 export default function PreferencesModal({ isOpen, onClose, experienceData = {}, onPlanCreated }) {
   const p = usePreferencesModal({ isOpen, onClose, experienceData, onPlanCreated });
 

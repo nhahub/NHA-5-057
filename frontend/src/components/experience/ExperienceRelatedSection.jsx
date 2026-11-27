@@ -1,9 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 
-/**
- * Section 07: Parallel/related experiences grid shown at the bottom of the page.
- */
+// Section 07: Parallel/related experiences grid shown at the bottom of the page.
 export default function ExperienceRelatedSection({ relatedExperiences }) {
   if (!relatedExperiences?.length) return null;
 

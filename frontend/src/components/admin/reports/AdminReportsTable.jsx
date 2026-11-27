@@ -7,9 +7,7 @@ import { formatReportDate } from './reportFormatters';
 
 export { formatReportDate } from './reportFormatters';
 
-/**
- * Admin reports moderation table and server pagination controls.
- */
+// Admin reports moderation table and server pagination controls.
 export default function AdminReportsTable({
   reports,
   isReportsManager,

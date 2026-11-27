@@ -9,9 +9,7 @@ import MapPreview from '../components/MapPreview';
 import MemoryCard from '../components/MemoryCard';
 import { useExplore } from '../hooks/useExplore';
 
-/**
- * Main Explore Egypt discovery page: search, mood/filter controls, experiences grid, map, and memories.
- */
+// Main Explore Egypt discovery page: search, mood/filter controls, experiences grid, map, and memories.
 export default function Explore() {
   const e = useExplore();
 

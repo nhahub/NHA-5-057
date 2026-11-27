@@ -5,9 +5,7 @@ import {
 } from '../../components/admin/experience/experienceFormUtils';
 import { uploadApi } from '../../services/api';
 
-/**
- * Manages state, options, and image upload for a single stop service.
- */
+// Manages state, options, and image upload for a single stop service.
 export function useServiceEditor({ service, onChange, disabled = false }) {
   const [isExpanded, setIsExpanded] = useState(service.isExpanded ?? false);
   const [uploadingImage, setUploadingImage] = useState(false);

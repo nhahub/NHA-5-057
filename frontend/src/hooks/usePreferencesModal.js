@@ -15,9 +15,7 @@ export function todayPrefIso() {
   return new Date().toISOString().split('T')[0];
 }
 
-/**
- * Manages PreferencesModal state, date conflict checks, and trip plan generation.
- */
+// Manages PreferencesModal state, date conflict checks, and trip plan generation.
 export function usePreferencesModal({ isOpen, onClose, experienceData = {}, onPlanCreated }) {
   const navigate = useNavigate();
   const [budget, setBudget] = useState('2,000');

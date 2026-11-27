@@ -11,9 +11,7 @@ import {
 } from './MapPickerHelpers';
 import { useAdminMapPicker } from '../../hooks/admin/useAdminMapPicker';
 
-/**
- * Interactive Leaflet map picker constrained to Egypt or a selected governorate/city boundary.
- */
+// Interactive Leaflet map picker constrained to Egypt or a selected governorate/city boundary.
 export default function AdminMapPickerInner({
   value,
   onChange,

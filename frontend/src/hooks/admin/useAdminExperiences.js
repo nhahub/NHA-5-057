@@ -12,9 +12,7 @@ const normalizeStatus = (raw) => {
   return '';
 };
 
-/**
- * Manages admin experiences listing, URL-synced filters, inspection drawer, and status/delete mutations.
- */
+// Manages admin experiences listing, URL-synced filters, inspection drawer, and status/delete mutations.
 export function useAdminExperiences() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();

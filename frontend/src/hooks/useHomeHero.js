@@ -17,9 +17,7 @@ const ALL_MOODS = [
   'Relaxation', 'History', 'Food', 'Slow Travel', 'Golden Hour', 'Quiet Corners',
 ];
 
-/**
- * Manages HomeHero carousel autoplay, click-outside/ESC handling, and bilingual search suggestions.
- */
+// Manages HomeHero carousel autoplay, click-outside/ESC handling, and bilingual search suggestions.
 export function useHomeHero({ searchQuery, setSearchQuery, setActiveCategory, experiences = [], onScrollToSection }) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);

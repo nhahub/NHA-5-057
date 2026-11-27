@@ -13,9 +13,7 @@ export const MEMORY_FILTER_TABS = [
   { id: 'hidden', label: 'Hidden (Archived)' },
 ];
 
-/**
- * Manages admin community memories moderation queue, filters, inspection, and hide/restore/delete actions.
- */
+// Manages admin community memories moderation queue, filters, inspection, and hide/restore/delete actions.
 export function useAdminMemories() {
   const [searchParams] = useSearchParams();
   const { isAdmin } = useAuth();

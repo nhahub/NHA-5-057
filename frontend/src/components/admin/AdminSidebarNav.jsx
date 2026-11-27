@@ -36,9 +36,7 @@ export const REPORTS_MANAGER_NAV = [
   { label: 'Memories', to: '/admin/memories', icon: Images },
 ];
 
-/**
- * Single sidebar navigation item with collapsed tooltip support.
- */
+// Single sidebar navigation item with collapsed tooltip support.
 export function SidebarNavItem({ item, collapsed, onSelect }) {
   const { label, to, icon: Icon, end, badge } = item;
 

@@ -1,9 +1,7 @@
 import { Camera } from 'lucide-react';
 import { DEFAULT_FALLBACK_IMAGE } from '../../utils/security';
 
-/**
- * Displays the main visual plate and interactive thumbnail strip when multiple images exist.
- */
+// Displays the main visual plate and interactive thumbnail strip when multiple images exist.
 export default function MemoryGallerySection({ images, safeIdx, activeImage, title, location, onSelectImage }) {
   return (
     <section className="mb-12 space-y-4">

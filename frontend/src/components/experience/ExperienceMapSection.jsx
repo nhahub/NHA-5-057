@@ -4,9 +4,7 @@ import { MapPin, Map as MapIcon, Image as ImageIcon } from 'lucide-react';
 import ExpandableText from './ExpandableText';
 import { createMilestonePinIcon } from '../../utils/experienceDetailsHelpers';
 
-/**
- * Error boundary so Leaflet tile/context errors gracefully fall back to a scenic hero card.
- */
+// Error boundary so Leaflet tile/context errors gracefully fall back to a scenic hero card.
 class MapErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
@@ -24,9 +22,7 @@ class MapErrorBoundary extends React.Component {
   }
 }
 
-/**
- * Section 06: Interactive Leaflet map of experience coordinates & numbered itinerary milestones.
- */
+// Section 06: Interactive Leaflet map of experience coordinates & numbered itinerary milestones.
 export default function ExperienceMapSection({
   location,
   title,

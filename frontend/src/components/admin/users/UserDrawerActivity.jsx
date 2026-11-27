@@ -2,9 +2,7 @@ import { ExternalLink, Images, Map } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatDate } from './userHelpers';
 
-/**
- * Recent trips and recent memories sections inside the admin UserDrawer.
- */
+// Recent trips and recent memories sections inside the admin UserDrawer.
 export default function UserDrawerActivity({ userId, recent }) {
   return (
     <>

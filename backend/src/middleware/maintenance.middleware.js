@@ -17,9 +17,7 @@ function invalidateMaintenanceCache() {
   cacheExpiry = 0;
 }
 
-/**
- * Default resolver: loads user's current role and active state directly from DB
- */
+// Default resolver: loads user's current role and active state directly from DB
 async function defaultGetStaffRole(userId) {
   try {
     const User = require("../models/user.model");
@@ -33,18 +31,14 @@ async function defaultGetStaffRole(userId) {
   }
 }
 
-/**
- * Default resolver: retrieves platform settings from Mongoose model
- */
+// Default resolver: retrieves platform settings from Mongoose model
 async function defaultGetSettings() {
   const Setting = require("../models/setting.model");
   return await Setting.getSettings();
 }
 
-/**
- * Factory for creating the maintenance guard middleware.
- * Supports dependency injection for testing without a database or server.
- */
+// Factory for creating the maintenance guard middleware.
+// Supports dependency injection for testing without a database or server.
 function createMaintenanceGuard(options = {}) {
   const {
     getSettings = defaultGetSettings,

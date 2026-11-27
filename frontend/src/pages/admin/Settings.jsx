@@ -21,9 +21,7 @@ const SETTINGS_TABS = [
   { id: 'platform', label: 'System & Maintenance', icon: Server },
 ];
 
-/**
- * Admin Platform Settings page: orchestrates tab navigation, unsaved-change bar, and modals.
- */
+// Admin Platform Settings page: orchestrates tab navigation, unsaved-change bar, and modals.
 export default function SettingsPage() {
   const [mediaUploading, setMediaUploading] = useState(false);
   const {

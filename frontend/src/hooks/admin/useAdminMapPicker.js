@@ -7,9 +7,7 @@ import {
   isPointInLocality,
 } from '../../data/egyptGovernorateGeometry';
 
-/**
- * Manages coordinate validation, boundary checks, and manual input state for AdminMapPickerInner.
- */
+// Manages coordinate validation, boundary checks, and manual input state for AdminMapPickerInner.
 export function useAdminMapPicker({ value, onChange, governorate = '', city = '' }) {
   const [latInput, setLatInput] = useState(() => (value?.lat != null ? Number(value.lat).toFixed(6) : ''));
   const [lngInput, setLngInput] = useState(() => (value?.lng != null ? Number(value.lng).toFixed(6) : ''));

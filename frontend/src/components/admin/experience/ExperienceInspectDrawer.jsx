@@ -3,9 +3,7 @@ import AdminDrawer from '../AdminDrawer';
 import StatusBadge from '../StatusBadge';
 import { formatExperienceDuration } from '../../../utils/experienceDuration';
 
-/**
- * Slide-over inspection drawer showing full experience details, coordinates, stops, and services.
- */
+// Slide-over inspection drawer showing full experience details, coordinates, stops, and services.
 export default function ExperienceInspectDrawer({ viewing, onClose }) {
   return (
     <AdminDrawer open={Boolean(viewing)} title={viewing?.name} onClose={onClose}>

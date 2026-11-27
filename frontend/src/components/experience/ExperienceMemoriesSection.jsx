@@ -1,9 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Heart, Quote } from 'lucide-react';
 
-/**
- * Section 05: Renders traveler memories linked to this experience, or an empty call-to-action.
- */
+// Section 05: Renders traveler memories linked to this experience, or an empty call-to-action.
 export default function ExperienceMemoriesSection({ memories, experienceId, heroImage, onSelectPhoto }) {
   return (
     <section className="flex flex-col gap-6">

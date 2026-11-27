@@ -9,9 +9,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ProtectedRoute from '../components/ProtectedRoute';
 
-/**
- * Main authenticated view for tracking traveler-submitted reports and replies.
- */
+// Main authenticated view for tracking traveler-submitted reports and replies.
 function ReportsContent() {
   const {
     reports,

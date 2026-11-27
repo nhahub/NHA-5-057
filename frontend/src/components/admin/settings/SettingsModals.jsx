@@ -2,9 +2,7 @@ import { AlertTriangle, Eye } from 'lucide-react';
 import AdminModal, { AdminButton } from '../AdminModal';
 import MaintenanceScreen from '../../../maintenance/MaintenanceScreen';
 
-/**
- * Confirmation & live preview modals for maintenance mode in admin settings.
- */
+// Confirmation & live preview modals for maintenance mode in admin settings.
 export default function SettingsModals({
   confirmEnableModalOpen,
   onCloseConfirm,

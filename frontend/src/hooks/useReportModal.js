@@ -8,9 +8,7 @@ import { useAuth } from '../context/AuthContext';
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_FILE_SIZE_BYTES = 3 * 1024 * 1024;
 
-/**
- * Compress and downscale an uploaded image preview to max 1000px JPEG (0.8 quality).
- */
+// Compress and downscale an uploaded image preview to max 1000px JPEG (0.8 quality).
 function compressImage(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -44,9 +42,7 @@ function compressImage(file) {
   });
 }
 
-/**
- * Manages ReportModal form state, image compression, validation, and API submission.
- */
+// Manages ReportModal form state, image compression, validation, and API submission.
 export function useReportModal({
   isOpen,
   onClose,

@@ -10,9 +10,7 @@ import TripExpensesTab from '../components/trip/TripExpensesTab';
 import TripReviewsTab from '../components/trip/TripReviewsTab';
 import TripProgressModals from '../components/trip/TripProgressModals';
 
-/**
- * TripProgress page: orchestrates trip tracking via `useTripProgress` and modular tab components.
- */
+// TripProgress page: orchestrates trip tracking via `useTripProgress` and modular tab components.
 export default function TripProgress() {
   const { tripId } = useParams();
   const navigate = useNavigate();

@@ -1,8 +1,6 @@
 import { MapPin, ExternalLink } from 'lucide-react';
 
-/**
- * Section 04: Displays curated itinerary stops (or legacy venues), their photos, services, and options.
- */
+// Section 04: Displays curated itinerary stops (or legacy venues), their photos, services, and options.
 export default function ExperiencePlacesSection({ includedItems, title, heroImage }) {
   return (
     <section className="flex flex-col gap-6">

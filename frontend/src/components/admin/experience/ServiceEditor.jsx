@@ -7,9 +7,7 @@ const SERVICE_CATEGORIES = [
   'Equipment & Gear', 'Wellness & Spa', 'Accommodation', 'Special Access',
 ];
 
-/**
- * Editable service card inside a stop (pricing, category, photo, and options).
- */
+// Editable service card inside a stop (pricing, category, photo, and options).
 export default function ServiceEditor({
   service,
   index,

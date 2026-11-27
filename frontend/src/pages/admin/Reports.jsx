@@ -7,9 +7,7 @@ import AdminReportReviewModal from '../../components/admin/reports/AdminReportRe
 import { REPORT_STATUS_TABS, useAdminReports } from '../../hooks/admin/useAdminReports';
 import { PageHeader } from './Dashboard';
 
-/**
- * Admin Reports Moderation Queue: triage traveler reports, assign staff, and enforce policies.
- */
+// Admin Reports Moderation Queue: triage traveler reports, assign staff, and enforce policies.
 export default function Reports() {
   const r = useAdminReports();
 

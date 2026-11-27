@@ -7,9 +7,7 @@ import AdminMapPicker from '../AdminMapPicker';
 import { MAX_SERVICES_PER_STOP } from './experienceFormUtils';
 import { useStopEditor } from '../../../hooks/admin/useStopEditor';
 
-/**
- * Editable itinerary stop card with location picker, gallery, and embedded services.
- */
+// Editable itinerary stop card with location picker, gallery, and embedded services.
 export default function StopEditor({
   stop,
   index,

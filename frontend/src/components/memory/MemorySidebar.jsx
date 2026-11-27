@@ -22,9 +22,7 @@ class MapErrorBoundary extends Component {
   }
 }
 
-/**
- * Right 4-column sidebar: Associated Experience card, Leaflet mini-map, and Share Memory CTA.
- */
+// Right 4-column sidebar: Associated Experience card, Leaflet mini-map, and Share Memory CTA.
 export default function MemorySidebar({ associatedExperience, title, location, mapCoords }) {
   return (
     <aside className="lg:col-span-4 space-y-6">

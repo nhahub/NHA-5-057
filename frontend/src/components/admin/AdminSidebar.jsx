@@ -11,9 +11,7 @@ import {
   SidebarNavItem,
 } from './AdminSidebarNav';
 
-/**
- * Collapsible admin portal sidebar navigation.
- */
+// Collapsible admin portal sidebar navigation.
 export default function AdminSidebar() {
   const { collapsed, setCollapsed, mobileOpen, setMobileOpen } = useAdminTheme();
   const { isReportsManager, user } = useAuth();
