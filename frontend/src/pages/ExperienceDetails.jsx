@@ -11,6 +11,7 @@ import ExperienceHeroSection from '../components/experience/ExperienceHeroSectio
 import ExperienceNarrativeSection from '../components/experience/ExperienceNarrativeSection';
 import ExperiencePlacesSection from '../components/experience/ExperiencePlacesSection';
 import ExperienceMemoriesSection from '../components/experience/ExperienceMemoriesSection';
+import ExperienceReviewsSection from '../components/experience/ExperienceReviewsSection';
 import ExperienceMapSection from '../components/experience/ExperienceMapSection';
 import ExperienceRelatedSection from '../components/experience/ExperienceRelatedSection';
 import ExperienceBookingBar from '../components/experience/ExperienceBookingBar';
@@ -69,9 +70,7 @@ export default function ExperienceDetails() {
         {/* Top Breadcrumbs & Report Action */}
         <nav className="flex items-center justify-between gap-4 text-[13px] font-medium text-[#6e797c] border-b border-[#ede8dd]/60 pb-4">
           <div className="flex items-center gap-2 overflow-hidden text-ellipsis whitespace-nowrap">
-            <Link to="/explore" className="hover:text-[#147d92] transition-colors">Explore</Link>
-            <ChevronRight className="w-3.5 h-3.5 text-[#bec8cc] shrink-0" />
-            <Link to="/search" className="hover:text-[#147d92] transition-colors">Experiences</Link>
+            <Link to="/experiences" className="hover:text-[#147d92] transition-colors">Experiences</Link>
             <ChevronRight className="w-3.5 h-3.5 text-[#bec8cc] shrink-0" />
             <span className="text-[#1d1c15] font-semibold truncate max-w-[200px] sm:max-w-[400px]">{vm.title}</span>
           </div>
@@ -86,8 +85,8 @@ export default function ExperienceDetails() {
               <Flag className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Report</span>
             </button>
-            <Link to="/explore" className="flex items-center gap-1.5 text-[#147d92] hover:text-[#006375] font-bold text-[13px] transition-colors">
-              <span>← Back to Explore</span>
+            <Link to="/experiences" className="flex items-center gap-1.5 text-[#147d92] hover:text-[#006375] font-bold text-[13px] transition-colors">
+              <span>← Back to Experiences</span>
             </Link>
           </div>
         </nav>
@@ -117,6 +116,8 @@ export default function ExperienceDetails() {
           heroImage={vm.heroImage}
           onSelectPhoto={vm.setSelectedPhoto}
         />
+
+        <ExperienceReviewsSection experience={experience} />
 
         <ExperienceMapSection
           location={vm.location}

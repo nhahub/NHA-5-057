@@ -6,7 +6,6 @@ const {
     getAllMemories,
     getAdminAllMemories,
     getMemoryById,
-    updateMemory,
     deleteMemory,
     getUserMemories,
     likeMemory,
@@ -30,7 +29,6 @@ router.post("/", protect, uploadSingle("image"), createMemory);
 router.post("/:id/like", protect, likeMemory);
 router.post("/:id/comments", protect, addComment);
 router.delete("/:id/comments/:commentId", protect, deleteComment);
-router.patch("/:id", protect, uploadSingle("image"), updateMemory);
 router.delete("/:id", protect, deleteMemory);
 
 // Staff Moderation Routes

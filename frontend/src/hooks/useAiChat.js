@@ -9,6 +9,7 @@ export default function useAiChat() {
   const [imagePreview, setImagePreview] = useState(null);
   const [loading, setLoading] = useState(false);
   const [activeMode, setActiveMode] = useState('curate');
+  const modeBeforeImageRef = useRef('curate');
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
 
@@ -21,6 +22,9 @@ export default function useAiChat() {
   const handleImageSelect = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (activeMode !== 'visual') {
+      modeBeforeImageRef.current = activeMode;
+    }
     setImageFile(file);
     setImagePreview(URL.createObjectURL(file));
     setActiveMode('visual');
@@ -31,6 +35,7 @@ export default function useAiChat() {
     setImageFile(null);
     setImagePreview(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
+    setActiveMode((prev) => (prev === 'visual' ? modeBeforeImageRef.current || 'curate' : prev));
   };
 
   // Send message to curator
@@ -56,8 +61,8 @@ export default function useAiChat() {
       let botResponse = '';
       let matched = [];
 
-      // Route 1: Multimodal Visual Explorer
-      if (currentImg || activeMode === 'visual') {
+      // Route 1: Multimodal Visual Explorer (only when an image is attached)
+      if (currentImg) {
         const formData = new FormData();
         if (currentImg) formData.append('image', currentImg);
         if (textToSend) formData.append('prompt', textToSend);

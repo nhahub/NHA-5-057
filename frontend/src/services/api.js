@@ -70,7 +70,6 @@ export const authApi = {
   },
   exchangeOAuthCode: (code) => api.post('/auth/exchange-code', { code }),
   getMe: () => api.get('/auth/me'),
-  logout: () => api.post('/auth/logout'),
 };
 
 // Users
@@ -95,6 +94,7 @@ export const experiencesApi = {
   createExperience: (data) => api.post('/experiences', data),
   updateExperience: (id, data) => api.patch(`/experiences/${id}`, data),
   deleteExperience: (id) => api.delete(`/experiences/${id}`),
+  addReview: (id, data) => api.post(`/experiences/${encodeURIComponent(id)}/reviews`, data),
 };
 
 // Memories

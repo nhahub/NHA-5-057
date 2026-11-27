@@ -17,6 +17,7 @@ export default function Home() {
     setSearchQuery,
     experiences,
     memories,
+    loading,
     showAllExps,
     setShowAllExps,
     showAllMems,
@@ -132,7 +133,17 @@ export default function Home() {
           )}
         </div>
 
-        {filteredExperiences.length > 0 ? (
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" aria-busy="true">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="rounded-2xl bg-white border border-[#EFE8DA] p-5 space-y-4 animate-pulse">
+                <div className="h-44 rounded-xl bg-[#F3EDE2]" />
+                <div className="h-4 w-2/3 rounded bg-[#F3EDE2]" />
+                <div className="h-3 w-full rounded bg-[#F3EDE2]" />
+              </div>
+            ))}
+          </div>
+        ) : filteredExperiences.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {(isAll && !searchQuery.trim() && !showAllExps ? filteredExperiences.slice(0, 3) : filteredExperiences).map((exp) => (
               <ExperienceCard key={exp._id || exp.id} experience={exp} />
@@ -172,21 +183,32 @@ export default function Home() {
           )}
         </div>
 
-        {memories.length > 0 ? (
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6" aria-busy="true">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="rounded-2xl bg-white border border-[#EFE8DA] p-5 space-y-4 animate-pulse">
+                <div className="h-44 rounded-xl bg-[#F3EDE2]" />
+                <div className="h-4 w-1/2 rounded bg-[#F3EDE2]" />
+                <div className="h-3 w-full rounded bg-[#F3EDE2]" />
+              </div>
+            ))}
+          </div>
+        ) : memories.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {(showAllMems ? memories : memories.slice(0, 3)).map((mem) => (
               <TravelerStoryCard
                 key={mem._id || mem.id}
                 story={{
+                  id: mem._id || mem.id,
+                  _id: mem._id,
                   authorName: mem.user?.name || mem.authorName || 'Explorer',
                   authorLocation: mem.experience?.location || mem.authorLocation || 'Egypt',
                   authorDate: new Date(mem.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
                   image: mem.images?.[0],
                   quote: mem.description || mem.title,
-                  likes: mem.likes?.length || 140,
+                  likes: mem.likesCount ?? mem.likes?.length ?? 0,
                   tag: mem.category || 'Verified Memory',
                 }}
-                onAction={() => triggerToast(`Added "${mem.title}" to trip!`)}
               />
             ))}
           </div>

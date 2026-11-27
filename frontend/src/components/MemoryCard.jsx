@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, Bookmark, Layers, MapPin } from 'lucide-react';
+import { Heart, Bookmark, Layers, MapPin, MessageCircle, Share2, Check } from 'lucide-react';
 import { savedManager } from '../services/savedManager';
 
 const MemoryCard = ({ memory }) => {
@@ -10,6 +10,7 @@ const MemoryCard = ({ memory }) => {
   const [saved, setSaved] = useState(() => savedManager.isMemorySaved(id));
   const [coverError, setCoverError] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -42,12 +43,26 @@ const MemoryCard = ({ memory }) => {
     setSaved(res.saved);
   };
 
+  const handleShare = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const url = `${window.location.origin}/memories/${id}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, url });
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1800);
+      }
+    } catch {}
+  };
+
   const title = memory.title || 'Sacred Memory';
-  const coverImage = memory.coverImage || memory.images?.[0] || memory.image || 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=1000&q=80';
+  const coverImage = memory.coverImage || memory.images?.[0] || memory.image || '/hero-nile.jpg';
   const location = memory.location || memory.experience?.location || 'Egypt';
   const date = memory.date || (memory.createdAt ? new Date(memory.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : null);
   const snippet = memory.snippet || memory.description || '';
-  const badge = memory.badge || (memory.experience?.name ? memory.experience.name : 'Verified Memory');
   const platesCount = memory.platesCount || memory.images?.length || 1;
   const authorName = memory.author?.name || memory.user?.name || memory.authorName || 'Explorer';
   const authorAvatar = memory.author?.avatar || memory.user?.image;
@@ -59,7 +74,7 @@ const MemoryCard = ({ memory }) => {
       <div className="relative w-full h-64 sm:h-[272px] bg-[#F3EDE2] overflow-hidden">
         {/* Memory Cover Image */}
         <img
-          src={coverError ? 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=1000&q=80' : coverImage}
+          src={coverError ? '/hero-nile.jpg' : coverImage}
           alt={title}
           referrerPolicy="no-referrer"
           onError={() => setCoverError(true)}
@@ -133,8 +148,8 @@ const MemoryCard = ({ memory }) => {
             </div>
           </div>
 
-          {/* Engagement Icons (Comment button removed as requested) */}
-          <div className="flex items-center gap-3">
+          {/* Engagement Icons: Like, Comment, Share, Save */}
+          <div className="flex items-center gap-2.5">
             {/* Like Button */}
             <button
               type="button"
@@ -149,6 +164,28 @@ const MemoryCard = ({ memory }) => {
                 className={liked ? 'fill-red-600 text-red-600' : 'text-[#446271]'}
               />
               <span>{likesCount}</span>
+            </button>
+
+            {/* Comment Button -> Opens Memory Details & Comments Page */}
+            <Link
+              to={`/memories/${id}#comments`}
+              onClick={(e) => e.stopPropagation()}
+              className="flex items-center gap-1 text-xs text-[#446271] hover:text-[#006375] transition-colors cursor-pointer"
+              title="View & add comments"
+            >
+              <MessageCircle size={15} />
+              <span>{memory.commentsCount ?? memory.comments?.length ?? 0}</span>
+            </Link>
+
+            {/* Share Button */}
+            <button
+              type="button"
+              onClick={handleShare}
+              className="p-1.5 rounded-lg text-[#446271] hover:text-[#006375] hover:bg-[#F5EFE6] transition-all cursor-pointer flex items-center gap-1 text-xs"
+              title="Share memory link"
+            >
+              {copied ? <Check size={15} className="text-emerald-600" /> : <Share2 size={15} />}
+              {copied && <span className="hidden sm:inline text-[11px] text-emerald-600 font-semibold">Copied</span>}
             </button>
 
             {/* Bookmark / Save Action */}

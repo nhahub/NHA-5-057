@@ -12,14 +12,16 @@ const {
     toggleExperienceStatus,
     toggleSaveExperience,
     getSavedExperiences,
+    addExperienceReview,
 } = require("../controllers/experience.controller");
 
 const { protect, restrictTo } = require("../middleware/auth.middleware");
 const { uploadMultiple } = require("../middleware/upload.middleware");
 
-// Authenticated User Saved Experiences Routes
+// Authenticated User Saved Experiences & Reviews Routes
 router.get("/user/saved", protect, getSavedExperiences);
 router.post("/:id/save", protect, toggleSaveExperience);
+router.post("/:id/reviews", protect, addExperienceReview);
 
 // Public Routes
 router.get("/", getAll);

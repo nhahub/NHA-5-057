@@ -68,7 +68,7 @@ export function useConciergeBooking({ isOpen, onClose, experience, onBookingConf
     if (experience?.price) setBudget(Number(experience.price).toLocaleString());
     const initialDays = getExperienceDurationDays(experience);
     setDuration(`${initialDays || 2} days`);
-  }, [isOpen, experience]);
+  }, [isOpen, experience?._id, experience?.id]);
 
   useEffect(() => {
     if (startDate && duration !== 'Flexible') {
@@ -142,41 +142,71 @@ export function useConciergeBooking({ isOpen, onClose, experience, onBookingConf
           }))
         : [];
 
-    const plannedTrip = tripsStorage.createOrGetInProgressTrip(
-      {
-        id: experience._id || experience.id,
-        title,
-        location,
-        image,
-        heroImage: image,
-        price: budgetPerPersonNum,
-        duration,
-        itinerary: { places },
-      },
-      {
-        budget: `${totalPrice.toLocaleString()} EGP`,
-        people: `${travelers} ${travelers === 1 ? 'Voyager' : 'Voyagers'}`,
-        travelType,
-        duration,
+    const experiencePayload = {
+      _id: experience._id || experience.id,
+      id: experience._id || experience.id,
+      title,
+      name: title,
+      location,
+      image,
+      heroImage: image,
+      price: budgetPerPersonNum,
+      duration,
+      itinerary: { places },
+    };
+
+    const tripPreferences = {
+      budget: `${totalPrice.toLocaleString()} EGP`,
+      people: `${travelers} ${travelers === 1 ? 'Voyager' : 'Voyagers'}`,
+      travelType,
+      duration,
+      startDate,
+      endDate,
+      startTime,
+      endTime,
+      dateRange: dateRangeLabel,
+      contactName: contactName.trim() || 'Valued Voyager',
+      contactPhone: contactPhone.trim(),
+      contactEmail: contactEmail.trim(),
+      notes: specialRequests.trim(),
+    };
+
+    let createdTripId;
+    if (localStorage.getItem('token')) {
+      const result = await tripManager.createTripFromExperience(experiencePayload, tripPreferences);
+      if (!result.success) {
+        setIsSubmitting(false);
+        setConflictError(result.message || 'Could not save this trip. Please try again.');
+        return;
+      }
+      createdTripId = String(result.trip._id || result.trip.id);
+      tripsStorage.saveTrip({
+        id: createdTripId,
+        _id: createdTripId,
+        title: result.trip.title || title,
+        destination: result.trip.destination || location,
+        coverImage: image,
+        targetBudget: Number(result.trip.budget ?? totalPrice) || totalPrice,
         startDate,
         endDate,
         startTime,
         endTime,
         dateRange: dateRangeLabel,
-        contactName: contactName.trim() || 'Valued Voyager',
-        contactPhone: contactPhone.trim(),
-        contactEmail: contactEmail.trim(),
-        notes: specialRequests.trim(),
-      }
-    );
-
-    try {
-      await tripManager.addExperienceToTrip(experience);
-    } catch {}
+        plannedPlaces: places.map((p, idx) => ({
+          ...p,
+          id: p.id || `place_${idx + 1}`,
+          visited: false,
+        })),
+        status: 'planned',
+      });
+    } else {
+      const plannedTrip = tripsStorage.createOrGetInProgressTrip(experiencePayload, tripPreferences);
+      createdTripId = plannedTrip?.trip?.id || plannedTrip?.id;
+    }
 
     const confirmationDetails = {
       reference: bookingRef,
-      tripId: plannedTrip?.trip?.id || plannedTrip?.id,
+      tripId: createdTripId,
       title,
       location,
       dateRange: dateRangeLabel,

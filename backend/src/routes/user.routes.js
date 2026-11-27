@@ -11,7 +11,6 @@ const {
   updateUser,
   deleteUser,
   updateUserRole,
-  getMe,
   updateMe,
   changePassword,
   deleteMe,
@@ -22,7 +21,6 @@ const {
 // User routes (Protected)
 router.use(protect);
 
-router.get("/me", getMe);
 router.post("/me", updateMe);
 router.patch("/me", updateMe);
 router.post("/change-password", changePassword);

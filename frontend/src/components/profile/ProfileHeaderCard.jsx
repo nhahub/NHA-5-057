@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Calendar, AlertCircle, Edit3, LogOut, ShieldCheck } from 'lucide-react';
+import SignOutConfirmModal from '../SignOutConfirmModal';
 
 const ProfileHeaderCard = ({ user = {}, handleLogout }) => {
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const {
     name = '',
     image = null,
@@ -106,7 +108,7 @@ const ProfileHeaderCard = ({ user = {}, handleLogout }) => {
           </Link>
           <button
             type="button"
-            onClick={handleLogout}
+            onClick={() => setConfirmOpen(true)}
             className="w-10 h-10 bg-[#F5EFE6] hover:bg-red-50 hover:text-red-600 text-[#446271] hover:border-red-200 rounded-xl border border-[#E7E2D7] shadow-xs transition-all inline-flex items-center justify-center cursor-pointer shrink-0"
             title="Sign Out"
           >
@@ -114,6 +116,14 @@ const ProfileHeaderCard = ({ user = {}, handleLogout }) => {
           </button>
         </div>
       </div>
+      <SignOutConfirmModal
+        isOpen={confirmOpen}
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={() => {
+          setConfirmOpen(false);
+          handleLogout();
+        }}
+      />
     </div>
   );
 };

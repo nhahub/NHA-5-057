@@ -43,8 +43,11 @@ const ProfileExperiencesTab = ({ experiences }) => (
                 <MapPin size={13} className="text-[#006375]" />
                 <span className="truncate max-w-[180px]">{exp.sector}</span>
               </div>
-              <Link to="/experiences" className="text-[#006375] font-semibold hover:underline inline-flex items-center gap-1">
-                <span>Archive</span>
+              <Link
+                to={exp.tripId ? `/trips/${exp.tripId}/archive` : `/experiences/${exp.id}`}
+                className="text-[#006375] font-semibold hover:underline inline-flex items-center gap-1"
+              >
+                <span>{exp.tripId ? 'Trip Archive' : 'Archive'}</span>
                 <ArrowRight size={13} />
               </Link>
             </div>

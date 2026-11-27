@@ -24,6 +24,7 @@ import Explore from './pages/Explore';
 import ExperienceDetails from './pages/ExperienceDetails';
 import SearchResults from './pages/SearchResults';
 import TripProgress from './pages/TripProgress';
+import TripArchive from './pages/TripArchive';
 import UserReports from './pages/Reports';
 import MaintenanceShell from './maintenance/MaintenanceShell';
 
@@ -101,20 +102,22 @@ export default function App() {
           <Route path="/home" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Login />} />
-          <Route path="/explore" element={<Explore />} />
-          <Route path="/experiences" element={<Explore />} />
-          <Route path="/search" element={<SearchResults />} />
-          <Route path="/experiences/:id" element={<ExperienceDetails />} />
-          <Route path="/saved" element={<Saved />} />
-          <Route path="/memories" element={<Memories />} />
-          <Route path="/memories/:id" element={<MemoryDetails />} />
-          <Route path="/trips" element={<Trips />} />
-          <Route path="/trips/:tripId/progress" element={<TripProgress />} />
-          <Route path="/trips/:tripId" element={<TripProgress />} />
-          <Route path="/reports" element={<UserReports />} />
-          <Route path="/reports/new" element={<UserReports />} />
-          <Route path="/reports/:reportId" element={<UserReports />} />
-          <Route path="/ai-curator" element={<AiCurator />} />
+
+          {/* Protected User Routes */}
+          <Route path="/experiences" element={<ProtectedRoute><Explore /></ProtectedRoute>} />
+          <Route path="/search" element={<ProtectedRoute><SearchResults /></ProtectedRoute>} />
+          <Route path="/experiences/:id" element={<ProtectedRoute><ExperienceDetails /></ProtectedRoute>} />
+          <Route path="/saved" element={<ProtectedRoute><Saved /></ProtectedRoute>} />
+          <Route path="/memories" element={<ProtectedRoute><Memories /></ProtectedRoute>} />
+          <Route path="/memories/:id" element={<ProtectedRoute><MemoryDetails /></ProtectedRoute>} />
+          <Route path="/trips" element={<ProtectedRoute><Trips /></ProtectedRoute>} />
+          <Route path="/trips/:tripId/progress" element={<ProtectedRoute><TripProgress /></ProtectedRoute>} />
+          <Route path="/trips/:tripId/archive" element={<ProtectedRoute><TripArchive /></ProtectedRoute>} />
+          <Route path="/trips/:tripId" element={<ProtectedRoute><TripProgress /></ProtectedRoute>} />
+          <Route path="/reports" element={<ProtectedRoute><UserReports /></ProtectedRoute>} />
+          <Route path="/reports/new" element={<ProtectedRoute><UserReports /></ProtectedRoute>} />
+          <Route path="/reports/:reportId" element={<ProtectedRoute><UserReports /></ProtectedRoute>} />
+          <Route path="/ai-curator" element={<ProtectedRoute><AiCurator /></ProtectedRoute>} />
 
           {/* Protected User Routes */}
           <Route

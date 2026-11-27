@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Compass, MapPin, Search, Sparkles, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MapPin, Search, Sparkles, X } from 'lucide-react';
 import HeroSuggestionsDropdown from './HeroSuggestionsDropdown';
 import { useHomeHero } from '../../hooks/useHomeHero';
 
@@ -65,9 +65,6 @@ export default function HomeHero({
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-3 pt-0.5">
-          <button type="button" onClick={() => onScrollToSection('curated-experiences')} className="px-6 py-2.5 bg-[#006375] hover:bg-[#004f5e] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-md transition-all cursor-pointer hover:-translate-y-0.5 inline-flex items-center gap-2">
-            <Compass size={15} /><span>Curated Sanctuaries</span>
-          </button>
           <button type="button" onClick={() => onScrollToSection('curated-experiences')} className="px-6 py-2.5 bg-white/90 hover:bg-white text-[#1D1C15] hover:text-[#006375] border border-[#E7E2D7] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-all cursor-pointer inline-flex items-center gap-2">
             <Sparkles size={14} className="text-[#B47B10]" /><span>Explore by Mood</span>
           </button>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { tripsStorage } from '../services/tripsStorage';
-import { tripsApi } from '../services/api';
+import { experiencesApi, tripsApi } from '../services/api';
 import { toProgressTrip } from '../utils/tripProgressHelpers';
 
 // Manages TripProgress state, MongoDB/localStorage sync, visit & expense modals,
@@ -41,7 +41,7 @@ export default function useTripProgress(tripId) {
     initialPlace: '',
   });
 
-  const [toast, setToast] = useState({ show: false, msg: '' });
+  const [toast, setToast] = useState({ show: false, msg: '', actionLabel: '', onAction: null });
 
   // Sync persisted trip from MongoDB & merge with local progress
   useEffect(() => {
@@ -84,9 +84,37 @@ export default function useTripProgress(tripId) {
     }
   };
 
-  const showToast = (msg) => {
-    setToast({ show: true, msg });
-    setTimeout(() => setToast({ show: false, msg: '' }), 2500);
+  const showToast = (msg, options = {}) => {
+    setToast({
+      show: true,
+      msg,
+      actionLabel: options.actionLabel || '',
+      onAction: options.onAction || null,
+    });
+    setTimeout(() => setToast({ show: false, msg: '', actionLabel: '', onAction: null }), options.duration || 3000);
+  };
+
+  const dismissToast = () => {
+    setToast({ show: false, msg: '', actionLabel: '', onAction: null });
+  };
+
+  const handleQuickMarkVisited = (place) => {
+    if (!place || !trip?.id) return;
+    tripsStorage.togglePlaceVisited(trip.id, place.id, true, {
+      rating: place.rating || 0,
+      review: place.review || '',
+      whatDid: place.whatDid || '',
+      paidAmount: place.paidAmount || 0,
+    });
+    refreshTrip();
+    showToast(`Saved "${place.name}"! You can rate & review it from Ratings & Reviews.`, {
+      actionLabel: 'Rate from here →',
+      duration: 6000,
+      onAction: () => {
+        setActiveTab('reviews');
+        dismissToast();
+      },
+    });
   };
 
   const handleSetGloballyActive = () => {
@@ -108,19 +136,36 @@ export default function useTripProgress(tripId) {
     });
   };
 
-  const handleSaveVisitModal = (e) => {
+  const handleSaveVisitModal = async (e) => {
     e.preventDefault();
     if (!visitModal.place) return;
     const parsedPaid = Number(visitModal.paidAmount) || 0;
+    const numericRating = Number(visitModal.rating) || 5;
     tripsStorage.togglePlaceVisited(trip.id, visitModal.place.id, true, {
       whatDid: visitModal.whatDid,
       paidAmount: parsedPaid,
-      rating: Number(visitModal.rating) || 5,
+      rating: numericRating,
       review: visitModal.review,
     });
+
+    const expId = visitModal.place.experienceId;
+    if (localStorage.getItem('token') && expId && /^[a-f\d]{24}$/i.test(String(expId))) {
+      try {
+        await experiencesApi.addReview(expId, {
+          rating: numericRating,
+          review: visitModal.review,
+          whatDid: visitModal.whatDid,
+          placeName: visitModal.place.name,
+        });
+      } catch {
+        // Keep local review saved even if network sync fails
+      }
+    }
+
+    const savedName = visitModal.place.name;
     setVisitModal({ isOpen: false, place: null, whatDid: '', paidAmount: '', rating: 5, review: '' });
     refreshTrip();
-    showToast(`Marked "${visitModal.place.name}" as visited!`);
+    showToast(`Saved visit & rating for "${savedName}"!`);
   };
 
   const handleUndoVisited = (placeId, placeName) => {
@@ -259,6 +304,8 @@ export default function useTripProgress(tripId) {
     displayedPlaces,
     displayedExpenses,
     handleSetGloballyActive,
+    handleQuickMarkVisited,
+    dismissToast,
     handleOpenVisitModal,
     handleSaveVisitModal,
     handleUndoVisited,

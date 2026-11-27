@@ -29,6 +29,7 @@ export default function TripProgressHeader({
   isOverBudget,
   onSetGloballyActive,
   onReportTrip,
+  onViewPlaces,
 }) {
   const navigate = useNavigate();
 
@@ -96,7 +97,11 @@ export default function TripProgressHeader({
               type="button"
               onClick={() => {
                 tripsStorage.setActiveTripId(trip.id);
-                navigate(isInProgress ? '/trips/build' : '/trips/adventure');
+                if (isInProgress) {
+                  navigate('/experiences');
+                } else {
+                  onViewPlaces?.();
+                }
               }}
               className="px-4 py-2.5 bg-[#006375] hover:bg-[#004d5b] text-white text-xs font-semibold rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
             >
@@ -108,11 +113,19 @@ export default function TripProgressHeader({
               type="button"
               onClick={() => {
                 tripsStorage.setActiveTripId(trip.id);
-                navigate('/trips/adventure');
+                onViewPlaces?.();
               }}
               className="px-4 py-2.5 bg-white hover:bg-[#F5EFE6] border border-[#E7E2D7] text-[#1D1C15] text-xs font-semibold rounded-xl transition-all cursor-pointer"
             >
               Day Schedule
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate(`/trips/${trip.id}/archive`)}
+              className="px-4 py-2.5 bg-white hover:bg-[#F5EFE6] border border-[#E7E2D7] text-[#006375] text-xs font-semibold rounded-xl transition-all cursor-pointer"
+            >
+              Trip Archive
             </button>
 
             <button

@@ -9,7 +9,7 @@ const TravelerStoryCard = ({ story, onAction }) => {
     image, images, coverImage, quote, title, description, likes = 500, tag = 'Verified Story',
   } = story;
 
-  const displayImage = image || coverImage || images?.[0] || 'https://images.unsplash.com/photo-1572252009286-268acec5ca0a?auto=format&fit=crop&w=800&q=80';
+  const displayImage = image || coverImage || images?.[0] || '/hero-pyramids.jpg';
   const displayQuote = quote || (description ? `“${description}”` : `“${title}”`);
 
   return (
@@ -44,10 +44,10 @@ const TravelerStoryCard = ({ story, onAction }) => {
 
       <button
         type="button"
-        onClick={onAction ? onAction : () => navigate('/#curated-experiences')}
+        onClick={onAction ? onAction : () => navigate(story?._id || story?.id ? `/memories/${story._id || story.id}` : '/memories')}
         className="w-full py-2 bg-[#F5EFE6] hover:bg-[#EFE8DA] text-[#006375] text-xs font-semibold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1"
       >
-        <span>I Want This Experience</span>
+        <span>Show Memory Details</span>
         <span>→</span>
       </button>
     </article>

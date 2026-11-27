@@ -13,9 +13,14 @@ exports.getPublicSettings = catchAsync(async (req, res, next) => {
   const rawMM = settings.platform?.maintenanceMode || {};
   const maintenanceMode = {
     enabled: Boolean(rawMM.enabled),
-    message: rawMM.message || "ECHO Egypt is currently undergoing scheduled platform upgrades. We will be right back!",
+    message:
+      rawMM.message ||
+      "ECHO Egypt is currently undergoing scheduled platform upgrades. We will be right back!",
     estimatedEndAt: rawMM.estimatedEndAt || null,
-    allowedRoles: Array.isArray(rawMM.allowedRoles) && rawMM.allowedRoles.length > 0 ? rawMM.allowedRoles : ["admin"],
+    allowedRoles:
+      Array.isArray(rawMM.allowedRoles) && rawMM.allowedRoles.length > 0
+        ? rawMM.allowedRoles
+        : ["admin"],
   };
 
   res.status(200).json({
@@ -79,7 +84,7 @@ exports.updateSettings = catchAsync(async (req, res, next) => {
     req.body.platform.maintenanceMode = validateMaintenanceSettings(
       req.body.platform.maintenanceMode,
       currentMM,
-      actorId
+      actorId,
     );
   }
 
@@ -99,7 +104,11 @@ exports.updateSettings = catchAsync(async (req, res, next) => {
 
   for (const key of allowedRoots) {
     if (req.body[key] !== undefined) {
-      if (typeof req.body[key] === "object" && !Array.isArray(req.body[key]) && req.body[key] !== null) {
+      if (
+        typeof req.body[key] === "object" &&
+        !Array.isArray(req.body[key]) &&
+        req.body[key] !== null
+      ) {
         // Deep merge nested object fields
         const currentVal = settings[key]?.toObject ? settings[key].toObject() : settings[key] || {};
         settings[key] = { ...currentVal, ...req.body[key] };
@@ -124,7 +133,11 @@ exports.updateSettings = catchAsync(async (req, res, next) => {
       changes: [
         { field: "enabled", from: "", to: String(mm.enabled) },
         { field: "allowedRoles", from: "", to: (mm.allowedRoles || []).join(", ") },
-        { field: "estimatedEndAt", from: "", to: mm.estimatedEndAt ? new Date(mm.estimatedEndAt).toISOString() : "none" },
+        {
+          field: "estimatedEndAt",
+          from: "",
+          to: mm.estimatedEndAt ? new Date(mm.estimatedEndAt).toISOString() : "none",
+        },
       ],
     });
   } else {
@@ -138,7 +151,10 @@ exports.updateSettings = catchAsync(async (req, res, next) => {
       changes: updatedKeys.map((k) => ({
         field: k,
         from: "",
-        to: typeof req.body[k] === "object" ? JSON.stringify(req.body[k]).slice(0, 200) : String(req.body[k]).slice(0, 200),
+        to:
+          typeof req.body[k] === "object"
+            ? JSON.stringify(req.body[k]).slice(0, 200)
+            : String(req.body[k]).slice(0, 200),
       })),
     });
   }

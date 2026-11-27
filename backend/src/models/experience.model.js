@@ -323,6 +323,19 @@ const experienceSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    reviews: {
+      type: [
+        {
+          user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+          placeName: { type: String, trim: true, maxlength: 120, default: "" },
+          rating: { type: Number, required: true, min: 1, max: 5 },
+          review: { type: String, trim: true, maxlength: 2000, default: "" },
+          whatDid: { type: String, trim: true, maxlength: 500, default: "" },
+          createdAt: { type: Date, default: Date.now },
+        },
+      ],
+      default: [],
+    },
     places: {
       type: [
         {

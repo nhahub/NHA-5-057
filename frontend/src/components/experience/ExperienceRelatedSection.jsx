@@ -14,7 +14,7 @@ export default function ExperienceRelatedSection({ relatedExperiences }) {
             Travelers Who Loved This Also Explored
           </h2>
         </div>
-        <Link to="/explore" className="text-[#147d92] hover:underline text-[13px] font-semibold">
+        <Link to="/experiences" className="text-[#147d92] hover:underline text-[13px] font-semibold">
           View all cultural escapes →
         </Link>
       </div>

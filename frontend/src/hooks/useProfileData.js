@@ -127,42 +127,7 @@ export function useProfileData() {
         }))
       );
 
-      // Process Experiences & Experiences Lived
-      const expData = expResult.status === 'fulfilled' ? expResult.value : null;
-      const rawExps = expData?.data?.experiences || expData?.experiences || [];
-      const expList = Array.isArray(rawExps) ? rawExps : [];
-      setRawExperiencesList(expList);
-
-      // Map lived experiences from both raw experiences and populated memory references
-      const livedMap = new Map();
-      expList
-        .filter((e) => userMemories.some((m) => String(m.experience?._id || m.experience) === String(e._id)))
-        .forEach((e) => livedMap.set(String(e._id), e));
-
-      userMemories.forEach((m) => {
-        if (m.experience && typeof m.experience === 'object' && m.experience._id) {
-          const expObj = m.experience;
-          if (!livedMap.has(String(expObj._id))) {
-            livedMap.set(String(expObj._id), expObj);
-          }
-        }
-      });
-
-      setExperiences(
-        Array.from(livedMap.values()).map((e) => ({
-          id: e._id,
-          tag: e.category || 'Cultural',
-          tagColor: e.category === 'Cultural' ? 'bg-[#C7E7F8] text-[#006375]' : 'bg-[#FFDEA6] text-[#765400]',
-          date: e.duration ? `${e.duration} Days Residency` : 'Curated',
-          title: e.name,
-          host: e.guide?.name || 'Local Guide',
-          snippet: e.description,
-          sector: e.location,
-          coverImage: e.images?.[0] || e.image,
-        }))
-      );
-
-      // Process Trips with combined total count
+      // Process Trips first so trip experiences also populate the ledger
       const tripsData = tripResult.status === 'fulfilled' ? tripResult.value : null;
       const tripsList = tripsData?.data?.trips || tripsData?.trips || [];
       const backendTotal = typeof tripsData?.total === 'number' ? tripsData.total : (Array.isArray(tripsList) ? tripsList.length : 0);
@@ -173,6 +138,87 @@ export function useProfileData() {
       localTrips.forEach((t) => uniqueTrips.add(t.id || t.title));
 
       setTripsCount(uniqueTrips.size || backendTotal);
+
+      // Process Experiences & Experiences Lived (from memories + added trips)
+      const expData = expResult.status === 'fulfilled' ? expResult.value : null;
+      const rawExps = expData?.data?.experiences || expData?.experiences || [];
+      const expList = Array.isArray(rawExps) ? rawExps : [];
+      setRawExperiencesList(expList);
+
+      const expById = new Map(expList.map((e) => [String(e._id), e]));
+      const livedMap = new Map();
+
+      const addExperienceToLedger = (expRef) => {
+        if (!expRef) return;
+        const expId = String(expRef._id || expRef.id || expRef);
+        const fullExp = typeof expRef === 'object' && expRef.name ? expRef : expById.get(expId);
+        if (fullExp && !livedMap.has(expId)) {
+          livedMap.set(expId, fullExp);
+        }
+      };
+
+      userMemories.forEach((m) => addExperienceToLedger(m.experience));
+
+      (Array.isArray(tripsList) ? tripsList : []).forEach((trip) => {
+        const tripExps = Array.isArray(trip.experiences) ? trip.experiences : [];
+        if (tripExps.length > 0) {
+          tripExps.forEach((expRef) => addExperienceToLedger(expRef));
+        } else if (trip._id || trip.id) {
+          const tripId = `trip-${trip._id || trip.id}`;
+          if (!livedMap.has(tripId)) {
+            livedMap.set(tripId, {
+              _id: tripId,
+              name: trip.title || 'Planned Expedition',
+              category: trip.travelType || 'Expedition',
+              duration: trip.duration,
+              description: trip.notes || `Scheduled itinerary to ${trip.destination || 'Egypt'}.`,
+              location: trip.destination || 'Egypt',
+              images: trip.coverImage ? [trip.coverImage] : [],
+              dateLabel: trip.dateRange || (trip.startDate ? new Date(trip.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Planned'),
+            });
+          }
+        }
+      });
+
+      const tripLedgerEntries = (Array.isArray(tripsList) ? tripsList : []).map((trip) => {
+        const tid = String(trip._id || trip.id);
+        const cached = tripsStorage.getTripById(tid);
+        const tripExps = Array.isArray(trip.experiences) ? trip.experiences : [];
+        const firstExp = tripExps.find((e) => e && typeof e === 'object');
+        const visitedCount = (cached?.plannedPlaces || []).filter((p) => p.visited).length;
+        const totalPlaces = (cached?.plannedPlaces || []).length;
+        const isDone = cached?.status === 'confirmed' || (totalPlaces > 0 && visitedCount === totalPlaces);
+
+        return {
+          id: `trip-${tid}`,
+          tripId: tid,
+          tag: isDone ? 'Completed' : (firstExp?.category || trip.travelType || 'Expedition'),
+          tagColor: isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-[#FFDEA6] text-[#765400]',
+          date: trip.dateRange || (trip.startDate ? new Date(trip.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Curated'),
+          title: trip.title || firstExp?.name || 'Egypt Expedition',
+          host: totalPlaces > 0 ? `${visitedCount}/${totalPlaces} Stops Visited` : 'Echo Concierge',
+          snippet: trip.notes || firstExp?.description || `Journey archive for ${trip.destination || 'Egypt'}.`,
+          sector: trip.destination || firstExp?.location || 'Egypt',
+          coverImage: cached?.coverImage || firstExp?.images?.[0] || firstExp?.image || '/hero-pyramids.jpg',
+        };
+      });
+
+      const memoryOnlyEntries = Array.from(livedMap.values())
+        .filter((e) => !String(e._id).startsWith('trip-'))
+        .filter((e) => !(Array.isArray(tripsList) && tripsList.some((t) => (t.experiences || []).some((te) => String(te?._id || te) === String(e._id)))))
+        .map((e) => ({
+          id: e._id,
+          tag: e.category || 'Cultural',
+          tagColor: e.category === 'Cultural' ? 'bg-[#C7E7F8] text-[#006375]' : 'bg-[#FFDEA6] text-[#765400]',
+          date: e.dateLabel || (e.duration ? `${e.duration} Days Residency` : 'Curated'),
+          title: e.name,
+          host: e.guide?.name || 'Echo Concierge',
+          snippet: e.description,
+          sector: e.location,
+          coverImage: e.images?.[0] || e.image || '/hero-pyramids.jpg',
+        }));
+
+      setExperiences([...tripLedgerEntries, ...memoryOnlyEntries]);
 
     } catch (err) {
       setError(err.message || 'Failed to sync profile archive.');

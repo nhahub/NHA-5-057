@@ -1,6 +1,8 @@
 import clsx from 'clsx';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LogOut, ShieldCheck, User } from 'lucide-react';
+import SignOutConfirmModal from '../SignOutConfirmModal';
 
 // Maintenance & announcement banners rendered above the main navbar.
 export function NavbarBanners({ platformSettings, isAdmin }) {
@@ -66,6 +68,7 @@ export function NavbarMobileDrawer({
   onClose,
   onLogout,
 }) {
+  const [confirmOpen, setConfirmOpen] = useState(false);
   return (
     <div className="lg:hidden bg-[#FFF9EE] border-b border-[#E7E2D7] px-6 py-4 space-y-3">
       {isAdmin && (
@@ -104,7 +107,7 @@ export function NavbarMobileDrawer({
             </Link>
             <button
               type="button"
-              onClick={() => { onLogout(); onClose(); }}
+              onClick={() => setConfirmOpen(true)}
               className="text-xs text-rose-600 hover:text-rose-700 font-semibold flex items-center gap-1 cursor-pointer"
             >
               <LogOut size={13} /><span>Sign Out</span>
@@ -116,6 +119,15 @@ export function NavbarMobileDrawer({
           </Link>
         )}
       </div>
+      <SignOutConfirmModal
+        isOpen={confirmOpen}
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={() => {
+          setConfirmOpen(false);
+          onLogout();
+          onClose();
+        }}
+      />
     </div>
   );
 }

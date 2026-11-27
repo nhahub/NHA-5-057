@@ -11,6 +11,7 @@ export function useHomeData() {
   const [searchQuery, setSearchQuery] = useState('');
   const [experiences, setExperiences] = useState([]);
   const [memories, setMemories] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [showAllExps, setShowAllExps] = useState(false);
   const [showAllMems, setShowAllMems] = useState(false);
   const [toast, setToast] = useState({ show: false, msg: '', type: 'trip' });
@@ -23,7 +24,8 @@ export function useHomeData() {
         setExperiences(expRes?.data?.experiences || expRes?.experiences || expRes?.data?.data?.experiences || []);
         setMemories(memRes?.data?.memories || memRes?.memories || memRes?.data?.data?.memories || []);
       })
-      .catch((err) => console.warn('Home sync warning:', err?.message));
+      .catch((err) => console.warn('Home sync warning:', err?.message))
+      .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
 
@@ -79,6 +81,7 @@ export function useHomeData() {
     setSearchQuery,
     experiences,
     memories,
+    loading,
     showAllExps,
     setShowAllExps,
     showAllMems,

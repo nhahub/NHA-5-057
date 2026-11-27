@@ -9,7 +9,10 @@ exports.getAuditLogs = catchAsync(async (req, res, next) => {
   const requestedPage = Number.parseInt(req.query.page, 10);
   const requestedLimit = Number.parseInt(req.query.limit, 10);
   const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-  const limit = Math.min(100, Number.isFinite(requestedLimit) && requestedLimit > 0 ? requestedLimit : 20);
+  const limit = Math.min(
+    100,
+    Number.isFinite(requestedLimit) && requestedLimit > 0 ? requestedLimit : 20,
+  );
 
   const filter = {};
 
@@ -61,7 +64,10 @@ exports.getAuditLogs = catchAsync(async (req, res, next) => {
 
   // 5. Search by summary or resourceLabel
   if (req.query.search && typeof req.query.search === "string") {
-    const cleanSearch = req.query.search.trim().slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const cleanSearch = req.query.search
+      .trim()
+      .slice(0, 80)
+      .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     if (cleanSearch) {
       filter.$or = [
         { summary: { $regex: cleanSearch, $options: "i" } },

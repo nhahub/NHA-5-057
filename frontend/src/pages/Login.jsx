@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import AuthLayout from '../layouts/AuthLayout';
 import { useAuthForm } from '../hooks/useAuthForm';
 import { useAuth } from '../context/AuthContext';
@@ -153,16 +152,6 @@ export default function Login() {
         </svg>
         <span>Continue with Google</span>
       </button>
-
-      <Link
-        to="/explore"
-        className="mt-3.5 pt-2.5 border-t border-[#EFE8DA] flex items-center justify-between text-xs text-[#3E484C] hover:text-[#006375] transition-colors group cursor-pointer"
-      >
-        <span className="font-medium">Browse authentic Egyptian sanctuaries</span>
-        <div className="w-5 h-5 rounded-full bg-[#F3EDE2] group-hover:bg-[#EBE3D5] flex items-center justify-center text-[#006375] transition-colors">
-          <ArrowRight size={12} strokeWidth={2.2} className="group-hover:translate-x-0.5 transition-transform" />
-        </div>
-      </Link>
     </AuthLayout>
   );
 }

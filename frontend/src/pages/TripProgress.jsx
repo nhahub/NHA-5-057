@@ -55,9 +55,20 @@ export default function TripProgress() {
         )}
 
         {vm.toast.show && (
-          <div className="fixed top-24 right-6 z-50 bg-[#006375] text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-semibold animate-in fade-in slide-in-from-top-4 border border-[#CEE7EB]">
-            <CheckCircle2 size={16} />
-            <span>{vm.toast.msg}</span>
+          <div className="fixed bottom-6 right-6 z-50 max-w-sm bg-[#006375] text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center justify-between gap-3 text-xs font-semibold animate-in fade-in slide-in-from-bottom-4 border border-[#CEE7EB]">
+            <div className="flex items-center gap-2.5">
+              <CheckCircle2 size={17} className="shrink-0 text-emerald-300" />
+              <span className="leading-snug">{vm.toast.msg}</span>
+            </div>
+            {vm.toast.actionLabel && vm.toast.onAction && (
+              <button
+                type="button"
+                onClick={vm.toast.onAction}
+                className="shrink-0 px-3 py-1.5 rounded-lg bg-white text-[#006375] hover:bg-[#FFF9EE] font-bold text-[11px] transition-colors cursor-pointer"
+              >
+                {vm.toast.actionLabel}
+              </button>
+            )}
           </div>
         )}
 
@@ -96,14 +107,18 @@ export default function TripProgress() {
           isOverBudget={vm.isOverBudget}
           onSetGloballyActive={vm.handleSetGloballyActive}
           onReportTrip={() => vm.setReportModalState({ isOpen: true, place: trip.destination })}
+          onViewPlaces={() => {
+            vm.setActiveTab('places');
+            document.getElementById('trip-tabs')?.scrollIntoView({ behavior: 'smooth' });
+          }}
         />
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-4 sm:gap-6 border-b border-[#E7E2D7] text-xs sm:text-sm font-semibold">
+        <div id="trip-tabs" className="flex items-center gap-4 sm:gap-6 border-b border-[#E7E2D7] text-xs sm:text-sm font-semibold">
           {[
             { id: 'places', icon: Layers, label: `Planned vs. Visited (${vm.visitedCount}/${vm.totalPlacesCount})` },
             { id: 'expenses', icon: CreditCard, label: `Expense Tracker (${vm.expensesList.length})` },
-            { id: 'reviews', icon: Star, label: `Ratings & Reviews (${vm.reviewsList.length})` },
+            { id: 'reviews', icon: Star, label: `Ratings & Reviews (${vm.visitedCount})` },
           ].map((tab) => {
             const Icon = tab.icon;
             return (
@@ -130,8 +145,10 @@ export default function TripProgress() {
             visitedCount={vm.visitedCount}
             placeFilter={vm.placeFilter}
             setPlaceFilter={vm.setPlaceFilter}
+            onMarkVisited={vm.handleQuickMarkVisited}
             onOpenVisitModal={vm.handleOpenVisitModal}
             onUndoVisited={vm.handleUndoVisited}
+            onGoToReviews={() => vm.setActiveTab('reviews')}
             onReportPlace={(placeName) => vm.setReportModalState({ isOpen: true, place: placeName })}
           />
         )}
@@ -156,6 +173,7 @@ export default function TripProgress() {
 
         {vm.activeTab === 'reviews' && (
           <TripReviewsTab
+            visitedPlaces={vm.visitedPlaces}
             reviewsList={vm.reviewsList}
             avgRating={vm.avgRating}
             onEditVisit={vm.handleOpenVisitModal}

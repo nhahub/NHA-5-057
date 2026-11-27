@@ -13,7 +13,6 @@ router.use(protect);
 router.get("/stats", restrictTo("admin", "reports_manager"), reportController.getReportStats);
 router.get("/assignees", restrictTo("admin", "reports_manager"), reportController.getAssignees);
 router.get("/my-reports", reportController.getMyReports);
-router.get("/my-reports/:id", reportController.getMyReportById);
 router.get("/", restrictTo("admin", "reports_manager"), reportController.getAllReports);
 router.get("/:id", restrictTo("admin", "reports_manager"), reportController.getReportById);
 router.patch("/:id", restrictTo("admin", "reports_manager"), reportController.updateReport);

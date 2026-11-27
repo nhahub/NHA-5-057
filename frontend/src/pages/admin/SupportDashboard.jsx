@@ -24,7 +24,7 @@ import useAdminResource from '../../hooks/admin/useAdminResource';
 export default function SupportDashboard() {
   const requestStats = useCallback(() => adminService.reports.getStats(), []);
   const { data: response, loading, error, reload } = useAdminResource(requestStats);
-  const stats = response?.data;
+  const stats = response?.data?.stats ?? response?.data;
 
   return (
     <main className="min-w-0 space-y-6 p-4 sm:p-5 lg:p-8">

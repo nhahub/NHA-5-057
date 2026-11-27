@@ -14,6 +14,5 @@ router.post("/exchange-code", authOAuthLimiter, authController.exchangeOAuthCode
 
 // Protected Authentication Routes
 router.get("/me", protect, authController.getMe);
-router.post("/logout", protect, authController.logout);
 
 module.exports = router;
