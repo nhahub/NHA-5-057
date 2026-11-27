@@ -45,6 +45,16 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    coverImage: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    coverImagePublicId: {
+      type: String,
+      default: null,
+      trim: true,
+    },
     bio: {
       type: String,
       default: "",

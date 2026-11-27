@@ -1,5 +1,24 @@
 const mongoose = require("mongoose");
 
+const DEFAULT_HERO_SLIDES = [
+  { id: "nile-felucca", image: "/hero-nile.jpg", title: "Nile Felucca at Sunset", location: "Aswan & Nile Valley", alt: "Nile Felucca under golden Egyptian sunset" },
+  { id: "giza-pyramids", image: "/hero-pyramids.jpg", title: "The Great Pyramids of Giza", location: "Giza Plateau, Cairo", alt: "Great Pyramids under warm sunlight" },
+  { id: "karnak-temple", image: "/hero-karnak.jpg", title: "Grand Columns of Karnak Temple", location: "Thebes & Karnak, Luxor", alt: "Columns of Karnak Temple" },
+  { id: "abu-simbel", image: "/hero-abusimbel.jpg", title: "Colossal Temple of Abu Simbel", location: "Nubia, Lake Nasser", alt: "Abu Simbel rock-cut temple" },
+];
+
+const heroSlideSchema = new mongoose.Schema(
+  {
+    id: { type: String, required: true, trim: true },
+    image: { type: String, required: true, trim: true },
+    publicId: { type: String, default: "", trim: true },
+    title: { type: String, default: "", trim: true, maxlength: 120 },
+    location: { type: String, default: "", trim: true, maxlength: 120 },
+    alt: { type: String, default: "", trim: true, maxlength: 240 },
+  },
+  { _id: false }
+);
+
 const settingSchema = new mongoose.Schema(
   {
     platformName: {
@@ -45,6 +64,47 @@ const settingSchema = new mongoose.Schema(
         default: "info",
       },
       link: { type: String, default: "", trim: true },
+    },
+    hero: {
+      eyebrow: {
+        type: String,
+        default: "Authentic Egypt Travel Journal",
+        trim: true,
+        maxlength: 120,
+      },
+      headline: {
+        type: String,
+        default: "Don’t Just Visit Egypt.",
+        trim: true,
+        maxlength: 120,
+      },
+      accentHeadline: {
+        type: String,
+        default: "Live a Story.",
+        trim: true,
+        maxlength: 120,
+      },
+      description: {
+        type: String,
+        default: "Discover real memories, find experiences that match you, and turn someone else’s story into your own.",
+        trim: true,
+        maxlength: 500,
+      },
+      slides: {
+        type: [heroSlideSchema],
+        default: () => DEFAULT_HERO_SLIDES.map((slide) => ({ ...slide })),
+        validate: {
+          validator: (slides) =>
+            slides.length >= 1 &&
+            slides.length <= 10 &&
+            new Set(slides.map((slide) => slide.id)).size === slides.length,
+          message: "The homepage hero must contain 1 to 10 slides with unique identifiers.",
+        },
+      },
+    },
+    profileCover: {
+      image: { type: String, default: "", trim: true },
+      publicId: { type: String, default: "", trim: true },
     },
     moderation: {
       hybridModerationEnabled: { type: Boolean, default: true },

@@ -78,6 +78,7 @@ export const userApi = {
   updateProfile: (data) => api.patch('/users/me', data),
   changePassword: (passwords) => api.patch('/users/change-password', passwords),
   updateProfileImage: (formData) => api.patch('/users/update-me-image', formData),
+  updateProfileCover: (formData) => api.patch('/users/update-me-cover', formData, { timeout: 120_000 }),
   deleteAccount: () => api.delete('/users/delete-me'),
 };
 

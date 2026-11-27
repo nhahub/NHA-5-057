@@ -149,11 +149,11 @@ export default function Users() {
         <div className="flex-1">
           <AdminSearch value={u.searchInput} onChange={u.setSearchInput} placeholder="Search users by name or email…" />
         </div>
-        <div className="flex items-center gap-2">
-          <select aria-label="Filter by role" value={u.roleFilter} onChange={(e) => { u.setRoleFilter(e.target.value); u.setPage(1); }} className="h-10 rounded-xl border border-line bg-white px-3 text-xs text-ink transition focus:border-nile-blue focus:outline-none">
+        <div className="flex flex-wrap items-center gap-2">
+          <select aria-label="Filter by role" value={u.roleFilter} onChange={(e) => { u.setRoleFilter(e.target.value); u.setPage(1); }} className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-white px-3 text-xs text-ink transition focus:border-nile-blue focus:outline-none">
             {USER_ROLE_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
           </select>
-          <select aria-label="Sort users" value={u.sortOption} onChange={(e) => { u.setSortOption(e.target.value); u.setPage(1); }} className="h-10 rounded-xl border border-line bg-white px-3 text-xs text-ink transition focus:border-nile-blue focus:outline-none">
+          <select aria-label="Sort users" value={u.sortOption} onChange={(e) => { u.setSortOption(e.target.value); u.setPage(1); }} className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-white px-3 text-xs text-ink transition focus:border-nile-blue focus:outline-none">
             {USER_SORT_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
           </select>
         </div>

@@ -26,9 +26,9 @@ export default function AdminReportReviewModal({
     <>
       {selectedReport && (
         <AdminModal ariaLabel="Review Report Case" onClose={onCloseReview}>
-          <div className="space-y-5 rounded-3xl bg-white p-6 shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="flex items-start justify-between border-b border-line pb-3">
-              <div>
+          <div className="max-h-[90dvh] w-full max-w-2xl space-y-5 overflow-y-auto rounded-3xl bg-white p-4 shadow-2xl sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-3">
+              <div className="min-w-0 flex-1">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-muted">
                   Case File: {selectedReport.reportCode || `#${selectedReport._id.slice(-6)}`}
                 </span>
@@ -36,15 +36,15 @@ export default function AdminReportReviewModal({
                   Reported {selectedReport.targetType.toUpperCase()}
                 </h2>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge status={selectedReport.priority || 'medium'} />
                 <StatusBadge status={selectedReport.status} />
               </div>
             </div>
 
             <div className="space-y-3 rounded-2xl bg-surface p-4 text-xs">
-              <div className="flex justify-between items-center text-muted">
-                <span>
+              <div className="flex flex-col items-start justify-between gap-2 text-muted sm:flex-row sm:items-center">
+                <span className="min-w-0 break-words">
                   <strong>Reporter:</strong> {selectedReport.reporter?.name || 'Anonymous'}{' '}
                   {selectedReport.reporter?.email
                     ? `(${selectedReport.reporter.email})`
@@ -52,7 +52,7 @@ export default function AdminReportReviewModal({
                     ? '([Redacted for privacy])'
                     : ''}
                 </span>
-                <span>{formatReportDate(selectedReport.createdAt)}</span>
+                <span className="shrink-0">{formatReportDate(selectedReport.createdAt)}</span>
               </div>
               <p>
                 <strong>Reason:</strong>{' '}
@@ -69,7 +69,7 @@ export default function AdminReportReviewModal({
                   <div className="flex items-center gap-2 text-emerald-800 font-bold text-xs">
                     <MapPin className="size-4" /><span>Place Community Submission</span>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 text-[11px]">
+                  <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2 text-[11px]">
                     <div><strong>Place Name:</strong> {selectedReport.place.name || '—'}</div>
                     <div><strong>Governorate:</strong> {selectedReport.place.governorate || selectedReport.place.location || '—'}</div>
                     <div><strong>Category:</strong> {selectedReport.place.category || '—'}</div>
@@ -203,13 +203,13 @@ export default function AdminReportReviewModal({
                 <textarea rows={2} value={formState.resolutionNotes} onChange={(e) => onUpdateField('resolutionNotes', e.target.value)} placeholder="Internal review rationale or reason for closure…" className="w-full rounded-xl border border-line p-2.5 outline-none focus:border-nile-blue" />
               </div>
 
-              <div className="flex items-center justify-between border-t border-line pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
                 {isAdmin ? (
                   <button type="button" onClick={() => onRequestDelete(selectedReport)} className="inline-flex items-center gap-1 text-danger text-xs font-semibold hover:underline">
                     <Trash2 className="size-3.5" /> Delete Report
                   </button>
                 ) : <span />}
-                <div className="flex gap-2">
+                <div className="flex flex-wrap justify-end gap-2">
                   <AdminButton onClick={onCloseReview}>Cancel</AdminButton>
                   <AdminButton variant="primary" type="submit" disabled={busy}>
                     {busy ? 'Saving Case…' : 'Save Case Updates'}
@@ -223,12 +223,12 @@ export default function AdminReportReviewModal({
 
       {deletingReport && (
         <AdminModal ariaLabel="Delete Report" onClose={onCancelDelete}>
-          <div className="space-y-4 rounded-3xl bg-white p-6 shadow-xl max-w-md w-full">
+          <div className="w-full max-w-md space-y-4 rounded-3xl bg-white p-4 shadow-xl sm:p-6">
             <h2 className="text-lg font-bold text-ink">Permanently Delete Report?</h2>
             <p className="text-xs text-muted">
               This action cannot be undone. Report #{deletingReport.reportCode || deletingReport._id.slice(-6)} will be removed permanently from the database.
             </p>
-            <div className="flex justify-end gap-2 border-t border-line pt-3">
+            <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-3">
               <AdminButton onClick={onCancelDelete}>Cancel</AdminButton>
               <AdminButton variant="danger" disabled={busy} onClick={onConfirmDelete}>
                 {busy ? 'Deleting…' : 'Delete Report'}

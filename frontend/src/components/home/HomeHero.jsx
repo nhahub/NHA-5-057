@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, Compass, MapPin, Search, Sparkles, X } from 'lucide-react';
 import HeroSuggestionsDropdown from './HeroSuggestionsDropdown';
-import { HERO_SLIDES, useHomeHero } from '../../hooks/useHomeHero';
+import { useHomeHero } from '../../hooks/useHomeHero';
 
 /**
  * Full-bleed homepage hero with landmark carousel, headline, and live search bar.
@@ -22,8 +22,8 @@ export default function HomeHero({
       onMouseLeave={() => h.setIsPaused(false)}
     >
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {HERO_SLIDES.map((s, idx) => (
-          <div key={s.image} className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out ${idx === h.currentSlide ? 'opacity-100 z-0' : 'opacity-0 -z-10 pointer-events-none'}`}>
+        {h.slides.map((s, idx) => (
+          <div key={s.id || s.image} className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out ${idx === h.currentSlide ? 'opacity-100 z-0' : 'opacity-0 -z-10 pointer-events-none'}`}>
             <img src={s.image} alt={s.alt} className="w-full h-full object-cover object-center scale-105 transition-transform duration-7000" />
           </div>
         ))}
@@ -31,34 +31,38 @@ export default function HomeHero({
         <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-[#FFF9EE]/85 pointer-events-none" />
       </div>
 
-      <button type="button" onClick={() => h.setCurrentSlide((p) => (p === 0 ? HERO_SLIDES.length - 1 : p - 1))} aria-label="Previous Landmark" className="absolute left-3 sm:left-6 z-20 w-10 h-10 rounded-full bg-white/80 hover:bg-white text-[#1D1C15] backdrop-blur-md border border-white/60 shadow-md flex items-center justify-center cursor-pointer transition-all hover:scale-105 active:scale-95">
-        <ChevronLeft size={20} />
-      </button>
-      <button type="button" onClick={() => h.setCurrentSlide((p) => (p + 1) % HERO_SLIDES.length)} aria-label="Next Landmark" className="absolute right-3 sm:right-6 z-20 w-10 h-10 rounded-full bg-white/80 hover:bg-white text-[#1D1C15] backdrop-blur-md border border-white/60 shadow-md flex items-center justify-center cursor-pointer transition-all hover:scale-105 active:scale-95">
-        <ChevronRight size={20} />
-      </button>
+      {h.slides.length > 1 && (
+        <>
+          <button type="button" onClick={() => h.setCurrentSlide((p) => (p === 0 ? h.slides.length - 1 : p - 1))} aria-label="Previous Landmark" className="absolute left-3 sm:left-6 z-20 w-10 h-10 rounded-full bg-white/80 hover:bg-white text-[#1D1C15] backdrop-blur-md border border-white/60 shadow-md flex items-center justify-center cursor-pointer transition-all hover:scale-105 active:scale-95">
+            <ChevronLeft size={20} />
+          </button>
+          <button type="button" onClick={() => h.setCurrentSlide((p) => (p + 1) % h.slides.length)} aria-label="Next Landmark" className="absolute right-3 sm:right-6 z-20 w-10 h-10 rounded-full bg-white/80 hover:bg-white text-[#1D1C15] backdrop-blur-md border border-white/60 shadow-md flex items-center justify-center cursor-pointer transition-all hover:scale-105 active:scale-95">
+            <ChevronRight size={20} />
+          </button>
+        </>
+      )}
 
       <div className="relative z-10 max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-10 sm:pb-12 text-center flex flex-col items-center space-y-3.5 sm:space-y-4">
         <div className="flex flex-wrap items-center justify-center gap-2.5">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-[#E7E2D7] shadow-xs text-[11px] font-bold tracking-[0.2em] uppercase">
             <span className="w-2 h-2 rounded-full bg-[#B47B10] animate-pulse" />
-            <span>Authentic Egypt Travel Journal</span>
+            <span>{h.hero.eyebrow}</span>
           </div>
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-[#E7E2D7] shadow-xs text-xs font-semibold text-[#1D1C15]">
             <MapPin size={13} className="text-[#B47B10]" />
-            <span className="font-bold">{h.slide.title}</span>
-            <span className="text-gray-300">•</span>
-            <span className="text-[#006375]">{h.slide.location}</span>
+            {h.slide.title && <span className="font-bold">{h.slide.title}</span>}
+            {h.slide.title && h.slide.location && <span className="text-gray-300">•</span>}
+            {h.slide.location && <span className="text-[#006375]">{h.slide.location}</span>}
           </div>
         </div>
 
         <div className="space-y-2 max-w-4xl">
           <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[56px] font-bold text-[#1D1C15] tracking-tight leading-[1.1]">
-            Don’t Just Visit Egypt. <br className="hidden sm:inline" />
-            <span className="text-[#006375] font-serif italic font-normal">Live a Story.</span>
+            {h.hero.headline} <br className="hidden sm:inline" />
+            <span className="text-[#006375] font-serif italic font-normal">{h.hero.accentHeadline}</span>
           </h1>
           <p className="text-xs sm:text-sm md:text-base text-[#1D1C15] font-semibold max-w-2xl mx-auto leading-relaxed">
-            Discover real memories, find experiences that match you, and turn someone else’s story into your own.
+            {h.hero.description}
           </p>
         </div>
 
@@ -109,8 +113,8 @@ export default function HomeHero({
         </div>
 
         <div className="flex items-center justify-center gap-2 pt-2">
-          {HERO_SLIDES.map((s, idx) => (
-            <button key={s.image} type="button" onClick={() => h.setCurrentSlide(idx)} aria-label={`Go to slide ${idx + 1}`} className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${idx === h.currentSlide ? 'w-8 bg-[#006375]' : 'w-2 bg-[#1D1C15]/30 hover:bg-[#1D1C15]/60'}`} />
+          {h.slides.map((s, idx) => (
+            <button key={s.id || s.image} type="button" onClick={() => h.setCurrentSlide(idx)} aria-label={`Go to slide ${idx + 1}`} className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${idx === h.currentSlide ? 'w-8 bg-[#006375]' : 'w-2 bg-[#1D1C15]/30 hover:bg-[#1D1C15]/60'}`} />
           ))}
         </div>
       </div>

@@ -7,12 +7,12 @@ const Footer = () => {
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
         
         {/* Main Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-8 lg:gap-8 pb-6 sm:pb-8 border-b border-[#2C2A24] items-start">
+        <div className="grid grid-cols-1 items-start gap-x-8 gap-y-8 border-b border-[#2C2A24] pb-6 sm:grid-cols-2 sm:pb-8 lg:grid-cols-4 xl:grid-cols-6">
           
           {/* Column 1: Brand & About (Spans 2 columns on desktop) */}
-          <div className="lg:col-span-2 flex flex-col items-center text-center space-y-2.5">
+          <div className="flex flex-col items-center space-y-2.5 text-center sm:col-span-2 lg:col-span-2">
             <Link 
-              to="/" 
+              to="/home"
               className="inline-block group focus:outline-hidden" 
               title="ECHO Egypt Home"
             >
@@ -48,17 +48,17 @@ const Footer = () => {
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <a href="/#curated-experiences" className="hover:text-white transition-colors">
+                <a href="/home#curated-experiences" className="hover:text-white transition-colors">
                   Curated Experiences
                 </a>
               </li>
               <li>
-                <a href="/#traveler-stories" className="hover:text-white transition-colors">
+                <a href="/home#traveler-stories" className="hover:text-white transition-colors">
                   Traveler Stories
                 </a>
               </li>
               <li>
-                <Link to="/" className="hover:text-white transition-colors">
+                <Link to="/home" className="hover:text-white transition-colors">
                   Home Journal
                 </Link>
               </li>

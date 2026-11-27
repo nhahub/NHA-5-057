@@ -18,7 +18,7 @@ export default function SettingsModals({
     <>
       {confirmEnableModalOpen && (
         <AdminModal ariaLabel="Confirm Maintenance Mode" onClose={onCloseConfirm}>
-          <div className="space-y-4 rounded-3xl bg-white p-6 shadow-2xl max-w-md w-full">
+          <div className="w-full max-w-md space-y-4 rounded-3xl bg-white p-4 shadow-2xl sm:p-6">
             <div className="flex items-center gap-2.5 text-rose-600">
               <AlertTriangle className="size-6 shrink-0" />
               <h2 className="text-lg font-bold text-ink">Enable Maintenance Mode?</h2>
@@ -40,7 +40,7 @@ export default function SettingsModals({
                 <span>You will stay logged in, and the <strong>/admin</strong> portal remains accessible to turn it off.</span>
               </li>
             </ul>
-            <div className="flex justify-end gap-2 pt-2 border-t border-line">
+            <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-line">
               <AdminButton onClick={onCloseConfirm}>Cancel</AdminButton>
               <AdminButton variant="danger" onClick={onConfirmEnable}>
                 Confirm & Enable Maintenance
@@ -52,7 +52,7 @@ export default function SettingsModals({
 
       {previewModalOpen && (
         <AdminModal ariaLabel="Maintenance Screen Preview" onClose={onClosePreview}>
-          <div className="space-y-4 rounded-3xl bg-white p-6 shadow-2xl max-w-2xl w-full">
+          <div className="w-full max-w-2xl space-y-4 rounded-3xl bg-white p-4 shadow-2xl sm:p-6">
             <div className="flex items-center justify-between border-b border-line pb-3">
               <h2 className="text-base font-bold text-ink flex items-center gap-2">
                 <Eye className="size-4 text-nile-blue" />

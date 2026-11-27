@@ -17,7 +17,7 @@ export default function DashboardActivitySection({
     <>
       {activity.current && (
         <section aria-label="Activity in selected period">
-          <div className="flex items-center justify-between mb-3">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-bold uppercase tracking-wider text-muted">
               Activity · {rangeLabel}
             </h2>
@@ -31,15 +31,15 @@ export default function DashboardActivitySection({
           </div>
 
           {!showTable ? (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 gap-4 min-[375px]:grid-cols-2 xl:grid-cols-4">
               <ActivityCard label="New users" current={activity.current?.users} previous={activity.previous?.users} daily={activity.daily} color="#1E6B8C" />
               <ActivityCard label="New memories" current={activity.current?.memories} previous={activity.previous?.memories} daily={activity.daily} color="#D6A84F" />
               <ActivityCard label="New trips" current={activity.current?.trips} previous={activity.previous?.trips} daily={activity.daily} color="#6B9C7E" />
               <ActivityCard label="New reports" current={activity.current?.reports} previous={activity.previous?.reports} daily={activity.daily} color="#C0392B" />
             </div>
           ) : (
-            <div className="rounded-xl border border-line overflow-auto">
-              <table className="w-full text-xs">
+            <div className="max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-line">
+              <table className="w-full min-w-[520px] text-xs">
                 <thead>
                   <tr className="bg-surface border-b border-line">
                     <th className="px-3 py-2 text-left font-semibold text-muted">Date</th>
@@ -68,13 +68,13 @@ export default function DashboardActivitySection({
 
       {topExperiences.length > 0 && (
         <section aria-label="Top experiences by memories">
-          <div className="flex items-center justify-between mb-3">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-bold uppercase tracking-wider text-muted">
               Top experiences · memories in period
             </h2>
             <Link to="/admin/experiences" className="text-xs font-bold text-nile-blue">All experiences</Link>
           </div>
-          <div className="rounded-xl border border-line overflow-hidden">
+          <div className="min-w-0 rounded-xl border border-line overflow-hidden">
             {topExperiences.map((exp, i) => (
               <div key={exp._id || i} className="flex items-center justify-between gap-3 px-4 py-3 border-b border-line last:border-0 hover:bg-surface transition-colors">
                 <div className="flex items-center gap-3 min-w-0">
@@ -94,13 +94,13 @@ export default function DashboardActivitySection({
 
       {recentAudit.length > 0 && (
         <section aria-label="Recent admin activity">
-          <div className="flex items-center justify-between mb-3">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-bold uppercase tracking-wider text-muted flex items-center gap-2">
               <CalendarDays size={14} />Recent admin activity
             </h2>
             <Link to="/admin/audit" className="text-xs font-bold text-nile-blue">Full audit log</Link>
           </div>
-          <div className="rounded-xl border border-line overflow-hidden">
+          <div className="min-w-0 rounded-xl border border-line overflow-hidden">
             {recentAudit.map((entry, i) => (
               <div key={entry._id || i} className="flex items-start gap-3 px-4 py-3 border-b border-line last:border-0">
                 <div className="shrink-0 mt-0.5"><Flag size={14} className="text-nile-blue/50" /></div>
