@@ -28,6 +28,19 @@ exports.getPublicSettings = catchAsync(async (req, res, next) => {
       address: settings.address,
       socialLinks: settings.socialLinks,
       announcementBanner: settings.announcementBanner,
+      hero: {
+        eyebrow: settings.hero?.eyebrow,
+        headline: settings.hero?.headline,
+        accentHeadline: settings.hero?.accentHeadline,
+        description: settings.hero?.description,
+        slides: (settings.hero?.slides || []).map((slide) => ({
+          id: slide.id,
+          image: slide.image,
+          title: slide.title,
+          location: slide.location,
+          alt: slide.alt,
+        })),
+      },
       maintenanceMode,
       currency: settings.platform.currency,
       bookingEnabled: settings.platform.bookingEnabled,
@@ -75,6 +88,7 @@ exports.updateSettings = catchAsync(async (req, res, next) => {
     "address",
     "socialLinks",
     "announcementBanner",
+    "hero",
     "moderation",
     "platform",
   ];

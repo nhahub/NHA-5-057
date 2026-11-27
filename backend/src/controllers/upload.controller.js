@@ -12,6 +12,7 @@ const Memory = require("../models/memory.model");
 const User = require("../models/user.model");
 const ImageAsset = require("../models/image-asset.model");
 const Report = require("../models/report.model");
+const Setting = require("../models/setting.model");
 
 const getUploadFolder = (value, fallback) => {
   const folder = String(value || fallback).trim().replace(/\\/g, "/");
@@ -19,6 +20,11 @@ const getUploadFolder = (value, fallback) => {
     throw new AppError("Upload folder must be inside echo-egypt", 400);
   }
   return folder;
+};
+
+const getBrowserSafeUrl = (url) => {
+  if (typeof url !== "string") return url;
+  return url.replace(/\/image\/upload\/(?!f_auto\/)/, "/image/upload/f_auto/");
 };
 
 // 📤 Upload a single image to Cloudinary
@@ -29,11 +35,12 @@ exports.uploadSingleImage = catchAsync(async (req, res, next) => {
 
   const folder = getUploadFolder(req.body.folder, "echo-egypt/general");
   const result = await uploadToCloudinary(req.file.buffer, folder);
+  const imageUrl = folder === "echo-egypt/hero" ? getBrowserSafeUrl(result.url) : result.url;
   let asset;
   try {
     asset = await ImageAsset.create({
       name: req.file.originalname || result.publicId.split("/").pop(),
-      url: result.url,
+      url: imageUrl,
       publicId: result.publicId,
       format: result.format || "",
       bytes: result.bytes || req.file.size,
@@ -51,8 +58,8 @@ exports.uploadSingleImage = catchAsync(async (req, res, next) => {
     status: "success",
     message: "Image uploaded successfully to Cloudinary",
     data: {
-      url: result.url,
-      secureUrl: result.secure_url,
+      url: imageUrl,
+      secureUrl: imageUrl,
       publicId: result.public_id,
       public_id: result.public_id,
       assetId: asset._id,
@@ -130,6 +137,8 @@ exports.deleteImage = catchAsync(async (req, res, next) => {
     userUsesImage,
     userUsesUrl,
     reportUsesImage,
+    heroUsesImage,
+    heroUsesUrl,
   ] = await Promise.all([
     Experience.exists({ "imageAssets.publicId": publicId }),
     asset ? Experience.exists({ images: asset.url }) : null,
@@ -142,6 +151,8 @@ exports.deleteImage = catchAsync(async (req, res, next) => {
     User.exists({ imagePublicId: publicId }),
     asset ? User.exists({ image: asset.url }) : null,
     Report.exists({ "photo.publicId": publicId }),
+    Setting.exists({ "hero.slides.publicId": publicId }),
+    asset ? Setting.exists({ "hero.slides.image": asset.url }) : null,
   ]);
     if (
       experienceUsesImage ||
@@ -154,7 +165,9 @@ exports.deleteImage = catchAsync(async (req, res, next) => {
       memoryUsesUrl ||
       userUsesImage ||
       userUsesUrl ||
-      reportUsesImage
+      reportUsesImage ||
+      heroUsesImage ||
+      heroUsesUrl
     ) {
       return next(new AppError("This image is still referenced by a database record", 409));
     }

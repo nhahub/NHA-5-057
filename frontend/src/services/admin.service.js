@@ -1,5 +1,7 @@
 import api from './api';
 
+const IMAGE_UPLOAD_TIMEOUT_MS = 120_000;
+
 /**
  * Admin-facing API methods. Every method maps directly to a secured Express
  * endpoint mounted on the backend.
@@ -22,8 +24,8 @@ const adminService = {
     toggleStatus: (id) => api.patch(`/experiences/${encodeURIComponent(id)}/status`),
   },
   uploads: {
-    single: (formData) => api.post('/upload/single', formData),
-    multiple: (formData) => api.post('/upload/multiple', formData),
+    single: (formData) => api.post('/upload/single', formData, { timeout: IMAGE_UPLOAD_TIMEOUT_MS }),
+    multiple: (formData) => api.post('/upload/multiple', formData, { timeout: IMAGE_UPLOAD_TIMEOUT_MS }),
     remove: (publicId) => api.delete('/upload', { params: { publicId } }),
   },
   memories: {

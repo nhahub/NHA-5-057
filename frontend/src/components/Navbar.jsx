@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Bookmark, Menu, ShieldCheck, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { savedManager } from '../services/savedManager';
-import { settingsApi } from '../services/api';
+import { useMaintenance } from '../maintenance/maintenanceContext';
 import { NavbarAvatar, NavbarBanners, NavbarMobileDrawer } from './navbar/NavbarParts';
 
 const NAV_LINKS = [
@@ -22,19 +22,13 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [savedCount, setSavedCount] = useState(() => savedManager.getTotalCount());
   const [avatarError, setAvatarError] = useState(false);
-  const [platformSettings, setPlatformSettings] = useState(null);
+  const { platformSettings } = useMaintenance();
   const location = useLocation();
   const { user, token, isAdmin, isReportsManager, logout } = useAuth();
 
   useEffect(() => {
     setAvatarError(false);
   }, [user?.image]);
-
-  useEffect(() => {
-    let isMounted = true;
-    settingsApi.getPublic().then((res) => { if (isMounted && res?.data) setPlatformSettings(res.data); }).catch(() => {});
-    return () => { isMounted = false; };
-  }, []);
 
   useEffect(() => {
     const handleSavedChange = () => setSavedCount(savedManager.getTotalCount());
