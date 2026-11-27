@@ -41,6 +41,9 @@ exports.getPublicSettings = catchAsync(async (req, res, next) => {
           alt: slide.alt,
         })),
       },
+      profileCover: {
+        image: settings.profileCover?.image || "",
+      },
       maintenanceMode,
       currency: settings.platform.currency,
       bookingEnabled: settings.platform.bookingEnabled,
@@ -89,6 +92,7 @@ exports.updateSettings = catchAsync(async (req, res, next) => {
     "socialLinks",
     "announcementBanner",
     "hero",
+    "profileCover",
     "moderation",
     "platform",
   ];

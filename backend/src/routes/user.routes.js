@@ -16,6 +16,7 @@ const {
   changePassword,
   deleteMe,
   updateMeImage,
+  updateMeCover,
 } = require("../controllers/user.controller");
 
 // User routes (Protected)
@@ -32,6 +33,8 @@ router.delete("/delete-me", deleteMe);
 // Update user profile image (supports both JSON image URL and multipart file upload)
 router.post("/update-me-image", uploadSingle("image"), updateMeImage);
 router.patch("/update-me-image", uploadSingle("image"), updateMeImage);
+router.post("/update-me-cover", uploadSingle("image"), updateMeCover);
+router.patch("/update-me-cover", uploadSingle("image"), updateMeCover);
 
 // Admin routes (Protected & Restricted to Admin)
 router.use(restrictTo("admin"));

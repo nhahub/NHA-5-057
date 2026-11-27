@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle2, Globe, Images, Megaphone, RotateCcw, Save, Server, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Globe, Image, Images, Megaphone, RotateCcw, Save, Server, ShieldCheck } from 'lucide-react';
 import { AdminFooter, PageHeader } from './Dashboard';
 import { AdminButton } from '../../components/admin/AdminModal';
 import { AdminError, AdminLoading } from '../../components/admin/AdminDataState';
@@ -10,10 +10,12 @@ import SettingsModerationTab from '../../components/admin/settings/SettingsModer
 import SettingsPlatformTab from '../../components/admin/settings/SettingsPlatformTab';
 import SettingsModals from '../../components/admin/settings/SettingsModals';
 import SettingsHeroTab from '../../components/admin/settings/SettingsHeroTab';
+import SettingsProfileCoverTab from '../../components/admin/settings/SettingsProfileCoverTab';
 
 const SETTINGS_TABS = [
   { id: 'general', label: 'General & Contact', icon: Globe },
   { id: 'hero', label: 'Homepage Hero', icon: Images },
+  { id: 'profile-cover', label: 'Profile Cover', icon: Image },
   { id: 'homepage', label: 'Announcement Banner', icon: Megaphone },
   { id: 'moderation', label: 'Moderation Policies', icon: ShieldCheck },
   { id: 'platform', label: 'System & Maintenance', icon: Server },
@@ -23,7 +25,7 @@ const SETTINGS_TABS = [
  * Admin Platform Settings page: orchestrates tab navigation, unsaved-change bar, and modals.
  */
 export default function SettingsPage() {
-  const [heroUploading, setHeroUploading] = useState(false);
+  const [mediaUploading, setMediaUploading] = useState(false);
   const {
     activeTab,
     setActiveTab,
@@ -81,7 +83,7 @@ export default function SettingsPage() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              disabled={heroUploading}
+              disabled={mediaUploading}
               className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all ${
                 isActive
                   ? 'bg-nile-blue text-white shadow-xs'
@@ -97,7 +99,15 @@ export default function SettingsPage() {
 
       <form onSubmit={handleSave} className="space-y-6">
         {activeTab === 'general' && <SettingsGeneralTab formData={formData} onChange={handleChange} />}
-        {activeTab === 'hero' && <SettingsHeroTab hero={formData?.hero} onChange={handleChange} saving={saving} onUploadStateChange={setHeroUploading} />}
+        {activeTab === 'hero' && <SettingsHeroTab hero={formData?.hero} onChange={handleChange} saving={saving} onUploadStateChange={setMediaUploading} />}
+        {activeTab === 'profile-cover' && (
+          <SettingsProfileCoverTab
+            cover={formData?.profileCover}
+            onChange={handleChange}
+            saving={saving}
+            onUploadStateChange={setMediaUploading}
+          />
+        )}
         {activeTab === 'homepage' && <SettingsBannerTab formData={formData} onChange={handleChange} />}
         {activeTab === 'moderation' && <SettingsModerationTab formData={formData} onChange={handleChange} />}
         {activeTab === 'platform' && (
@@ -124,7 +134,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={handleReset}
-                disabled={saving || heroUploading}
+                disabled={saving || mediaUploading}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 px-3.5 py-2 text-xs font-semibold text-papyrus-sand hover:bg-white/10"
               >
                 <RotateCcw className="size-3.5" />
@@ -132,7 +142,7 @@ export default function SettingsPage() {
               </button>
               <button
                 type="submit"
-                disabled={saving || heroUploading}
+                disabled={saving || mediaUploading}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-egyptian-gold px-4 py-2 text-xs font-bold text-nile-navy shadow-md hover:bg-amber-400"
               >
                 <Save className="size-3.5" />
@@ -143,10 +153,10 @@ export default function SettingsPage() {
         )}
 
         <div className="flex flex-wrap justify-end gap-3 pt-2">
-          <AdminButton disabled={!isDirty || saving || heroUploading} onClick={handleReset}>
+          <AdminButton disabled={!isDirty || saving || mediaUploading} onClick={handleReset}>
             Cancel Changes
           </AdminButton>
-          <AdminButton variant="primary" type="submit" disabled={!isDirty || saving || heroUploading}>
+          <AdminButton variant="primary" type="submit" disabled={!isDirty || saving || mediaUploading}>
             <Save className="size-4" />
             {saving ? 'Saving Changes…' : 'Save Platform Settings'}
           </AdminButton>

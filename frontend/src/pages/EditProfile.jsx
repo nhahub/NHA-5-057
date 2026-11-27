@@ -18,7 +18,7 @@ import Footer from '../components/Footer';
 import { useEditProfile } from '../hooks/useEditProfile';
 
 /**
- * Voyager profile editor page for updating display name, portrait, location, and bio.
+ * Voyager profile editor page for updating the cover, portrait, location, and bio.
  */
 export default function EditProfile() {
   const p = useEditProfile();
@@ -62,6 +62,57 @@ export default function EditProfile() {
                 <AlertCircle size={18} className="text-red-600 shrink-0" /><span>{p.errorMsg}</span>
               </div>
             )}
+
+            <div className="pb-6 border-b border-[#F3EDE2]">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#1D1C15] mb-3">Profile Cover</label>
+              <div className="space-y-4">
+                <div className="relative aspect-[3/1] min-h-36 overflow-hidden rounded-2xl border border-[#E7E2D7] bg-[#F3EDE2]">
+                  <img
+                    src={p.coverImagePreview || p.defaultCoverImage}
+                    alt="Profile cover preview"
+                    className="w-full h-full object-cover"
+                  />
+                  <span className="absolute bottom-3 left-3 rounded-full bg-black/65 px-3 py-1.5 text-[10px] font-semibold text-white backdrop-blur-sm">
+                    {p.coverImagePreview ? 'Your personal cover' : 'Default profile cover'}
+                  </span>
+                </div>
+                <input
+                  ref={p.coverFileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif"
+                  onChange={(event) => {
+                    p.handleCoverImageChange(event);
+                    event.target.value = '';
+                  }}
+                  className="hidden"
+                  aria-label="Choose a profile cover image"
+                />
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => p.coverFileInputRef.current?.click()}
+                    disabled={p.saving}
+                    className="px-4 py-2 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-semibold rounded-xl shadow-xs transition-all inline-flex items-center gap-2 disabled:opacity-50"
+                  >
+                    <UploadCloud size={15} />
+                    <span>{p.coverImagePreview ? 'Change Cover' : 'Upload Personal Cover'}</span>
+                  </button>
+                  {p.coverImagePreview && (
+                    <button
+                      type="button"
+                      onClick={p.handleUseDefaultCover}
+                      disabled={p.saving}
+                      className="px-3.5 py-2 bg-[#F3EDE2] hover:bg-white text-[#446271] text-xs font-medium rounded-xl border border-[#E7E2D7] transition-all inline-flex items-center gap-1.5 disabled:opacity-50"
+                    >
+                      <X size={14} /><span>Use Default Cover</span>
+                    </button>
+                  )}
+                </div>
+                <p className="text-[11px] text-[#8A857C]">
+                  JPG, PNG, WebP, GIF, AVIF, HEIC, or HEIF up to 25MB. Leave the default cover in place to use the one chosen by ECHO.
+                </p>
+              </div>
+            </div>
 
             <div className="pb-6 border-b border-[#F3EDE2]">
               <label className="block text-xs font-semibold uppercase tracking-wider text-[#1D1C15] mb-3">Voyager Portrait</label>

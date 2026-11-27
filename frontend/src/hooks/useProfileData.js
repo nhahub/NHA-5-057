@@ -5,6 +5,7 @@ import { memoriesApi, experiencesApi, tripsApi, weatherApi } from '../services/a
 import { TOURISM_CITIES, getWeatherDescription } from '../data/tourismCities';
 import { savedManager } from '../services/savedManager';
 import { tripsStorage } from '../services/tripsStorage';
+import { useMaintenance } from '../maintenance/maintenanceContext';
 
 export const PROFILE_TABS = [
   { id: 'overview', label: 'Overview & Highlights' },
@@ -16,6 +17,7 @@ export const PROFILE_TABS = [
 export function useProfileData() {
   const navigate = useNavigate();
   const { user: authUser, logout } = useAuth();
+  const { platformSettings } = useMaintenance();
 
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(true);
@@ -49,6 +51,7 @@ export function useProfileData() {
       : 'Voyager since Nov 2026',
     bio: authUser?.bio || '',
     image: authUser?.image || null,
+    coverImage: authUser?.coverImage || platformSettings?.profileCover?.image || '',
     dossierNumber: authUser?.dossierNumber || 'VOYAGER DOSSIER #09-6645',
   };
 

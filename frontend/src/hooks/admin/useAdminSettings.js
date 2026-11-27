@@ -5,19 +5,30 @@ import { getHeroPublicIds, validateHeroSettings, withDefaultHero } from '../../d
 function normalizeSettings(settings) {
   const normalized = JSON.parse(JSON.stringify(settings || {}));
   normalized.hero = withDefaultHero(normalized.hero);
+  normalized.profileCover = {
+    image: normalized.profileCover?.image || '',
+    publicId: normalized.profileCover?.publicId || '',
+  };
   return normalized;
 }
 
-function getUnusedHeroAssets(previousSettings, draftSettings, savedSettings) {
-  const savedIds = new Set(getHeroPublicIds(savedSettings?.hero));
+function getSettingsMediaPublicIds(settings) {
+  return [...new Set([
+    ...getHeroPublicIds(settings?.hero),
+    settings?.profileCover?.publicId,
+  ].filter(Boolean))];
+}
+
+function getUnusedSettingsAssets(previousSettings, draftSettings, savedSettings) {
+  const savedIds = new Set(getSettingsMediaPublicIds(savedSettings));
   const candidates = new Set([
-    ...getHeroPublicIds(previousSettings?.hero),
-    ...getHeroPublicIds(draftSettings?.hero),
+    ...getSettingsMediaPublicIds(previousSettings),
+    ...getSettingsMediaPublicIds(draftSettings),
   ]);
   return [...candidates].filter((publicId) => !savedIds.has(publicId));
 }
 
-async function removeHeroAssets(publicIds) {
+async function removeSettingsAssets(publicIds) {
   return Promise.allSettled(publicIds.map((publicId) => adminService.uploads.remove(publicId)));
 }
 
@@ -97,12 +108,12 @@ export function useAdminSettings() {
   /** Revert all unsaved edits back to the last loaded/saved server state. */
   const handleReset = useCallback(async () => {
     if (!initialData) return;
-    const draftIds = getHeroPublicIds(formData?.hero);
-    const savedIds = new Set(getHeroPublicIds(initialData.hero));
+    const draftIds = getSettingsMediaPublicIds(formData);
+    const savedIds = new Set(getSettingsMediaPublicIds(initialData));
     const uncommittedIds = draftIds.filter((publicId) => !savedIds.has(publicId));
     setFormData(JSON.parse(JSON.stringify(initialData)));
     setFeedback({ success: '', error: '' });
-    const cleanup = await removeHeroAssets(uncommittedIds);
+    const cleanup = await removeSettingsAssets(uncommittedIds);
     if (cleanup.some((result) => result.status === 'rejected')) {
       setFeedback({
         success: '',
@@ -130,11 +141,11 @@ export function useAdminSettings() {
         setInitialData(updated);
         setFormData(updated);
         window.dispatchEvent(new CustomEvent('echo:maintenance'));
-        const cleanup = await removeHeroAssets(getUnusedHeroAssets(initialData, formData, updated));
+        const cleanup = await removeSettingsAssets(getUnusedSettingsAssets(initialData, formData, updated));
         const hasCleanupError = cleanup.some((result) => result.status === 'rejected');
         setFeedback({
           success: hasCleanupError
-            ? 'Settings saved. Some removed hero images are still referenced elsewhere or could not be deleted.'
+            ? 'Settings saved. Some replaced images are still referenced elsewhere or could not be deleted.'
             : 'Platform settings saved and applied successfully!',
           error: '',
         });

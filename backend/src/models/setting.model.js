@@ -102,6 +102,10 @@ const settingSchema = new mongoose.Schema(
         },
       },
     },
+    profileCover: {
+      image: { type: String, default: "", trim: true },
+      publicId: { type: String, default: "", trim: true },
+    },
     moderation: {
       hybridModerationEnabled: { type: Boolean, default: true },
       autoApproveMemories: { type: Boolean, default: true },

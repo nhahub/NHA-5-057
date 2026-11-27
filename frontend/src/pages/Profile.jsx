@@ -51,6 +51,7 @@ export default function Profile() {
         weatherLoading={weatherLoading}
         weatherData={weatherData}
         dossierNumber={profileUser.dossierNumber}
+        coverImage={profileUser.coverImage}
       />
 
       <ProfileHeaderCard user={profileUser} handleLogout={handleLogout} />
