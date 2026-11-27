@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../services/api';
+import api, { tripsApi } from '../services/api';
 import { savedManager } from '../services/savedManager';
 import { tripManager } from '../services/tripManager';
+import { tripsStorage } from '../services/tripsStorage';
 import { formatExperienceDuration } from '../utils/experienceDuration';
 import { getGoogleMapsUrl } from '../utils/experienceDetailsHelpers';
 
@@ -246,6 +247,52 @@ export default function useExperienceDetails(id) {
     })),
   ];
 
+  const handleAddStopServices = async ({ stopId, services }) => {
+    const experienceId = experience?._id || experience?.id || id;
+    if (!experienceId || !stopId || !services?.length) return false;
+
+    let tripId;
+    if (localStorage.getItem('token')) {
+      const result = await tripManager.addExperienceToTrip(experience);
+      if (!result.success) {
+        triggerToast(result.message || 'Could not add this experience to your trip.');
+        return false;
+      }
+      tripId = result.tripId;
+    } else {
+      const result = tripsStorage.createOrGetInProgressTrip(
+        {
+          id: experienceId,
+          title,
+          location,
+          image: heroImage,
+          price,
+          itinerary: { places: tripItineraryPlaces },
+        },
+        {}
+      );
+      tripId = result?.trip?.id || result?.id;
+    }
+
+    if (!tripId) {
+      triggerToast('Your trip could not be opened. Please try again.');
+      return false;
+    }
+
+    const savedTrip = tripsStorage.saveSelectedServicesForStop(tripId, experienceId, stopId, services);
+    if (localStorage.getItem('token') && savedTrip) {
+      try {
+        await tripsApi.updateTrip(tripId, { selectedServicesByStop: savedTrip.selectedServicesByStop });
+      } catch (error) {
+        triggerToast(error.message || 'Services were saved locally, but could not sync to your account.');
+        return false;
+      }
+    }
+    triggerToast('Selected paid services were added to your trip.');
+    navigate(`/trips/${tripId}/progress`);
+    return true;
+  };
+
   const memories =
     experienceMemories.length > 0 ? experienceMemories : Array.isArray(experience.memories) ? experience.memories : [];
 
@@ -287,5 +334,6 @@ export default function useExperienceDetails(id) {
     setMilestoneViewMode,
     handleToggleSave,
     handlePlanCreated,
+    handleAddStopServices,
   };
 }

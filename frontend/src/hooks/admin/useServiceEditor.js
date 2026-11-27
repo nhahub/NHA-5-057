@@ -20,6 +20,14 @@ export function useServiceEditor({ service, onChange, disabled = false }) {
 
   const handleField = (field, value) => {
     if (disabled) return;
+    if (field === 'price' && Number(value) > 0) {
+      onChange({ ...service, price: value, isIncluded: false });
+      return;
+    }
+    if (field === 'isIncluded' && value) {
+      onChange({ ...service, isIncluded: true, price: 0 });
+      return;
+    }
     onChange({ ...service, [field]: value });
   };
 

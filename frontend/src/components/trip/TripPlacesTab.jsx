@@ -126,6 +126,36 @@ export default function TripPlacesTab({
                     </ul>
                   )}
 
+                  {!!place.selectedServices?.length && (
+                    <div className="rounded-xl border border-[#b7dce2] bg-[#edf8f9] p-3">
+                      <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-[#006375]">Added to your trip</p>
+                      <ul className="space-y-2 text-xs text-[#3e484c]">
+                        {place.selectedServices.map((service, serviceIndex) => (
+                          <li key={service._id || service.name || serviceIndex}>
+                            <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                              <span className="font-semibold text-[#1D1C15]">{service.name}</span>
+                              {!service.selectedOptions?.length && (
+                                <span className="font-semibold text-[#006375]">
+                                  {Number(service.price || 0).toLocaleString()} {service.currency || 'EGP'}
+                                  {service.pricingType === 'per_group' ? ' per group' : ' per person'}
+                                </span>
+                              )}
+                            </div>
+                            {!!service.selectedOptions?.length && (
+                              <ul className="ml-4 mt-1 list-disc space-y-0.5">
+                                {service.selectedOptions.map((option, optionIndex) => (
+                                  <li key={option.id || option.name || optionIndex}>
+                                    {option.name} · {Number(option.price || 0).toLocaleString()} {service.currency || 'EGP'}
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
                   {(place.duration || place.timeSlot || Number(place.estimatedCost) > 0) && (
                     <div className="flex flex-wrap items-center gap-3 text-xs text-[#888577] pt-1">
                       {(place.duration || place.timeSlot) && (

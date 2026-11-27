@@ -133,7 +133,7 @@ exports.getTripById = catchAsync(async (req, res, next) => {
 // 4. Update Trip (Strict: User can ONLY update their own trip)
 exports.updateTrip = catchAsync(async (req, res, next) => {
     const { id } = req.params;
-    const { title, destination, startDate, endDate, experiences, budget, notes, startTime, endTime, duration, travelers, travelType } = req.body;
+    const { title, destination, startDate, endDate, experiences, budget, notes, startTime, endTime, duration, travelers, travelType, selectedServicesByStop } = req.body;
 
     // Strict ownership verification: user must equal req.user.id
     const trip = await Trip.findOne({ _id: id, user: req.user.id, isActive: true });
@@ -155,6 +155,16 @@ exports.updateTrip = catchAsync(async (req, res, next) => {
     if (duration !== undefined) updateData.duration = duration;
     if (travelers !== undefined) updateData.travelers = travelers;
     if (travelType !== undefined) updateData.travelType = travelType;
+    if (selectedServicesByStop !== undefined) {
+        if (!selectedServicesByStop || typeof selectedServicesByStop !== "object" || Array.isArray(selectedServicesByStop)) {
+            return next(new AppError("Selected stop services must be an object", 400));
+        }
+        const selections = Object.entries(selectedServicesByStop).slice(0, 100).map(([key, services]) => {
+            if (!Array.isArray(services)) return [key, []];
+            return [key, services.slice(0, 15)];
+        });
+        updateData.selectedServicesByStop = new Map(selections);
+    }
 
     if (experiences !== undefined) {
         const foundExperiences = await Experience.countDocuments({ _id: { $in: experiences }, isActive: true });

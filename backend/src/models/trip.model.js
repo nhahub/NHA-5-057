@@ -33,6 +33,11 @@ const tripSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: "Experience"
     }],
+    selectedServicesByStop: {
+        type: Map,
+        of: [mongoose.Schema.Types.Mixed],
+        default: () => new Map()
+    },
     budget: {
         type: Number,
         required: true,
