@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { DEFAULT_HOME_HERO, withDefaultHero } from '../data/homeHeroDefaults';
+import { useMaintenance } from '../maintenance/maintenanceContext';
 
-export const HERO_SLIDES = [
-  { image: '/hero-nile.jpg', title: 'Nile Felucca at Sunset', location: 'Aswan & Nile Valley', alt: 'Nile Felucca under golden Egyptian sunset' },
-  { image: '/hero-pyramids.jpg', title: 'The Great Pyramids of Giza', location: 'Giza Plateau, Cairo', alt: 'Great Pyramids under warm sunlight' },
-  { image: '/hero-karnak.jpg', title: 'Grand Columns of Karnak Temple', location: 'Thebes & Karnak, Luxor', alt: 'Columns of Karnak Temple' },
-  { image: '/hero-abusimbel.jpg', title: 'Colossal Temple of Abu Simbel', location: 'Nubia, Lake Nasser', alt: 'Abu Simbel rock-cut temple' },
-];
+export const HERO_SLIDES = DEFAULT_HOME_HERO.slides;
 
 const ARABIC_KEYWORDS = {
   'دهب': 'dahab', 'سيوة': 'siwa', 'اسوان': 'aswan', 'أسوان': 'aswan',
@@ -28,12 +25,20 @@ export function useHomeHero({ searchQuery, setSearchQuery, setActiveCategory, ex
   const [isPaused, setIsPaused] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchContainerRef = useRef(null);
+  const { platformSettings } = useMaintenance();
+  const hero = withDefaultHero(platformSettings?.hero);
+  const slides = hero.slides;
+  const activeSlide = Math.min(currentSlide, slides.length - 1);
+
+  useEffect(() => {
+    if (currentSlide >= slides.length) setCurrentSlide(0);
+  }, [currentSlide, slides.length]);
 
   useEffect(() => {
     if (isPaused) return;
-    const timer = setInterval(() => setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length), 5500);
+    const timer = setInterval(() => setCurrentSlide((prev) => (prev + 1) % slides.length), 5500);
     return () => clearInterval(timer);
-  }, [isPaused]);
+  }, [isPaused, slides.length]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -93,9 +98,9 @@ export function useHomeHero({ searchQuery, setSearchQuery, setActiveCategory, ex
   }).slice(0, trimmedQ ? 6 : 8);
 
   return {
-    currentSlide, setCurrentSlide,
+    currentSlide: activeSlide, setCurrentSlide,
     setIsPaused, showSuggestions, setShowSuggestions,
-    searchContainerRef, slide: HERO_SLIDES[currentSlide],
+    searchContainerRef, hero, slides, slide: slides[activeSlide],
     trimmedQ, matchedExperiences, matchedMoods,
     handleSearchSubmit, handleSelectExperienceSuggestion, handleSelectMoodSuggestion,
   };

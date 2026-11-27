@@ -12,7 +12,7 @@ const Footer = () => {
           {/* Column 1: Brand & About (Spans 2 columns on desktop) */}
           <div className="flex flex-col items-center space-y-2.5 text-center sm:col-span-2 lg:col-span-2">
             <Link 
-              to="/" 
+              to="/home"
               className="inline-block group focus:outline-hidden" 
               title="ECHO Egypt Home"
             >
@@ -48,17 +48,17 @@ const Footer = () => {
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <a href="/#curated-experiences" className="hover:text-white transition-colors">
+                <a href="/home#curated-experiences" className="hover:text-white transition-colors">
                   Curated Experiences
                 </a>
               </li>
               <li>
-                <a href="/#traveler-stories" className="hover:text-white transition-colors">
+                <a href="/home#traveler-stories" className="hover:text-white transition-colors">
                   Traveler Stories
                 </a>
               </li>
               <li>
-                <Link to="/" className="hover:text-white transition-colors">
+                <Link to="/home" className="hover:text-white transition-colors">
                   Home Journal
                 </Link>
               </li>

@@ -5,6 +5,36 @@ function getCellValue(column, row) {
   return column.render ? column.render(row) : row[column.key];
 }
 
+export function AdminTabs({ active, onChange, tabs = [] }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter users by status">
+      {tabs.map((tab) => {
+        const selected = active === tab.value;
+        return (
+          <button
+            key={tab.value || 'all'}
+            type="button"
+            aria-pressed={selected}
+            onClick={() => onChange(tab.value)}
+            className={`inline-flex min-h-10 items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+              selected
+                ? 'border-nile-blue bg-nile-blue text-white shadow-xs'
+                : 'border-line bg-white text-muted hover:bg-surface hover:text-ink'
+            }`}
+          >
+            <span>{tab.label}</span>
+            {tab.count ? (
+              <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${selected ? 'bg-white/15 text-white' : 'bg-surface text-muted'}`}>
+                {tab.count}
+              </span>
+            ) : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function MobileTableCards({ columns, rows, getRowKey, onRowClick }) {
   if (!rows.length) {
     return (

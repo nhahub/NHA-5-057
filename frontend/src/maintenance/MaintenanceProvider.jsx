@@ -9,6 +9,7 @@ export function MaintenanceProvider({ children }) {
     message: defaultMaintenanceState.message,
     estimatedEndAt: null,
     allowedRoles: ['admin'],
+    platformSettings: null,
   });
 
   const lastFetchRef = useRef(0);
@@ -33,6 +34,7 @@ export function MaintenanceProvider({ children }) {
         message: mm.message || defaultMaintenanceState.message,
         estimatedEndAt: mm.estimatedEndAt || null,
         allowedRoles: Array.isArray(mm.allowedRoles) && mm.allowedRoles.length > 0 ? mm.allowedRoles : ['admin'],
+        platformSettings: res?.data || null,
       });
     } catch {
       // FAIL OPEN: If reading settings fails or times out, keep platform open

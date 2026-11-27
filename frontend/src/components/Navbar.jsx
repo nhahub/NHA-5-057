@@ -3,11 +3,11 @@ import { Link, useLocation } from 'react-router-dom';
 import { Bookmark, Menu, ShieldCheck, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { savedManager } from '../services/savedManager';
-import { settingsApi } from '../services/api';
+import { useMaintenance } from '../maintenance/maintenanceContext';
 import { NavbarAvatar, NavbarBanners, NavbarMobileDrawer } from './navbar/NavbarParts';
 
 const NAV_LINKS = [
-  { label: 'Home', href: '/' },
+  { label: 'Home', href: '/home' },
   { label: 'Experiences', href: '/experiences' },
   { label: 'Memories', href: '/memories' },
   { label: 'Trips', href: '/trips' },
@@ -22,7 +22,7 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [savedCount, setSavedCount] = useState(() => savedManager.getTotalCount());
   const [avatarError, setAvatarError] = useState(false);
-  const [platformSettings, setPlatformSettings] = useState(null);
+  const { platformSettings } = useMaintenance();
   const location = useLocation();
   const { user, token, isAdmin, isReportsManager, logout } = useAuth();
 
@@ -31,21 +31,15 @@ export default function Navbar() {
   }, [user?.image]);
 
   useEffect(() => {
-    let isMounted = true;
-    settingsApi.getPublic().then((res) => { if (isMounted && res?.data) setPlatformSettings(res.data); }).catch(() => {});
-    return () => { isMounted = false; };
-  }, []);
-
-  useEffect(() => {
     const handleSavedChange = () => setSavedCount(savedManager.getTotalCount());
     window.addEventListener('echo:saved-changed', handleSavedChange);
     return () => window.removeEventListener('echo:saved-changed', handleSavedChange);
   }, []);
 
   const handleLinkClick = (href, e) => {
-    if (href.startsWith('/#') && (location.pathname === '/' || location.pathname === '/home')) {
+    if (href.startsWith('/home#') && (location.pathname === '/' || location.pathname === '/home')) {
       e.preventDefault();
-      document.getElementById(href.replace('/#', ''))?.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById(href.replace('/home#', ''))?.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
@@ -54,7 +48,7 @@ export default function Navbar() {
       <NavbarBanners platformSettings={platformSettings} isAdmin={isAdmin} />
 
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 h-[72px] flex items-center justify-between relative">
-        <Link to="/" className="text-3xl sm:text-[34px] font-serif italic font-bold tracking-wider hover:opacity-90 transition-all inline-flex items-center select-none">
+        <Link to="/home" className="text-3xl sm:text-[34px] font-serif italic font-bold tracking-wider hover:opacity-90 transition-all inline-flex items-center select-none">
           <span className="text-[#1D1C15]">EC</span>
           <span className="text-[#B47B10]">HO</span>
         </Link>

@@ -6,6 +6,7 @@ export const defaultMaintenanceState = {
   message: 'ECHO Egypt is currently undergoing scheduled platform upgrades. We will be right back!',
   estimatedEndAt: null,
   allowedRoles: ['admin'],
+  platformSettings: null,
   checkMaintenance: async () => {},
 };
 
