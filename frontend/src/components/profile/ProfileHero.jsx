@@ -11,10 +11,10 @@ const getWeatherIcon = (code) => {
 
 const ProfileHero = ({
   selectedCity, tourismCities, cityDropdownOpen, setCityDropdownOpen,
-  cityDropdownRef, handleSelectCity, weatherLoading, weatherData, dossierNumber,
+  cityDropdownRef, handleSelectCity, weatherLoading, weatherData, dossierNumber, coverImage,
 }) => (
   <section className="relative w-full h-84 sm:h-[420px] md:h-[500px] lg:h-[540px] bg-[#2C2A24] overflow-hidden">
-    <img src={selectedCity.heroImage} alt={selectedCity.imageAlt} className="w-full h-full object-cover opacity-85 brightness-95" />
+    <img src={coverImage || selectedCity.heroImage} alt={coverImage ? 'Traveler profile cover' : selectedCity.imageAlt} className="w-full h-full object-cover opacity-85 brightness-95" />
     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-black/40" />
 
     <div className="absolute top-5 inset-x-0 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between text-white z-30">

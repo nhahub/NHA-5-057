@@ -50,15 +50,15 @@ export default function DeactivateUserModal({ user, onClose, onSuccess }) {
 
   return (
     <AdminModal ariaLabel="Deactivate User Account" onClose={onClose}>
-      <div className="w-full max-w-lg space-y-5 rounded-3xl bg-white p-6 shadow-2xl">
+      <div className="w-full max-w-lg space-y-5 rounded-3xl bg-white p-4 shadow-2xl sm:p-6">
         {/* Header */}
         <div className="flex items-start gap-4">
           <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 border border-amber-200">
             <AlertTriangle className="size-6" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h2 className="text-lg font-bold text-ink">Deactivate User Account</h2>
-            <p className="mt-0.5 text-xs text-muted">
+            <p className="mt-0.5 break-all text-xs text-muted">
               Account: <strong className="text-ink">{user.name}</strong> ({user.email})
             </p>
           </div>
@@ -134,7 +134,7 @@ export default function DeactivateUserModal({ user, onClose, onSuccess }) {
         </div>
 
         {/* Actions */}
-        <div className="flex justify-end gap-2.5 pt-3 border-t border-line">
+        <div className="flex flex-wrap justify-end gap-2.5 pt-3 border-t border-line">
           <AdminButton onClick={onClose} disabled={submitting}>
             Cancel
           </AdminButton>

@@ -2,11 +2,10 @@ import { Eye, UserCheck } from 'lucide-react';
 import { AdminButton } from '../AdminModal';
 import { AdminEmpty } from '../AdminDataState';
 import StatusBadge from '../StatusBadge';
+import AdminReportCard from './AdminReportCard';
+import { formatReportDate } from './reportFormatters';
 
-export function formatReportDate(value) {
-  const date = new Date(value);
-  return !value || Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString();
-}
+export { formatReportDate } from './reportFormatters';
 
 /**
  * Admin reports moderation table and server pagination controls.
@@ -26,8 +25,19 @@ export default function AdminReportsTable({
 
   return (
     <>
-      <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-2xs">
-        <div className="max-w-full overflow-x-auto">
+      <div className="space-y-3 xl:hidden">
+        {reports.map((report) => (
+          <AdminReportCard
+            key={report._id}
+            report={report}
+            isReportsManager={isReportsManager}
+            onSelect={onSelectReport}
+          />
+        ))}
+      </div>
+
+      <div className="hidden overflow-hidden rounded-2xl border border-line bg-white shadow-2xs xl:block">
+        <div className="max-w-full overflow-x-auto overscroll-x-contain">
           <table className="w-full min-w-[850px] border-collapse text-left text-xs">
             <thead className="border-b border-line bg-table-head text-[11px] font-bold uppercase tracking-wider text-muted">
               <tr>
@@ -116,7 +126,7 @@ export default function AdminReportsTable({
         </div>
       </div>
 
-      <nav aria-label="Reports pagination" className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+      <nav aria-label="Reports pagination" className="flex flex-col items-start justify-between gap-3 border-t border-line pt-4 sm:flex-row sm:items-center">
         <span className="text-xs text-muted">
           Page {page} of {totalPages} · {total} total reports
         </span>

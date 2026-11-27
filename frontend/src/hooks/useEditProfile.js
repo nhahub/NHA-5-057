@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authApi, userApi } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useMaintenance } from '../maintenance/maintenanceContext';
 
 /**
  * Manages EditProfile data loading, avatar upload/removal, and profile submission.
@@ -9,16 +10,27 @@ import { useAuth } from '../context/AuthContext';
 export function useEditProfile() {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
+  const coverFileInputRef = useRef(null);
   const { updateUser, refreshUser } = useAuth();
+  const { platformSettings } = useMaintenance();
+  const defaultCoverImage = platformSettings?.profileCover?.image || '/hero-nile.jpg';
 
   const [form, setForm] = useState({ name: '', email: '', location: '', bio: '' });
   const [imagePreview, setImagePreview] = useState(null);
   const [imageFile, setImageFile] = useState(null);
   const [imageRemoved, setImageRemoved] = useState(false);
+  const [coverImagePreview, setCoverImagePreview] = useState('');
+  const [coverImageFile, setCoverImageFile] = useState(null);
+  const [coverImageRemoved, setCoverImageRemoved] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [saving, setSaving] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    if (!coverImagePreview.startsWith('blob:')) return undefined;
+    return () => URL.revokeObjectURL(coverImagePreview);
+  }, [coverImagePreview]);
 
   useEffect(() => {
     let active = true;
@@ -29,6 +41,7 @@ export function useEditProfile() {
         if (u && active) {
           setForm({ name: u.name || '', email: u.email || '', location: u.location || '', bio: u.bio || '' });
           setImagePreview(u.image || null);
+          setCoverImagePreview(u.coverImage || '');
         }
       })
       .catch(() => {
@@ -37,6 +50,7 @@ export function useEditProfile() {
           const u = JSON.parse(local);
           setForm({ name: u.name || '', email: u.email || '', location: u.location || '', bio: u.bio || '' });
           setImagePreview(u.image || null);
+          setCoverImagePreview(u.coverImage || '');
         }
       })
       .finally(() => {
@@ -64,6 +78,36 @@ export function useEditProfile() {
     setImageRemoved(true);
   };
 
+  const handleCoverImageChange = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const allowedTypes = new Set([
+      'image/jpeg', 'image/png', 'image/webp', 'image/gif',
+      'image/avif', 'image/heic', 'image/heif',
+    ]);
+    const mimeType = file.type.toLowerCase();
+    const extensionCanIdentifyImage =
+      (!mimeType || mimeType === 'application/octet-stream') && /\.(jpe?g|png|webp|gif|avif|heic|heif)$/i.test(file.name);
+    if (!allowedTypes.has(mimeType) && !extensionCanIdentifyImage) {
+      setErrorMsg('Please choose a JPEG, PNG, WebP, GIF, AVIF, HEIC, or HEIF image.');
+      return;
+    }
+    if (file.size > 25 * 1024 * 1024) {
+      setErrorMsg('Cover image size must be 25 MB or smaller.');
+      return;
+    }
+    setCoverImageFile(file);
+    setCoverImagePreview(URL.createObjectURL(file));
+    setCoverImageRemoved(false);
+    setErrorMsg('');
+  };
+
+  const handleUseDefaultCover = () => {
+    setCoverImageFile(null);
+    setCoverImagePreview('');
+    setCoverImageRemoved(true);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
@@ -83,6 +127,16 @@ export function useEditProfile() {
       } else if (imageRemoved) {
         const removeRes = await userApi.updateProfileImage({ removeImage: true, image: null });
         updatedUser = removeRes?.data?.user;
+      }
+
+      if (coverImageFile) {
+        const coverFormData = new FormData();
+        coverFormData.append('image', coverImageFile);
+        const coverRes = await userApi.updateProfileCover(coverFormData);
+        updatedUser = coverRes?.data?.user || updatedUser;
+      } else if (coverImageRemoved) {
+        const coverRes = await userApi.updateProfileCover({ removeCover: true });
+        updatedUser = coverRes?.data?.user || updatedUser;
       }
 
       const profRes = await userApi.updateProfile({
@@ -108,9 +162,15 @@ export function useEditProfile() {
 
   return {
     fileInputRef,
+    coverFileInputRef,
     form, setForm,
     imagePreview, setImagePreview,
+    coverImagePreview,
+    coverImageFile,
+    coverImageRemoved,
+    defaultCoverImage,
     fetching, saving, successMsg, errorMsg,
-    handleImageChange, handleRemoveImage, handleSubmit,
+    handleImageChange, handleRemoveImage,
+    handleCoverImageChange, handleUseDefaultCover, handleSubmit,
   };
 }

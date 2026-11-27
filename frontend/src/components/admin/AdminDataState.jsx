@@ -19,6 +19,11 @@ export function AdminError({ message, onRetry }) {
   );
 }
 
-export function AdminEmpty({ children = 'No records found.' }) {
-  return <p className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-muted">{children}</p>;
+export function AdminEmpty({ title, description, children }) {
+  return (
+    <div className="rounded-2xl border border-dashed border-line p-8 text-center">
+      <p className="text-sm font-semibold text-ink">{title || children || 'No records found.'}</p>
+      {description && <p className="mt-1 text-sm text-muted">{description}</p>}
+    </div>
+  );
 }

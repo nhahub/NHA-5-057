@@ -1,5 +1,36 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import adminService from '../../services/admin.service';
+import { getHeroPublicIds, validateHeroSettings, withDefaultHero } from '../../data/homeHeroDefaults';
+
+function normalizeSettings(settings) {
+  const normalized = JSON.parse(JSON.stringify(settings || {}));
+  normalized.hero = withDefaultHero(normalized.hero);
+  normalized.profileCover = {
+    image: normalized.profileCover?.image || '',
+    publicId: normalized.profileCover?.publicId || '',
+  };
+  return normalized;
+}
+
+function getSettingsMediaPublicIds(settings) {
+  return [...new Set([
+    ...getHeroPublicIds(settings?.hero),
+    settings?.profileCover?.publicId,
+  ].filter(Boolean))];
+}
+
+function getUnusedSettingsAssets(previousSettings, draftSettings, savedSettings) {
+  const savedIds = new Set(getSettingsMediaPublicIds(savedSettings));
+  const candidates = new Set([
+    ...getSettingsMediaPublicIds(previousSettings),
+    ...getSettingsMediaPublicIds(draftSettings),
+  ]);
+  return [...candidates].filter((publicId) => !savedIds.has(publicId));
+}
+
+async function removeSettingsAssets(publicIds) {
+  return Promise.allSettled(publicIds.map((publicId) => adminService.uploads.remove(publicId)));
+}
 
 /**
  * Manages admin platform settings state, dirty tracking, nested field updates, and persistence.
@@ -20,9 +51,9 @@ export function useAdminSettings() {
     adminService.settings
       .get()
       .then((response) => {
-        const settings = response?.data?.settings || {};
-        setInitialData(JSON.parse(JSON.stringify(settings)));
-        setFormData(JSON.parse(JSON.stringify(settings)));
+        const settings = normalizeSettings(response?.data?.settings);
+        setInitialData(settings);
+        setFormData(settings);
       })
       .catch((err) => {
         setFeedback({ error: err.message || 'Failed to load platform settings.', success: '' });
@@ -38,9 +69,9 @@ export function useAdminSettings() {
       .get()
       .then((response) => {
         if (!isMounted) return;
-        const settings = response?.data?.settings || {};
-        setInitialData(JSON.parse(JSON.stringify(settings)));
-        setFormData(JSON.parse(JSON.stringify(settings)));
+        const settings = normalizeSettings(response?.data?.settings);
+        setInitialData(settings);
+        setFormData(settings);
       })
       .catch((err) => {
         if (!isMounted) return;
@@ -75,33 +106,56 @@ export function useAdminSettings() {
   }, []);
 
   /** Revert all unsaved edits back to the last loaded/saved server state. */
-  const handleReset = useCallback(() => {
+  const handleReset = useCallback(async () => {
     if (!initialData) return;
+    const draftIds = getSettingsMediaPublicIds(formData);
+    const savedIds = new Set(getSettingsMediaPublicIds(initialData));
+    const uncommittedIds = draftIds.filter((publicId) => !savedIds.has(publicId));
     setFormData(JSON.parse(JSON.stringify(initialData)));
     setFeedback({ success: '', error: '' });
-  }, [initialData]);
+    const cleanup = await removeSettingsAssets(uncommittedIds);
+    if (cleanup.some((result) => result.status === 'rejected')) {
+      setFeedback({
+        success: '',
+        error: 'Changes were reset, but one or more unused uploaded images could not be removed.',
+      });
+    }
+  }, [formData, initialData]);
 
   /** Persist updated settings to the admin API. */
   const handleSave = useCallback(
     async (e) => {
       e?.preventDefault();
       if (!formData) return;
+      const heroError = validateHeroSettings(formData.hero);
+      if (heroError) {
+        setFeedback({ error: heroError, success: '' });
+        setActiveTab('hero');
+        return;
+      }
       setSaving(true);
       setFeedback({ success: '', error: '' });
       try {
         const response = await adminService.settings.update(formData);
-        const updated = response?.data?.settings || formData;
-        setInitialData(JSON.parse(JSON.stringify(updated)));
-        setFormData(JSON.parse(JSON.stringify(updated)));
+        const updated = normalizeSettings(response?.data?.settings || formData);
+        setInitialData(updated);
+        setFormData(updated);
         window.dispatchEvent(new CustomEvent('echo:maintenance'));
-        setFeedback({ success: 'Platform settings saved and applied successfully!', error: '' });
+        const cleanup = await removeSettingsAssets(getUnusedSettingsAssets(initialData, formData, updated));
+        const hasCleanupError = cleanup.some((result) => result.status === 'rejected');
+        setFeedback({
+          success: hasCleanupError
+            ? 'Settings saved. Some replaced images are still referenced elsewhere or could not be deleted.'
+            : 'Platform settings saved and applied successfully!',
+          error: '',
+        });
       } catch (err) {
         setFeedback({ error: err.message || 'Failed to save platform settings.', success: '' });
       } finally {
         setSaving(false);
       }
     },
-    [formData]
+    [formData, initialData]
   );
 
   return {

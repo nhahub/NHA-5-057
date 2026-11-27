@@ -70,8 +70,8 @@ function ClassificationSection({ title, type, items, onAdd, onEdit, onDelete }) 
 
   return (
     <section className="space-y-4 rounded-2xl border border-line bg-white p-5 shadow-xs">
-      <div className="flex items-center justify-between pb-3 border-b border-line">
-        <h2 className="text-base font-bold text-[#1D1C15] flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-line">
+        <h2 className="flex min-w-0 flex-1 items-center gap-2 text-base font-bold text-[#1D1C15]">
           <Icon className="size-4 text-[#006375]" />
           <span>{title}</span>
           <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#F5EFE6] text-[#446271]">
@@ -87,7 +87,7 @@ function ClassificationSection({ title, type, items, onAdd, onEdit, onDelete }) 
         <ul className="divide-y divide-line">
           {items.map((item) => (
             <li key={item._id || item.name} className="flex min-h-12 items-center justify-between gap-3 py-2.5">
-              <div className="flex items-center gap-2.5 truncate">
+              <div className="flex min-w-0 flex-1 items-center gap-2.5 truncate">
                 <Icon aria-hidden="true" className="size-4 text-[#006375] shrink-0" />
                 <span className="text-sm font-semibold text-[#1D1C15] truncate">{item.name}</span>
                 {item.description && <span className="text-xs text-muted truncate hidden sm:inline">• {item.description}</span>}

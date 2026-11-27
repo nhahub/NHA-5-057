@@ -10,6 +10,11 @@ const CLOUDINARY_ENV_KEYS = [
 const isCloudinaryConfigured = () =>
   CLOUDINARY_ENV_KEYS.every((key) => Boolean(process.env[key]?.trim()));
 
+const getBrowserSafeImageUrl = (url) => {
+  if (typeof url !== "string") return url;
+  return url.replace(/\/image\/upload\/(?!f_auto\/)/, "/image/upload/f_auto/");
+};
+
 const assertCloudinaryConfigured = () => {
   const missing = CLOUDINARY_ENV_KEYS.filter((key) => !process.env[key]?.trim());
   if (missing.length) {
@@ -102,6 +107,7 @@ const deleteUploadedImages = async (images = []) => {
 module.exports = {
   assertCloudinaryConfigured,
   isCloudinaryConfigured,
+  getBrowserSafeImageUrl,
   uploadToCloudinary,
   uploadImagesToCloudinary,
   deleteFromCloudinary,

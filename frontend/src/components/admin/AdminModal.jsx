@@ -55,7 +55,7 @@ export default function AdminModal({ children, onClose, ariaLabel = 'Dialog' }) 
         aria-modal="true"
         aria-label={ariaLabel}
         tabIndex={-1}
-        className="my-2 max-h-[calc(100dvh-1.5rem)] w-full max-w-[700px] overflow-y-auto overscroll-contain sm:my-5 md:my-0 md:max-h-[calc(100dvh-4rem)]"
+        className="my-2 max-h-[calc(100dvh-1.5rem)] w-full max-w-[700px] break-words overflow-y-auto overscroll-contain sm:my-5 md:my-0 md:max-h-[calc(100dvh-4rem)]"
         onMouseDown={(event) => event.stopPropagation()}
       >
         {children}

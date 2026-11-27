@@ -76,7 +76,7 @@ export default function SupportDashboard() {
           />
 
           {/* Secondary Moderation Metrics */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Link
               to="/admin/memories?status=flagged"
               className="flex items-center justify-between p-4 bg-white rounded-2xl border border-line hover:border-egyptian-gold/60 transition shadow-2xs group"
@@ -142,7 +142,7 @@ export default function SupportDashboard() {
           </div>
 
           {/* Quick Filter Shortcuts & Queue Breakdown */}
-          <section className="grid gap-6 lg:grid-cols-2">
+          <section className="grid gap-6 xl:grid-cols-2">
             {/* Status Breakdown */}
             <article className="p-6 bg-white rounded-2xl border border-line shadow-2xs space-y-4">
               <div className="flex items-center justify-between">

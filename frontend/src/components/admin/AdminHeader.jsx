@@ -1,4 +1,4 @@
-import { Bell, ChevronDown, LayoutDashboard, LogOut, Search, Settings, ShieldAlert, Users } from 'lucide-react';
+import { ChevronDown, LayoutDashboard, LogOut, Search, Settings, ShieldAlert, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAdminHeader } from '../../hooks/admin/useAdminHeader';
 
@@ -10,7 +10,7 @@ export default function AdminHeader() {
 
   return (
     <header ref={h.headerRef} className="sticky top-0 z-30 flex h-18 min-w-0 items-center justify-between border-b border-line bg-white/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
-      <div className={`absolute top-full left-3 right-3 z-50 h-11 items-center gap-2.5 rounded-xl border border-line bg-white px-3.5 shadow-xl sm:static sm:z-auto sm:flex sm:h-10 sm:w-[380px] sm:max-w-[40vw] sm:shrink-0 sm:border sm:border-line sm:bg-surface sm:shadow-none ${h.open === 'search' ? 'flex' : 'hidden sm:flex'}`}>
+      <div className={`absolute top-full left-20 right-3 z-50 h-11 items-center gap-2.5 rounded-xl border border-line bg-white px-3.5 shadow-xl sm:static sm:z-auto sm:ml-16 sm:flex sm:h-10 sm:w-[380px] sm:max-w-[40vw] sm:shrink-0 sm:border sm:border-line sm:bg-surface sm:shadow-none lg:ml-0 ${h.open === 'search' ? 'flex' : 'hidden sm:flex'}`}>
         <Search aria-hidden="true" className="size-4 shrink-0 text-muted" />
         <input
           value={h.query}
@@ -41,31 +41,6 @@ export default function AdminHeader() {
         <button type="button" onClick={() => h.toggleMenu('search')} aria-label={h.open === 'search' ? 'Close search' : 'Open search'} className="rounded-xl p-2 text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-nile-blue sm:hidden">
           <Search className="size-4.5" />
         </button>
-
-        <div className="relative">
-          <button type="button" onClick={() => h.toggleMenu('notifications')} className="relative rounded-xl p-2 text-ink transition hover:bg-surface" aria-label="Admin notifications" aria-expanded={h.open === 'notifications'}>
-            <Bell className="size-4.5 text-muted hover:text-ink" />
-            <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-egyptian-gold animate-pulse" />
-          </button>
-
-          {h.open === 'notifications' && (
-            <div className="absolute right-0 z-50 mt-2 w-80 rounded-2xl border border-line bg-white p-4 shadow-2xl">
-              <div className="flex items-center justify-between border-b border-line pb-2.5">
-                <p className="text-xs font-bold text-ink flex items-center gap-2">
-                  <ShieldAlert className="size-4 text-egyptian-gold" />Trust & Safety Center
-                </p>
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">Active</span>
-              </div>
-              <p className="mt-2.5 text-xs leading-5 text-muted">Review community reports, flagged memories, and active platform notices.</p>
-              <div className="mt-3 flex gap-2">
-                <Link to="/admin/reports" onClick={h.closeMenus} className="inline-flex min-h-9 flex-1 items-center justify-center rounded-lg bg-nile-blue px-3 text-xs font-semibold text-white shadow-xs hover:bg-nile-blue/90">Reports Queue</Link>
-                <Link to="/admin/memories" onClick={h.closeMenus} className="inline-flex min-h-9 flex-1 items-center justify-center rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-ink hover:bg-cream">Memories</Link>
-              </div>
-            </div>
-          )}
-        </div>
-
-        <span className="hidden h-6 w-px bg-line sm:block" />
 
         <div className="relative">
           <button type="button" onClick={() => h.toggleMenu('profile')} className="flex items-center gap-2.5 rounded-xl p-1 text-left transition hover:bg-surface focus-visible:outline-2 focus-visible:outline-nile-blue" aria-expanded={h.open === 'profile'} aria-label="Administrator profile menu">

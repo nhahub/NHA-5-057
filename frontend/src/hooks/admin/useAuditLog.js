@@ -27,7 +27,7 @@ export function useAuditLog() {
     setActionsLoading(true);
     adminService.audit
       .actions()
-      .then((res) => setAvailableActions(res?.data?.data?.actions || []))
+      .then((res) => setAvailableActions(readActions(res)))
       .catch(() => setAvailableActions([]))
       .finally(() => setActionsLoading(false));
   }, []);
@@ -45,8 +45,8 @@ export function useAuditLog() {
   }, [page, search, actionFilter, resourceType, dateFrom, dateTo]);
 
   const { data: response, loading, error, reload } = useAdminResource(requestLogs);
-  const logs = response?.data?.data?.logs || [];
-  const total = response?.data?.data?.total || 0;
+  const logs = readLogs(response);
+  const total = Number(response?.total ?? response?.data?.total ?? 0);
   const totalPages = Math.ceil(total / AUDIT_PAGE_SIZE) || 1;
 
   const setFilter = (key, value) => {
@@ -77,4 +77,14 @@ export function useAuditLog() {
     logs, total, totalPages, loading, error, reload,
     setFilter, setPage, clearFilters, hasFilters,
   };
+}
+
+function readActions(response) {
+  const actions = response?.data?.actions ?? response?.data?.data?.actions;
+  return Array.isArray(actions) ? actions : [];
+}
+
+function readLogs(response) {
+  const logs = response?.data?.logs ?? response?.data?.data?.logs;
+  return Array.isArray(logs) ? logs : [];
 }

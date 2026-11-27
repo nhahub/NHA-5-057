@@ -12,7 +12,11 @@ const {
   sanitizeAdminUser,
 } = require("../utils/user-guards");
 const { logAudit } = require("../utils/audit");
-const { uploadToCloudinary, deleteUploadedImages } = require("../services/cloudinary.service");
+const {
+  uploadToCloudinary,
+  deleteUploadedImages,
+  getBrowserSafeImageUrl,
+} = require("../services/cloudinary.service");
 const cloudinary = require("../config/cloudinary");
 
 const emailRegex = /^\S+@\S+\.\S+$/;
@@ -203,6 +207,42 @@ exports.updateMeImage = catchAsync(async (req, res, next) => {
     status: "success",
     data: { user },
   });
+});
+
+exports.updateMeCover = catchAsync(async (req, res, next) => {
+  if (req.body?.removeCover === true || req.body?.removeCover === "true") {
+    const user = await User.findByIdAndUpdate(
+      req.user.id,
+      { coverImage: "", coverImagePublicId: null },
+      { returnDocument: "after", runValidators: true }
+    );
+    if (!user) return next(new AppError("User not found", 404));
+    return res.status(200).json({ status: "success", data: { user } });
+  }
+
+  if (!req.file) {
+    return next(new AppError("Please choose a cover image to upload", 400));
+  }
+
+  const uploaded = await uploadToCloudinary(req.file.buffer, "echo-egypt/profile-covers");
+  try {
+    const user = await User.findByIdAndUpdate(
+      req.user.id,
+      {
+        coverImage: getBrowserSafeImageUrl(uploaded.url),
+        coverImagePublicId: uploaded.publicId,
+      },
+      { returnDocument: "after", runValidators: true }
+    );
+    if (!user) {
+      await deleteUploadedImages([uploaded]);
+      return next(new AppError("User not found", 404));
+    }
+    return res.status(200).json({ status: "success", data: { user } });
+  } catch (error) {
+    await deleteUploadedImages([uploaded]);
+    throw error;
+  }
 });
 
 // --- 2. Admin Operations ---

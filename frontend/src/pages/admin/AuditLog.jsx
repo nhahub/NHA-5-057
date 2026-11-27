@@ -129,7 +129,7 @@ export default function AuditLog() {
       {!a.loading && !a.error && a.logs.length > 0 && (
         <>
           <AdminTable columns={COLUMNS} rows={a.logs} label={`${a.total} audit entries`} onRowClick={a.setSelectedEntry} />
-          <div className="flex items-center justify-between gap-4 pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
             <p className="text-xs text-muted">Page {a.page} of {a.totalPages} · {a.total.toLocaleString()} entries</p>
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => a.setPage(a.page - 1)} disabled={a.page <= 1} className="flex items-center gap-1 rounded-xl border border-line px-3 py-1.5 text-sm font-medium text-muted hover:bg-surface disabled:opacity-40 disabled:cursor-not-allowed transition-colors">

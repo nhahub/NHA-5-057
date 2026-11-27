@@ -68,7 +68,7 @@ export default function AdminDrawer({ open, title, onClose, children }) {
             Close
           </AdminButton>
         </div>
-        <div className="overflow-y-auto text-sm">{children}</div>
+        <div className="overflow-y-auto break-words text-sm">{children}</div>
       </aside>
     </div>
   );
