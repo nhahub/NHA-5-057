@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { useLocation as useRouterLocation, useNavigate } from 'react-router-dom';
 import api, { tripsApi } from '../services/api';
 import { savedManager } from '../services/savedManager';
 import { tripManager } from '../services/tripManager';
@@ -12,6 +12,11 @@ import { getSelectedServicesTotalByStop } from '../utils/experiencePricing';
 // for the ExperienceDetails page.
 export default function useExperienceDetails(id) {
   const navigate = useNavigate();
+  const routeLocation = useRouterLocation();
+  const routeHistoryState = useRef(typeof window === 'undefined' ? null : window.history.state);
+  useEffect(() => {
+    routeHistoryState.current = window.history.state;
+  }, [routeLocation.key]);
 
   const [experience, setExperience] = useState(null);
   const [relatedExperiences, setRelatedExperiences] = useState([]);
@@ -74,6 +79,77 @@ export default function useExperienceDetails(id) {
     },
     [experience, id, navigate, triggerToast]
   );
+
+  // Service selections are temporary drafts. Warn before leaving this experience,
+  // then discard them so the page price returns to its base value next time.
+  useEffect(() => {
+    const experienceId = String(experience?._id || experience?.id || id || '');
+    if (!experienceId) return undefined;
+
+    const hasPendingServices = () => Object.values(tripsStorage.getDraftServiceSelections(experienceId))
+      .some((services) => Array.isArray(services) && services.length > 0);
+    const warning = 'لديك خدمات إضافية محددة بشكل مؤقت. إذا غادرت الصفحة سيتم حذفها وسيعود السعر إلى سعر التجربة الأساسي. هل تريد المغادرة؟';
+    const discardPendingServices = () => {
+      tripsStorage.clearDraftServiceSelections(experienceId);
+      setSelectedServicesByStop({});
+    };
+
+    const handleBeforeUnload = (event) => {
+      if (!hasPendingServices()) return;
+      event.preventDefault();
+      event.returnValue = warning;
+    };
+
+    const handlePageHide = () => {
+      if (hasPendingServices()) discardPendingServices();
+    };
+
+    const handleDocumentClick = (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download') || !hasPendingServices()) return;
+
+      const destination = new URL(anchor.href, window.location.href);
+      const currentUrl = new URL(window.location.href);
+      if (destination.origin === currentUrl.origin && destination.pathname === currentUrl.pathname) return;
+
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!window.confirm(warning)) return;
+
+      discardPendingServices();
+      if (destination.origin === currentUrl.origin) {
+        navigate(`${destination.pathname}${destination.search}${destination.hash}`);
+      } else {
+        window.location.assign(destination.href);
+      }
+    };
+
+    const handlePopState = (event) => {
+      if (!hasPendingServices()) return;
+      const destination = new URL(window.location.href);
+      if (destination.pathname === routeLocation.pathname) return;
+      if (window.confirm(warning)) {
+        discardPendingServices();
+        return;
+      }
+
+      event.stopImmediatePropagation();
+      const currentPath = `${routeLocation.pathname}${routeLocation.search}${routeLocation.hash}`;
+      window.history.pushState(routeHistoryState.current, '', currentPath);
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('popstate', handlePopState, true);
+    document.addEventListener('click', handleDocumentClick, true);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('popstate', handlePopState, true);
+      document.removeEventListener('click', handleDocumentClick, true);
+    };
+  }, [experience, id, navigate, routeLocation.hash, routeLocation.pathname, routeLocation.search]);
 
   // Sync trip state across tabs/components
   useEffect(() => {
