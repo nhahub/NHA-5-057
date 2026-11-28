@@ -15,7 +15,6 @@ export default function Trips() {
 
       <main className="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         <div className="flex items-center gap-2 mb-3">
-          <span className="w-5 h-[1.5px] bg-[#006375]" />
           <span className="text-xs font-semibold tracking-[0.2em] text-[#006375] uppercase">
             VOYAGER LOGBOOK • CURATED EXPEDITIONS
           </span>
