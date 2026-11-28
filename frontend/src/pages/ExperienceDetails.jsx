@@ -199,7 +199,9 @@ export default function ExperienceDetails() {
         }}
       />
 
-      <Footer />
+      <div className="bg-[#1d1c15] pb-32">
+        <Footer />
+      </div>
     </div>
   );
 }
