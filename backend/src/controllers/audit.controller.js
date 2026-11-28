@@ -9,10 +9,7 @@ exports.getAuditLogs = catchAsync(async (req, res, next) => {
   const requestedPage = Number.parseInt(req.query.page, 10);
   const requestedLimit = Number.parseInt(req.query.limit, 10);
   const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-  const limit = Math.min(
-    100,
-    Number.isFinite(requestedLimit) && requestedLimit > 0 ? requestedLimit : 20,
-  );
+  const limit = Math.min(100, Number.isFinite(requestedLimit) && requestedLimit > 0 ? requestedLimit : 20);
 
   const filter = {};
 

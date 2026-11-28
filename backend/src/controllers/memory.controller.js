@@ -5,11 +5,7 @@ const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/AppError");
 const { logAudit } = require("../utils/audit");
 const { uploadToCloudinary, deleteUploadedImages } = require("../services/cloudinary.service");
-const {
-  isMemoryStaff,
-  buildMemoryListFilter,
-  canViewMemory,
-} = require("../utils/memory-visibility");
+const { isMemoryStaff, buildMemoryListFilter, canViewMemory } = require("../utils/memory-visibility");
 
 const parseImages = (v) => {
   if (Array.isArray(v) || typeof v !== "string") return v;
@@ -33,30 +29,22 @@ exports.createMemory = catchAsync(async (req, res, next) => {
   let { experience, tripId, title, description, images, image, rating } = req.body;
   images = parseImages(images);
   const uploaded = [];
-  if (!images?.length && !image && !req.file)
-    return next(new AppError("Please provide an image file or image URL", 400));
+  if (!images?.length && !image && !req.file) return next(new AppError("Please provide an image file or image URL", 400));
   const urls = images?.length ? images : image ? [image] : [];
   if (!req.file && !req.files?.length && !validUrls(urls))
     return next(new AppError("Images must be valid HTTP or HTTPS URLs", 400));
   if (!experience || !title || !description)
-    return next(
-      new AppError(
-        "Please provide all required fields (experience, title, description, image, rating)",
-        400,
-      ),
-    );
+    return next(new AppError("Please provide all required fields (experience, title, description, image, rating)", 400));
 
   const numRating = rating !== undefined && rating !== null && rating !== "" ? Number(rating) : 5;
   if (isNaN(numRating) || numRating < 1 || numRating > 5)
     return next(new AppError("Rating must be a number between 1 and 5", 400));
-  if (!(await Experience.findOne({ _id: experience, isActive: true })))
-    return next(new AppError("Experience not found", 404));
+  if (!(await Experience.findOne({ _id: experience, isActive: true }))) return next(new AppError("Experience not found", 404));
 
   let linkedTrip = null;
   if (tripId) {
     linkedTrip = await Trip.findOne({ _id: tripId, user: req.user.id, isActive: true });
-    if (!linkedTrip)
-      return next(new AppError("Trip not found or you are not authorized to link it", 404));
+    if (!linkedTrip) return next(new AppError("Trip not found or you are not authorized to link it", 404));
     if (!linkedTrip.experiences.map(String).includes(String(experience)))
       return next(new AppError("The selected experience is not part of this trip", 400));
   }
@@ -65,9 +53,7 @@ exports.createMemory = catchAsync(async (req, res, next) => {
     uploaded.push(await uploadToCloudinary(req.file.buffer, "echo-egypt/memories"));
     images = uploaded.map((a) => a.url);
   } else if (req.files?.length) {
-    const r = await Promise.allSettled(
-      req.files.map((f) => uploadToCloudinary(f.buffer, "echo-egypt/memories")),
-    );
+    const r = await Promise.allSettled(req.files.map((f) => uploadToCloudinary(f.buffer, "echo-egypt/memories")));
     uploaded.push(...r.filter((x) => x.status === "fulfilled").map((x) => x.value));
     const failed = r.find((x) => x.status === "rejected");
     if (failed) {
@@ -102,18 +88,14 @@ async function listMemories(req, res, { staffModerationView = false } = {}) {
   const staffAll = (staffModerationView || Boolean(all)) && isMemoryStaff(req.user?.role);
   const filter = buildMemoryListFilter(req.user?.role, staffAll, staffModerationView);
 
-  if (staffAll && ["approved", "flagged", "hidden"].includes(moderationStatus))
-    filter.moderationStatus = moderationStatus;
+  if (staffAll && ["approved", "flagged", "hidden"].includes(moderationStatus)) filter.moderationStatus = moderationStatus;
   if (experience) filter.experience = experience;
   if (user) filter.user = user;
   if (search) {
     const term = String(search)
       .slice(0, 100)
       .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    filter.$or = [
-      { title: { $regex: term, $options: "i" } },
-      { description: { $regex: term, $options: "i" } },
-    ];
+    filter.$or = [{ title: { $regex: term, $options: "i" } }, { description: { $regex: term, $options: "i" } }];
   }
 
   const tripMatch = req.user?.role === "admin" ? {} : { user: req.user?.id || null };
@@ -130,23 +112,19 @@ async function listMemories(req, res, { staffModerationView = false } = {}) {
       .populate({ path: "trip", select: "title destination startDate endDate", match: tripMatch }),
     Memory.countDocuments(filter),
   ]);
-  res
-    .status(200)
-    .json({
-      status: "success",
-      results: memories.length,
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
-      data: { memories },
-    });
+  res.status(200).json({
+    status: "success",
+    results: memories.length,
+    total,
+    page,
+    limit,
+    totalPages: Math.ceil(total / limit),
+    data: { memories },
+  });
 }
 
 exports.getAllMemories = catchAsync((req, res) => listMemories(req, res));
-exports.getAdminAllMemories = catchAsync((req, res) =>
-  listMemories(req, res, { staffModerationView: true }),
-);
+exports.getAdminAllMemories = catchAsync((req, res) => listMemories(req, res, { staffModerationView: true }));
 
 exports.getMemoryById = catchAsync(async (req, res, next) => {
   const memory = await Memory.findOne({ _id: req.params.id, isActive: true })
@@ -171,13 +149,8 @@ exports.deleteMemory = catchAsync(async (req, res, next) => {
     isActive: true,
     ...(req.user.role !== "admin" ? { user: req.user.id } : {}),
   };
-  const memory = await Memory.findOneAndUpdate(
-    query,
-    { isActive: false },
-    { returnDocument: "after" },
-  );
-  if (!memory)
-    return next(new AppError("Memory not found or you do not have permission to delete it", 404));
+  const memory = await Memory.findOneAndUpdate(query, { isActive: false }, { returnDocument: "after" });
+  if (!memory) return next(new AppError("Memory not found or you do not have permission to delete it", 404));
   if (req.user?.role === "admin")
     logAudit(req, {
       action: "memory.delete",
@@ -218,9 +191,7 @@ exports.likeMemory = catchAsync(async (req, res, next) => {
   else memory.likes.splice(idx, 1);
   memory.likesCount = memory.likes.length;
   await memory.save({ validateBeforeSave: false });
-  res
-    .status(200)
-    .json({ status: "success", data: { liked, likesCount: memory.likesCount, memory } });
+  res.status(200).json({ status: "success", data: { liked, likesCount: memory.likesCount, memory } });
 });
 
 exports.addComment = catchAsync(async (req, res, next) => {
@@ -233,9 +204,7 @@ exports.addComment = catchAsync(async (req, res, next) => {
   memory.comments.unshift({ user: req.user.id, text, createdAt: new Date() });
   await memory.save({ validateBeforeSave: false });
   await memory.populate("comments.user", "name image badge role");
-  res
-    .status(201)
-    .json({ status: "success", data: { comment: memory.comments[0], comments: memory.comments } });
+  res.status(201).json({ status: "success", data: { comment: memory.comments[0], comments: memory.comments } });
 });
 
 exports.deleteComment = catchAsync(async (req, res, next) => {
@@ -243,28 +212,22 @@ exports.deleteComment = catchAsync(async (req, res, next) => {
   if (!canViewMemory(memory, req.user?.role)) return next(new AppError("Memory not found", 404));
   const idx = memory.comments.findIndex((c) => String(c._id) === String(req.params.commentId));
   if (idx === -1) return next(new AppError("Comment not found", 404));
-  const isOwner =
-    String(memory.comments[idx].user?._id || memory.comments[idx].user) === String(req.user.id);
-  if (!isOwner && req.user.role !== "admin")
-    return next(new AppError("You do not have permission to delete this comment", 403));
+  const isOwner = String(memory.comments[idx].user?._id || memory.comments[idx].user) === String(req.user.id);
+  if (!isOwner && req.user.role !== "admin") return next(new AppError("You do not have permission to delete this comment", 403));
   memory.comments.splice(idx, 1);
   await memory.save({ validateBeforeSave: false });
   await memory.populate("comments.user", "name image badge role");
-  res
-    .status(200)
-    .json({
-      status: "success",
-      message: "Comment deleted successfully",
-      data: { comments: memory.comments },
-    });
+  res.status(200).json({
+    status: "success",
+    message: "Comment deleted successfully",
+    data: { comments: memory.comments },
+  });
 });
 
 exports.moderateMemory = catchAsync(async (req, res, next) => {
   const { moderationStatus, notes } = req.body;
   if (!["approved", "flagged", "hidden"].includes(moderationStatus))
-    return next(
-      new AppError("Invalid moderation status. Must be 'approved', 'flagged', or 'hidden'", 400),
-    );
+    return next(new AppError("Invalid moderation status. Must be 'approved', 'flagged', or 'hidden'", 400));
   const memory = await Memory.findByIdAndUpdate(
     req.params.id,
     {
@@ -286,13 +249,11 @@ exports.moderateMemory = catchAsync(async (req, res, next) => {
     summary: `Moderated memory status to '${moderationStatus}'`,
     changes: [{ field: "moderationStatus", from: "", to: moderationStatus }],
   });
-  res
-    .status(200)
-    .json({
-      status: "success",
-      message: `Memory moderation status updated to '${moderationStatus}'`,
-      data: { memory },
-    });
+  res.status(200).json({
+    status: "success",
+    message: `Memory moderation status updated to '${moderationStatus}'`,
+    data: { memory },
+  });
 });
 
 exports.restoreMemory = catchAsync(async (req, res, next) => {
@@ -316,7 +277,5 @@ exports.restoreMemory = catchAsync(async (req, res, next) => {
     resourceLabel: memory.title,
     summary: `Restored memory "${memory.title}"`,
   });
-  res
-    .status(200)
-    .json({ status: "success", message: "Memory restored successfully", data: { memory } });
+  res.status(200).json({ status: "success", message: "Memory restored successfully", data: { memory } });
 });

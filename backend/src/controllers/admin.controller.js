@@ -11,25 +11,8 @@ const AppError = require("../utils/AppError");
 const { logAudit } = require("../utils/audit");
 const { getRangeBoundaries, fillDailySeries } = require("../utils/dashboard-helpers");
 
-const DEFAULT_CATEGORIES = [
-  "Adventure",
-  "Historical",
-  "Cultural",
-  "Entertainment",
-  "Food",
-  "Nature",
-  "Relaxation",
-];
-const DEFAULT_MOODS = [
-  "Beach",
-  "Relaxation",
-  "Adventure",
-  "History",
-  "Culture",
-  "Food",
-  "Photography",
-  "Nature",
-];
+const DEFAULT_CATEGORIES = ["Adventure", "Historical", "Cultural", "Entertainment", "Food", "Nature", "Relaxation"];
+const DEFAULT_MOODS = ["Beach", "Relaxation", "Adventure", "History", "Culture", "Food", "Photography", "Nature"];
 const dailyBucket = (Model, from, to) =>
   Model.aggregate([
     { $match: { createdAt: { $gte: from, $lte: to } } },
@@ -91,11 +74,7 @@ exports.getStats = catchAsync(async (req, res) => {
     Memory.countDocuments({ moderationStatus: "hidden" }),
     Experience.countDocuments({
       isActive: true,
-      $or: [
-        { "coordinates.lat": null },
-        { "coordinates.lng": null },
-        { coordinates: { $exists: false } },
-      ],
+      $or: [{ "coordinates.lat": null }, { "coordinates.lng": null }, { coordinates: { $exists: false } }],
     }),
     Experience.countDocuments({ isActive: false }),
     User.countDocuments({ isActive: false }),
@@ -216,23 +195,20 @@ exports.getCategories = catchAsync(async (req, res) => {
   const all = await Category.find().sort({ name: 1 });
   const categoryDocs = all.filter((c) => c.type === "category");
   const moodDocs = all.filter((c) => c.type === "mood");
-  res
-    .status(200)
-    .json({
-      status: "success",
-      data: {
-        categories: categoryDocs.map((c) => c.name),
-        moods: moodDocs.map((c) => c.name),
-        categoryItems: categoryDocs,
-        moodItems: moodDocs,
-      },
-    });
+  res.status(200).json({
+    status: "success",
+    data: {
+      categories: categoryDocs.map((c) => c.name),
+      moods: moodDocs.map((c) => c.name),
+      categoryItems: categoryDocs,
+      moodItems: moodDocs,
+    },
+  });
 });
 
 exports.createCategory = catchAsync(async (req, res, next) => {
   const { name, type = "category", description = "" } = req.body;
-  if (!name || typeof name !== "string" || !name.trim())
-    return next(new AppError("Name is required", 400));
+  if (!name || typeof name !== "string" || !name.trim()) return next(new AppError("Name is required", 400));
   const cleanName = name.trim();
   if (await Category.findOne({ name: { $regex: new RegExp(`^${cleanName}$`, "i") }, type }))
     return next(new AppError(`A ${type} with this name already exists`, 400));
@@ -269,10 +245,8 @@ exports.updateCategory = catchAsync(async (req, res, next) => {
         return next(new AppError(`A ${oldType} with name "${cleanName}" already exists`, 400));
       }
       existing.name = cleanName;
-      if (oldType === "category")
-        await Experience.updateMany({ category: oldName }, { category: cleanName });
-      else if (oldType === "mood")
-        await Experience.updateMany({ moods: oldName }, { $set: { "moods.$": cleanName } });
+      if (oldType === "category") await Experience.updateMany({ category: oldName }, { category: cleanName });
+      else if (oldType === "mood") await Experience.updateMany({ moods: oldName }, { $set: { "moods.$": cleanName } });
     }
   }
   if (description !== undefined) existing.description = String(description).trim();

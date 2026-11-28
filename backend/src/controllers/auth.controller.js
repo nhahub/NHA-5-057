@@ -11,8 +11,7 @@ const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 const oauthExchangeCodes = new Map();
 setInterval(() => {
   const now = Date.now();
-  for (const [code, entry] of oauthExchangeCodes.entries())
-    if (entry.expiresAt < now) oauthExchangeCodes.delete(code);
+  for (const [code, entry] of oauthExchangeCodes.entries()) if (entry.expiresAt < now) oauthExchangeCodes.delete(code);
 }, 30000).unref();
 
 const signToken = (id) =>
@@ -55,8 +54,7 @@ exports.signup = catchAsync(async (req, res, next) => {
   if (!emailCheck.valid) return next(new AppError(emailCheck.reason, 400));
   if (!password || typeof password !== "string" || password.length < 8)
     return next(new AppError("Password is required and must be at least 8 characters", 400));
-  if (await User.findOne({ email: emailCheck.email }))
-    return next(new AppError("Email already in use", 400));
+  if (await User.findOne({ email: emailCheck.email })) return next(new AppError("Email already in use", 400));
 
   const user = await User.create({ name: name.trim(), email: emailCheck.email, password });
   const token = await signToken(user._id);
@@ -66,16 +64,13 @@ exports.signup = catchAsync(async (req, res, next) => {
 
 exports.login = catchAsync(async (req, res, next) => {
   const { email, password } = req.body;
-  if (!email || !emailRegex.test(email))
-    return next(new AppError("Please provide a valid email address", 400));
-  if (!password || typeof password !== "string")
-    return next(new AppError("Please provide your password", 400));
+  if (!email || !emailRegex.test(email)) return next(new AppError("Please provide a valid email address", 400));
+  if (!password || typeof password !== "string") return next(new AppError("Please provide your password", 400));
 
   const user = await User.findOne({ email }).select("+password");
   if (!user || !(await user.correctPassword(password, user.password)))
     return next(new AppError("Invalid email or password", 401));
-  if (user.isActive === false)
-    return next(new AppError("Your account has been deactivated. Please contact support.", 401));
+  if (user.isActive === false) return next(new AppError("Your account has been deactivated. Please contact support.", 401));
 
   const token = await signToken(user._id);
   user.password = undefined;
@@ -85,8 +80,7 @@ exports.login = catchAsync(async (req, res, next) => {
 
 exports.googleLogin = catchAsync(async (req, res, next) => {
   const googleToken = req.body.credential || req.body.token || req.body.idToken;
-  if (!googleToken)
-    return next(new AppError("Please provide a valid Google credential or ID token", 400));
+  if (!googleToken) return next(new AppError("Please provide a valid Google credential or ID token", 400));
 
   let payload;
   try {
@@ -105,15 +99,12 @@ exports.googleLogin = catchAsync(async (req, res, next) => {
     name: payload.name,
     picture: payload.picture,
   });
-  if (user.isActive === false)
-    return next(new AppError("Your account has been deactivated. Please contact support.", 401));
+  if (user.isActive === false) return next(new AppError("Your account has been deactivated. Please contact support.", 401));
 
   const token = await signToken(user._id);
   user.password = undefined;
   User.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } }).catch(() => {});
-  res
-    .status(200)
-    .json({ status: "success", message: "Google login successful", token, data: { user } });
+  res.status(200).json({ status: "success", message: "Google login successful", token, data: { user } });
 });
 
 exports.getGoogleAuthUrl = (req, res) => {
@@ -125,10 +116,7 @@ exports.getGoogleAuthUrl = (req, res) => {
   res.redirect(
     oauth2Client.generateAuthUrl({
       access_type: "offline",
-      scope: [
-        "https://www.googleapis.com/auth/userinfo.profile",
-        "https://www.googleapis.com/auth/userinfo.email",
-      ],
+      scope: ["https://www.googleapis.com/auth/userinfo.profile", "https://www.googleapis.com/auth/userinfo.email"],
       prompt: "consent",
     }),
   );
@@ -138,9 +126,7 @@ exports.googleCallback = catchAsync(async (req, res) => {
   const { code } = req.query;
   const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
   if (!code)
-    return res.redirect(
-      `${frontendUrl}/login?error=${encodeURIComponent("Google authentication was cancelled or failed.")}`,
-    );
+    return res.redirect(`${frontendUrl}/login?error=${encodeURIComponent("Google authentication was cancelled or failed.")}`);
 
   const oauth2Client = new OAuth2Client(
     process.env.GOOGLE_CLIENT_ID,
@@ -174,8 +160,7 @@ exports.googleCallback = catchAsync(async (req, res) => {
 
 exports.exchangeOAuthCode = catchAsync(async (req, res, next) => {
   const { code } = req.body;
-  if (!code || typeof code !== "string")
-    return next(new AppError("Exchange code is required", 400));
+  if (!code || typeof code !== "string") return next(new AppError("Exchange code is required", 400));
 
   const entry = oauthExchangeCodes.get(code);
   if (!entry || entry.expiresAt < Date.now()) {
@@ -186,8 +171,7 @@ exports.exchangeOAuthCode = catchAsync(async (req, res, next) => {
 
   if (entry.user?.isActive === false)
     return next(new AppError("Your account has been deactivated. Please contact support.", 401));
-  if (entry.user?._id)
-    User.updateOne({ _id: entry.user._id }, { $set: { lastLoginAt: new Date() } }).catch(() => {});
+  if (entry.user?._id) User.updateOne({ _id: entry.user._id }, { $set: { lastLoginAt: new Date() } }).catch(() => {});
   res.status(200).json({ status: "success", token: entry.token, data: { user: entry.user } });
 });
 

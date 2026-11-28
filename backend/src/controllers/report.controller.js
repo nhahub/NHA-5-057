@@ -14,23 +14,8 @@ const {
 const { logAudit } = require("../utils/audit");
 
 const TARGET_MODEL_MAP = { memory: "Memory", user: "User", experience: "Experience" };
-const PLACE_CATS = [
-  "cleanliness",
-  "accessibility",
-  "safety",
-  "road",
-  "signage",
-  "facilities",
-  "other",
-];
-const VALID_STATUSES = [
-  "pending",
-  "under_review",
-  "assigned",
-  "in_progress",
-  "resolved",
-  "dismissed",
-];
+const PLACE_CATS = ["cleanliness", "accessibility", "safety", "road", "signage", "facilities", "other"];
+const VALID_STATUSES = ["pending", "under_review", "assigned", "in_progress", "resolved", "dismissed"];
 const populateReport = (q, role) =>
   q
     .populate("reporter", role === "reports_manager" ? "name image" : "name email image")
@@ -41,8 +26,7 @@ const populateReport = (q, role) =>
     .populate("targetId");
 
 exports.createReport = catchAsync(async (req, res, next) => {
-  const { targetType, targetId, reason, details, description, place, category, photo, priority } =
-    req.body;
+  const { targetType, targetId, reason, details, description, place, category, photo, priority } = req.body;
   if (!targetType) return next(new AppError("Target type is required", 400));
   const type = targetType.toLowerCase().trim();
   const cleanDetails =
@@ -51,24 +35,14 @@ exports.createReport = catchAsync(async (req, res, next) => {
           .trim()
           .slice(0, 1000)
       : "";
-  const cleanPriority = ["low", "medium", "high", "urgent"].includes(priority)
-    ? priority
-    : "medium";
+  const cleanPriority = ["low", "medium", "high", "urgent"].includes(priority) ? priority : "medium";
 
   if (type === "place") {
     if (!place?.name || typeof place.name !== "string" || !place.name.trim())
       return next(new AppError("Place name is required for place reports", 400));
     if (!PLACE_CATS.includes(category))
-      return next(
-        new AppError(
-          `Category is required for place reports. Must be one of: ${PLACE_CATS.join(", ")}`,
-          400,
-        ),
-      );
-    if (
-      place.governorate !== undefined &&
-      (typeof place.governorate !== "string" || place.governorate.trim().length > 80)
-    ) {
+      return next(new AppError(`Category is required for place reports. Must be one of: ${PLACE_CATS.join(", ")}`, 400));
+    if (place.governorate !== undefined && (typeof place.governorate !== "string" || place.governorate.trim().length > 80)) {
       return next(new AppError("Governorate must be a string of at most 80 characters", 400));
     }
     const report = await Report.create({
@@ -78,16 +52,7 @@ exports.createReport = catchAsync(async (req, res, next) => {
       priority: cleanPriority,
       details: cleanDetails,
       photo: photo?.url ? { url: photo.url, publicId: photo.publicId } : undefined,
-      reason: [
-        "spam",
-        "inappropriate",
-        "harassment",
-        "misinformation",
-        "copyright",
-        "other",
-      ].includes(reason)
-        ? reason
-        : "other",
+      reason: ["spam", "inappropriate", "harassment", "misinformation", "copyright", "other"].includes(reason) ? reason : "other",
       place: {
         name: place.name.trim(),
         ...(place.governorate !== undefined && { governorate: String(place.governorate).trim() }),
@@ -104,21 +69,16 @@ exports.createReport = catchAsync(async (req, res, next) => {
         },
       ],
     });
-    return res
-      .status(201)
-      .json({
-        status: "success",
-        message: "Report submitted successfully. Our trust & safety team will review it.",
-        data: { report: toPublicReportView(report) },
-      });
+    return res.status(201).json({
+      status: "success",
+      message: "Report submitted successfully. Our trust & safety team will review it.",
+      data: { report: toPublicReportView(report) },
+    });
   }
 
   if (!targetId || !reason) return next(new AppError("Target ID and reason are required", 400));
   const targetModel = TARGET_MODEL_MAP[type];
-  if (!targetModel)
-    return next(
-      new AppError("Invalid target type. Must be 'memory', 'user', 'experience', or 'place'", 400),
-    );
+  if (!targetModel) return next(new AppError("Invalid target type. Must be 'memory', 'user', 'experience', or 'place'", 400));
   const targetExists = await { memory: Memory, user: User, experience: Experience }[type].findOne({
     _id: targetId,
     isActive: true,
@@ -155,18 +115,14 @@ exports.createReport = catchAsync(async (req, res, next) => {
   if (type === "memory") {
     await Memory.findByIdAndUpdate(targetId, {
       $inc: { reportCount: 1 },
-      ...(targetExists.moderationStatus === "approved"
-        ? { $set: { moderationStatus: "flagged" } }
-        : {}),
+      ...(targetExists.moderationStatus === "approved" ? { $set: { moderationStatus: "flagged" } } : {}),
     });
   }
-  res
-    .status(201)
-    .json({
-      status: "success",
-      message: "Report submitted successfully. Our trust & safety team will review it.",
-      data: { report: toPublicReportView(report) },
-    });
+  res.status(201).json({
+    status: "success",
+    message: "Report submitted successfully. Our trust & safety team will review it.",
+    data: { report: toPublicReportView(report) },
+  });
 });
 
 exports.getMyReports = catchAsync(async (req, res, next) => {
@@ -185,17 +141,15 @@ exports.getMyReports = catchAsync(async (req, res, next) => {
     Report.countDocuments(filter),
   ]);
   const publicReports = reports.map(toPublicReportView);
-  res
-    .status(200)
-    .json({
-      status: "success",
-      results: publicReports.length,
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
-      data: { reports: publicReports },
-    });
+  res.status(200).json({
+    status: "success",
+    results: publicReports.length,
+    total,
+    page,
+    limit,
+    totalPages: Math.ceil(total / limit),
+    data: { reports: publicReports },
+  });
 });
 
 exports.getAllReports = catchAsync(async (req, res) => {
@@ -204,8 +158,7 @@ exports.getAllReports = catchAsync(async (req, res) => {
   const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 20));
   const filter = {};
   if (VALID_STATUSES.includes(status)) filter.status = status;
-  if (["memory", "user", "experience", "place"].includes(targetType))
-    filter.targetType = targetType;
+  if (["memory", "user", "experience", "place"].includes(targetType)) filter.targetType = targetType;
   if (["low", "medium", "high", "urgent"].includes(priority)) filter.priority = priority;
   if (category) filter.category = category;
   if (req.query.reporter?.match(/^[0-9a-fA-F]{24}$/)) filter.reporter = req.query.reporter;
@@ -228,8 +181,7 @@ exports.getAllReports = catchAsync(async (req, res) => {
 
   let sortCriteria = "-createdAt";
   if (sort === "priority") sortCriteria = { priority: -1, createdAt: -1 };
-  else if (typeof sort === "string" && /^[+-]?(createdAt|priority|status|updatedAt)$/.test(sort))
-    sortCriteria = sort;
+  else if (typeof sort === "string" && /^[+-]?(createdAt|priority|status|updatedAt)$/.test(sort)) sortCriteria = sort;
 
   const [rawReports, total] = await Promise.all([
     populateReport(
@@ -242,38 +194,19 @@ exports.getAllReports = catchAsync(async (req, res) => {
     Report.countDocuments(filter),
   ]);
   const reports = rawReports.map((r) => sanitizeReportForRole(r, req.user.role));
-  res
-    .status(200)
-    .json({
-      status: "success",
-      results: reports.length,
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
-      data: { reports },
-    });
-});
-
-exports.getReportById = catchAsync(async (req, res, next) => {
-  const report = await populateReport(Report.findById(req.params.id), req.user.role);
-  if (!report) return next(new AppError("Report not found", 404));
-  res
-    .status(200)
-    .json({ status: "success", data: { report: sanitizeReportForRole(report, req.user.role) } });
+  res.status(200).json({
+    status: "success",
+    results: reports.length,
+    total,
+    page,
+    limit,
+    totalPages: Math.ceil(total / limit),
+    data: { reports },
+  });
 });
 
 exports.updateReport = catchAsync(async (req, res, next) => {
-  const {
-    status,
-    priority,
-    assignedTo,
-    publicReply,
-    statusNote,
-    internalNote,
-    resolutionAction,
-    resolutionNotes,
-  } = req.body;
+  const { status, priority, assignedTo, publicReply, statusNote, internalNote, resolutionAction, resolutionNotes } = req.body;
   const report = await Report.findById(req.params.id);
   if (!report) return next(new AppError("Report not found", 404));
 
@@ -288,12 +221,7 @@ exports.updateReport = catchAsync(async (req, res, next) => {
         isActive: true,
       });
       if (!staff)
-        return next(
-          new AppError(
-            "Invalid assignee: user must be an active staff member (admin or reports_manager)",
-            400,
-          ),
-        );
+        return next(new AppError("Invalid assignee: user must be an active staff member (admin or reports_manager)", 400));
       report.assignedTo = staff._id;
       report.assignedAt = new Date();
     }
@@ -347,8 +275,7 @@ exports.updateReport = catchAsync(async (req, res, next) => {
         moderatedAt: new Date(),
       },
     };
-    if (memMap[report.resolutionAction])
-      await Memory.findByIdAndUpdate(report.targetId, memMap[report.resolutionAction]);
+    if (memMap[report.resolutionAction]) await Memory.findByIdAndUpdate(report.targetId, memMap[report.resolutionAction]);
   }
 
   const updatedReport = await populateReport(Report.findById(report._id), req.user.role);
@@ -377,13 +304,11 @@ exports.updateReport = catchAsync(async (req, res, next) => {
       summary: `Updated report ${report.reportCode} (status: ${report.status}, priority: ${report.priority})`,
     });
   }
-  res
-    .status(200)
-    .json({
-      status: "success",
-      message: "Report updated successfully",
-      data: { report: sanitizeReportForRole(updatedReport, req.user.role) },
-    });
+  res.status(200).json({
+    status: "success",
+    message: "Report updated successfully",
+    data: { report: sanitizeReportForRole(updatedReport, req.user.role) },
+  });
 });
 
 exports.deleteReport = catchAsync(async (req, res, next) => {
@@ -448,25 +373,23 @@ exports.getReportStats = catchAsync(async (req, res) => {
   const oldestOpenAgeDays = oldest?.createdAt
     ? Math.max(0, Math.floor((Date.now() - new Date(oldest.createdAt).getTime()) / 86400000))
     : 0;
-  res
-    .status(200)
-    .json({
-      status: "success",
-      data: {
-        stats: {
-          openTotal,
-          unassignedOpen,
-          assignedToMe,
-          openHighUrgent,
-          oldestOpenAgeDays,
-          createdLast7Days,
-          resolvedLast7Days,
-          flaggedMemoriesCount,
-          byStatus,
-          byCategory,
-        },
+  res.status(200).json({
+    status: "success",
+    data: {
+      stats: {
+        openTotal,
+        unassignedOpen,
+        assignedToMe,
+        openHighUrgent,
+        oldestOpenAgeDays,
+        createdLast7Days,
+        resolvedLast7Days,
+        flaggedMemoriesCount,
+        byStatus,
+        byCategory,
       },
-    });
+    },
+  });
 });
 
 exports.getAssignees = catchAsync(async (req, res) => {

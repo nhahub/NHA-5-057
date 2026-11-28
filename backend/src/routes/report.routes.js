@@ -14,7 +14,6 @@ router.get("/stats", restrictTo("admin", "reports_manager"), reportController.ge
 router.get("/assignees", restrictTo("admin", "reports_manager"), reportController.getAssignees);
 router.get("/my-reports", reportController.getMyReports);
 router.get("/", restrictTo("admin", "reports_manager"), reportController.getAllReports);
-router.get("/:id", restrictTo("admin", "reports_manager"), reportController.getReportById);
 router.patch("/:id", restrictTo("admin", "reports_manager"), reportController.updateReport);
 
 // Admin-only operations: deleting reports

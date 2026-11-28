@@ -75,16 +75,13 @@ export const authApi = {
 // Users
 export const userApi = {
   updateProfile: (data) => api.patch('/users/me', data),
-  changePassword: (passwords) => api.patch('/users/change-password', passwords),
   updateProfileImage: (formData) => api.patch('/users/update-me-image', formData),
   updateProfileCover: (formData) => api.patch('/users/update-me-cover', formData, { timeout: 120_000 }),
-  deleteAccount: () => api.delete('/users/delete-me'),
 };
 
 // Upload
 export const uploadApi = {
   uploadSingle: (formData) => api.post('/upload/single', formData),
-  uploadMultiple: (formData) => api.post('/upload/multiple', formData),
 };
 
 // Experiences
@@ -114,7 +111,6 @@ export const tripsApi = {
   getTrips: (params = {}) => api.get('/trips', { params }),
   getTripById: (id) => api.get(`/trips/${id}`),
   createTrip: (tripData) => api.post('/trips', tripData),
-  updateTrip: (id, tripData) => api.patch(`/trips/${id}`, tripData),
   addExperienceToTrip: (id, experienceId) => api.patch(`/trips/${id}/experiences`, { experienceId }),
   deleteTrip: (id) => api.delete(`/trips/${id}`),
 };

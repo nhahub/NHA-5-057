@@ -23,7 +23,6 @@ const adminService = {
   },
   uploads: {
     single: (formData) => api.post('/upload/single', formData, { timeout: IMAGE_UPLOAD_TIMEOUT_MS }),
-    multiple: (formData) => api.post('/upload/multiple', formData, { timeout: IMAGE_UPLOAD_TIMEOUT_MS }),
     remove: (publicId) => api.delete('/upload', { params: { publicId } }),
   },
   memories: {
@@ -44,13 +43,10 @@ const adminService = {
   },
   users: {
     getAll: (params = {}) => api.get('/users', { params }),
-    getById: (id) => api.get(`/users/${encodeURIComponent(id)}`),
     getSummary: (id) => api.get(`/users/${encodeURIComponent(id)}/summary`),
     deactivate: (id, reason) => api.patch(`/users/${encodeURIComponent(id)}/deactivate`, { reason }),
     reactivate: (id) => api.patch(`/users/${encodeURIComponent(id)}/reactivate`),
-    update: (id, data) => api.patch(`/users/${encodeURIComponent(id)}`, data),
     updateRole: (id, role) => api.patch(`/users/role/${encodeURIComponent(id)}`, { role }),
-    remove: (id, reason) => api.delete(`/users/${encodeURIComponent(id)}`, { data: { reason } }),
   },
   categories: {
     getOptions: () => api.get('/admin/categories'),
@@ -60,7 +56,6 @@ const adminService = {
   },
   reports: {
     getAll: (params = {}) => api.get('/reports', { params }),
-    getById: (id) => api.get(`/reports/${encodeURIComponent(id)}`),
     getStats: () => api.get('/reports/stats'),
     getAssignees: () => api.get('/reports/assignees'),
     update: (id, data) => api.patch(`/reports/${encodeURIComponent(id)}`, data),

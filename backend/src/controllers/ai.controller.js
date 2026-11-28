@@ -147,10 +147,7 @@ function matchExperiences(experiences, reply = "", query = "") {
 
 exports.curateTrip = catchAsync(async (req, res, next) => {
   const { prompt, destination, budget, duration, travelers } = req.body;
-  if (!prompt && !destination)
-    return next(
-      new AppError("Please provide details or preferences for your desired journey.", 400),
-    );
+  if (!prompt && !destination) return next(new AppError("Please provide details or preferences for your desired journey.", 400));
 
   const userText = `${prompt || ""} ${destination || ""}`.trim();
   const isAr = /[\u0600-\u06FF]/.test(userText);
@@ -158,9 +155,7 @@ exports.curateTrip = catchAsync(async (req, res, next) => {
     destination ||
     duration ||
     budget ||
-    /plan|itinerary|trip|days?|retreat|week|curate|خطة|برنامج|رحلة|جدول|أيام|ايام|اسبوع|أسبوع/i.test(
-      userText,
-    ),
+    /plan|itinerary|trip|days?|retreat|week|curate|خطة|برنامج|رحلة|جدول|أيام|ايام|اسبوع|أسبوع/i.test(userText),
   );
   const { experiences, formattedContext } = await getSiteContext(userText, budget);
 
@@ -170,26 +165,20 @@ exports.curateTrip = catchAsync(async (req, res, next) => {
 
   const msg =
     `${prompt || (isAr ? "مرحباً" : "Hello")} ${destination || ""} ${budget ? `Budget: ${budget}` : ""} ${duration || ""} ${travelers || ""}`.trim();
-  const planText = await callGemini([
-    { role: "user", parts: [{ text: `${sys}\n\nUser: ${msg}` }] },
-  ]);
-  res
-    .status(200)
-    .json({
-      status: "success",
-      data: {
-        plan: planText,
-        matchedExperiences: matchExperiences(experiences, planText, userText),
-      },
-    });
+  const planText = await callGemini([{ role: "user", parts: [{ text: `${sys}\n\nUser: ${msg}` }] }]);
+  res.status(200).json({
+    status: "success",
+    data: {
+      plan: planText,
+      matchedExperiences: matchExperiences(experiences, planText, userText),
+    },
+  });
 });
 
 exports.craftStory = catchAsync(async (req, res, next) => {
   const { notes, location, experienceTitle } = req.body;
   if (!notes || typeof notes !== "string" || !notes.trim())
-    return next(
-      new AppError("Please provide rough notes or thoughts about your experience to craft.", 400),
-    );
+    return next(new AppError("Please provide rough notes or thoughts about your experience to craft.", 400));
   const isAr = /[\u0600-\u06FF]/.test(notes);
   const prompt = isAr
     ? `حوّل هذه الملاحظات لقصة سفر أدبية بالعربية الفصحى فقط وأعد JSON صالحاً: "${notes.trim()}" ${location || ""} ${experienceTitle || ""} -> {"title":"","subtitle":"","story":"","moodTags":[],"slowTravelQuote":""}`
@@ -227,10 +216,7 @@ exports.exploreVisual = catchAsync(async (req, res, next) => {
       return next(new AppError("Could not fetch the provided image URL.", 400));
     }
   }
-  if (!imageBase64)
-    return next(
-      new AppError("Please upload an image file or provide an imageBase64 / imageUrl.", 400),
-    );
+  if (!imageBase64) return next(new AppError("Please upload an image file or provide an imageBase64 / imageUrl.", 400));
 
   const { experiences, formattedContext } = await getSiteContext(userInquiry);
   const isAr = /[\u0600-\u06FF]/.test(userInquiry);
@@ -242,14 +228,12 @@ exports.exploreVisual = catchAsync(async (req, res, next) => {
     [{ role: "user", parts: [{ text: prompt }, { inlineData: { mimeType, data: imageBase64 } }] }],
     { temperature: 0.6 },
   );
-  res
-    .status(200)
-    .json({
-      status: "success",
-      data: {
-        plan: visualResponse,
-        reply: visualResponse,
-        matchedExperiences: matchExperiences(experiences, visualResponse, userInquiry),
-      },
-    });
+  res.status(200).json({
+    status: "success",
+    data: {
+      plan: visualResponse,
+      reply: visualResponse,
+      matchedExperiences: matchExperiences(experiences, visualResponse, userInquiry),
+    },
+  });
 });

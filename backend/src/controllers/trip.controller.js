@@ -6,9 +6,7 @@ const AppError = require("../utils/AppError");
 const POPULATE_MEMORIES = (req) => ({
   path: "memories",
   match:
-    req.user.role === "admin"
-      ? { isActive: true }
-      : { isActive: true, moderationStatus: { $ne: "hidden" }, user: req.user.id },
+    req.user.role === "admin" ? { isActive: true } : { isActive: true, moderationStatus: { $ne: "hidden" }, user: req.user.id },
   select: "title images rating experience trip createdAt moderationStatus",
   populate: { path: "experience", select: "name location" },
   options: { sort: { createdAt: -1 } },
@@ -30,19 +28,12 @@ exports.createTrip = catchAsync(async (req, res, next) => {
     travelType,
   } = req.body;
   if (!title || !destination || !startDate || !endDate || budget === undefined || budget === null) {
-    return next(
-      new AppError(
-        "Please provide all required fields (title, destination, startDate, endDate, budget)",
-        400,
-      ),
-    );
+    return next(new AppError("Please provide all required fields (title, destination, startDate, endDate, budget)", 400));
   }
-  if (new Date(endDate) < new Date(startDate))
-    return next(new AppError("End date must be after start date", 400));
+  if (new Date(endDate) < new Date(startDate)) return next(new AppError("End date must be after start date", 400));
   if (
     experiences?.length &&
-    (await Experience.countDocuments({ _id: { $in: experiences }, isActive: true })) !==
-      experiences.length
+    (await Experience.countDocuments({ _id: { $in: experiences }, isActive: true })) !== experiences.length
   ) {
     return next(new AppError("One or more experiences are invalid or inactive", 400));
   }
@@ -95,17 +86,15 @@ exports.getMyTrips = catchAsync(async (req, res) => {
     Trip.countDocuments(filter),
   ]);
 
-  res
-    .status(200)
-    .json({
-      status: "success",
-      results: trips.length,
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
-      data: { trips },
-    });
+  res.status(200).json({
+    status: "success",
+    results: trips.length,
+    total,
+    page,
+    limit,
+    totalPages: Math.ceil(total / limit),
+    data: { trips },
+  });
 });
 
 exports.getTripById = catchAsync(async (req, res, next) => {
@@ -126,50 +115,6 @@ exports.getTripById = catchAsync(async (req, res, next) => {
   res.status(200).json({ status: "success", data: { trip } });
 });
 
-exports.updateTrip = catchAsync(async (req, res, next) => {
-  const trip = await Trip.findOne({ _id: req.params.id, user: req.user.id, isActive: true });
-  if (!trip) return next(new AppError("Trip not found or you are not authorized to edit it", 404));
-
-  const fields = [
-    "title",
-    "destination",
-    "startDate",
-    "endDate",
-    "notes",
-    "startTime",
-    "endTime",
-    "duration",
-    "travelers",
-    "travelType",
-  ];
-  const updateData = {};
-  fields.forEach((f) => {
-    if (req.body[f] !== undefined) updateData[f] = req.body[f];
-  });
-  if (req.body.budget !== undefined) updateData.budget = Number(req.body.budget);
-  if (req.body.experiences !== undefined) {
-    if (
-      (await Experience.countDocuments({ _id: { $in: req.body.experiences }, isActive: true })) !==
-      req.body.experiences.length
-    ) {
-      return next(new AppError("One or more experiences are invalid or inactive", 400));
-    }
-    updateData.experiences = req.body.experiences;
-  }
-
-  if (
-    new Date(updateData.endDate || trip.endDate) < new Date(updateData.startDate || trip.startDate)
-  ) {
-    return next(new AppError("End date must be after start date", 400));
-  }
-  if (!Object.keys(updateData).length)
-    return next(new AppError("No data provided for update", 400));
-
-  Object.assign(trip, updateData);
-  await trip.save();
-  res.status(200).json({ status: "success", data: { trip } });
-});
-
 exports.deleteTrip = catchAsync(async (req, res, next) => {
   const query = {
     _id: req.params.id,
@@ -177,16 +122,14 @@ exports.deleteTrip = catchAsync(async (req, res, next) => {
     ...(req.user.role !== "admin" ? { user: req.user.id } : {}),
   };
   const trip = await Trip.findOneAndUpdate(query, { isActive: false }, { returnDocument: "after" });
-  if (!trip)
-    return next(new AppError("Trip not found or you are not authorized to delete it", 404));
+  if (!trip) return next(new AppError("Trip not found or you are not authorized to delete it", 404));
   res.status(200).json({ status: "success", message: "Trip deleted successfully" });
 });
 
 exports.addExperienceToTrip = catchAsync(async (req, res, next) => {
   const { experienceId } = req.body;
   if (!experienceId) return next(new AppError("Please provide experience ID", 400));
-  if (!(await Experience.findOne({ _id: experienceId, isActive: true })))
-    return next(new AppError("Experience not found", 404));
+  if (!(await Experience.findOne({ _id: experienceId, isActive: true }))) return next(new AppError("Experience not found", 404));
 
   const trip = await Trip.findOne({ _id: req.params.id, user: req.user.id, isActive: true });
   if (!trip) return next(new AppError("Trip not found or you are not authorized to edit it", 404));
@@ -195,7 +138,5 @@ exports.addExperienceToTrip = catchAsync(async (req, res, next) => {
 
   trip.experiences.push(experienceId);
   await trip.save();
-  res
-    .status(200)
-    .json({ status: "success", message: "Experience added to trip successfully", data: { trip } });
+  res.status(200).json({ status: "success", message: "Experience added to trip successfully", data: { trip } });
 });

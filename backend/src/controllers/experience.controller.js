@@ -3,21 +3,9 @@ const User = require("../models/user.model.js");
 const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/AppError");
 const { logAudit } = require("../utils/audit");
-const {
-  uploadImagesToCloudinary,
-  deleteUploadedImages,
-} = require("../services/cloudinary.service");
-const {
-  getLocalityFeature,
-  isPointInGovernorate,
-  isPointInLocality,
-} = require("../utils/egypt-governorates");
-const {
-  parseJsonField,
-  normalizeCoordinates,
-  mergeStops,
-  toPublicExperience,
-} = require("../utils/experience-stops");
+const { uploadImagesToCloudinary, deleteUploadedImages } = require("../services/cloudinary.service");
+const { getLocalityFeature, isPointInGovernorate, isPointInLocality } = require("../utils/egypt-governorates");
+const { parseJsonField, normalizeCoordinates, mergeStops, toPublicExperience } = require("../utils/experience-stops");
 
 const parseStrArr = (v) => {
   if (Array.isArray(v) || typeof v !== "string") return v;
@@ -45,13 +33,7 @@ const parsePlaces = (v) => {
       : v;
   if (!Array.isArray(arr)) throw new AppError("Places must be an array", 400);
   return arr.map((p, i) => {
-    if (
-      !p ||
-      typeof p !== "object" ||
-      Array.isArray(p) ||
-      typeof p.name !== "string" ||
-      !p.name.trim()
-    )
+    if (!p || typeof p !== "object" || Array.isArray(p) || typeof p.name !== "string" || !p.name.trim())
       throw new AppError(`Place at position ${i + 1} must have a name`, 400);
     return {
       name: p.name.trim(),
@@ -73,14 +55,9 @@ const validUrls = (arr) =>
 const esc = (v) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const validateGeo = (coords, gov, city) => {
   if (!coords) return null;
-  if (
-    city &&
-    getLocalityFeature(gov, city) &&
-    !isPointInLocality(gov, city, coords.lat, coords.lng)
-  )
+  if (city && getLocalityFeature(gov, city) && !isPointInLocality(gov, city, coords.lat, coords.lng))
     return `Experience coordinates must be inside ${city}`;
-  if (gov && !isPointInGovernorate(gov, coords.lat, coords.lng))
-    return `Experience coordinates must be inside ${gov}`;
+  if (gov && !isPointInGovernorate(gov, coords.lat, coords.lng)) return `Experience coordinates must be inside ${gov}`;
   return null;
 };
 const validateStops = (stops, expGov, expCity) => {
@@ -101,51 +78,29 @@ const validateStops = (stops, expGov, expCity) => {
 };
 
 exports.createExperience = catchAsync(async (req, res, next) => {
-  let {
-    name,
-    description,
-    images,
-    price,
-    duration,
-    durationDays,
-    durationUnit,
-    location,
-    governorate,
-    city,
-    moods,
-    category,
-    rating,
-    mapLabel,
-    coordinates,
-    mapUrl,
-    stops,
-    places,
-  } = req.body;
-  images = parseStrArr(images);
-  moods = parseStrArr(moods);
+  const b = req.body;
+  const images = parseStrArr(b.images);
+  const moods = parseStrArr(b.moods);
   const files = req.files || [];
-  const dayBased = durationDays !== undefined && durationDays !== "";
-  const reqDur = dayBased ? Number(durationDays) : Number(duration);
-  const gov = typeof governorate === "string" ? governorate.trim() : "",
-    cty = typeof city === "string" ? city.trim() : "";
-  const resolvedLoc = gov
-    ? cty && cty.toLocaleLowerCase() !== gov.toLocaleLowerCase()
-      ? `${cty}, ${gov}`
-      : gov
-    : location;
+  const dayBased = b.durationDays !== undefined && b.durationDays !== "";
+  const reqDur = dayBased ? Number(b.durationDays) : Number(b.duration);
+  const gov = typeof b.governorate === "string" ? b.governorate.trim() : "";
+  const cty = typeof b.city === "string" ? b.city.trim() : "";
+  const resolvedLoc = gov ? (cty && cty.toLocaleLowerCase() !== gov.toLocaleLowerCase() ? `${cty}, ${gov}` : gov) : b.location;
 
-  if (
-    !name ||
-    !description ||
+  const missingRequired =
+    !b.name ||
+    !b.description ||
     (!files.length && !images?.length) ||
-    price === undefined ||
+    b.price === undefined ||
     !Number.isFinite(reqDur) ||
     reqDur < 1 ||
     (dayBased && !Number.isInteger(reqDur)) ||
     !resolvedLoc ||
     !moods?.length ||
-    !category
-  ) {
+    !b.category;
+
+  if (missingRequired) {
     return next(
       new AppError(
         "Please provide all required fields (name, description, images, price, trip duration in days, governorate/location, moods, category)",
@@ -153,15 +108,17 @@ exports.createExperience = catchAsync(async (req, res, next) => {
       ),
     );
   }
-  if (!files.length && !validUrls(images))
+  if (!files.length && !validUrls(images)) {
     return next(new AppError("Images must be valid HTTP or HTTPS URLs", 400));
+  }
+
   const coords = normalizeCoordinates(
-    typeof coordinates === "string" ? parseJsonField(coordinates, "coordinates") : coordinates,
+    typeof b.coordinates === "string" ? parseJsonField(b.coordinates, "coordinates") : b.coordinates,
   );
   const geoErr = validateGeo(coords, gov, cty);
   if (geoErr) return next(new AppError(geoErr, 400));
 
-  if (typeof stops === "string") stops = parseJsonField(stops, "stops");
+  let stops = typeof b.stops === "string" ? parseJsonField(b.stops, "stops") : b.stops;
   if (stops !== undefined && stops !== null) {
     if (!Array.isArray(stops)) return next(new AppError("Stops must be an array", 400));
     stops = mergeStops([], stops);
@@ -169,30 +126,29 @@ exports.createExperience = catchAsync(async (req, res, next) => {
   const stopErr = validateStops(stops, gov, cty);
   if (stopErr) return next(new AppError(stopErr, 400));
 
-  places = parsePlaces(places);
-  const uploaded = files.length
-    ? await uploadImagesToCloudinary(files, "echo-egypt/experiences")
-    : [];
+  const places = parsePlaces(b.places);
+  const uploaded = files.length ? await uploadImagesToCloudinary(files, "echo-egypt/experiences") : [];
+
   let experience;
   try {
     experience = await Experience.create({
-      name,
-      description,
+      name: b.name,
+      description: b.description,
       images: uploaded.length ? uploaded.map((i) => i.url) : images,
       imageAssets: uploaded.map(({ url, publicId }) => ({ url, publicId })),
-      price: Number(price),
+      price: Number(b.price),
       duration: reqDur,
       ...(dayBased
         ? { durationDays: reqDur, durationUnit: "days" }
-        : { durationUnit: durationUnit === "days" ? "days" : "hours" }),
+        : { durationUnit: b.durationUnit === "days" ? "days" : "hours" }),
       location: resolvedLoc,
       ...(gov && { governorate: gov, city: cty }),
       moods,
-      category,
-      ...(rating !== undefined && { rating: Number(rating) }),
-      ...(typeof mapLabel === "string" && { mapLabel: mapLabel.trim() }),
+      category: b.category,
+      ...(b.rating !== undefined && { rating: Number(b.rating) }),
+      ...(typeof b.mapLabel === "string" && { mapLabel: b.mapLabel.trim() }),
       ...(coords !== undefined && { coordinates: coords }),
-      ...(typeof mapUrl === "string" && { mapUrl: mapUrl.trim() }),
+      ...(typeof b.mapUrl === "string" && { mapUrl: b.mapUrl.trim() }),
       ...(stops !== undefined && { stops }),
       places,
     });
@@ -200,6 +156,7 @@ exports.createExperience = catchAsync(async (req, res, next) => {
     await deleteUploadedImages(uploaded);
     throw err;
   }
+
   logAudit(req, {
     action: "experience.create",
     resourceType: "experience",
@@ -237,10 +194,7 @@ exports.getAll = catchAsync(async (req, res) => {
   else if (city)
     filter.$and = [
       {
-        $or: [
-          { city: { $regex: city, $options: "i" } },
-          { location: { $regex: city, $options: "i" } },
-        ],
+        $or: [{ city: { $regex: city, $options: "i" } }, { location: { $regex: city, $options: "i" } }],
       },
     ];
   else if (location) filter.location = { $regex: location, $options: "i" };
@@ -281,26 +235,22 @@ exports.getAll = catchAsync(async (req, res) => {
       .limit(l),
     Experience.countDocuments(filter),
   ]);
-  res
-    .status(200)
-    .json({
-      status: "success",
-      results: experiences.length,
-      total,
-      page: p,
-      totalPages: Math.ceil(total / l),
-      data: { experiences },
-    });
+  res.status(200).json({
+    status: "success",
+    results: experiences.length,
+    total,
+    page: p,
+    totalPages: Math.ceil(total / l),
+    data: { experiences },
+  });
 });
 
 exports.getAdminAll = catchAsync(async (req, res) => {
-  const { category, location, city, mood, moods, search, sort, isActive, missingCoordinates } =
-    req.query;
+  const { category, location, city, mood, moods, search, sort, isActive, missingCoordinates } = req.query;
   const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1),
     limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 10));
   const filter = {};
-  if (location || city)
-    filter.location = { $regex: esc(String(location || city).slice(0, 100)), $options: "i" };
+  if (location || city) filter.location = { $regex: esc(String(location || city).slice(0, 100)), $options: "i" };
   if (category) filter.category = category;
   if (mood || moods)
     filter.moods = {
@@ -328,10 +278,7 @@ exports.getAdminAll = catchAsync(async (req, res) => {
       delete filter.$or;
     } else filter.$or = mc.$or;
   }
-  const sortBy =
-    typeof sort === "string" && /^[+-]?(createdAt|name|price|rating|updatedAt)$/.test(sort)
-      ? sort
-      : "-createdAt";
+  const sortBy = typeof sort === "string" && /^[+-]?(createdAt|name|price|rating|updatedAt)$/.test(sort) ? sort : "-createdAt";
   const [raw, total] = await Promise.all([
     Experience.find(filter)
       .sort(sortBy)
@@ -341,24 +288,20 @@ exports.getAdminAll = catchAsync(async (req, res) => {
   ]);
   const experiences = raw.map((e) => {
     const o = e.toObject ? e.toObject({ virtuals: true }) : e;
-    const stopsCount = Array.isArray(o.stops)
-      ? o.stops.filter((s) => s && s.isActive !== false).length
-      : 0;
+    const stopsCount = Array.isArray(o.stops) ? o.stops.filter((s) => s && s.isActive !== false).length : 0;
     const hasCoordinates = Boolean(o.coordinates?.lat != null && o.coordinates?.lng != null);
     delete o.stops;
     return { ...o, stopsCount, hasCoordinates };
   });
-  res
-    .status(200)
-    .json({
-      status: "success",
-      results: experiences.length,
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
-      data: { experiences },
-    });
+  res.status(200).json({
+    status: "success",
+    results: experiences.length,
+    total,
+    page,
+    limit,
+    totalPages: Math.ceil(total / limit),
+    data: { experiences },
+  });
 });
 
 exports.getAdminById = catchAsync(async (req, res, next) => {
@@ -368,10 +311,7 @@ exports.getAdminById = catchAsync(async (req, res, next) => {
 });
 
 exports.getExperienceById = catchAsync(async (req, res, next) => {
-  const experience = await Experience.findOne({ _id: req.params.id, isActive: true }).populate(
-    "reviews.user",
-    "name image",
-  );
+  const experience = await Experience.findOne({ _id: req.params.id, isActive: true }).populate("reviews.user", "name image");
   if (!experience) return next(new AppError("Experience not found", 404));
   res.status(200).json({ status: "success", data: { experience: toPublicExperience(experience) } });
 });
@@ -379,8 +319,7 @@ exports.getExperienceById = catchAsync(async (req, res, next) => {
 exports.addExperienceReview = catchAsync(async (req, res, next) => {
   const { rating, review, whatDid, placeName } = req.body;
   const num = Number(rating);
-  if (!Number.isFinite(num) || num < 1 || num > 5)
-    return next(new AppError("Please provide a rating between 1 and 5", 400));
+  if (!Number.isFinite(num) || num < 1 || num > 5) return next(new AppError("Please provide a rating between 1 and 5", 400));
   const experience = await Experience.findOne({ _id: req.params.id, isActive: true });
   if (!experience) return next(new AppError("Experience not found", 404));
 
@@ -401,12 +340,7 @@ exports.addExperienceReview = catchAsync(async (req, res, next) => {
   experience.reviewsCount = experience.reviews.length;
   experience.rating =
     experience.reviewsCount > 0
-      ? Number(
-          (
-            experience.reviews.reduce((s, r) => s + Number(r.rating || 0), 0) /
-            experience.reviewsCount
-          ).toFixed(1),
-        )
+      ? Number((experience.reviews.reduce((s, r) => s + Number(r.rating || 0), 0) / experience.reviewsCount).toFixed(1))
       : experience.rating;
   await experience.save();
   await experience.populate("reviews.user", "name image");
@@ -443,10 +377,7 @@ exports.updateExperience = catchAsync(async (req, res, next) => {
     (Number.isNaN(new Date(expectedUpdatedAt).getTime()) ||
       new Date(expectedUpdatedAt).getTime() !== new Date(cur.updatedAt).getTime())
   ) {
-    const err = new AppError(
-      "Experience was modified by another user. Please refresh and try again.",
-      409,
-    );
+    const err = new AppError("Experience was modified by another user. Please refresh and try again.", 409);
     err.code = "STALE_EXPERIENCE";
     return next(err);
   }
@@ -522,8 +453,7 @@ exports.updateExperience = catchAsync(async (req, res, next) => {
   }
   if (coordinates !== undefined) {
     if (typeof coordinates === "string") coordinates = parseJsonField(coordinates, "coordinates");
-    cur.coordinates =
-      coordinates === null || coordinates === "" ? undefined : normalizeCoordinates(coordinates);
+    cur.coordinates = coordinates === null || coordinates === "" ? undefined : normalizeCoordinates(coordinates);
     cur.markModified("coordinates");
     hasUpdate = true;
   }
@@ -604,19 +534,16 @@ exports.toggleExperienceStatus = catchAsync(async (req, res, next) => {
     resourceLabel: experience.name,
     summary: `${experience.isActive ? "Activated" : "Deactivated"} experience "${experience.name}"`,
   });
-  res
-    .status(200)
-    .json({
-      status: "success",
-      message: `Experience is now ${experience.isActive ? "Active" : "Inactive"}`,
-      data: { experience },
-    });
+  res.status(200).json({
+    status: "success",
+    message: `Experience is now ${experience.isActive ? "Active" : "Inactive"}`,
+    data: { experience },
+  });
 });
 
 exports.toggleSaveExperience = catchAsync(async (req, res, next) => {
   const { id } = req.params;
-  if (!(await Experience.findOne({ _id: id, isActive: true })))
-    return next(new AppError("Experience not found", 404));
+  if (!(await Experience.findOne({ _id: id, isActive: true }))) return next(new AppError("Experience not found", 404));
   const user = await User.findById(req.user.id);
   if (!user) return next(new AppError("User not found", 404));
   if (!user.savedExperiences) user.savedExperiences = [];
@@ -625,16 +552,12 @@ exports.toggleSaveExperience = catchAsync(async (req, res, next) => {
   if (saved) user.savedExperiences.push(id);
   else user.savedExperiences.splice(idx, 1);
   await user.save({ validateBeforeSave: false });
-  res
-    .status(200)
-    .json({
-      status: "success",
-      saved,
-      message: saved
-        ? "Experience saved to your sanctuary archive"
-        : "Experience removed from saved",
-      data: { savedExperiences: user.savedExperiences },
-    });
+  res.status(200).json({
+    status: "success",
+    saved,
+    message: saved ? "Experience saved to your sanctuary archive" : "Experience removed from saved",
+    data: { savedExperiences: user.savedExperiences },
+  });
 });
 
 exports.getSavedExperiences = catchAsync(async (req, res) => {
@@ -642,11 +565,9 @@ exports.getSavedExperiences = catchAsync(async (req, res) => {
     path: "savedExperiences",
     match: { isActive: true },
   });
-  res
-    .status(200)
-    .json({
-      status: "success",
-      results: user?.savedExperiences?.length || 0,
-      data: { experiences: user?.savedExperiences || [] },
-    });
+  res.status(200).json({
+    status: "success",
+    results: user?.savedExperiences?.length || 0,
+    data: { experiences: user?.savedExperiences || [] },
+  });
 });
