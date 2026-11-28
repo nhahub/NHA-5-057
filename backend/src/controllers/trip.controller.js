@@ -80,7 +80,7 @@ exports.getMyTrips = catchAsync(async (req, res) => {
       .populate("user", "name email image")
       .populate(
         "experiences",
-        "name description images location governorate city price duration durationDays durationUnit category moods mapLabel coordinates places stops isActive",
+        "name description images location governorate city price duration durationDays durationUnit category moods mapLabel coordinates stops isActive",
       )
       .populate(POPULATE_MEMORIES(req)),
     Trip.countDocuments(filter),
@@ -107,7 +107,7 @@ exports.getTripById = catchAsync(async (req, res, next) => {
     .populate("user", "name email image")
     .populate(
       "experiences",
-      "name description images imageAssets location governorate city price duration durationDays durationUnit category moods mapLabel mapLabelDisplay coordinates places stops isActive",
+      "name description images imageAssets location governorate city price duration durationDays durationUnit category moods mapLabel mapLabelDisplay coordinates stops isActive",
     )
     .populate(POPULATE_MEMORIES(req));
 

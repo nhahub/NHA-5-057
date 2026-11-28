@@ -183,8 +183,7 @@ export default function useExperienceDetails(id) {
           quoteAuthor: rawNarrative?.quoteAuthor || 'Echo Egypt Archive',
         };
 
-  const places = Array.isArray(experience.places) && experience.places.length > 0 ? experience.places : [];
-  const mapUrlFor = (place) => getGoogleMapsUrl(place, location);
+  const mapUrlFor = (item) => getGoogleMapsUrl(item, location);
 
   const activeStops = (Array.isArray(experience.stops) ? experience.stops : [])
     .filter((stop) => stop && stop.isActive !== false)
@@ -211,30 +210,18 @@ export default function useExperienceDetails(id) {
     images: Array.isArray(stop.images) ? stop.images : [],
   }));
 
-  const includedItems =
-    milestones.length > 0
-      ? milestones.map((stop) => ({
-          id: stop.id,
-          name: stop.title,
-          description: stop.desc,
-          allowCustomRequest: stop.allowCustomRequest,
-          services: stop.services,
-          address: stop.address,
-          image: stop.images[0]?.url || stop.images[0] || '',
-          images: stop.images.map((img) => img?.url || img).filter(Boolean),
-          mapUrl: stop.mapUrl,
-          label: `Stop #${stop.number}`,
-        }))
-      : places.map((place, index) => ({
-          id: place._id || `venue-${index + 1}`,
-          name: place.name,
-          description: place.details || '',
-          address: place.address || '',
-          image: place.photo || '',
-          images: place.photo ? [place.photo] : [],
-          mapUrl: mapUrlFor(place),
-          label: 'Venue',
-        }));
+  const itineraryStops = milestones.map((stop) => ({
+    id: stop.id,
+    name: stop.title,
+    description: stop.desc,
+    allowCustomRequest: stop.allowCustomRequest,
+    services: stop.services,
+    address: stop.address,
+    image: stop.images[0]?.url || stop.images[0] || '',
+    images: stop.images.map((img) => img?.url || img).filter(Boolean),
+    mapUrl: stop.mapUrl,
+    label: `Stop #${stop.number}`,
+  }));
 
   const hasExperienceCoordinates =
     Number.isFinite(Number(experience.coordinates?.lat)) && Number.isFinite(Number(experience.coordinates?.lng));
@@ -250,29 +237,17 @@ export default function useExperienceDetails(id) {
     address: location,
   });
 
-  const tripItineraryPlaces = [
-    ...places.map((place, index) => ({
-      id: place._id || `venue-${index + 1}`,
-      kind: 'venue',
-      name: place.name,
-      address: place.address || '',
-      description: place.details || '',
-      photos: place.photo ? [place.photo] : [],
-      mapUrl: getGoogleMapsUrl(place, location),
-      experienceId: experience._id || experience.id,
-    })),
-    ...milestones.map((stop) => ({
-      id: stop.id,
-      kind: 'stop',
-      name: stop.title,
-      address: stop.address || '',
-      description: stop.desc || '',
-      photos: stop.images.map((image) => image.url || image).filter(Boolean),
-      coordinates: Number.isFinite(stop.lat) && Number.isFinite(stop.lng) ? { lat: stop.lat, lng: stop.lng } : null,
-      services: stop.services,
-      experienceId: experience._id || experience.id,
-    })),
-  ];
+  const tripItineraryStops = milestones.map((stop) => ({
+    id: stop.id,
+    kind: 'stop',
+    name: stop.title,
+    address: stop.address || '',
+    description: stop.desc || '',
+    photos: stop.images.map((image) => image.url || image).filter(Boolean),
+    coordinates: Number.isFinite(stop.lat) && Number.isFinite(stop.lng) ? { lat: stop.lat, lng: stop.lng } : null,
+    services: stop.services,
+    experienceId: experience._id || experience.id,
+  }));
 
   const handleSelectionChange = ({ stopId, services }) => {
     const experienceId = experience?._id || experience?.id || id;
@@ -317,12 +292,12 @@ export default function useExperienceDetails(id) {
     editorialNarrative,
     milestones,
     activeStopsCount: activeStops.length,
-    includedItems,
+    itineraryStops,
     hasMapCoordinates,
     coordsLat,
     coordsLng,
     experienceMapUrl,
-    tripItineraryPlaces,
+    tripItineraryStops,
     isSaved,
     isAdded,
     setIsAdded,

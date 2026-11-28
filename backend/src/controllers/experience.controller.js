@@ -19,31 +19,6 @@ const parseStrArr = (v) => {
       .filter(Boolean);
   }
 };
-const parsePlaces = (v) => {
-  if (v === undefined || v === null || v === "") return [];
-  const arr =
-    typeof v === "string"
-      ? (() => {
-          try {
-            return JSON.parse(v);
-          } catch {
-            throw new AppError("Places must be a valid JSON array", 400);
-          }
-        })()
-      : v;
-  if (!Array.isArray(arr)) throw new AppError("Places must be an array", 400);
-  return arr.map((p, i) => {
-    if (!p || typeof p !== "object" || Array.isArray(p) || typeof p.name !== "string" || !p.name.trim())
-      throw new AppError(`Place at position ${i + 1} must have a name`, 400);
-    return {
-      name: p.name.trim(),
-      photo: typeof p.photo === "string" ? p.photo.trim() : "",
-      details: typeof p.details === "string" ? p.details.trim() : "",
-      address: typeof p.address === "string" ? p.address.trim() : "",
-      mapUrl: typeof p.mapUrl === "string" ? p.mapUrl.trim() : "",
-    };
-  });
-};
 const validUrls = (arr) =>
   arr.every((u) => {
     try {
@@ -126,7 +101,6 @@ exports.createExperience = catchAsync(async (req, res, next) => {
   const stopErr = validateStops(stops, gov, cty);
   if (stopErr) return next(new AppError(stopErr, 400));
 
-  const places = parsePlaces(b.places);
   const uploaded = files.length ? await uploadImagesToCloudinary(files, "echo-egypt/experiences") : [];
 
   let experience;
@@ -150,7 +124,6 @@ exports.createExperience = catchAsync(async (req, res, next) => {
       ...(coords !== undefined && { coordinates: coords }),
       ...(typeof b.mapUrl === "string" && { mapUrl: b.mapUrl.trim() }),
       ...(stops !== undefined && { stops }),
-      places,
     });
   } catch (err) {
     await deleteUploadedImages(uploaded);
@@ -229,7 +202,7 @@ exports.getAll = catchAsync(async (req, res) => {
     l = Math.max(1, parseInt(limit, 10));
   const [experiences, total] = await Promise.all([
     Experience.find(filter)
-      .select("-stops")
+      .select("-stops -places")
       .sort(sort ? sort.split(",").join(" ") : "-createdAt")
       .skip((p - 1) * l)
       .limit(l),
@@ -281,6 +254,7 @@ exports.getAdminAll = catchAsync(async (req, res) => {
   const sortBy = typeof sort === "string" && /^[+-]?(createdAt|name|price|rating|updatedAt)$/.test(sort) ? sort : "-createdAt";
   const [raw, total] = await Promise.all([
     Experience.find(filter)
+      .select("-places")
       .sort(sortBy)
       .skip((page - 1) * limit)
       .limit(limit),
@@ -305,7 +279,7 @@ exports.getAdminAll = catchAsync(async (req, res) => {
 });
 
 exports.getAdminById = catchAsync(async (req, res, next) => {
-  const experience = await Experience.findById(req.params.id);
+  const experience = await Experience.findById(req.params.id).select("-places");
   if (!experience) return next(new AppError("Experience not found", 404));
   res.status(200).json({ status: "success", data: { experience } });
 });
@@ -368,9 +342,8 @@ exports.updateExperience = catchAsync(async (req, res, next) => {
     mapUrl,
     stops,
     expectedUpdatedAt,
-    places,
   } = req.body;
-  const cur = await Experience.findById(req.params.id);
+  const cur = await Experience.findById(req.params.id).select("-places");
   if (!cur) return next(new AppError("Experience not found", 404));
   if (
     expectedUpdatedAt &&
@@ -436,11 +409,6 @@ exports.updateExperience = catchAsync(async (req, res, next) => {
   }
   if (moods !== undefined) {
     cur.moods = parseStrArr(moods);
-    hasUpdate = true;
-  }
-  if (places !== undefined) {
-    cur.places = parsePlaces(places);
-    cur.markModified("places");
     hasUpdate = true;
   }
   if (mapLabel !== undefined) {
