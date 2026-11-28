@@ -6,6 +6,7 @@ import { tripManager } from '../services/tripManager';
 import { tripsStorage } from '../services/tripsStorage';
 import { formatExperienceDuration } from '../utils/experienceDuration';
 import { getGoogleMapsUrl } from '../utils/experienceDetailsHelpers';
+import { getSelectedServicesTotalByStop } from '../utils/experiencePricing';
 
 // Encapsulates data fetching, saved/trip state, modal controls, and derived view models
 // for the ExperienceDetails page.
@@ -18,6 +19,7 @@ export default function useExperienceDetails(id) {
   const [loading, setLoading] = useState(true);
   const [isSaved, setIsSaved] = useState(() => savedManager.isExperienceSaved(id));
   const [isAdded, setIsAdded] = useState(() => tripManager.isExperienceInTrip(id));
+  const [selectedServicesByStop, setSelectedServicesByStop] = useState(() => tripsStorage.getDraftServiceSelections(id));
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [isPreferencesModalOpen, setIsPreferencesModalOpen] = useState(false);
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
@@ -39,10 +41,33 @@ export default function useExperienceDetails(id) {
 
   const handlePlanCreated = useCallback(
     async (newTrip) => {
-      tripManager.markExperienceInTrip(experience?._id || experience?.id || id);
-      setIsAdded(true);
-      triggerToast('Trip saved. Opening your itinerary...');
+      const experienceId = String(experience?._id || experience?.id || id);
       const targetId = newTrip?.id || newTrip?._id;
+      const draftSelections = tripsStorage.getDraftServiceSelections(experienceId);
+      const hasSelectedServices = Object.values(draftSelections).some((services) => Array.isArray(services) && services.length);
+
+      if (targetId && hasSelectedServices) {
+        let savedTrip;
+        Object.entries(draftSelections).forEach(([stopId, services]) => {
+          if (Array.isArray(services) && services.length) {
+            savedTrip = tripsStorage.saveSelectedServicesForStop(targetId, experienceId, stopId, services) || savedTrip;
+          }
+        });
+
+        const isServerTrip = Boolean(localStorage.getItem('token')) && /^[a-f\d]{24}$/i.test(String(targetId));
+        if (isServerTrip && savedTrip?.selectedServicesByStop) {
+          try {
+            await tripsApi.updateTrip(targetId, { selectedServicesByStop: savedTrip.selectedServicesByStop });
+          } catch (error) {
+            triggerToast(`Services are saved on this device, but account sync failed: ${error.message}`);
+          }
+        }
+        tripsStorage.clearDraftServiceSelections(experienceId);
+      }
+
+      tripManager.markExperienceInTrip(experienceId);
+      setIsAdded(true);
+      if (!hasSelectedServices) triggerToast('Trip saved. Opening your itinerary...');
       if (targetId) {
         setTimeout(() => navigate(`/trips/${targetId}/progress`), 900);
       }
@@ -66,6 +91,7 @@ export default function useExperienceDetails(id) {
   // Fetch main experience record
   useEffect(() => {
     let isMounted = true;
+    setSelectedServicesByStop(tripsStorage.getDraftServiceSelections(id));
     const fetchExperience = async () => {
       setLoading(true);
       try {
@@ -136,7 +162,10 @@ export default function useExperienceDetails(id) {
       : null;
   const location = experience.location || 'Egypt';
   const duration = formatExperienceDuration(experience, { fallback: 'Flexible' });
-  const price = experience.price || 0;
+  const basePrice = Number(experience.price) || 0;
+  const additionalServicesPrice = getSelectedServicesTotalByStop(selectedServicesByStop);
+  const price = basePrice;
+  const totalPrice = basePrice + additionalServicesPrice;
   const heroImage = experience.images?.[0] || experience.heroImage || experience.image || '/hero-pyramids.jpg';
   const moodTags = Array.isArray(experience.moods) ? experience.moods : [];
   const matchDna = Array.isArray(experience.matchDna) ? experience.matchDna : [];
@@ -245,49 +274,25 @@ export default function useExperienceDetails(id) {
     })),
   ];
 
-  const handleAddStopServices = async ({ stopId, services }) => {
+  const handleSelectionChange = ({ stopId, services }) => {
     const experienceId = experience?._id || experience?.id || id;
-    if (!experienceId || !stopId || !services?.length) return false;
+    if (!experienceId || !stopId || !Array.isArray(services)) return false;
 
-    let tripId;
-    if (localStorage.getItem('token')) {
-      const result = await tripManager.addExperienceToTrip(experience);
-      if (!result.success) {
-        triggerToast(result.message || 'Could not add this experience to your trip.');
-        return false;
-      }
-      tripId = result.tripId;
-    } else {
-      const result = tripsStorage.createOrGetInProgressTrip(
-        {
-          id: experienceId,
-          title,
-          location,
-          image: heroImage,
-          price,
-          itinerary: { places: tripItineraryPlaces },
-        },
-        {}
-      );
-      tripId = result?.trip?.id || result?.id;
-    }
+    const saved = tripsStorage.saveDraftServiceSelection(experienceId, stopId, services);
+    if (!saved) return false;
 
-    if (!tripId) {
-      triggerToast('Your trip could not be opened. Please try again.');
-      return false;
-    }
+    setSelectedServicesByStop((current) => {
+      const next = { ...current };
+      if (services.length) next[String(stopId)] = services;
+      else delete next[String(stopId)];
+      return next;
+    });
+    return true;
+  };
 
-    const savedTrip = tripsStorage.saveSelectedServicesForStop(tripId, experienceId, stopId, services);
-    if (localStorage.getItem('token') && savedTrip) {
-      try {
-        await tripsApi.updateTrip(tripId, { selectedServicesByStop: savedTrip.selectedServicesByStop });
-      } catch (error) {
-        triggerToast(error.message || 'Services were saved locally, but could not sync to your account.');
-        return false;
-      }
-    }
-    triggerToast('Selected paid services were added to your trip.');
-    navigate(`/trips/${tripId}/progress`);
+  const handleSaveSelection = ({ services }) => {
+    if (services?.length) triggerToast('Selected services are saved with this experience. Choose “I Want This Experience” to add them to your trip.');
+    else triggerToast('Service selection cleared.');
     return true;
   };
 
@@ -304,6 +309,8 @@ export default function useExperienceDetails(id) {
     location,
     duration,
     price,
+    totalPrice,
+    additionalServicesPrice,
     heroImage,
     moodTags,
     matchDna,
@@ -332,6 +339,8 @@ export default function useExperienceDetails(id) {
     setMilestoneViewMode,
     handleToggleSave,
     handlePlanCreated,
-    handleAddStopServices,
+    selectedServicesByStop,
+    handleSelectionChange,
+    handleSaveSelection,
   };
 }

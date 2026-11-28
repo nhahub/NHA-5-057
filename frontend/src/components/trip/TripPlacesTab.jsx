@@ -1,4 +1,5 @@
 import { CheckCircle2, Circle, Clock, Flag, MapPin, RotateCcw, Star } from 'lucide-react';
+import { getSelectedServiceTotal } from '../../utils/experiencePricing';
 
 // Tab 1: Planned itinerary stops vs. actually visited stops with ratings, services, and actions.
 export default function TripPlacesTab({
@@ -141,12 +142,12 @@ export default function TripPlacesTab({
                           <li key={service._id || service.name || serviceIndex}>
                             <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
                               <span className="font-semibold text-[#1D1C15]">{service.name}</span>
-                              {!service.selectedOptions?.length && (
-                                <span className="font-semibold text-[#006375]">
-                                  {Number(service.price || 0).toLocaleString()} {service.currency || 'EGP'}
-                                  {service.pricingType === 'per_group' ? ' per group' : ' per person'}
-                                </span>
-                              )}
+                              <span className="font-semibold text-[#006375]">
+                                {getSelectedServiceTotal(service).toLocaleString()} {service.currency || 'EGP'}
+                                {service.pricingType === 'per_group'
+                                  ? ' per group'
+                                  : ` for ${Math.max(1, Number.parseInt(service.quantity, 10) || 1)} ${Number(service.quantity) === 1 ? 'person' : 'people'}`}
+                              </span>
                             </div>
                             {!!service.selectedOptions?.length && (
                               <ul className="ml-4 mt-1 list-disc space-y-0.5">

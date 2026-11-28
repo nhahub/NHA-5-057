@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, ExternalLink, LoaderCircle, MapPin, X } from 'lucide-react';
+import { getSelectedServiceTotal } from '../../utils/experiencePricing';
 
 function formatServicePrice(service) {
   const hasConfiguredPrice = Number(service.price) > 0;
@@ -10,7 +11,7 @@ function formatServicePrice(service) {
   return `${price} ${service.currency || 'EGP'}${unit}`;
 }
 
-function ServiceCard({ service, selected, selectedOptions, onToggleService, onToggleOption }) {
+function ServiceCard({ service, selected, selectedOptions, onToggleService, onToggleOption, onQuantityChange }) {
   const serviceImg = service.image?.url || service.image || '';
   const activeOptions = (service.options || []).filter((option) => option.isActive !== false);
   // A configured positive price is treated as a paid add-on even if older admin data
@@ -67,8 +68,33 @@ function ServiceCard({ service, selected, selectedOptions, onToggleService, onTo
           {isPaid && !hasPaidOptions && (
             <label className="mt-3 flex cursor-pointer items-center gap-2 border-t border-[#e7e2d7] pt-3 text-xs font-semibold text-[#006375]">
               <input type="checkbox" checked={selected} onChange={() => onToggleService(service)} className="h-4 w-4 accent-[#147d92]" />
-              Add this service to my trip
+              Select this service
             </label>
+          )}
+          {selected && service.pricingType !== 'per_group' && (
+            <div className="mt-3 border-t border-[#e7e2d7] pt-3">
+              <label className="flex items-center justify-between gap-3 text-xs font-semibold text-[#3e484c]">
+                <span>Number of people</span>
+                <span className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min="1"
+                    max="99"
+                    step="1"
+                    value={service.quantity || 1}
+                    onChange={(event) => onQuantityChange(service, event.target.value)}
+                    className="w-20 rounded-lg border border-[#d8d1c4] bg-white px-2.5 py-1.5 text-center text-sm text-[#1d1c15] outline-none focus:border-[#147d92]"
+                    aria-label={`Number of people for ${service.name}`}
+                  />
+                  <span className="font-normal text-[#6e797c]">
+                    {Number(service.quantity || 1) === 1 ? 'person' : 'people'}
+                  </span>
+                </span>
+              </label>
+              <p className="mt-2 text-right text-[11px] font-semibold text-[#147d92]">
+                Selected total: {getSelectedServiceTotal(service).toLocaleString()} {service.currency || 'EGP'}
+              </p>
+            </div>
           )}
         </div>
       </div>
@@ -76,38 +102,49 @@ function ServiceCard({ service, selected, selectedOptions, onToggleService, onTo
   );
 }
 
-export default function ExperienceStopDetailsModal({ place, onClose, onAddServices }) {
-  const [selectedByService, setSelectedByService] = useState({});
+export default function ExperienceStopDetailsModal({ place, onClose, initialSelectedServices = [], onSelectionChange, onSaveSelection }) {
+  const [selectedByService, setSelectedByService] = useState(() => Object.fromEntries(
+    initialSelectedServices.map((service) => [String(service._id || service.name), service]),
+  ));
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
 
   const selectedServices = useMemo(() => Object.values(selectedByService).filter(Boolean), [selectedByService]);
 
+  const commitSelection = (next) => {
+    setSelectedByService(next);
+    onSelectionChange?.({ stopId: place.id, services: Object.values(next) });
+  };
+
   const toggleService = (service) => {
     const serviceId = String(service._id || service.name);
-    setSelectedByService((current) => {
-      const next = { ...current };
-      if (next[serviceId]) delete next[serviceId];
-      else next[serviceId] = { ...service, selectedOptions: [] };
-      return next;
-    });
+    const next = { ...selectedByService };
+    if (next[serviceId]) delete next[serviceId];
+    else next[serviceId] = { ...service, quantity: 1, selectedOptions: [] };
+    commitSelection(next);
   };
 
   const toggleOption = (service, option, index) => {
     const serviceId = String(service._id || service.name);
     const optionId = String(option._id || option.name || index);
-    setSelectedByService((current) => {
-      const existing = current[serviceId] || { ...service, selectedOptions: [] };
-      const options = existing.selectedOptions || [];
-      const hasOption = options.some((selected) => selected.id === optionId);
-      const selectedOptions = hasOption
-        ? options.filter((selected) => selected.id !== optionId)
-        : [...options, { id: optionId, name: option.name, price: Number(option.price) || 0 }];
-      const next = { ...current };
-      if (selectedOptions.length) next[serviceId] = { ...service, selectedOptions };
-      else delete next[serviceId];
-      return next;
-    });
+    const existing = selectedByService[serviceId] || { ...service, quantity: 1, selectedOptions: [] };
+    const options = existing.selectedOptions || [];
+    const hasOption = options.some((selected) => selected.id === optionId);
+    const selectedOptions = hasOption
+      ? options.filter((selected) => selected.id !== optionId)
+      : [...options, { id: optionId, name: option.name, price: Number(option.price) || 0 }];
+    const next = { ...selectedByService };
+    if (selectedOptions.length) next[serviceId] = { ...existing, selectedOptions };
+    else delete next[serviceId];
+    commitSelection(next);
+  };
+
+  const changeQuantity = (service, value) => {
+    const serviceId = String(service._id || service.name);
+    const parsed = Number.parseInt(value, 10);
+    const quantity = Math.min(99, Math.max(1, Number.isFinite(parsed) ? parsed : 1));
+    const next = { ...selectedByService, [serviceId]: { ...selectedByService[serviceId], quantity } };
+    commitSelection(next);
   };
 
   const handleAddServices = async () => {
@@ -115,10 +152,11 @@ export default function ExperienceStopDetailsModal({ place, onClose, onAddServic
     setSaving(true);
     setSaveError('');
     try {
-      const added = await onAddServices?.({ stopId: place.id, services: selectedServices });
-      if (added === false) setSaveError('Could not add these services to your trip. Please try again.');
+      const saved = await onSaveSelection?.({ stopId: place.id, services: selectedServices });
+      if (saved === false) setSaveError('Could not save these services for this experience. Please try again.');
+      else onClose();
     } catch (error) {
-      setSaveError(error.message || 'Could not add these services to your trip. Please try again.');
+      setSaveError(error.message || 'Could not save these services for this experience. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -183,14 +221,16 @@ export default function ExperienceStopDetailsModal({ place, onClose, onAddServic
               <ul className="mt-3 space-y-2.5">
                 {place.services.map((service, index) => {
                   const serviceId = String(service._id || service.name);
+                  const selectedService = selectedByService[serviceId];
                   return (
                     <ServiceCard
                       key={serviceId || index}
-                      service={service}
-                      selected={Boolean(selectedByService[serviceId])}
-                      selectedOptions={(selectedByService[serviceId]?.selectedOptions || []).map((option) => option.id)}
+                      service={selectedService ? { ...service, ...selectedService } : service}
+                      selected={Boolean(selectedService)}
+                      selectedOptions={(selectedService?.selectedOptions || []).map((option) => option.id)}
                       onToggleService={toggleService}
                       onToggleOption={toggleOption}
+                      onQuantityChange={changeQuantity}
                     />
                   );
                 })}
@@ -215,7 +255,7 @@ export default function ExperienceStopDetailsModal({ place, onClose, onAddServic
               className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#006375] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#004d5b] disabled:cursor-wait disabled:opacity-70"
             >
               {saving ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-              {saving ? 'Adding to your trip…' : `Add ${selectedServices.length} selected ${selectedServices.length === 1 ? 'service' : 'services'} to trip`}
+              {saving ? 'Saving selection…' : `Save ${selectedServices.length} selected ${selectedServices.length === 1 ? 'service' : 'services'}`}
             </button>
           </div>
         )}

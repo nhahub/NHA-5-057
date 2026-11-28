@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowUpRight, MapPin } from 'lucide-react';
 import ExperienceStopDetailsModal from './ExperienceStopDetailsModal';
 
-function PlaceCard({ place, title, heroImage, onAddServices }) {
+function PlaceCard({ place, title, heroImage, selectedServices, onSelectionChange, onSaveSelection }) {
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 
   return (
@@ -42,6 +42,11 @@ function PlaceCard({ place, title, heroImage, onAddServices }) {
               {place.services.length} {place.services.length === 1 ? 'service' : 'services'} available
             </span>
           )}
+          {selectedServices?.length > 0 && (
+            <span className="mt-2 inline-flex w-fit rounded-full bg-[#fff4dc] px-2.5 py-1 text-[11px] font-semibold text-[#765400]">
+              {selectedServices.length} {selectedServices.length === 1 ? 'service' : 'services'} selected
+            </span>
+          )}
           <button
             type="button"
             onClick={() => setIsDetailsOpen(true)}
@@ -57,7 +62,9 @@ function PlaceCard({ place, title, heroImage, onAddServices }) {
         <ExperienceStopDetailsModal
           place={place}
           onClose={() => setIsDetailsOpen(false)}
-          onAddServices={onAddServices}
+          initialSelectedServices={selectedServices}
+          onSelectionChange={onSelectionChange}
+          onSaveSelection={onSaveSelection}
         />
       )}
     </>
@@ -65,7 +72,14 @@ function PlaceCard({ place, title, heroImage, onAddServices }) {
 }
 
 /** Section 04: Curated itinerary stops and legacy venues for an experience. */
-export default function ExperiencePlacesSection({ includedItems, title, heroImage, onAddServices }) {
+export default function ExperiencePlacesSection({
+  includedItems,
+  title,
+  heroImage,
+  selectedServicesByStop,
+  onSelectionChange,
+  onSaveSelection,
+}) {
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col justify-between gap-2 border-b border-[#ede8dd] pb-4 sm:flex-row sm:items-end">
@@ -86,7 +100,15 @@ export default function ExperiencePlacesSection({ includedItems, title, heroImag
       ) : (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {includedItems.map((place) => (
-            <PlaceCard key={place.id} place={place} title={title} heroImage={heroImage} onAddServices={onAddServices} />
+            <PlaceCard
+              key={place.id}
+              place={place}
+              title={title}
+              heroImage={heroImage}
+              selectedServices={selectedServicesByStop?.[String(place.id)] || []}
+              onSelectionChange={onSelectionChange}
+              onSaveSelection={onSaveSelection}
+            />
           ))}
         </div>
       )}

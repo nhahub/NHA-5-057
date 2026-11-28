@@ -3,6 +3,7 @@ import { Bookmark, Share2, Flag, ArrowRight } from 'lucide-react';
 // Sticky bottom booking & quick-actions bar (Save, Share, Report, Book).
 export default function ExperienceBookingBar({
   price,
+  additionalPrice = 0,
   duration,
   category,
   isSaved,
@@ -17,9 +18,13 @@ export default function ExperienceBookingBar({
         <div className="flex items-center gap-4 sm:gap-6 w-full sm:w-auto justify-between sm:justify-start">
           <div>
             <div className="text-[#1d1c15] text-[22px] md:text-[24px] font-extrabold leading-none">
-              {price.toLocaleString()} EGP{' '}
-              <span className="text-[#6e797c] text-[13px] font-normal">EGP</span>
+              {price.toLocaleString()} EGP
             </div>
+            {additionalPrice > 0 && (
+              <div className="text-[#147d92] text-[10px] mt-1 font-semibold">
+                Includes {additionalPrice.toLocaleString()} EGP in selected extras
+              </div>
+            )}
             <div className="text-[#6e797c] text-[11px] mt-1 font-medium">
               {duration}
               {category ? ` · ${category}` : ''}

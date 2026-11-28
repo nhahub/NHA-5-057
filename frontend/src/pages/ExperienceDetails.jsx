@@ -112,7 +112,9 @@ export default function ExperienceDetails() {
           includedItems={vm.includedItems}
           title={vm.title}
           heroImage={vm.heroImage}
-          onAddServices={vm.handleAddStopServices}
+          selectedServicesByStop={vm.selectedServicesByStop}
+          onSelectionChange={vm.handleSelectionChange}
+          onSaveSelection={vm.handleSaveSelection}
         />
 
         <ExperienceMemoriesSection
@@ -142,7 +144,8 @@ export default function ExperienceDetails() {
       </div>
 
       <ExperienceBookingBar
-        price={vm.price}
+        price={vm.totalPrice}
+        additionalPrice={vm.additionalServicesPrice}
         duration={vm.duration}
         category={experience.category}
         isSaved={vm.isSaved}
