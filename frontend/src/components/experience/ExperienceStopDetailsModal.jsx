@@ -65,35 +65,36 @@ function ServiceCard({ service, selected, selectedOptions, onToggleService, onTo
               ))}
             </ul>
           )}
-          {isPaid && !hasPaidOptions && (
-            <label className="mt-3 flex cursor-pointer items-center gap-2 border-t border-[#e7e2d7] pt-3 text-xs font-semibold text-[#006375]">
-              <input type="checkbox" checked={selected} onChange={() => onToggleService(service)} className="h-4 w-4 accent-[#147d92]" />
-              Select this service
-            </label>
-          )}
-          {selected && service.pricingType !== 'per_group' && (
-            <div className="mt-3 border-t border-[#e7e2d7] pt-3">
-              <label className="flex items-center justify-between gap-3 text-xs font-semibold text-[#3e484c]">
-                <span>Number of people</span>
-                <span className="flex items-center gap-2">
-                  <input
-                    type="number"
-                    min="1"
-                    max="99"
-                    step="1"
-                    value={service.quantity || 1}
-                    onChange={(event) => onQuantityChange(service, event.target.value)}
-                    className="w-20 rounded-lg border border-[#d8d1c4] bg-white px-2.5 py-1.5 text-center text-sm text-[#1d1c15] outline-none focus:border-[#147d92]"
-                    aria-label={`Number of people for ${service.name}`}
-                  />
-                  <span className="font-normal text-[#6e797c]">
-                    {Number(service.quantity || 1) === 1 ? 'person' : 'people'}
-                  </span>
-                </span>
-              </label>
-              <p className="mt-2 text-right text-[11px] font-semibold text-[#147d92]">
-                Selected total: {getSelectedServiceTotal(service).toLocaleString()} {service.currency || 'EGP'}
-              </p>
+          {(isPaid && !hasPaidOptions || selected && service.pricingType !== 'per_group') && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#e7e2d7] pt-3">
+              {isPaid && !hasPaidOptions && (
+                <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#006375]">
+                  <input type="checkbox" checked={selected} onChange={() => onToggleService(service)} className="h-4 w-4 accent-[#147d92]" />
+                  Select this service
+                </label>
+              )}
+              {selected && service.pricingType !== 'per_group' && (
+                <div className="service-selection-reveal ml-auto flex flex-col items-end gap-1.5">
+                  <div className="flex items-center gap-2 rounded-lg border border-[#e7e2d7] bg-white px-2 py-1">
+                    <input
+                      type="number"
+                      min="1"
+                      max="99"
+                      step="1"
+                      value={service.quantity || 1}
+                      onChange={(event) => onQuantityChange(service, event.target.value)}
+                      className="w-12 border-0 bg-transparent p-0 text-center text-sm font-semibold text-[#1d1c15] outline-none focus:ring-0"
+                      aria-label={`Number of people for ${service.name}`}
+                    />
+                    <span className="text-[11px] text-[#6e797c]">
+                      {Number(service.quantity || 1) === 1 ? 'person' : 'people'}
+                    </span>
+                  </div>
+                  <p className="rounded-full bg-[#e6f4f6] px-2.5 py-1 text-[10px] font-bold text-[#006375]">
+                    Total {getSelectedServiceTotal(service).toLocaleString()} {service.currency || 'EGP'}
+                  </p>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -110,6 +111,11 @@ export default function ExperienceStopDetailsModal({ stop, onClose, initialSelec
   const [saveError, setSaveError] = useState('');
 
   const selectedServices = useMemo(() => Object.values(selectedByService).filter(Boolean), [selectedByService]);
+  const hasSelectablePaidServices = stop.services?.some((service) =>
+    service.isIncluded === false
+    || Number(service.price) > 0
+    || service.options?.some((option) => option.isActive !== false && Number(option.price) > 0),
+  );
 
   const commitSelection = (next) => {
     setSelectedByService(next);
@@ -174,6 +180,16 @@ export default function ExperienceStopDetailsModal({ stop, onClose, initialSelec
       className="fixed inset-0 z-[100] flex items-end justify-center bg-[#1d1c15]/60 p-0 backdrop-blur-sm sm:items-center sm:p-5"
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
     >
+      <style>{`
+        @keyframes service-selection-reveal {
+          from { opacity: 0; filter: blur(7px); transform: translateY(5px); }
+          to { opacity: 1; filter: blur(0); transform: translateY(0); }
+        }
+        .service-selection-reveal { animation: service-selection-reveal 360ms cubic-bezier(.2,.7,.2,1) both; }
+        @media (prefers-reduced-motion: reduce) {
+          .service-selection-reveal { animation-duration: 1ms; }
+        }
+      `}</style>
       <section role="dialog" aria-modal="true" aria-labelledby="stop-details-title" className="flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
         {stop.image && (
           <div className="relative h-44 shrink-0 bg-[#f3ede2] sm:h-52">
@@ -235,7 +251,7 @@ export default function ExperienceStopDetailsModal({ stop, onClose, initialSelec
                   );
                 })}
               </ul>
-              {stop.services.some((service) => service.isIncluded === false || Number(service.price) > 0 || service.options?.some((option) => option.isActive !== false && Number(option.price) > 0)) && (
+              {hasSelectablePaidServices && (
                 <p className="mt-2 text-[11px] text-[#6e797c]">Choose any paid services or upgrades to add them to your trip.</p>
               )}
             </section>
@@ -245,17 +261,23 @@ export default function ExperienceStopDetailsModal({ stop, onClose, initialSelec
           )}
         </div>
 
-        {selectedServices.length > 0 && (
+        {hasSelectablePaidServices && (
           <div className="shrink-0 border-t border-[#ede8dd] bg-[#fffdf9] px-5 py-3 sm:px-6">
             {saveError && <p role="alert" className="mb-2 text-xs font-medium text-red-700">{saveError}</p>}
             <button
               type="button"
-              disabled={saving}
+              disabled={saving || selectedServices.length === 0}
               onClick={handleAddServices}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#006375] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#004d5b] disabled:cursor-wait disabled:opacity-70"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#006375] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#004d5b] disabled:cursor-not-allowed disabled:opacity-45"
             >
               {saving ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-              {saving ? 'Saving selection…' : `Save ${selectedServices.length} selected ${selectedServices.length === 1 ? 'service' : 'services'}`}
+              <span key={`${selectedServices.length}-${saving}`} className={selectedServices.length > 0 && !saving ? 'service-selection-reveal' : ''}>
+                {saving
+                  ? 'Saving selection…'
+                  : selectedServices.length > 0
+                    ? `Save ${selectedServices.length} selected ${selectedServices.length === 1 ? 'service' : 'services'}`
+                    : 'Select a service to continue'}
+              </span>
             </button>
           </div>
         )}
