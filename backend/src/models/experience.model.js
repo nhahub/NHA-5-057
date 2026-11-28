@@ -130,6 +130,8 @@ serviceSchema.pre("validate", function () {
     : [];
   if (activeOpts.length > 0) {
     this.price = 0;
+  } else if (Number(this.price) > 0) {
+    this.isIncluded = false;
   }
 });
 

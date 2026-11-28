@@ -199,6 +199,37 @@ export const tripsStorage = {
     return trip ? this.saveTrip({ ...trip, ...updates, updatedAt: new Date().toISOString() }) : null;
   },
 
+  saveSelectedServicesForStop(tripId, experienceId, stopId, services = []) {
+    if (!tripId || !experienceId || !stopId || !Array.isArray(services)) return null;
+
+    const existing = this.getTripById(String(tripId)) || {
+      id: String(tripId),
+      apiManaged: true,
+      plannedPlaces: [],
+      expenses: [],
+    };
+    const key = `${experienceId}:stop:${stopId}`;
+    const previousServices = existing.selectedServicesByStop?.[key] || [];
+    const mergedServices = [...previousServices];
+    services.forEach((service) => {
+      const serviceKey = String(service._id || service.name);
+      const existingIndex = mergedServices.findIndex((item) => String(item._id || item.name) === serviceKey);
+      if (existingIndex >= 0) mergedServices[existingIndex] = service;
+      else mergedServices.push(service);
+    });
+    const selectedServicesByStop = {
+      ...(existing.selectedServicesByStop || {}),
+      [key]: mergedServices,
+    };
+    const plannedPlaces = (existing.plannedPlaces || []).map((place) =>
+      String(place.sourceStopId || place.id) === String(stopId)
+        ? { ...place, selectedServices: mergedServices }
+        : place
+    );
+
+    return this.saveTrip({ ...existing, plannedPlaces, selectedServicesByStop });
+  },
+
   deleteTrip(id) {
     const nextTrips = this.getAllTrips().filter((t) => t.id !== id);
     this.saveAllTrips(nextTrips);

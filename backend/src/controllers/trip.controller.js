@@ -115,6 +115,71 @@ exports.getTripById = catchAsync(async (req, res, next) => {
   res.status(200).json({ status: "success", data: { trip } });
 });
 
+// 4. Update Trip (Strict: User can ONLY update their own trip)
+exports.updateTrip = catchAsync(async (req, res, next) => {
+    const { id } = req.params;
+    const { title, destination, startDate, endDate, experiences, budget, notes, startTime, endTime, duration, travelers, travelType, selectedServicesByStop } = req.body;
+
+    // Strict ownership verification: user must equal req.user.id
+    const trip = await Trip.findOne({ _id: id, user: req.user.id, isActive: true });
+
+    if (!trip) {
+        return next(new AppError("Trip not found or you are not authorized to edit it", 404));
+    }
+
+    const updateData = {};
+
+    if (title !== undefined) updateData.title = title;
+    if (destination !== undefined) updateData.destination = destination;
+    if (startDate !== undefined) updateData.startDate = startDate;
+    if (endDate !== undefined) updateData.endDate = endDate;
+    if (budget !== undefined) updateData.budget = Number(budget);
+    if (notes !== undefined) updateData.notes = notes;
+    if (startTime !== undefined) updateData.startTime = startTime;
+    if (endTime !== undefined) updateData.endTime = endTime;
+    if (duration !== undefined) updateData.duration = duration;
+    if (travelers !== undefined) updateData.travelers = travelers;
+    if (travelType !== undefined) updateData.travelType = travelType;
+    if (selectedServicesByStop !== undefined) {
+        if (!selectedServicesByStop || typeof selectedServicesByStop !== "object" || Array.isArray(selectedServicesByStop)) {
+            return next(new AppError("Selected stop services must be an object", 400));
+        }
+        const selections = Object.entries(selectedServicesByStop).slice(0, 100).map(([key, services]) => {
+            if (!Array.isArray(services)) return [key, []];
+            return [key, services.slice(0, 15)];
+        });
+        updateData.selectedServicesByStop = new Map(selections);
+    }
+
+    if (experiences !== undefined) {
+        const foundExperiences = await Experience.countDocuments({ _id: { $in: experiences }, isActive: true });
+        if (foundExperiences !== experiences.length) {
+            return next(new AppError("One or more experiences are invalid or inactive", 400));
+        }
+        updateData.experiences = experiences;
+    }
+
+    const newStartDate = updateData.startDate || trip.startDate;
+    const newEndDate = updateData.endDate || trip.endDate;
+
+    if (new Date(newEndDate) < new Date(newStartDate)) {
+        return next(new AppError("End date must be after start date", 400));
+    }
+
+    if (Object.keys(updateData).length === 0) {
+        return next(new AppError("No data provided for update", 400));
+    }
+
+    Object.assign(trip, updateData);
+    await trip.save();
+
+    res.status(200).json({
+        status: "success",
+        data: { trip }
+    });
+});
+
+// 5. Delete Trip (Owner OR Admin can delete)
 exports.deleteTrip = catchAsync(async (req, res, next) => {
   const query = {
     _id: req.params.id,

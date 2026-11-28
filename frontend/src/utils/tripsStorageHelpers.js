@@ -99,6 +99,7 @@ export function normalizeStoredTrip(t) {
     activeModules: Array.isArray(t.activeModules) ? t.activeModules : [],
     addedSpots: Array.isArray(t.addedSpots) ? t.addedSpots : [],
     plannedPlaces,
+    selectedServicesByStop: t.selectedServicesByStop && typeof t.selectedServicesByStop === 'object' ? t.selectedServicesByStop : {},
     expenses,
     startDate: t.startDate || null,
     endDate: t.endDate || null,
@@ -119,12 +120,14 @@ export function buildInitialPlaces(experienceData, destination, parsedBudget) {
     '/hero-nile.jpg';
   return experienceData.itinerary.places.map((p, idx) => ({
     id: `place-${Date.now()}-${idx + 1}`,
+    sourceStopId: p.id || p.stopId || null,
     order: p.order || idx + 1,
     name: p.name || p.title || `Milestone ${idx + 1}`,
     address: p.address || `${destination} • Stop ${idx + 1}`,
     duration: p.duration || '2.5 Hours',
     timeSlot: p.timeSlot || p.time || '10:00 AM',
     photos: Array.isArray(p.photos) && p.photos.length > 0 ? p.photos : [fallbackImg],
+    services: Array.isArray(p.services) ? p.services : [],
     estimatedCost: p.estimatedCost || Math.round(parsedBudget / Math.max(1, experienceData.itinerary.places.length)),
     visited: false,
     actualCost: 0,

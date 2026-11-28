@@ -24,6 +24,7 @@ export function toProgressTrip(apiTrip, savedTrip) {
           coordinates: stop.coordinates || null,
           photos: (stop.images || []).map((image) => image?.url || image).filter(Boolean),
           services: (stop.services || []).filter((service) => service && service.isActive !== false),
+          selectedServices: savedTrip?.selectedServicesByStop?.[`${experienceId}:stop:${stop._id || index}`] || [],
         }));
 
       const venues = (Array.isArray(experience.places) ? experience.places : []).map((place, index) => ({

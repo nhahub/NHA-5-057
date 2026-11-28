@@ -99,6 +99,7 @@ function normalizeServiceRules(service) {
   return {
     ...service,
     price,
+    isIncluded: price > 0 ? false : service.isIncluded !== false,
     options,
   };
 }

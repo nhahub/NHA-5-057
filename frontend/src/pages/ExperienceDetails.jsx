@@ -108,7 +108,12 @@ export default function ExperienceDetails() {
           editorialNarrative={vm.editorialNarrative}
         />
 
-        <ExperiencePlacesSection includedItems={vm.includedItems} title={vm.title} heroImage={vm.heroImage} />
+        <ExperiencePlacesSection
+          includedItems={vm.includedItems}
+          title={vm.title}
+          heroImage={vm.heroImage}
+          onAddServices={vm.handleAddStopServices}
+        />
 
         <ExperienceMemoriesSection
           memories={vm.memories}
