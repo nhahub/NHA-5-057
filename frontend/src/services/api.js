@@ -111,6 +111,7 @@ export const tripsApi = {
   getTrips: (params = {}) => api.get('/trips', { params }),
   getTripById: (id) => api.get(`/trips/${id}`),
   createTrip: (tripData) => api.post('/trips', tripData),
+  updateTrip: (id, tripData) => api.patch(`/trips/${id}`, tripData),
   addExperienceToTrip: (id, experienceId) => api.patch(`/trips/${id}/experiences`, { experienceId }),
   deleteTrip: (id) => api.delete(`/trips/${id}`),
 };
