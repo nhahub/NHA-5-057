@@ -10,13 +10,13 @@ export default function AuthLayout({
   return (
     <div className="min-h-screen bg-[#FFF9EE] grid grid-cols-1 lg:grid-cols-2 font-sans text-[#1D1C15] selection:bg-[#006375] selection:text-white">
       {/* Left Editorial Panel with Pyramids Backdrop */}
-      <aside className="relative hidden lg:flex flex-col justify-between p-12 xl:p-16 overflow-hidden bg-[#1D1C15]">
+      <aside className="relative hidden lg:flex flex-col justify-between p-12 xl:p-16 overflow-hidden bg-[#1D1C15] shadow-[12px_0_36px_rgba(29,28,21,0.22)]">
         <img
           src="/hero-pyramids.jpg"
           alt="Pyramids of Giza, Egypt"
           className="absolute inset-0 w-full h-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#1D1C15]/85 via-[#1D1C15]/45 to-[#1D1C15]/55" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#12110C]/92 via-[#1D1C15]/58 to-[#12110C]/65 shadow-[inset_0_0_100px_rgba(12,11,8,0.7),inset_-24px_0_48px_rgba(12,11,8,0.45)]" />
 
         <div className="relative z-10">
           <Link
