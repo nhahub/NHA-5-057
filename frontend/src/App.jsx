@@ -64,20 +64,6 @@ function AdminLoadingFallback() {
   );
 }
 
-function EntryRoute() {
-  const { isAuthenticated, loading } = useAuth();
-
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FFF9EE]">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#006375] border-t-transparent" />
-      </div>
-    );
-  }
-
-  return <Navigate to={isAuthenticated ? '/profile' : '/login'} replace />;
-}
-
 // Protected Route Component
 import ProtectedRoute from './components/ProtectedRoute';
 
@@ -98,7 +84,7 @@ export default function App() {
       <MaintenanceShell>
         <Routes>
           {/* Public Routes */}
-          <Route path="/" element={<EntryRoute />} />
+          <Route path="/" element={<Navigate to="/home" replace />} />
           <Route path="/home" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Login />} />

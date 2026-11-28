@@ -136,7 +136,7 @@ export default function Login() {
 
       <div className="relative my-3 flex items-center justify-center">
         <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-[#E7E2D7]"></div></div>
-        <span className="relative px-2.5 bg-[#FFF9EE] text-[10px] sm:text-[11px] text-[#3E484C] font-medium uppercase tracking-wider">or</span>
+        <span className="relative px-2.5 bg-[#FFFDF9] text-[10px] sm:text-[11px] text-[#3E484C] font-medium uppercase tracking-wider">or</span>
       </div>
 
       <button
