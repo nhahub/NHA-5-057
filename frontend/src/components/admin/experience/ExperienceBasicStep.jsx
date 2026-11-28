@@ -1,5 +1,78 @@
-import { ImagePlus } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { ImagePlus, ChevronDown, Check } from 'lucide-react';
 import { EGYPT_GOVERNORATES, getGovernorate } from '../../../data/egyptLocations';
+
+function MoodDropdown({ moods, selected, onToggle, optionsLoading }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const handler = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const label = selected.length === 0
+    ? 'Choose moods…'
+    : selected.length === 1
+    ? selected[0]
+    : `${selected.length} moods selected`;
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className={`${experienceInputClass} flex items-center justify-between gap-2 cursor-pointer`}
+      >
+        <span className={selected.length === 0 ? 'text-muted' : ''}>{label}</span>
+        <ChevronDown className={`size-4 shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+
+      {open && (
+        <div className="absolute z-50 mt-1 w-full rounded-xl border border-line bg-cream shadow-lg dark:border-white/10 dark:bg-nile-navy">
+          {optionsLoading ? (
+            <p className="p-3 text-xs text-muted">Loading…</p>
+          ) : moods.length === 0 ? (
+            <p className="p-3 text-xs text-red-600">Mood options could not be loaded. Refresh the page.</p>
+          ) : (
+            <ul className="max-h-52 overflow-y-auto py-1">
+              {moods.map((mood) => {
+                const checked = selected.includes(mood);
+                return (
+                  <li key={mood}>
+                    <button
+                      type="button"
+                      onClick={() => onToggle(mood)}
+                      className="flex w-full items-center gap-3 px-3.5 py-2.5 text-sm text-body transition hover:bg-surface dark:text-papyrus-sand dark:hover:bg-white/5"
+                    >
+                      <span className={`flex size-4 shrink-0 items-center justify-center rounded border transition ${checked ? 'border-nile-blue bg-nile-blue' : 'border-line dark:border-white/20'}`}>
+                        {checked && <Check className="size-3 text-white" strokeWidth={3} />}
+                      </span>
+                      <span>{mood}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {selected.length > 0 && (
+            <div className="border-t border-line px-3.5 py-2 dark:border-white/10">
+              <div className="flex flex-wrap gap-1.5">
+                {selected.map((m) => (
+                  <span key={m} className="inline-flex items-center gap-1 rounded-full bg-nile-blue/10 px-2.5 py-0.5 text-xs font-medium text-nile-blue dark:text-white">
+                    {m}
+                    <button type="button" onClick={() => onToggle(m)} className="ml-0.5 opacity-60 hover:opacity-100">×</button>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export const experienceInputClass =
   'h-11 w-full rounded-xl border border-line bg-cream px-3.5 text-sm text-body dark:border-white/10 dark:bg-nile-navy dark:text-papyrus-sand';
@@ -135,30 +208,14 @@ export default function ExperienceBasicStep({
         />
       </ExperienceField>
 
-      <fieldset>
-        <legend className="mb-2 text-sm font-bold text-ink dark:text-warm-cream">
-          Moods <span className="text-red-600">*</span>
-        </legend>
-        <p className="mb-3 text-xs text-muted">Choose one or more moods travelers can use to discover this experience.</p>
-        <div className="flex flex-wrap gap-2">
-          {moods.map((mood) => (
-            <label
-              key={mood}
-              className={`flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border px-3 text-xs transition ${
-                form.moods.includes(mood)
-                  ? 'border-nile-blue bg-nile-blue/10 text-nile-blue dark:text-white'
-                  : 'border-line hover:bg-surface dark:border-white/10'
-              }`}
-            >
-              <input type="checkbox" checked={form.moods.includes(mood)} onChange={() => onToggleMood(mood)} className="size-3.5 rounded text-nile-blue" />
-              <span>{mood}</span>
-            </label>
-          ))}
-        </div>
-        {!optionsLoading && !moods.length && (
-          <p className="mt-2 text-sm text-red-600">Mood options could not be loaded. Refresh the page.</p>
-        )}
-      </fieldset>
+      <ExperienceField label="Moods" required>
+        <MoodDropdown
+          moods={moods}
+          selected={form.moods}
+          onToggle={onToggleMood}
+          optionsLoading={optionsLoading}
+        />
+      </ExperienceField>
 
       <section className="space-y-2">
         <div>
