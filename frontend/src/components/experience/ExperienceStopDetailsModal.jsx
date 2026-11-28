@@ -11,6 +11,18 @@ function formatServicePrice(service) {
   return `${price} ${service.currency || 'EGP'}${unit}`;
 }
 
+function getSelectionKey(services = []) {
+  return JSON.stringify(services
+    .map((service) => ({
+      id: String(service._id || service.name),
+      quantity: service.pricingType === 'per_group' ? 1 : Number.parseInt(service.quantity, 10) || 1,
+      options: (service.selectedOptions || [])
+        .map((option) => String(option.id || option._id || option.name))
+        .sort(),
+    }))
+    .sort((first, second) => first.id.localeCompare(second.id)));
+}
+
 function ServiceCard({ service, selected, selectedOptions, onToggleService, onToggleOption, onQuantityChange }) {
   const serviceImg = service.image?.url || service.image || '';
   const activeOptions = (service.options || []).filter((option) => option.isActive !== false);
@@ -103,7 +115,7 @@ function ServiceCard({ service, selected, selectedOptions, onToggleService, onTo
   );
 }
 
-export default function ExperienceStopDetailsModal({ stop, onClose, initialSelectedServices = [], onSelectionChange, onSaveSelection }) {
+export default function ExperienceStopDetailsModal({ stop, onClose, initialSelectedServices = [], onSaveSelection }) {
   const [selectedByService, setSelectedByService] = useState(() => Object.fromEntries(
     initialSelectedServices.map((service) => [String(service._id || service.name), service]),
   ));
@@ -111,6 +123,7 @@ export default function ExperienceStopDetailsModal({ stop, onClose, initialSelec
   const [saveError, setSaveError] = useState('');
 
   const selectedServices = useMemo(() => Object.values(selectedByService).filter(Boolean), [selectedByService]);
+  const hasChanges = getSelectionKey(selectedServices) !== getSelectionKey(initialSelectedServices);
   const hasSelectablePaidServices = stop.services?.some((service) =>
     service.isIncluded === false
     || Number(service.price) > 0
@@ -119,7 +132,6 @@ export default function ExperienceStopDetailsModal({ stop, onClose, initialSelec
 
   const commitSelection = (next) => {
     setSelectedByService(next);
-    onSelectionChange?.({ stopId: stop.id, services: Object.values(next) });
   };
 
   const toggleService = (service) => {
@@ -154,7 +166,7 @@ export default function ExperienceStopDetailsModal({ stop, onClose, initialSelec
   };
 
   const handleAddServices = async () => {
-    if (!selectedServices.length || saving) return;
+    if (!hasChanges || saving) return;
     setSaving(true);
     setSaveError('');
     try {
@@ -266,17 +278,22 @@ export default function ExperienceStopDetailsModal({ stop, onClose, initialSelec
             {saveError && <p role="alert" className="mb-2 text-xs font-medium text-red-700">{saveError}</p>}
             <button
               type="button"
-              disabled={saving || selectedServices.length === 0}
+              disabled={saving || !hasChanges}
               onClick={handleAddServices}
               className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#006375] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#004d5b] disabled:cursor-not-allowed disabled:opacity-45"
             >
               {saving ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-              <span key={`${selectedServices.length}-${saving}`} className={selectedServices.length > 0 && !saving ? 'service-selection-reveal' : ''}>
+              <span
+                key={`${selectedServices.length}-${hasChanges}-${saving}`}
+                className="transition-opacity duration-200"
+              >
                 {saving
                   ? 'Saving selection…'
-                  : selectedServices.length > 0
-                    ? `Save ${selectedServices.length} selected ${selectedServices.length === 1 ? 'service' : 'services'}`
-                    : 'Select a service to continue'}
+                    : !hasChanges
+                      ? 'Save selected services'
+                      : selectedServices.length > 0
+                        ? `Save ${selectedServices.length} selected ${selectedServices.length === 1 ? 'service' : 'services'}`
+                        : 'Change selected services'}
               </span>
             </button>
           </div>

@@ -113,7 +113,6 @@ export default function ExperienceDetails() {
           title={vm.title}
           heroImage={vm.heroImage}
           selectedServicesByStop={vm.selectedServicesByStop}
-          onSelectionChange={vm.handleSelectionChange}
           onSaveSelection={vm.handleSaveSelection}
         />
 

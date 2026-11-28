@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowUpRight, MapPin } from 'lucide-react';
 import ExperienceStopDetailsModal from './ExperienceStopDetailsModal';
 
-function StopCard({ stop, title, heroImage, selectedServices, onSelectionChange, onSaveSelection }) {
+function StopCard({ stop, title, heroImage, selectedServices, onSaveSelection }) {
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 
   return (
@@ -63,7 +63,6 @@ function StopCard({ stop, title, heroImage, selectedServices, onSelectionChange,
           stop={stop}
           onClose={() => setIsDetailsOpen(false)}
           initialSelectedServices={selectedServices}
-          onSelectionChange={onSelectionChange}
           onSaveSelection={onSaveSelection}
         />
       )}
@@ -77,7 +76,6 @@ export default function ExperienceItinerarySection({
   title,
   heroImage,
   selectedServicesByStop,
-  onSelectionChange,
   onSaveSelection,
 }) {
   return (
@@ -106,7 +104,6 @@ export default function ExperienceItinerarySection({
               title={title}
               heroImage={heroImage}
               selectedServices={selectedServicesByStop?.[String(stop.id)] || []}
-              onSelectionChange={onSelectionChange}
               onSaveSelection={onSaveSelection}
             />
           ))}

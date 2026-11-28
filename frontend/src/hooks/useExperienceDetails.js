@@ -1,19 +1,24 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { useLocation as useRouterLocation, useNavigate } from 'react-router-dom';
-import api, { tripsApi } from '../services/api';
-import { savedManager } from '../services/savedManager';
-import { tripManager } from '../services/tripManager';
-import { tripsStorage } from '../services/tripsStorage';
-import { formatExperienceDuration } from '../utils/experienceDuration';
-import { getGoogleMapsUrl } from '../utils/experienceDetailsHelpers';
-import { getSelectedServicesTotalByStop } from '../utils/experiencePricing';
+import { useState, useEffect, useCallback, useRef } from "react";
+import {
+  useLocation as useRouterLocation,
+  useNavigate,
+} from "react-router-dom";
+import api, { tripsApi } from "../services/api";
+import { savedManager } from "../services/savedManager";
+import { tripManager } from "../services/tripManager";
+import { tripsStorage } from "../services/tripsStorage";
+import { formatExperienceDuration } from "../utils/experienceDuration";
+import { getGoogleMapsUrl } from "../utils/experienceDetailsHelpers";
+import { getSelectedServicesTotalByStop } from "../utils/experiencePricing";
 
 // Encapsulates data fetching, saved/trip state, modal controls, and derived view models
 // for the ExperienceDetails page.
 export default function useExperienceDetails(id) {
   const navigate = useNavigate();
   const routeLocation = useRouterLocation();
-  const routeHistoryState = useRef(typeof window === 'undefined' ? null : window.history.state);
+  const routeHistoryState = useRef(
+    typeof window === "undefined" ? null : window.history.state,
+  );
   useEffect(() => {
     routeHistoryState.current = window.history.state;
   }, [routeLocation.key]);
@@ -22,49 +27,74 @@ export default function useExperienceDetails(id) {
   const [relatedExperiences, setRelatedExperiences] = useState([]);
   const [experienceMemories, setExperienceMemories] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [isSaved, setIsSaved] = useState(() => savedManager.isExperienceSaved(id));
-  const [isAdded, setIsAdded] = useState(() => tripManager.isExperienceInTrip(id));
-  const [selectedServicesByStop, setSelectedServicesByStop] = useState(() => tripsStorage.getDraftServiceSelections(id));
+  const [isSaved, setIsSaved] = useState(() =>
+    savedManager.isExperienceSaved(id),
+  );
+  const [isAdded, setIsAdded] = useState(() =>
+    tripManager.isExperienceInTrip(id),
+  );
+  const [selectedServicesByStop, setSelectedServicesByStop] = useState(() =>
+    tripsStorage.getDraftServiceSelections(id),
+  );
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [isPreferencesModalOpen, setIsPreferencesModalOpen] = useState(false);
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
-  const [toast, setToast] = useState({ show: false, msg: '' });
+  const [toast, setToast] = useState({ show: false, msg: "" });
   const [, setSelectedPhoto] = useState(null);
-  const [milestoneViewMode, setMilestoneViewMode] = useState('map');
+  const [milestoneViewMode, setMilestoneViewMode] = useState("map");
 
   const triggerToast = useCallback((msg) => {
     setToast({ show: true, msg });
-    setTimeout(() => setToast({ show: false, msg: '' }), 3200);
+    setTimeout(() => setToast({ show: false, msg: "" }), 3200);
   }, []);
 
   const handleToggleSave = useCallback(() => {
     if (!experience) return;
     const res = savedManager.toggleSaveExperience(experience);
     setIsSaved(res.saved);
-    triggerToast(res.saved ? 'Preserved in your Saved Sanctuaries!' : 'Removed from Saved collection');
+    triggerToast(
+      res.saved
+        ? "Preserved in your Saved Sanctuaries!"
+        : "Removed from Saved collection",
+    );
   }, [experience, triggerToast]);
 
   const handlePlanCreated = useCallback(
     async (newTrip) => {
       const experienceId = String(experience?._id || experience?.id || id);
       const targetId = newTrip?.id || newTrip?._id;
-      const draftSelections = tripsStorage.getDraftServiceSelections(experienceId);
-      const hasSelectedServices = Object.values(draftSelections).some((services) => Array.isArray(services) && services.length);
+      const draftSelections =
+        tripsStorage.getDraftServiceSelections(experienceId);
+      const hasSelectedServices = Object.values(draftSelections).some(
+        (services) => Array.isArray(services) && services.length,
+      );
 
       if (targetId && hasSelectedServices) {
         let savedTrip;
         Object.entries(draftSelections).forEach(([stopId, services]) => {
           if (Array.isArray(services) && services.length) {
-            savedTrip = tripsStorage.saveSelectedServicesForStop(targetId, experienceId, stopId, services) || savedTrip;
+            savedTrip =
+              tripsStorage.saveSelectedServicesForStop(
+                targetId,
+                experienceId,
+                stopId,
+                services,
+              ) || savedTrip;
           }
         });
 
-        const isServerTrip = Boolean(localStorage.getItem('token')) && /^[a-f\d]{24}$/i.test(String(targetId));
+        const isServerTrip =
+          Boolean(localStorage.getItem("token")) &&
+          /^[a-f\d]{24}$/i.test(String(targetId));
         if (isServerTrip && savedTrip?.selectedServicesByStop) {
           try {
-            await tripsApi.updateTrip(targetId, { selectedServicesByStop: savedTrip.selectedServicesByStop });
+            await tripsApi.updateTrip(targetId, {
+              selectedServicesByStop: savedTrip.selectedServicesByStop,
+            });
           } catch (error) {
-            triggerToast(`Services are saved on this device, but account sync failed: ${error.message}`);
+            triggerToast(
+              `Services are saved on this device, but account sync failed: ${error.message}`,
+            );
           }
         }
         tripsStorage.clearDraftServiceSelections(experienceId);
@@ -72,23 +102,27 @@ export default function useExperienceDetails(id) {
 
       tripManager.markExperienceInTrip(experienceId);
       setIsAdded(true);
-      if (!hasSelectedServices) triggerToast('Trip saved. Opening your itinerary...');
+      if (!hasSelectedServices)
+        triggerToast("Trip saved. Opening your itinerary...");
       if (targetId) {
         setTimeout(() => navigate(`/trips/${targetId}/progress`), 900);
       }
     },
-    [experience, id, navigate, triggerToast]
+    [experience, id, navigate, triggerToast],
   );
 
   // Service selections are temporary drafts. Warn before leaving this experience,
   // then discard them so the page price returns to its base value next time.
   useEffect(() => {
-    const experienceId = String(experience?._id || experience?.id || id || '');
+    const experienceId = String(experience?._id || experience?.id || id || "");
     if (!experienceId) return undefined;
 
-    const hasPendingServices = () => Object.values(tripsStorage.getDraftServiceSelections(experienceId))
-      .some((services) => Array.isArray(services) && services.length > 0);
-    const warning = 'لديك خدمات إضافية محددة بشكل مؤقت. إذا غادرت الصفحة سيتم حذفها وسيعود السعر إلى سعر التجربة الأساسي. هل تريد المغادرة؟';
+    const hasPendingServices = () =>
+      Object.values(tripsStorage.getDraftServiceSelections(experienceId)).some(
+        (services) => Array.isArray(services) && services.length > 0,
+      );
+    const warning =
+      "If you leave, your temporary services will be removed and the price will revert to the base trial. Leave page?";
     const discardPendingServices = () => {
       tripsStorage.clearDraftServiceSelections(experienceId);
       setSelectedServicesByStop({});
@@ -105,13 +139,34 @@ export default function useExperienceDetails(id) {
     };
 
     const handleDocumentClick = (event) => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
-      if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download') || !hasPendingServices()) return;
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
+      const anchor =
+        event.target instanceof Element
+          ? event.target.closest("a[href]")
+          : null;
+      if (
+        !anchor ||
+        anchor.target === "_blank" ||
+        anchor.hasAttribute("download") ||
+        !hasPendingServices()
+      )
+        return;
 
       const destination = new URL(anchor.href, window.location.href);
       const currentUrl = new URL(window.location.href);
-      if (destination.origin === currentUrl.origin && destination.pathname === currentUrl.pathname) return;
+      if (
+        destination.origin === currentUrl.origin &&
+        destination.pathname === currentUrl.pathname
+      )
+        return;
 
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -119,7 +174,9 @@ export default function useExperienceDetails(id) {
 
       discardPendingServices();
       if (destination.origin === currentUrl.origin) {
-        navigate(`${destination.pathname}${destination.search}${destination.hash}`);
+        navigate(
+          `${destination.pathname}${destination.search}${destination.hash}`,
+        );
       } else {
         window.location.assign(destination.href);
       }
@@ -136,20 +193,27 @@ export default function useExperienceDetails(id) {
 
       event.stopImmediatePropagation();
       const currentPath = `${routeLocation.pathname}${routeLocation.search}${routeLocation.hash}`;
-      window.history.pushState(routeHistoryState.current, '', currentPath);
+      window.history.pushState(routeHistoryState.current, "", currentPath);
     };
 
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    window.addEventListener('pagehide', handlePageHide);
-    window.addEventListener('popstate', handlePopState, true);
-    document.addEventListener('click', handleDocumentClick, true);
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    window.addEventListener("pagehide", handlePageHide);
+    window.addEventListener("popstate", handlePopState, true);
+    document.addEventListener("click", handleDocumentClick, true);
     return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-      window.removeEventListener('pagehide', handlePageHide);
-      window.removeEventListener('popstate', handlePopState, true);
-      document.removeEventListener('click', handleDocumentClick, true);
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+      window.removeEventListener("pagehide", handlePageHide);
+      window.removeEventListener("popstate", handlePopState, true);
+      document.removeEventListener("click", handleDocumentClick, true);
     };
-  }, [experience, id, navigate, routeLocation.hash, routeLocation.pathname, routeLocation.search]);
+  }, [
+    experience,
+    id,
+    navigate,
+    routeLocation.hash,
+    routeLocation.pathname,
+    routeLocation.search,
+  ]);
 
   // Sync trip state across tabs/components
   useEffect(() => {
@@ -160,8 +224,9 @@ export default function useExperienceDetails(id) {
         setIsAdded(tripManager.isExperienceInTrip(targetId));
       }
     };
-    window.addEventListener('echo:trip-changed', handleTripChanged);
-    return () => window.removeEventListener('echo:trip-changed', handleTripChanged);
+    window.addEventListener("echo:trip-changed", handleTripChanged);
+    return () =>
+      window.removeEventListener("echo:trip-changed", handleTripChanged);
   }, [id, experience]);
 
   // Fetch main experience record
@@ -172,7 +237,12 @@ export default function useExperienceDetails(id) {
       setLoading(true);
       try {
         const res = await api.get(`/experiences/${id}`);
-        const item = res?.data?.experience || res?.experience || res?.data?.data?.experience || res?.data || null;
+        const item =
+          res?.data?.experience ||
+          res?.experience ||
+          res?.data?.data?.experience ||
+          res?.data ||
+          null;
         const resolved = item?.experience || item;
         if (isMounted) {
           setExperience(resolved);
@@ -200,17 +270,28 @@ export default function useExperienceDetails(id) {
     const fetchRelatedAndMemories = async () => {
       try {
         const [expRes, memRes] = await Promise.all([
-          api.get('/experiences').catch(() => ({ data: { experiences: [] } })),
-          api.get('/memories', { params: { experience: id, page: 1, limit: 6 } }).catch(() => ({ data: { memories: [] } })),
+          api.get("/experiences").catch(() => ({ data: { experiences: [] } })),
+          api
+            .get("/memories", { params: { experience: id, page: 1, limit: 6 } })
+            .catch(() => ({ data: { memories: [] } })),
         ]);
         if (!isMounted) return;
 
-        const expList = expRes?.data?.experiences || expRes?.experiences || expRes?.data || [];
+        const expList =
+          expRes?.data?.experiences ||
+          expRes?.experiences ||
+          expRes?.data ||
+          [];
         if (Array.isArray(expList)) {
-          setRelatedExperiences(expList.filter((exp) => String(exp._id || exp.id) !== String(id)).slice(0, 3));
+          setRelatedExperiences(
+            expList
+              .filter((exp) => String(exp._id || exp.id) !== String(id))
+              .slice(0, 3),
+          );
         }
 
-        const memList = memRes?.data?.memories || memRes?.memories || memRes?.data || [];
+        const memList =
+          memRes?.data?.memories || memRes?.memories || memRes?.data || [];
         setExperienceMemories(Array.isArray(memList) ? memList : []);
       } catch {
         if (isMounted) {
@@ -229,34 +310,52 @@ export default function useExperienceDetails(id) {
     return { experience: null, loading };
   }
 
-  const title = experience.name || experience.title || 'Untitled Experience';
+  const title = experience.name || experience.title || "Untitled Experience";
   const matchPercentage =
     experience.matchPercentage !== undefined &&
     experience.matchPercentage !== null &&
     Number.isFinite(Number(experience.matchPercentage))
       ? Number(experience.matchPercentage)
       : null;
-  const location = experience.location || 'Egypt';
-  const duration = formatExperienceDuration(experience, { fallback: 'Flexible' });
+  const location = experience.location || "Egypt";
+  const duration = formatExperienceDuration(experience, {
+    fallback: "Flexible",
+  });
   const basePrice = Number(experience.price) || 0;
-  const additionalServicesPrice = getSelectedServicesTotalByStop(selectedServicesByStop);
+  const additionalServicesPrice = getSelectedServicesTotalByStop(
+    selectedServicesByStop,
+  );
   const price = basePrice;
   const totalPrice = basePrice + additionalServicesPrice;
-  const heroImage = experience.images?.[0] || experience.heroImage || experience.image || '/hero-pyramids.jpg';
+  const heroImage =
+    experience.images?.[0] ||
+    experience.heroImage ||
+    experience.image ||
+    "/hero-pyramids.jpg";
   const moodTags = Array.isArray(experience.moods) ? experience.moods : [];
-  const matchDna = Array.isArray(experience.matchDna) ? experience.matchDna : [];
+  const matchDna = Array.isArray(experience.matchDna)
+    ? experience.matchDna
+    : [];
 
-  const rawNarrative = experience.description || experience.editorialNarrative || '';
+  const rawNarrative =
+    experience.description || experience.editorialNarrative || "";
   const editorialNarrative =
-    typeof rawNarrative === 'string'
-      ? { chapter: 'EXPERIENCE DETAILS', headline: title, text1: rawNarrative, text2: '', quote: '', quoteAuthor: '' }
+    typeof rawNarrative === "string"
+      ? {
+          chapter: "EXPERIENCE DETAILS",
+          headline: title,
+          text1: rawNarrative,
+          text2: "",
+          quote: "",
+          quoteAuthor: "",
+        }
       : {
-          chapter: rawNarrative?.chapter || 'EXPERIENCE DETAILS',
+          chapter: rawNarrative?.chapter || "EXPERIENCE DETAILS",
           headline: rawNarrative?.headline || title,
-          text1: rawNarrative?.text1 || rawNarrative?.description || '',
-          text2: rawNarrative?.text2 || '',
+          text1: rawNarrative?.text1 || rawNarrative?.description || "",
+          text2: rawNarrative?.text2 || "",
           quote: rawNarrative?.quote,
-          quoteAuthor: rawNarrative?.quoteAuthor || 'Echo Egypt Archive',
+          quoteAuthor: rawNarrative?.quoteAuthor || "Echo Egypt Archive",
         };
 
   const mapUrlFor = (item) => getGoogleMapsUrl(item, location);
@@ -269,8 +368,8 @@ export default function useExperienceDetails(id) {
     id: stop._id || index + 1,
     number: index + 1,
     title: stop.name,
-    time: stop.time || '',
-    desc: stop.description || '',
+    time: stop.time || "",
+    desc: stop.description || "",
     lat: Number(stop.coordinates?.lat),
     lng: Number(stop.coordinates?.lng),
     mapUrl: mapUrlFor({
@@ -280,9 +379,11 @@ export default function useExperienceDetails(id) {
       name: stop.name,
       address: stop.shortName,
     }),
-    address: stop.shortName || '',
+    address: stop.shortName || "",
     allowCustomRequest: Boolean(stop.allowCustomRequest),
-    services: Array.isArray(stop.services) ? stop.services.filter((s) => s && s.isActive !== false) : [],
+    services: Array.isArray(stop.services)
+      ? stop.services.filter((s) => s && s.isActive !== false)
+      : [],
     images: Array.isArray(stop.images) ? stop.images : [],
   }));
 
@@ -293,18 +394,26 @@ export default function useExperienceDetails(id) {
     allowCustomRequest: stop.allowCustomRequest,
     services: stop.services,
     address: stop.address,
-    image: stop.images[0]?.url || stop.images[0] || '',
+    image: stop.images[0]?.url || stop.images[0] || "",
     images: stop.images.map((img) => img?.url || img).filter(Boolean),
     mapUrl: stop.mapUrl,
     label: `Stop #${stop.number}`,
   }));
 
   const hasExperienceCoordinates =
-    Number.isFinite(Number(experience.coordinates?.lat)) && Number.isFinite(Number(experience.coordinates?.lng));
-  const firstStopWithCoordinates = milestones.find((stop) => Number.isFinite(stop.lat) && Number.isFinite(stop.lng));
-  const hasMapCoordinates = hasExperienceCoordinates || Boolean(firstStopWithCoordinates);
-  const coordsLat = hasExperienceCoordinates ? Number(experience.coordinates.lat) : firstStopWithCoordinates?.lat ?? 26.8;
-  const coordsLng = hasExperienceCoordinates ? Number(experience.coordinates.lng) : firstStopWithCoordinates?.lng ?? 30.8;
+    Number.isFinite(Number(experience.coordinates?.lat)) &&
+    Number.isFinite(Number(experience.coordinates?.lng));
+  const firstStopWithCoordinates = milestones.find(
+    (stop) => Number.isFinite(stop.lat) && Number.isFinite(stop.lng),
+  );
+  const hasMapCoordinates =
+    hasExperienceCoordinates || Boolean(firstStopWithCoordinates);
+  const coordsLat = hasExperienceCoordinates
+    ? Number(experience.coordinates.lat)
+    : (firstStopWithCoordinates?.lat ?? 26.8);
+  const coordsLng = hasExperienceCoordinates
+    ? Number(experience.coordinates.lng)
+    : (firstStopWithCoordinates?.lng ?? 30.8);
   const experienceMapUrl = mapUrlFor({
     mapUrl: experience.mapUrl,
     lat: experience.coordinates?.lat,
@@ -315,21 +424,28 @@ export default function useExperienceDetails(id) {
 
   const tripItineraryStops = milestones.map((stop) => ({
     id: stop.id,
-    kind: 'stop',
+    kind: "stop",
     name: stop.title,
-    address: stop.address || '',
-    description: stop.desc || '',
+    address: stop.address || "",
+    description: stop.desc || "",
     photos: stop.images.map((image) => image.url || image).filter(Boolean),
-    coordinates: Number.isFinite(stop.lat) && Number.isFinite(stop.lng) ? { lat: stop.lat, lng: stop.lng } : null,
+    coordinates:
+      Number.isFinite(stop.lat) && Number.isFinite(stop.lng)
+        ? { lat: stop.lat, lng: stop.lng }
+        : null,
     services: stop.services,
     experienceId: experience._id || experience.id,
   }));
 
-  const handleSelectionChange = ({ stopId, services }) => {
+  const handleSaveSelection = ({ stopId, services }) => {
     const experienceId = experience?._id || experience?.id || id;
     if (!experienceId || !stopId || !Array.isArray(services)) return false;
 
-    const saved = tripsStorage.saveDraftServiceSelection(experienceId, stopId, services);
+    const saved = tripsStorage.saveDraftServiceSelection(
+      experienceId,
+      stopId,
+      services,
+    );
     if (!saved) return false;
 
     setSelectedServicesByStop((current) => {
@@ -338,17 +454,21 @@ export default function useExperienceDetails(id) {
       else delete next[String(stopId)];
       return next;
     });
-    return true;
-  };
 
-  const handleSaveSelection = ({ services }) => {
-    if (services?.length) triggerToast('Selected services are saved with this experience. Choose “I Want This Experience” to add them to your trip.');
-    else triggerToast('Service selection cleared.');
+    if (services.length)
+      triggerToast(
+        "Selected services are saved with this experience. Choose “I Want This Experience” to add them to your trip.",
+      );
+    else triggerToast("Service selection cleared.");
     return true;
   };
 
   const memories =
-    experienceMemories.length > 0 ? experienceMemories : Array.isArray(experience.memories) ? experience.memories : [];
+    experienceMemories.length > 0
+      ? experienceMemories
+      : Array.isArray(experience.memories)
+        ? experience.memories
+        : [];
 
   return {
     experience,
@@ -391,7 +511,6 @@ export default function useExperienceDetails(id) {
     handleToggleSave,
     handlePlanCreated,
     selectedServicesByStop,
-    handleSelectionChange,
     handleSaveSelection,
   };
 }
