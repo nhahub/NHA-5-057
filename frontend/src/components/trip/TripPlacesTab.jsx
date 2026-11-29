@@ -1,4 +1,5 @@
 import { CheckCircle2, Circle, Clock, Flag, MapPin, RotateCcw, Star } from 'lucide-react';
+import { getSelectedServiceTotal } from '../../utils/experiencePricing';
 
 // Tab 1: Planned itinerary stops vs. actually visited stops with ratings, services, and actions.
 export default function TripPlacesTab({
@@ -131,6 +132,36 @@ export default function TripPlacesTab({
                         </li>
                       ))}
                     </ul>
+                  )}
+
+                  {!!place.selectedServices?.length && (
+                    <div className="rounded-xl border border-[#b7dce2] bg-[#edf8f9] p-3">
+                      <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-[#006375]">Added to your trip</p>
+                      <ul className="space-y-2 text-xs text-[#3e484c]">
+                        {place.selectedServices.map((service, serviceIndex) => (
+                          <li key={service._id || service.name || serviceIndex}>
+                            <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                              <span className="font-semibold text-[#1D1C15]">{service.name}</span>
+                              <span className="font-semibold text-[#006375]">
+                                {getSelectedServiceTotal(service).toLocaleString()} {service.currency || 'EGP'}
+                                {service.pricingType === 'per_group'
+                                  ? ' per group'
+                                  : ` for ${Math.max(1, Number.parseInt(service.quantity, 10) || 1)} ${Number(service.quantity) === 1 ? 'person' : 'people'}`}
+                              </span>
+                            </div>
+                            {!!service.selectedOptions?.length && (
+                              <ul className="ml-4 mt-1 list-disc space-y-0.5">
+                                {service.selectedOptions.map((option, optionIndex) => (
+                                  <li key={option.id || option.name || optionIndex}>
+                                    {option.name} · {Number(option.price || 0).toLocaleString()} {service.currency || 'EGP'}
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   )}
 
                   {(place.duration || place.timeSlot || Number(place.estimatedCost) > 0) && (

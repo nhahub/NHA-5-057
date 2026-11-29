@@ -13,6 +13,30 @@ export { TRIPS_COLLECTION_KEY, ACTIVE_TRIP_ID_KEY };
 
 const INITIAL_TRIPS = [];
 
+function getServiceDraftsKey() {
+  return `${getTripsCollectionKey()}_service_drafts`;
+}
+
+function readServiceDrafts() {
+  try {
+    if (typeof window === 'undefined') return {};
+    const parsed = JSON.parse(localStorage.getItem(getServiceDraftsKey()) || '{}');
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeServiceDrafts(drafts) {
+  try {
+    if (typeof window === 'undefined') return false;
+    localStorage.setItem(getServiceDraftsKey(), JSON.stringify(drafts));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Local-first trip storage manager (per-user namespaced localStorage).
 export const tripsStorage = {
   getAllTrips() {
@@ -78,6 +102,35 @@ export const tripsStorage = {
 
   getTripById(id) {
     return this.getAllTrips().find((t) => t.id === id) || null;
+  },
+
+  getDraftServiceSelections(experienceId) {
+    if (!experienceId) return {};
+    const drafts = readServiceDrafts();
+    const selections = drafts[String(experienceId)];
+    return selections && typeof selections === 'object' && !Array.isArray(selections) ? selections : {};
+  },
+
+  saveDraftServiceSelection(experienceId, stopId, services = []) {
+    if (!experienceId || !stopId || !Array.isArray(services)) return false;
+    const drafts = readServiceDrafts();
+    const experienceKey = String(experienceId);
+    const stopKey = String(stopId);
+    const selections = { ...(drafts[experienceKey] || {}) };
+
+    if (services.length) selections[stopKey] = services;
+    else delete selections[stopKey];
+
+    if (Object.keys(selections).length) drafts[experienceKey] = selections;
+    else delete drafts[experienceKey];
+    return writeServiceDrafts(drafts);
+  },
+
+  clearDraftServiceSelections(experienceId) {
+    if (!experienceId) return false;
+    const drafts = readServiceDrafts();
+    delete drafts[String(experienceId)];
+    return writeServiceDrafts(drafts);
   },
 
   findDateConflict(startDate, startTime, endDate, endTime) {
@@ -197,6 +250,37 @@ export const tripsStorage = {
   updateTripById(id, updates = {}) {
     const trip = this.getTripById(id);
     return trip ? this.saveTrip({ ...trip, ...updates, updatedAt: new Date().toISOString() }) : null;
+  },
+
+  saveSelectedServicesForStop(tripId, experienceId, stopId, services = []) {
+    if (!tripId || !experienceId || !stopId || !Array.isArray(services)) return null;
+
+    const existing = this.getTripById(String(tripId)) || {
+      id: String(tripId),
+      apiManaged: true,
+      plannedPlaces: [],
+      expenses: [],
+    };
+    const key = `${experienceId}:stop:${stopId}`;
+    const previousServices = existing.selectedServicesByStop?.[key] || [];
+    const mergedServices = [...previousServices];
+    services.forEach((service) => {
+      const serviceKey = String(service._id || service.name);
+      const existingIndex = mergedServices.findIndex((item) => String(item._id || item.name) === serviceKey);
+      if (existingIndex >= 0) mergedServices[existingIndex] = service;
+      else mergedServices.push(service);
+    });
+    const selectedServicesByStop = {
+      ...(existing.selectedServicesByStop || {}),
+      [key]: mergedServices,
+    };
+    const plannedPlaces = (existing.plannedPlaces || []).map((place) =>
+      String(place.sourceStopId || place.id) === String(stopId)
+        ? { ...place, selectedServices: mergedServices }
+        : place
+    );
+
+    return this.saveTrip({ ...existing, plannedPlaces, selectedServicesByStop });
   },
 
   deleteTrip(id) {

@@ -41,11 +41,11 @@ export default function AdminHeader() {
         </button>
 
         <div className="relative">
-          <button type="button" onClick={() => h.toggleMenu('profile')} className="flex items-center gap-2.5 rounded-xl p-1 text-left transition hover:bg-surface focus-visible:outline-2 focus-visible:outline-nile-blue" aria-expanded={h.open === 'profile'} aria-label="Administrator profile menu">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-nile-navy to-nile-blue text-xs font-bold text-egyptian-gold shadow-xs">{h.initials}</span>
-            <div className="hidden sm:block">
-              <span className="block max-w-32 truncate text-xs font-bold text-ink">{h.displayName}</span>
-              <span className="block text-[10px] font-semibold text-egyptian-gold">{h.isReportsManager ? 'Reports Manager' : 'Administrator'}</span>
+          <button type="button" onClick={() => h.toggleMenu('profile')} className="flex items-center gap-3 rounded-2xl px-3 py-2 text-left transition hover:bg-surface focus-visible:outline-2 focus-visible:outline-nile-blue" aria-expanded={h.open === 'profile'} aria-label="Administrator profile menu">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-nile-navy to-nile-blue text-sm font-bold text-egyptian-gold shadow-sm ring-2 ring-nile-blue/20">{h.initials}</span>
+            <div className="hidden sm:flex sm:flex-col sm:min-w-0">
+              <span className="block max-w-36 truncate text-[13px] font-bold text-ink leading-tight">{h.displayName}</span>
+              <span className="block text-[11px] font-medium text-muted leading-tight mt-0.5">{h.isReportsManager ? 'Reports Manager' : 'Administrator'}</span>
             </div>
             <ChevronDown className={`size-3.5 text-muted transition-transform duration-200 ${h.open === 'profile' ? 'rotate-180' : ''}`} />
           </button>

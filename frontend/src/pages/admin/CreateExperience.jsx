@@ -3,7 +3,7 @@ import { AdminButton } from '../../components/admin/AdminModal';
 import { AdminError, AdminLoading } from '../../components/admin/AdminDataState';
 import StopsManager from '../../components/admin/experience/StopsManager';
 import ExperienceBasicStep from '../../components/admin/experience/ExperienceBasicStep';
-import ExperienceMapPlacesStep from '../../components/admin/experience/ExperienceMapPlacesStep';
+import ExperienceMapStep from '../../components/admin/experience/ExperienceMapStep';
 import { EMPTY_EXPERIENCE, EXPERIENCE_FORM_STEPS, useExperienceForm } from '../../hooks/admin/useExperienceForm';
 import { PageHeader } from './Dashboard';
 
@@ -110,16 +110,12 @@ export function ExperienceForm({ mode = 'create', initialData = EMPTY_EXPERIENCE
           </section>
 
           {f.activeStep === 1 && (
-            <ExperienceMapPlacesStep
+            <ExperienceMapStep
               form={f.form}
               mapLabelFallback={f.mapLabelFallback}
-              saving={f.saving}
               onMapLabelChange={f.handleMapLabelChange}
               onCoordinatesChange={f.handleCoordinatesChange}
               onMapUrlChange={f.handleMapUrlChange}
-              onAddPlace={f.addPlace}
-              onUpdatePlace={f.updatePlace}
-              onRemovePlace={f.removePlace}
             />
           )}
 

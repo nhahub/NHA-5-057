@@ -130,6 +130,8 @@ serviceSchema.pre("validate", function () {
     : [];
   if (activeOpts.length > 0) {
     this.price = 0;
+  } else if (Number(this.price) > 0) {
+    this.isIncluded = false;
   }
 });
 
@@ -332,24 +334,6 @@ const experienceSchema = new mongoose.Schema(
           review: { type: String, trim: true, maxlength: 2000, default: "" },
           whatDid: { type: String, trim: true, maxlength: 500, default: "" },
           createdAt: { type: Date, default: Date.now },
-        },
-      ],
-      default: [],
-    },
-    places: {
-      type: [
-        {
-          name: {
-            type: String,
-            required: [true, "Place name is required"],
-            trim: true,
-            minlength: [1, "Place name cannot be empty"],
-            maxlength: [120, "Place name cannot exceed 120 characters"],
-          },
-          photo: { type: String, default: "", trim: true },
-          details: { type: String, default: "", trim: true, maxlength: 2000 },
-          address: { type: String, default: "", trim: true, maxlength: 300 },
-          mapUrl: { type: String, default: "", trim: true, maxlength: 2048 },
         },
       ],
       default: [],

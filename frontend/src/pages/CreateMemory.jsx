@@ -30,7 +30,6 @@ export default function CreateMemory() {
 
         <div className="mb-8">
           <div className="inline-flex items-center gap-2 mb-1.5">
-            <span className="w-5 h-[1.5px] bg-[#765400]" />
             <span className="text-[11px] font-semibold tracking-[0.2em] text-[#765400] uppercase">
               VOYAGER CHRONICLES • LIVING ARCHIVES
             </span>

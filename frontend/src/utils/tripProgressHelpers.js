@@ -24,23 +24,10 @@ export function toProgressTrip(apiTrip, savedTrip) {
           coordinates: stop.coordinates || null,
           photos: (stop.images || []).map((image) => image?.url || image).filter(Boolean),
           services: (stop.services || []).filter((service) => service && service.isActive !== false),
+          selectedServices: savedTrip?.selectedServicesByStop?.[`${experienceId}:stop:${stop._id || index}`] || [],
         }));
 
-      const venues = (Array.isArray(experience.places) ? experience.places : []).map((place, index) => ({
-        id: `${experienceId}:venue:${place._id || index}`,
-        experienceId,
-        experienceName: experience.name,
-        kind: 'venue',
-        order: stops.length + index + 1,
-        name: place.name || '',
-        address: place.address || '',
-        description: place.details || '',
-        mapUrl: place.mapUrl || '',
-        photos: place.photo ? [place.photo] : [],
-        services: [],
-      }));
-
-      return [...stops, ...venues];
+      return stops;
     })
     .map((place) => {
       const previous = previousPlaces.get(place.id);
