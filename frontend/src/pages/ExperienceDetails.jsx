@@ -9,7 +9,7 @@ import ConciergeBookingModal from '../components/ConciergeBookingModal';
 import useExperienceDetails from '../hooks/useExperienceDetails';
 import ExperienceHeroSection from '../components/experience/ExperienceHeroSection';
 import ExperienceNarrativeSection from '../components/experience/ExperienceNarrativeSection';
-import ExperiencePlacesSection from '../components/experience/ExperiencePlacesSection';
+import ExperienceItinerarySection from '../components/experience/ExperienceItinerarySection';
 import ExperienceMemoriesSection from '../components/experience/ExperienceMemoriesSection';
 import ExperienceReviewsSection from '../components/experience/ExperienceReviewsSection';
 import ExperienceMapSection from '../components/experience/ExperienceMapSection';
@@ -108,12 +108,11 @@ export default function ExperienceDetails() {
           editorialNarrative={vm.editorialNarrative}
         />
 
-        <ExperiencePlacesSection
-          includedItems={vm.includedItems}
+        <ExperienceItinerarySection
+          itineraryStops={vm.itineraryStops}
           title={vm.title}
           heroImage={vm.heroImage}
           selectedServicesByStop={vm.selectedServicesByStop}
-          onSelectionChange={vm.handleSelectionChange}
           onSaveSelection={vm.handleSaveSelection}
         />
 
@@ -184,7 +183,7 @@ export default function ExperienceDetails() {
           price: vm.price,
           duration: vm.duration,
           durationDays: experience.durationDays ?? (experience.durationUnit === 'days' ? experience.duration : undefined),
-          itinerary: { places: vm.tripItineraryPlaces },
+          itinerary: { places: vm.tripItineraryStops },
         }}
         onPlanCreated={vm.handlePlanCreated}
       />
@@ -199,7 +198,9 @@ export default function ExperienceDetails() {
         }}
       />
 
-      <Footer />
+      <div className="bg-[#1d1c15] pb-32">
+        <Footer />
+      </div>
     </div>
   );
 }

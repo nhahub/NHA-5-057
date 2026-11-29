@@ -313,6 +313,7 @@ function toPublicExperience(doc) {
   if (!doc) return null;
   const obj = typeof doc.toObject === "function" ? doc.toObject({ virtuals: true }) : JSON.parse(JSON.stringify(doc));
 
+  delete obj.places;
   obj.mapLabelDisplay = getMapLabelDisplay(obj.name, obj.mapLabel, obj.city, obj.governorate);
 
   if (Array.isArray(obj.stops)) {

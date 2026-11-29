@@ -107,7 +107,7 @@ async function listMemories(req, res, { staffModerationView = false } = {}) {
       .populate("user", "name image")
       .populate(
         "experience",
-        "name location governorate city images price duration durationDays durationUnit category moods places",
+        "name location governorate city images price duration durationDays durationUnit category moods",
       )
       .populate({ path: "trip", select: "title destination startDate endDate", match: tripMatch }),
     Memory.countDocuments(filter),
@@ -131,7 +131,7 @@ exports.getMemoryById = catchAsync(async (req, res, next) => {
     .populate("user", "name image badge role")
     .populate(
       "experience",
-      "name location governorate city images price category duration durationDays durationUnit places stops",
+      "name location governorate city images price category duration durationDays durationUnit stops",
     )
     .populate({
       path: "trip",
@@ -171,7 +171,7 @@ exports.getUserMemories = catchAsync(async (req, res) => {
     .populate("user", "name image badge")
     .populate(
       "experience",
-      "name location governorate city images price category duration durationDays durationUnit places stops",
+      "name location governorate city images price category duration durationDays durationUnit stops",
     )
     .populate({
       path: "trip",

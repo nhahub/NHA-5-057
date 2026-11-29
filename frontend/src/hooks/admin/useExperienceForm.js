@@ -16,7 +16,6 @@ export const EMPTY_EXPERIENCE = {
   city: '',
   moods: [],
   images: [],
-  places: [],
   mapLabel: '',
   coordinates: null,
   mapUrl: '',
@@ -25,7 +24,7 @@ export const EMPTY_EXPERIENCE = {
 
 export const EXPERIENCE_FORM_STEPS = [
   { title: 'Basic details', description: 'Name, category, price, and cover photo' },
-  { title: 'Map & places', description: 'Optional coordinates and included venues' },
+  { title: 'Map details', description: 'Optional map label and coordinates' },
   { title: 'Route & services', description: 'Optional itinerary stops and upgrades' },
 ];
 
@@ -42,14 +41,13 @@ export function useExperienceForm({ mode = 'create', initialData = EMPTY_EXPERIE
     city: initialData.city || inferCity(initialData.location, initialData.governorate || inferGovernorate(initialData.location)),
     moods: initialData.moods || [],
     images: initialData.images || [],
-    places: Array.isArray(initialData.places) ? initialData.places : [],
     mapLabel: initialData.mapLabel || '',
     coordinates: initialData.coordinates || null,
     mapUrl: initialData.mapUrl || '',
     stops: Array.isArray(initialData.stops) ? initialData.stops : [],
   }));
 
-  const [dirty, setDirty] = useState({ base: false, mapLabel: false, coordinates: false, mapUrl: false, stops: false, places: false });
+  const [dirty, setDirty] = useState({ base: false, mapLabel: false, coordinates: false, mapUrl: false, stops: false });
   const [imageFile, setImageFile] = useState(null);
   const [error, setError] = useState('');
   const [validationErrors, setValidationErrors] = useState([]);
@@ -116,9 +114,6 @@ export function useExperienceForm({ mode = 'create', initialData = EMPTY_EXPERIE
   const handleCoordinatesChange = (coords) => { setDirty((d) => ({ ...d, coordinates: true, mapUrl: true })); setForm((c) => ({ ...c, coordinates: coords, mapUrl: '' })); };
   const handleMapUrlChange = (e) => { setDirty((d) => ({ ...d, mapUrl: true })); setForm((c) => ({ ...c, mapUrl: e.target.value })); };
   const handleStopsChange = (stops) => { setDirty((d) => ({ ...d, stops: true })); setForm((c) => ({ ...c, stops })); };
-  const addPlace = () => { setDirty((d) => ({ ...d, places: true })); setForm((c) => ({ ...c, places: [...c.places, { name: '', photo: '', details: '', address: '', mapUrl: '' }] })); };
-  const updatePlace = (index, field, value) => { setDirty((d) => ({ ...d, places: true })); setForm((c) => ({ ...c, places: c.places.map((p, i) => (i === index ? { ...p, [field]: value } : p)) })); };
-  const removePlace = (index) => { setDirty((d) => ({ ...d, places: true })); setForm((c) => ({ ...c, places: c.places.filter((_, i) => i !== index) })); };
 
   const toggleMood = (mood) => {
     setDirty((d) => ({ ...d, base: true }));
@@ -210,14 +205,10 @@ export function useExperienceForm({ mode = 'create', initialData = EMPTY_EXPERIE
       });
     }
 
-    if (form.places.some((place) => !place?.name?.trim())) {
-      clientErrors.push('Add a name to each included place or remove the empty place.');
-    }
-
     if (clientErrors.length > 0) {
       setValidationErrors(clientErrors);
       setError('Please resolve the highlighted validation errors before saving.');
-      setActiveStep(clientErrors.some((m) => m.toLowerCase().includes('stop')) ? 2 : clientErrors.some((m) => m.toLowerCase().includes('place')) ? 1 : 0);
+      setActiveStep(clientErrors.some((m) => m.toLowerCase().includes('stop')) ? 2 : 0);
       return;
     }
 
@@ -232,11 +223,6 @@ export function useExperienceForm({ mode = 'create', initialData = EMPTY_EXPERIE
     if (dirty.coordinates || (mode === 'create' && form.coordinates)) payload.coordinates = form.coordinates ? { lat: Number(form.coordinates.lat), lng: Number(form.coordinates.lng) } : null;
     if (dirty.mapUrl || (mode === 'create' && form.mapUrl.trim())) payload.mapUrl = form.mapUrl.trim();
     if (dirty.stops || (mode === 'create' && form.stops?.length > 0)) payload.stops = cleanStopsForPayload(form.stops);
-    if (dirty.places || mode === 'create') {
-      payload.places = form.places.filter((p) => p?.name?.trim()).map((p) => ({
-        name: p.name.trim(), photo: p.photo?.trim() || '', details: p.details?.trim() || '', address: p.address?.trim() || '', mapUrl: p.mapUrl?.trim() || '',
-      }));
-    }
     if (mode === 'edit' && initialData.updatedAt) payload.expectedUpdatedAt = initialData.updatedAt;
 
     try {
@@ -251,7 +237,7 @@ export function useExperienceForm({ mode = 'create', initialData = EMPTY_EXPERIE
       if (mode === 'edit') await adminService.experiences.update(experienceId, body);
       else await adminService.experiences.create(body);
 
-      setDirty({ base: false, mapLabel: false, coordinates: false, mapUrl: false, stops: false, places: false });
+      setDirty({ base: false, mapLabel: false, coordinates: false, mapUrl: false, stops: false });
       navigate('/admin/experiences', { replace: true });
     } catch (reqError) {
       const msg = reqError.message || 'The experience could not be saved.';
@@ -271,7 +257,7 @@ export function useExperienceForm({ mode = 'create', initialData = EMPTY_EXPERIE
     error, setError, validationErrors, setValidationErrors, activeStep, setActiveStep,
     staleConflict, saving, isDirty, optionsLoading, optionsError, categories, moods, mapLabelFallback,
     close, update, updateGovernorate, updateCity, handleMapLabelChange, handleCoordinatesChange,
-    handleMapUrlChange, handleStopsChange, addPlace, updatePlace, removePlace, toggleMood,
+    handleMapUrlChange, handleStopsChange, toggleMood,
     chooseImage, setImageUrl, continueStep, submit,
   };
 }

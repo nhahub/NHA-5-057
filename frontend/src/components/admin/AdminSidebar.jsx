@@ -62,22 +62,20 @@ export default function AdminSidebar() {
             onClick={closeMobile}
             aria-label="ECHO dashboard"
             title={collapsed ? 'Dashboard' : undefined}
-            className={`flex min-w-0 items-center gap-3 ${collapsed ? 'lg:justify-center' : ''}`}
+            className={`flex min-w-0 items-center gap-3 ${collapsed ? 'lg:justify-center' : 'lg:justify-center'}`}
           >
             <span className={`${collapsed ? 'lg:flex' : 'hidden'} hidden size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-egyptian-gold to-amber-600 text-nile-navy shadow-md`}>
               <LayoutDashboard size={21} strokeWidth={2.1} aria-hidden="true" />
             </span>
-            <div className={`${collapsed ? 'lg:hidden' : ''} min-w-0`}>
-              <h2 className="font-serif text-2xl font-bold italic tracking-tight leading-none">
-                {isReportsManager ? (
-                  <span className="text-white not-italic">Support</span>
-                ) : (
-                  <span aria-label="ECHO">
-                    <span className="text-papyrus-sand">ECH</span>
-                    <span className="text-egyptian-gold">O</span>
-                  </span>
-                )}
-              </h2>
+            <div className={`${collapsed ? 'lg:hidden' : ''} min-w-0 flex items-center justify-center`}>
+              {isReportsManager ? (
+                <span className="text-white text-2xl font-bold not-italic">Support</span>
+              ) : (
+                <span aria-label="ECHO" className="font-serif text-[28px] font-bold italic tracking-wider leading-none select-none">
+                  <span className="text-papyrus-sand">EC</span>
+                  <span className="text-egyptian-gold">HO</span>
+                </span>
+              )}
             </div>
           </Link>
 
