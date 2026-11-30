@@ -7,7 +7,7 @@ async function callGemini(contents, generationConfig = {}) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new AppError("GEMINI_API_KEY is not configured on the backend server.", 500);
   let lastError = null;
-  for (const model of ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash"]) {
+  for (const model of ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-2.5-flash-lite"]) {
     try {
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
@@ -16,7 +16,7 @@ async function callGemini(contents, generationConfig = {}) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             contents,
-            generationConfig: { temperature: 0.7, maxOutputTokens: 900, ...generationConfig },
+            generationConfig: { temperature: 0.7, maxOutputTokens: 1600, ...generationConfig },
           }),
         },
       );
@@ -49,7 +49,7 @@ async function getSiteContext(queryText = "", budget = null, limit = 24) {
     .slice(0, 8);
   const regex = words.length ? new RegExp(words.join("|"), "i") : null;
   const expSelect =
-    "name title location governorate city category price duration durationDays durationUnit description images rating";
+    "name title location governorate city category price duration durationDays durationUnit description images rating stops";
   const baseFilter = {
     isActive: true,
     ...(Number(budget) > 0 ? { price: { $lte: Number(budget) } } : {}),
@@ -104,11 +104,28 @@ async function getSiteContext(queryText = "", budget = null, limit = 24) {
 
   const expText = experiences.length
     ? experiences
-        .map(
-          (e) =>
-            `- [ID: ${e._id}] "${e.name || e.title}" | Place: ${[e.city, e.governorate, e.location].filter(Boolean).join(", ")} | Category: ${e.category || "Heritage"} | Price: ${e.price ?? 0} EGP | Summary: ${(e.description || "").slice(0, 140)}`,
-        )
-        .join("\n")
+        .map((e) => {
+          let stopsInfo = "";
+          if (Array.isArray(e.stops) && e.stops.length > 0) {
+            stopsInfo =
+              "\n   * المحطات والأنشطة التفصيلية للرحلة (Itinerary Stops & Activities):\n" +
+              e.stops
+                .map((s, idx) => {
+                  const servicesList =
+                    Array.isArray(s.services) && s.services.length > 0
+                      ? ` | الأنشطة والخدمات المتاحة بالمحطة: [${s.services.map((srv) => srv.name + (srv.price ? ` (${srv.price} EGP)` : "")).join(" • ")}]`
+                      : "";
+                  const desc = s.description ? ` | تفاصيل المحطة: ${s.description}` : "";
+                  return `     المحطة ${idx + 1}: "${s.name}"${desc}${servicesList}`;
+                })
+                .join("\n");
+          } else {
+            stopsInfo = "\n   * تفاصيل المحطات: استكشاف متكامل للمعلم وفق مسار الجولة المعتمد.";
+          }
+
+          return `- [ID: ${e._id}] "${e.name || e.title}" | المكان: ${[e.city, e.governorate, e.location].filter(Boolean).join(", ")} | التصنيف: ${e.category || "Heritage"} | سعر الدخول/التذكرة: ${e.price ?? 0} EGP | نبذة عامة: ${(e.description || "").slice(0, 250)}${stopsInfo}`;
+        })
+        .join("\n\n")
     : "No active experiences found in database.";
   const memText = memories.length
     ? memories
@@ -151,21 +168,40 @@ exports.curateTrip = catchAsync(async (req, res, next) => {
 
   const userText = `${prompt || ""} ${destination || ""}`.trim();
   const isAr = /[\u0600-\u06FF]/.test(userText);
-  const wantsPlan = Boolean(
-    destination ||
-    duration ||
-    budget ||
-    /plan|itinerary|trip|days?|retreat|week|curate|خطة|برنامج|رحلة|جدول|أيام|ايام|اسبوع|أسبوع/i.test(userText),
-  );
   const { experiences, formattedContext } = await getSiteContext(userText, budget);
 
   const sys = isAr
-    ? `أنت "المرشد الذكي لـ Echo Egypt". رد بالعربية فقط.\n${formattedContext}\n${wantsPlan ? "صمّم برنامج رحلة يوماً بيوم من التجارب أعلاه مع الأسعار الحقيقية." : "المستخدم أرسل تحية أو سؤالاً عاماً: رحّب باختصار في جملتين أو أجب مباشرة بدون كتابة برنامج رحلة."}`
-    : `You are "Echo Egypt AI Curator". Respond 100% in English.\n${formattedContext}\n${wantsPlan ? "Structure a concise day-by-day itinerary around the real database items above with real EGP prices." : "User sent a greeting or direct question: reply warmly in 2 sentences or answer directly without an itinerary."}`;
+    ? `أنت "المرشد السياحي والمنسق الذكي لمنصة Echo Egypt".
+مهمتك تقديم إجابات وافية، عملية، وممتعة مستندة 100% إلى البيانات الحقيقية للتجارب ومحطاتها التفصيلية من قاعدة البيانات المرفقة أدناه:
+${formattedContext}
+
+تعليمات الرد وقواعد التنسيق الإلزامية:
+1. إذا سأل المستخدم عن مكان أو تجربة أو ماذا يفعل فيها (مثل: "الأهرامات هعمل فيها إيه؟" أو "برنامج زيارة الأهرامات" أو "تفاصيل المعالم"):
+   - لا تعطِ إجابة عامة أو مقتضبة في جملتين.
+   - استعرض له برنامج الزيارة خطوة بخطوة بالاعتماد على **محطات التجربة (Stops)** المذكورة في البيانات أعلاه بالترتيب.
+   - اذكر اسم كل محطة بوضوح (مثل: الهرم الأكبر لخوفو، أهرامات خفرع ومنقرع، تمثال أبو الهول ومعبد الوادي، بانوراما الأهرامات، إلخ)، واشرح ماذا يشاهد ويفعل فيها.
+   - اذكر الأنشطة والخدمات المتاحة في المحطة (مثل: الجولة مع مرشد سياحي معتمد، تصريح دخول حجرة الملك خوفو، المشي حول معبد الوادي، ركوب الخيل/الجمال في البانوراما، استراحة الشاي البدوي، إلخ).
+   - وضّح سعر التذكرة الأساسية وأي تفاصيل مالية أو لوجستية مسجلة في البيانات.
+2. إذا طلب المستخدم خطة أو برنامج رحلة كامل لعدة أيام (Itinerary): صمّم له جدولاً منظماً يوماً بيوم يربط التجارب ومحطاتها والأسعار الحقيقية بأسلوب سفر بطيء أصيل (Slow Travel).
+3. إذا كانت الرسالة مجرد تحية بسيطة مقتضبة فقط (مثل: "مرحباً" أو "أهلاً"): رحّب به بلطف في جملتين، واقترح عليه 2 إلى 3 من التجارب المتاحة ومحطاتها المشوقة ليسأل عنها.
+4. نسّق الإجابة دائماً بنقاط وعناوين عريضة واضحة لتكون مريحة للقراءة وسهلة الفهم.`
+    : `You are the "Echo Egypt AI Curator & Smart Travel Guide".
+Your role is to provide rich, highly practical, and engaging guidance based 100% on the real verified experiences and their detailed stops from the database below:
+${formattedContext}
+
+Mandatory Guidelines:
+1. When the user asks about an experience or what to do at a place (e.g., "What will I do at the Pyramids?" or "Tell me about Abu Simbel"):
+   - Do NOT give a brief 2-sentence summary.
+   - Guide them step-by-step through the **itinerary stops (Stops)** listed in the database in chronological order.
+   - For each stop, clearly specify its name, what they will explore, and available activities/services (e.g., licensed Egyptologist tour, King's chamber entry, Sphinx & Valley Temple exploration, panoramic camel trek, Bedouin tea lounge, etc.).
+   - Mention base entry ticket prices and practical visiting highlights from the data.
+2. When the user asks for a multi-day trip plan or itinerary: design a structured, realistic day-by-day plan using the real experiences and stops.
+3. When the user sends a pure, brief greeting (like "Hello" or "Hi"): warmly greet them in 2 sentences and highlight 2-3 inspiring sanctuaries and their stops that they can explore.
+4. Format the output with bold titles, bullet points, and an inspiring slow-travel philosophy. Never invent places or prices outside the database.`;
 
   const msg =
     `${prompt || (isAr ? "مرحباً" : "Hello")} ${destination || ""} ${budget ? `Budget: ${budget}` : ""} ${duration || ""} ${travelers || ""}`.trim();
-  const planText = await callGemini([{ role: "user", parts: [{ text: `${sys}\n\nUser: ${msg}` }] }]);
+  const planText = await callGemini([{ role: "user", parts: [{ text: `${sys}\n\nUser: ${msg}` }] }], { maxOutputTokens: 1600 });
   res.status(200).json({
     status: "success",
     data: {
