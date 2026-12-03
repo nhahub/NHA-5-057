@@ -1,0 +1,217 @@
+import React from 'react';
+import { ArrowRight, Check, CheckCircle2, X } from 'lucide-react';
+import MainLayout from '../layouts/MainLayout';
+import HomeHero from '../components/home/HomeHero';
+import HomeStoryEngine from '../components/home/HomeStoryEngine';
+import ExperienceCard from '../components/home/ExperienceCard';
+import TravelerStoryCard from '../components/home/TravelerStoryCard';
+import HomeCtaBanner from '../components/home/HomeCtaBanner';
+import MoodSelector from '../components/MoodSelector';
+import { useHomeData } from '../hooks/useHomeData';
+
+export default function Home() {
+  const {
+    activeCategory,
+    setActiveCategory,
+    searchQuery,
+    setSearchQuery,
+    experiences,
+    memories,
+    loading,
+    showAllExps,
+    setShowAllExps,
+    showAllMems,
+    setShowAllMems,
+    toast,
+    triggerToast,
+    handleAddToTrip,
+    handleShare,
+    isAll,
+    filteredExperiences,
+    storyMemory,
+    storyExp,
+    scrollTo,
+    categories,
+  } = useHomeData();
+
+  return (
+    <MainLayout>
+      <HomeHero
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        activeCategory={activeCategory}
+        setActiveCategory={setActiveCategory}
+        categories={categories}
+        experiences={experiences}
+        onScrollToSection={scrollTo}
+      />
+
+      {isAll && !searchQuery.trim() && storyMemory && storyExp && (
+        <HomeStoryEngine
+          memory={storyMemory}
+          experience={storyExp}
+          handleShare={handleShare}
+        />
+      )}
+
+      <section id="curated-experiences" className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-7 scroll-mt-24">
+        <div className="bg-white/90 backdrop-blur-md p-4 sm:p-5 rounded-3xl border border-[#E7E2D7] shadow-xs">
+          <MoodSelector
+            selectedMood={isAll ? null : activeCategory}
+            onSelectMood={(mood) => {
+              setActiveCategory(!mood || mood === activeCategory ? 'All' : mood);
+              setSearchQuery('');
+            }}
+            onClear={() => {
+              setActiveCategory('All');
+              setSearchQuery('');
+            }}
+          />
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#006375]" />
+              <span className="text-[11px] font-bold tracking-[0.2em] text-[#006375] uppercase">Curated For You</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Experiences Made For You</h2>
+            <p className="text-xs sm:text-sm text-[#446271]">
+              {!isAll || searchQuery.trim()
+                ? `Found ${filteredExperiences.length} authentic experience${filteredExperiences.length === 1 ? '' : 's'} matching your selection.`
+                : 'Memories aren’t everywhere. The right experience is personal.'}
+            </p>
+
+            {(!isAll || searchQuery.trim()) && (
+              <div className="flex flex-wrap items-center gap-2 pt-2">
+                <span className="text-xs text-[#767367] font-semibold">Active:</span>
+                {!isAll && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1D1C15] text-[#FFF9EE] text-xs font-semibold shadow-xs">
+                    <span>{activeCategory}</span>
+                    <button type="button" onClick={() => setActiveCategory('All')} className="hover:text-amber-300 cursor-pointer">
+                      <X size={12} />
+                    </button>
+                  </span>
+                )}
+                {searchQuery.trim() && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#006375] text-white text-xs font-semibold shadow-xs">
+                    <span>"{searchQuery.trim()}"</span>
+                    <button type="button" onClick={() => setSearchQuery('')} className="hover:text-amber-300 cursor-pointer">
+                      <X size={12} />
+                    </button>
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => { setActiveCategory('All'); setSearchQuery(''); }}
+                  className="text-xs text-[#006375] hover:text-[#004f5e] underline font-semibold cursor-pointer ml-1"
+                >
+                  Reset all filters (Show {experiences.length})
+                </button>
+              </div>
+            )}
+          </div>
+
+          {isAll && !searchQuery.trim() && filteredExperiences.length > 3 && (
+            <button
+              type="button"
+              onClick={() => setShowAllExps(!showAllExps)}
+              className="text-xs sm:text-sm font-semibold text-[#006375] hover:text-[#004f5e] inline-flex items-center gap-1 group cursor-pointer shrink-0"
+            >
+              <span>{showAllExps ? 'Show Less' : `View All ${filteredExperiences.length} Experiences`}</span>
+              <ArrowRight size={14} className={`transition-transform ${showAllExps ? '-rotate-90' : 'group-hover:translate-x-1'}`} />
+            </button>
+          )}
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" aria-busy="true">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="rounded-2xl bg-white border border-[#EFE8DA] p-5 space-y-4 animate-pulse">
+                <div className="h-44 rounded-xl bg-[#F3EDE2]" />
+                <div className="h-4 w-2/3 rounded bg-[#F3EDE2]" />
+                <div className="h-3 w-full rounded bg-[#F3EDE2]" />
+              </div>
+            ))}
+          </div>
+        ) : filteredExperiences.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {(isAll && !searchQuery.trim() && !showAllExps ? filteredExperiences.slice(0, 3) : filteredExperiences).map((exp) => (
+              <ExperienceCard key={exp._id || exp.id} experience={exp} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-14 px-6 rounded-2xl bg-white/80 border border-[#E7E2D7] space-y-3">
+            <h3 className="text-base font-bold text-[#1D1C15]">No experiences found</h3>
+            <p className="text-xs text-[#767367] max-w-md mx-auto">No experiences match your search or filter. Try choosing another category or clearing your query.</p>
+            <button
+              type="button"
+              onClick={() => { setActiveCategory('All'); setSearchQuery(''); }}
+              className="px-5 py-2 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-semibold rounded-full shadow-xs cursor-pointer transition-all"
+            >
+              Reset to All Experiences
+            </button>
+          </div>
+        )}
+      </section>
+
+      <section id="traveler-stories" className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span className="text-[11px] font-bold tracking-[0.2em] text-[#936C17] uppercase">Traveler Stories</span>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Real People. Real Memories.</h2>
+            <p className="text-xs sm:text-sm text-[#446271]">Unfiltered journeys documented by travelers who found their story.</p>
+          </div>
+          {memories.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowAllMems(!showAllMems)}
+              className="text-xs sm:text-sm font-semibold text-[#936C17] hover:text-[#765400] inline-flex items-center gap-1 group cursor-pointer"
+            >
+              <span>{showAllMems ? 'Show Less' : `View All ${memories.length} Memories`}</span>
+              <ArrowRight size={14} className={`transition-transform ${showAllMems ? '-rotate-90' : 'group-hover:translate-x-1'}`} />
+            </button>
+          )}
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6" aria-busy="true">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="rounded-2xl bg-white border border-[#EFE8DA] p-5 space-y-4 animate-pulse">
+                <div className="h-44 rounded-xl bg-[#F3EDE2]" />
+                <div className="h-4 w-1/2 rounded bg-[#F3EDE2]" />
+                <div className="h-3 w-full rounded bg-[#F3EDE2]" />
+              </div>
+            ))}
+          </div>
+        ) : memories.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {(showAllMems ? memories : memories.slice(0, 3)).map((mem) => (
+              <TravelerStoryCard
+                key={mem._id || mem.id}
+                story={{
+                  id: mem._id || mem.id,
+                  _id: mem._id,
+                  authorName: mem.user?.name || mem.authorName || 'Explorer',
+                  authorLocation: mem.experience?.location || mem.authorLocation || 'Egypt',
+                  authorDate: new Date(mem.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+                  image: mem.images?.[0],
+                  quote: mem.description || mem.title,
+                  likes: mem.likesCount ?? mem.likes?.length ?? 0,
+                  tag: mem.category || 'Verified Memory',
+                }}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-14 px-6 rounded-2xl bg-white/80 border border-[#E7E2D7] space-y-2">
+            <h3 className="text-base font-bold">No traveler memories published yet</h3>
+            <p className="text-xs text-[#767367] max-w-md mx-auto">New travel chronicles published by wayfarers will populate here live.</p>
+          </div>
+        )}
+      </section>
+
+      <HomeCtaBanner />
+    </MainLayout>
+  );
+}

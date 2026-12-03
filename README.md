@@ -13,6 +13,9 @@
 [![Node.js](https://img.shields.io/badge/Node.js-18+-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-Backend-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](#)
+
+</div>
+
 <div align="center">
   <sub>تم التطوير بكل فخر لمشروع <strong>ECHO Egypt</strong> 🇪🇬 • 2026</sub>
 </div>
