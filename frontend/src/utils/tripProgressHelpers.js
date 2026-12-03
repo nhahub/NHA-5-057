@@ -44,6 +44,10 @@ export function toProgressTrip(apiTrip, savedTrip) {
       };
     });
 
+  const customPlaces = (savedTrip?.plannedPlaces || []).filter((place) =>
+    String(place?.id || '').startsWith('place-')
+  );
+
   return {
     ...savedTrip,
     id: String(apiTrip._id || apiTrip.id),
@@ -61,10 +65,10 @@ export function toProgressTrip(apiTrip, savedTrip) {
     notes: apiTrip.notes || '',
     experiences,
     memories: Array.isArray(apiTrip.memories) ? apiTrip.memories : [],
-    plannedPlaces,
+    plannedPlaces: [...plannedPlaces, ...customPlaces],
     expenses: savedTrip?.expenses || [],
     actualExpenses: savedTrip?.actualExpenses || 0,
-    allocatedCost: 0,
+    allocatedCost: customPlaces.reduce((sum, p) => sum + (Number(p.estimatedCost) || 0), 0),
     apiManaged: true,
     status: savedTrip?.status || 'in-progress',
   };

@@ -153,4 +153,9 @@ export const aiApi = {
   exploreVisual: (data) => api.post('/ai/explore-visual', data),
 };
 
+// Hotels (Google Places API New)
+export const hotelsApi = {
+  getHotels: (params = {}) => api.get('/hotels', { params }),
+};
+
 export default api;

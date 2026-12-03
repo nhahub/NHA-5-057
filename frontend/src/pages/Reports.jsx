@@ -50,13 +50,6 @@ function ReportsContent() {
       <Navbar />
 
       <main className="flex-1 w-full max-w-[1440px] mx-auto py-8 sm:py-12 px-4 sm:px-8 lg:px-14 text-[#1D1C15] space-y-8">
-        {toast.show && (
-          <div className="fixed top-24 right-6 z-50 bg-[#006375] text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-semibold animate-in fade-in slide-in-from-top-4 border border-[#CEE7EB]">
-            <CheckCircle2 size={16} />
-            <span>{toast.msg}</span>
-          </div>
-        )}
-
         <nav aria-label="Breadcrumb" className="flex items-center flex-wrap gap-1.5 text-xs text-[#888577]">
           <Link to="/" className="hover:text-[#006375]">Home</Link>
           <ChevronRight size={13} className="text-[#888577]/60" />

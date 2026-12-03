@@ -1,4 +1,4 @@
-import { CheckCircle2, Circle, Clock, Flag, MapPin, RotateCcw, Star } from 'lucide-react';
+import { Calendar, CheckCircle2, Circle, Clock, Flag, MapPin, PlusCircle, RotateCcw, Star } from 'lucide-react';
 import { getSelectedServiceTotal } from '../../utils/experiencePricing';
 
 // Tab 1: Planned itinerary stops vs. actually visited stops with ratings, services, and actions.
@@ -14,6 +14,7 @@ export default function TripPlacesTab({
   onUndoVisited,
   onGoToReviews,
   onReportPlace,
+  onOpenAddPlace,
 }) {
   return (
     <section className="space-y-6">
@@ -27,25 +28,61 @@ export default function TripPlacesTab({
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 p-1 bg-[#F5EFE6] rounded-xl self-start sm:self-auto text-xs font-semibold">
-          {[
-            { id: 'all', label: `All (${totalPlacesCount})`, activeClass: 'bg-white text-[#1D1C15] shadow-2xs' },
-            { id: 'unvisited', label: `Planned Only (${unvisitedCount})`, activeClass: 'bg-white text-[#1D1C15] shadow-2xs' },
-            { id: 'visited', label: `Visited (${visitedCount})`, activeClass: 'bg-white text-[#006375] shadow-2xs' },
-          ].map((pill) => (
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          {onOpenAddPlace && (
             <button
-              key={pill.id}
               type="button"
-              onClick={() => setPlaceFilter(pill.id)}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                placeFilter === pill.id ? pill.activeClass : 'text-[#888577] hover:text-[#1D1C15]'
-              }`}
+              onClick={onOpenAddPlace}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#006375] hover:bg-[#004d5b] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
             >
-              {pill.label}
+              <PlusCircle size={14} />
+              <span>Add Visited Place</span>
             </button>
-          ))}
+          )}
+          <div className="flex items-center gap-1.5 p-1 bg-[#F5EFE6] rounded-xl text-xs font-semibold">
+            {[
+              { id: 'all', label: `All (${totalPlacesCount})`, activeClass: 'bg-white text-[#1D1C15] shadow-2xs' },
+              { id: 'unvisited', label: `Planned Only (${unvisitedCount})`, activeClass: 'bg-white text-[#1D1C15] shadow-2xs' },
+              { id: 'visited', label: `Visited (${visitedCount})`, activeClass: 'bg-white text-[#006375] shadow-2xs' },
+            ].map((pill) => (
+              <button
+                key={pill.id}
+                type="button"
+                onClick={() => setPlaceFilter(pill.id)}
+                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                  placeFilter === pill.id ? pill.activeClass : 'text-[#888577] hover:text-[#1D1C15]'
+                }`}
+              >
+                {pill.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
+
+      {displayedPlaces.length === 0 && (
+        <div className="bg-[#FFFDF9] rounded-2xl border border-dashed border-[#D6A84F]/60 p-8 text-center space-y-3">
+          <MapPin size={28} className="mx-auto text-[#006375]" />
+          <h3 className="text-base font-serif font-bold text-[#1D1C15]">
+            {totalPlacesCount === 0 ? 'No places logged yet for this trip' : 'No places match this filter'}
+          </h3>
+          <p className="text-xs text-[#626053] max-w-md mx-auto">
+            {totalPlacesCount === 0
+              ? 'Add any landmark, restaurant, hotel, or spot you visited along this Google Places journey with visit date and optional price.'
+              : 'Try switching the filter or add a new visited place.'}
+          </p>
+          {onOpenAddPlace && (
+            <button
+              type="button"
+              onClick={onOpenAddPlace}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#006375] hover:bg-[#004d5b] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+            >
+              <PlusCircle size={14} />
+              <span>Add Visited Place</span>
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="space-y-4">
         {displayedPlaces.map((place, idx) => (
@@ -66,8 +103,21 @@ export default function TripPlacesTab({
                 <div className="space-y-2 flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#E6F3F5] text-[#006375]">
-                      {place.kind === 'venue' ? 'Venue' : `Stop ${String(place.order || idx + 1).padStart(2, '0')}`}
+                      {place.kind === 'venue'
+                        ? 'Venue'
+                        : String(place.id || '').startsWith('place-')
+                          ? place.category || 'Visited Spot'
+                          : `Stop ${String(place.order || idx + 1).padStart(2, '0')}`}
                     </span>
+
+                    {(place.plannedDate || place.visitedAt) && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#FAF5EA] text-[#765400] border border-[#E7E2D7]">
+                        <Calendar size={11} />
+                        <span>
+                          {place.plannedDate || new Date(place.visitedAt).toLocaleDateString()}
+                        </span>
+                      </span>
+                    )}
 
                     {place.visited ? (
                       <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300">
@@ -90,10 +140,10 @@ export default function TripPlacesTab({
 
                   <h3 className="text-lg font-serif font-bold text-[#1D1C15] break-words">{place.name}</h3>
 
-                  {place.address && (
+                  {(place.address || place.location) && (
                     <div className="flex items-center gap-1.5 text-xs text-[#626053]">
                       <MapPin size={13} className="text-[#006375] shrink-0" />
-                      <span className="break-words">{place.address}</span>
+                      <span className="break-words">{place.address || place.location}</span>
                     </div>
                   )}
                   {place.description && (

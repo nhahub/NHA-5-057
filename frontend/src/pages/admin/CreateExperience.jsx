@@ -4,6 +4,7 @@ import { AdminError, AdminLoading } from '../../components/admin/AdminDataState'
 import StopsManager from '../../components/admin/experience/StopsManager';
 import ExperienceBasicStep from '../../components/admin/experience/ExperienceBasicStep';
 import ExperienceMapStep from '../../components/admin/experience/ExperienceMapStep';
+import GoogleMapsImportPanel from '../../components/admin/experience/GoogleMapsImportPanel';
 import { EMPTY_EXPERIENCE, EXPERIENCE_FORM_STEPS, useExperienceForm } from '../../hooks/admin/useExperienceForm';
 import { PageHeader } from './Dashboard';
 
@@ -87,6 +88,10 @@ export function ExperienceForm({ mode = 'create', initialData = EMPTY_EXPERIENCE
             </button>
           ))}
         </nav>
+
+        {mode === 'create' && (
+          <GoogleMapsImportPanel onImport={f.importFromGooglePlace} />
+        )}
 
         <div className="space-y-6 p-5 sm:p-8">
           <section className={f.activeStep === 0 ? 'space-y-6' : 'hidden'} aria-label="Basic experience details">

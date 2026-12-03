@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { RefreshCw } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import useAiChat from '../hooks/useAiChat';
@@ -23,6 +24,18 @@ export default function AiCurator() {
     removeImage,
     handleSend,
   } = useAiChat();
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  const autoSentRef = useRef(false);
+
+  useEffect(() => {
+    const qPrompt = searchParams.get('prompt');
+    if (qPrompt && !autoSentRef.current) {
+      autoSentRef.current = true;
+      setSearchParams({}, { replace: true });
+      handleSend(qPrompt);
+    }
+  }, [searchParams, setSearchParams, handleSend]);
 
   const currentMode = AI_MODES.find((m) => m.id === activeMode) || AI_MODES[0];
 

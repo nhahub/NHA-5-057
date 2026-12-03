@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Clock, ExternalLink, MapPin, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowRight, Building2, Clock, ExternalLink, Globe, MapPin, Sparkles, Star, Trash2, UtensilsCrossed } from 'lucide-react';
 import { formatExperienceDuration } from '../../utils/experienceDuration';
 
 // Saved experience card with remove action and link to ExperienceDetails.
@@ -58,6 +58,92 @@ export function SavedExperienceCard({ exp, onRemove }) {
             <span>View Sanctuary</span>
             <ArrowRight size={13} />
           </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Saved hotel or restaurant card with remove action and external/AI links.
+export function SavedPlaceCard({ place, onRemove }) {
+  const id = place.placeId || place.id;
+  const isRestaurant = place.section === 'restaurants';
+  const base = import.meta.env.VITE_API_BASE_URL || '/api';
+  const imgUrl = place.photoName
+    ? `${base}/hotels/photo?name=${encodeURIComponent(place.photoName)}`
+    : place.imageUrl || '/echo-logo.svg';
+
+  return (
+    <div className="bg-[#FFFDF9] border border-[#E7E2D7] rounded-3xl overflow-hidden hover:shadow-md transition-all flex flex-col justify-between group">
+      <div className="relative h-44 overflow-hidden bg-[#F5EFE6]">
+        <img
+          src={imgUrl}
+          alt={place.name}
+          onError={(e) => {
+            e.currentTarget.src = '/echo-logo.svg';
+            e.currentTarget.className = 'w-full h-full object-contain p-8 bg-[#FFF9EE]';
+          }}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+        />
+        <div className="absolute top-3 left-3 flex items-center gap-1.5">
+          <span className="bg-[#006375]/90 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow-xs">
+            {isRestaurant ? <UtensilsCrossed size={11} className="text-[#FFDEA6]" /> : <Building2 size={11} className="text-[#FFDEA6]" />}
+            {isRestaurant ? 'Restaurant & Cafe' : 'Hotel & Stay'}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => onRemove(id)}
+          className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-rose-50 text-[#1D1C15] hover:text-rose-600 flex items-center justify-center backdrop-blur-md shadow-xs transition-colors cursor-pointer"
+          title="Remove from saved"
+        >
+          <Trash2 size={14} />
+        </button>
+      </div>
+
+      <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+        <div>
+          <div className="flex items-center justify-between gap-2 text-[11px] text-[#888577] mb-1">
+            <span className="flex items-center gap-1">
+              <MapPin size={12} className="text-[#006375]" />
+              {place.governorate || 'Egypt'}
+            </span>
+            {place.rating > 0 && (
+              <span className="inline-flex items-center gap-1 font-bold text-[#8A661C]">
+                <Star size={12} className="fill-[#D6A84F] text-[#D6A84F]" />
+                {place.rating.toFixed(1)}
+              </span>
+            )}
+          </div>
+          <h3 className="font-serif font-bold text-lg text-[#1D1C15] group-hover:text-[#006375] transition-colors line-clamp-1">
+            {place.name}
+          </h3>
+          {place.address && <p className="text-xs text-[#626053] line-clamp-2 mt-1 leading-relaxed">{place.address}</p>}
+        </div>
+
+        <div className="pt-3 border-t border-[#E7E2D7]/60 flex items-center gap-2">
+          {place.websiteUri && (
+            <a
+              href={place.websiteUri}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 text-center px-3 py-2 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-semibold rounded-xl inline-flex items-center justify-center gap-1 transition-all"
+            >
+              <Globe size={12} />
+              Website
+            </a>
+          )}
+          {place.googleMapsUri && (
+            <a
+              href={place.googleMapsUri}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 text-center px-3 py-2 bg-[#FAF5EA] hover:bg-[#F4E8CF] border border-[#E7E2D7] text-[#1D1C15] text-xs font-semibold rounded-xl inline-flex items-center justify-center gap-1 transition-all"
+            >
+              <ExternalLink size={12} />
+              Maps
+            </a>
+          )}
         </div>
       </div>
     </div>

@@ -54,24 +54,6 @@ export default function TripProgress() {
           </div>
         )}
 
-        {vm.toast.show && (
-          <div className="fixed bottom-6 right-6 z-50 max-w-sm bg-[#006375] text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center justify-between gap-3 text-xs font-semibold animate-in fade-in slide-in-from-bottom-4 border border-[#CEE7EB]">
-            <div className="flex items-center gap-2.5">
-              <CheckCircle2 size={17} className="shrink-0 text-emerald-300" />
-              <span className="leading-snug">{vm.toast.msg}</span>
-            </div>
-            {vm.toast.actionLabel && vm.toast.onAction && (
-              <button
-                type="button"
-                onClick={vm.toast.onAction}
-                className="shrink-0 px-3 py-1.5 rounded-lg bg-white text-[#006375] hover:bg-[#FFF9EE] font-bold text-[11px] transition-colors cursor-pointer"
-              >
-                {vm.toast.actionLabel}
-              </button>
-            )}
-          </div>
-        )}
-
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <nav aria-label="Breadcrumb" className="flex items-center flex-wrap gap-1.5 text-[#888577]">
             <Link to="/" className="hover:text-[#006375]">Home</Link>
@@ -150,6 +132,7 @@ export default function TripProgress() {
             onUndoVisited={vm.handleUndoVisited}
             onGoToReviews={() => vm.setActiveTab('reviews')}
             onReportPlace={(placeName) => vm.setReportModalState({ isOpen: true, place: placeName })}
+            onOpenAddPlace={vm.handleOpenAddPlace}
           />
         )}
 
@@ -188,6 +171,12 @@ export default function TripProgress() {
           expenseModal={vm.expenseModal}
           setExpenseModal={vm.setExpenseModal}
           onSaveExpense={vm.handleSaveExpense}
+          addPlaceModal={vm.addPlaceModal}
+          setAddPlaceModal={vm.setAddPlaceModal}
+          onSaveAddPlace={vm.handleSaveAddPlace}
+          nearbySuggestions={vm.nearbySuggestions}
+          nearbyLoading={vm.nearbyLoading}
+          tripTitle={trip.title}
         />
 
         <ReportModal

@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Bookmark, CheckCircle2, Compass } from 'lucide-react';
 import MainLayout from '../layouts/MainLayout';
-import { SavedExperienceCard, SavedMemoryCard } from '../components/saved/SavedCards';
+import { SavedExperienceCard, SavedMemoryCard, SavedPlaceCard } from '../components/saved/SavedCards';
 import { useSaved } from '../hooks/useSaved';
 
 // Saved Experiences & Chronicles bookmark collection page.
@@ -12,19 +12,13 @@ export default function Saved() {
   const tabs = [
     { id: 'all', label: `All Saved (${s.totalSavedCount})` },
     { id: 'experiences', label: `Experiences (${s.experiences.length})` },
+    { id: 'places', label: `Stays & Dining (${s.places.length})` },
     { id: 'memories', label: `Memories (${s.memories.length})` },
   ];
 
   return (
     <MainLayout>
       <div className="w-full bg-[#FFF9EE] py-8 sm:py-12 px-4 sm:px-8 lg:px-14 max-w-[1440px] mx-auto text-[#1D1C15] space-y-8 min-h-[80vh]">
-        {s.toast.show && (
-          <div className="fixed bottom-6 right-6 z-50 bg-[#1D1C15] text-[#FFDEA6] px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs font-semibold animate-in fade-in slide-in-from-bottom-3 border border-[#E7E2D7]/20">
-            <CheckCircle2 size={16} className="text-emerald-400" />
-            <span>{s.toast.msg}</span>
-          </div>
-        )}
-
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E7E2D7]">
           <div>
             <div className="flex items-center gap-2 text-xs font-bold tracking-widest text-[#936C17] uppercase mb-1.5">
@@ -45,7 +39,7 @@ export default function Saved() {
             </div>
             <div className="text-xs">
               <span className="font-bold text-[#1D1C15] block">Saved Items</span>
-              <span className="text-[#888577]">{s.experiences.length} Exps · {s.memories.length} Chronicles</span>
+              <span className="text-[#888577]">{s.experiences.length} Exps · {s.places.length} Places · {s.memories.length} Chronicles</span>
             </div>
           </div>
         </div>
@@ -93,6 +87,20 @@ export default function Saved() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {s.experiences.map((exp) => (
                 <SavedExperienceCard key={exp._id || exp.id} exp={exp} onRemove={s.handleRemoveExperience} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {(s.activeTab === 'all' || s.activeTab === 'places') && s.places.length > 0 && (
+          <section className="space-y-4 pt-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-serif font-bold text-[#1D1C15]">Saved Stays &amp; Dining</h2>
+              <span className="text-xs text-[#888577]">{s.places.length} Places Saved</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {s.places.map((place) => (
+                <SavedPlaceCard key={place.placeId || place.id} place={place} onRemove={s.handleRemovePlace} />
               ))}
             </div>
           </section>

@@ -9,6 +9,7 @@ import { NavbarAvatar, NavbarBanners, NavbarMobileDrawer } from './navbar/Navbar
 const NAV_LINKS = [
   { label: 'Home', href: '/home' },
   { label: 'Experiences', href: '/experiences' },
+  { label: 'Stays & Places', href: '/stays-and-places' },
   { label: 'Memories', href: '/memories' },
   { label: 'Trips', href: '/trips' },
   { label: 'AI Curator', href: '/ai-curator' },

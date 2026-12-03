@@ -115,6 +115,30 @@ export function useExperienceForm({ mode = 'create', initialData = EMPTY_EXPERIE
   const handleMapUrlChange = (e) => { setDirty((d) => ({ ...d, mapUrl: true })); setForm((c) => ({ ...c, mapUrl: e.target.value })); };
   const handleStopsChange = (stops) => { setDirty((d) => ({ ...d, stops: true })); setForm((c) => ({ ...c, stops })); };
 
+  const importFromGooglePlace = (place) => {
+    if (!place) return;
+    const guessedGov = inferGovernorate(`${place.governorate || ''} ${place.address || ''}`) || '';
+    const guessedCity = inferCity(place.address || '', guessedGov);
+    const hasCoords =
+      Number.isFinite(Number(place.location?.lat)) && Number.isFinite(Number(place.location?.lng));
+    const coords = hasCoords
+      ? { lat: Number(place.location.lat), lng: Number(place.location.lng) }
+      : null;
+
+    setDirty((d) => ({ ...d, base: true, mapLabel: true, coordinates: Boolean(coords), mapUrl: Boolean(place.googleMapsUri) }));
+    setForm((c) => ({
+      ...c,
+      name: place.name || c.name,
+      description: place.summary || c.description || (place.address ? `Curated Egyptian sanctuary located at ${place.address}.` : ''),
+      location: place.address || c.location,
+      governorate: guessedGov || c.governorate,
+      city: guessedCity || c.city,
+      mapLabel: (place.name || '').split(/[,–-]/)[0].trim().slice(0, 40) || c.mapLabel,
+      coordinates: coords || c.coordinates,
+      mapUrl: place.googleMapsUri || c.mapUrl,
+    }));
+  };
+
   const toggleMood = (mood) => {
     setDirty((d) => ({ ...d, base: true }));
     setForm((c) => ({ ...c, moods: c.moods.includes(mood) ? c.moods.filter((m) => m !== mood) : [...c.moods, mood] }));
@@ -257,7 +281,7 @@ export function useExperienceForm({ mode = 'create', initialData = EMPTY_EXPERIE
     error, setError, validationErrors, setValidationErrors, activeStep, setActiveStep,
     staleConflict, saving, isDirty, optionsLoading, optionsError, categories, moods, mapLabelFallback,
     close, update, updateGovernorate, updateCity, handleMapLabelChange, handleCoordinatesChange,
-    handleMapUrlChange, handleStopsChange, toggleMood,
+    handleMapUrlChange, handleStopsChange, importFromGooglePlace, toggleMood,
     chooseImage, setImageUrl, continueStep, submit,
   };
 }

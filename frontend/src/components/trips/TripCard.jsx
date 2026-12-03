@@ -10,15 +10,27 @@ export default function TripCard({ trip }) {
 
   return (
     <div className="bg-white rounded-3xl overflow-hidden border border-[#EFE8DA] shadow-xs hover:shadow-md transition-all flex flex-col justify-between group">
-      <div className="relative h-48 w-full bg-[#E6F3F5] overflow-hidden">
-        {trip.coverImage && (
-          <img
-            src={trip.coverImage}
-            alt={trip.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90"
-          />
+      <div className={`relative h-48 w-full overflow-hidden ${
+        !trip.coverImage || trip.coverImage === '/echo-logo.svg'
+          ? 'bg-[#FFF9EE] border-b border-[#EFE8DA]'
+          : 'bg-[#E6F3F5]'
+      }`}>
+        <img
+          src={trip.coverImage || '/echo-logo.svg'}
+          alt={trip.title}
+          onError={(e) => {
+            e.currentTarget.src = '/echo-logo.svg';
+            e.currentTarget.className = 'w-full h-full object-contain p-8 bg-[#FFF9EE]';
+          }}
+          className={
+            !trip.coverImage || trip.coverImage === '/echo-logo.svg'
+              ? 'w-full h-full object-contain p-8'
+              : 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90'
+          }
+        />
+        {trip.coverImage && trip.coverImage !== '/echo-logo.svg' && (
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
 
         <div className="absolute top-4 left-4">
           <span

@@ -1,7 +1,4 @@
-# Documentation (local only)
-docs/
-/docs
-*.pdf
+
 
 # Dependencies
 node_modules/

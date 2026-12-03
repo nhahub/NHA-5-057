@@ -29,7 +29,7 @@ export function useTrips() {
             ...trip,
             id: String(trip._id),
             status: cached?.status === 'confirmed' ? 'Completed' : 'Planned',
-            coverImage: experiences.find((exp) => exp?.images?.[0])?.images?.[0] || '',
+            coverImage: trip.coverImage || experiences.find((exp) => exp?.images?.[0])?.images?.[0] || '/echo-logo.svg',
             visitedCount: plannedPlaces.filter((place) => place.visited).length,
             totalPlaces: plannedPlaces.length,
           };
@@ -83,6 +83,7 @@ export function useTrips() {
     totalPages,
     isModalOpen,
     setIsModalOpen,
+    loadTrips,
     loadMoreTrips,
     handlePlanCreated,
   };

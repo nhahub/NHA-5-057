@@ -157,13 +157,6 @@ export default function ExperienceDetails() {
         onBook={() => vm.setIsBookingModalOpen(true)}
       />
 
-      {vm.toast.show && (
-        <div className="fixed bottom-24 right-6 z-50 bg-[#1D1C15] text-[#FFDEA6] px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs font-semibold animate-in fade-in slide-in-from-bottom-3 border border-[#E7E2D7]/20">
-          <CheckCircle2 size={16} className="text-emerald-400" />
-          <span>{vm.toast.msg}</span>
-        </div>
-      )}
-
       <ReportModal
         isOpen={vm.isReportModalOpen}
         onClose={() => vm.setIsReportModalOpen(false)}

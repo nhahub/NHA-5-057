@@ -18,6 +18,7 @@ import CreateMemory from './pages/CreateMemory';
 import Trips from './pages/Trips';
 import Saved from './pages/Saved';
 import AiCurator from './pages/AiCurator';
+import StaysAndPlaces from './pages/StaysAndPlaces';
 
 // Experiences & Exploration Pages
 import Explore from './pages/Explore';
@@ -86,6 +87,8 @@ export default function App() {
           {/* Public Routes */}
           <Route path="/" element={<Navigate to="/home" replace />} />
           <Route path="/home" element={<Home />} />
+          <Route path="/stays-and-places" element={<StaysAndPlaces />} />
+          <Route path="/hotels" element={<Navigate to="/stays-and-places" replace />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Login />} />
 

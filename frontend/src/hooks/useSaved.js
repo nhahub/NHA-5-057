@@ -6,12 +6,14 @@ export function useSaved() {
   const [activeTab, setActiveTab] = useState('all');
   const [experiences, setExperiences] = useState(() => savedManager.getSavedExperiences());
   const [memories, setMemories] = useState(() => savedManager.getSavedMemories());
+  const [places, setPlaces] = useState(() => savedManager.getSavedPlaces());
   const [toast, setToast] = useState({ show: false, msg: '' });
 
   useEffect(() => {
     const handleSavedChange = () => {
       setExperiences(savedManager.getSavedExperiences());
       setMemories(savedManager.getSavedMemories());
+      setPlaces(savedManager.getSavedPlaces());
     };
     window.addEventListener('echo:saved-changed', handleSavedChange);
     return () => window.removeEventListener('echo:saved-changed', handleSavedChange);
@@ -32,14 +34,21 @@ export function useSaved() {
     showToast('Memory chronicle removed from your saved collection');
   };
 
+  const handleRemovePlace = (placeId) => {
+    setPlaces(savedManager.removeSavedPlace(placeId));
+    showToast('Place removed from your saved stays & dining');
+  };
+
   return {
     activeTab,
     setActiveTab,
     experiences,
     memories,
-    totalSavedCount: experiences.length + memories.length,
+    places,
+    totalSavedCount: experiences.length + memories.length + places.length,
     toast,
     handleRemoveExperience,
     handleRemoveMemory,
+    handleRemovePlace,
   };
 }

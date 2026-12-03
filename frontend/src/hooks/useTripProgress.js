@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { tripsStorage } from '../services/tripsStorage';
-import { experiencesApi, tripsApi } from '../services/api';
+import { experiencesApi, hotelsApi, tripsApi } from '../services/api';
 import { toProgressTrip } from '../utils/tripProgressHelpers';
 
 // Manages TripProgress state, MongoDB/localStorage sync, visit & expense modals,
@@ -33,6 +33,62 @@ export default function useTripProgress(tripId) {
     amount: '',
     date: new Date().toISOString().split('T')[0],
   });
+
+  const [addPlaceModal, setAddPlaceModal] = useState({
+    isOpen: false,
+    name: '',
+    visitDate: new Date().toISOString().split('T')[0],
+    price: '',
+    location: '',
+    category: 'Landmark',
+    notes: '',
+  });
+  const [nearbySuggestions, setNearbySuggestions] = useState([]);
+  const [nearbyLoading, setNearbyLoading] = useState(false);
+
+  const KNOWN_GOVS = ['Cairo', 'Giza', 'Luxor', 'Aswan', 'Alexandria', 'Red Sea', 'South Sinai', 'Siwa', 'Faiyum'];
+
+  const categoryToPlacesType = (cat) => {
+    if (cat === 'Hotel / Stay') return 'hotels';
+    if (cat === 'Restaurant / Cafe') return 'restaurants';
+    if (cat === 'Landmark' || cat === 'Museum' || cat === 'Market / Souk') return 'attractions';
+    return null;
+  };
+
+  useEffect(() => {
+    if (!addPlaceModal.isOpen || !trip) return;
+    const placeType = categoryToPlacesType(addPlaceModal.category);
+    if (!placeType) {
+      setNearbySuggestions([]);
+      return;
+    }
+
+    let active = true;
+    const fetchNearbyByCategory = async () => {
+      setNearbyLoading(true);
+      try {
+        const destText = `${trip.destination || ''} ${trip.title || ''}`.toLowerCase();
+        const matchedGov = KNOWN_GOVS.find((g) => destText.includes(g.toLowerCase())) || 'All';
+        const searchHint = trip.title || (matchedGov === 'All' ? trip.destination : '');
+        const res = await hotelsApi.getHotels({
+          type: placeType,
+          governorate: matchedGov,
+          search: searchHint || '',
+        });
+        if (!active) return;
+        setNearbySuggestions((res?.data?.hotels || []).slice(0, 6));
+      } catch {
+        if (active) setNearbySuggestions([]);
+      } finally {
+        if (active) setNearbyLoading(false);
+      }
+    };
+
+    fetchNearbyByCategory();
+    return () => {
+      active = false;
+    };
+  }, [addPlaceModal.isOpen, addPlaceModal.category, trip]);
 
   const [reportModalState, setReportModalState] = useState({
     isOpen: false,
@@ -232,6 +288,51 @@ export default function useTripProgress(tripId) {
     showToast('Expense deleted.');
   };
 
+  const handleOpenAddPlace = () => {
+    setAddPlaceModal({
+      isOpen: true,
+      name: '',
+      visitDate: new Date().toISOString().split('T')[0],
+      price: '',
+      location: trip?.destination || '',
+      category: 'Landmark',
+      notes: '',
+    });
+  };
+
+  const handleSaveAddPlace = (e) => {
+    e.preventDefault();
+    const cleanName = addPlaceModal.name.trim();
+    if (!cleanName) {
+      showToast('Please enter the place name.');
+      return;
+    }
+    tripsStorage.addPlaceToTrip(
+      trip.id,
+      {
+        name: cleanName,
+        visitDate: addPlaceModal.visitDate || new Date().toISOString().split('T')[0],
+        price: addPlaceModal.price !== '' ? Number(addPlaceModal.price) || 0 : 0,
+        location: addPlaceModal.location.trim() || trip?.destination || 'Egypt',
+        category: addPlaceModal.category || 'Landmark',
+        notes: addPlaceModal.notes.trim(),
+        visited: true,
+      },
+      trip
+    );
+    setAddPlaceModal({
+      isOpen: false,
+      name: '',
+      visitDate: new Date().toISOString().split('T')[0],
+      price: '',
+      location: '',
+      category: 'Landmark',
+      notes: '',
+    });
+    refreshTrip();
+    showToast(`Added "${cleanName}" to your visited places!`);
+  };
+
   // Derived metrics
   const plannedPlaces = trip?.plannedPlaces || [];
   const visitedPlaces = plannedPlaces.filter((p) => Boolean(p.visited));
@@ -279,6 +380,10 @@ export default function useTripProgress(tripId) {
     setVisitModal,
     expenseModal,
     setExpenseModal,
+    addPlaceModal,
+    setAddPlaceModal,
+    nearbySuggestions,
+    nearbyLoading,
     reportModalState,
     setReportModalState,
     toast,
@@ -313,5 +418,7 @@ export default function useTripProgress(tripId) {
     handleOpenEditExpense,
     handleSaveExpense,
     handleDeleteExpense,
+    handleOpenAddPlace,
+    handleSaveAddPlace,
   };
 }

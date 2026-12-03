@@ -292,6 +292,44 @@ export const tripsStorage = {
     }
   },
 
+  addPlaceToTrip(tripId, placeData = {}, fallbackTrip = null) {
+    if (!tripId || !placeData?.name) return null;
+    const existing = this.getTripById(String(tripId)) || {
+      ...(fallbackTrip || {}),
+      id: String(tripId),
+      apiManaged: true,
+      plannedPlaces: [],
+      expenses: [],
+    };
+    const isVisited = placeData.visited !== false;
+    const numericPrice = Number(placeData.price) || 0;
+    const newPlace = {
+      id: `place-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: String(placeData.name).trim(),
+      location: placeData.location || existing.destination || 'Egypt',
+      category: placeData.category || 'Landmark',
+      day: 1,
+      visited: isVisited,
+      visitedAt: isVisited ? (placeData.visitDate ? new Date(placeData.visitDate).toISOString() : new Date().toISOString()) : null,
+      plannedDate: placeData.visitDate || '',
+      estimatedCost: numericPrice,
+      paidAmount: isVisited ? numericPrice : 0,
+      whatDid: placeData.notes || '',
+      rating: 0,
+      review: '',
+    };
+    const updatedPlaces = [...(existing.plannedPlaces || []), newPlace];
+    const allVisited = updatedPlaces.length > 0 && updatedPlaces.every((p) => p.visited);
+    const nextStatus = allVisited ? 'confirmed' : 'in-progress';
+    return this.saveTrip({
+      ...existing,
+      plannedPlaces: updatedPlaces,
+      allocatedCost: updatedPlaces.reduce((sum, p) => sum + (p.estimatedCost || 0), 0),
+      actualExpenses: computeActualExpenses(updatedPlaces, existing.expenses || []),
+      status: nextStatus,
+    });
+  },
+
   togglePlaceVisited(tripId, placeId, visited, details = {}) {
     const trip = this.getTripById(tripId);
     if (!trip || !Array.isArray(trip.plannedPlaces)) return null;

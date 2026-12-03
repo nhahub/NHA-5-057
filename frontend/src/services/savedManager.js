@@ -21,6 +21,11 @@ function getSavedMemKey() {
   return uid ? `echo_saved_memories_${uid}` : 'echo_saved_memories_guest';
 }
 
+function getSavedPlacesKey() {
+  const uid = getUserId();
+  return uid ? `echo_saved_places_${uid}` : 'echo_saved_places_guest';
+}
+
 // 💾 Manages saved experiences & memories with seamless localStorage persistence
 export const savedManager = {
   // --- Experiences ---
@@ -205,8 +210,85 @@ export const savedManager = {
     return list;
   },
 
+  getSavedPlaces() {
+    try {
+      const data = localStorage.getItem(getSavedPlacesKey());
+      return data ? JSON.parse(data) : [];
+    } catch {
+      return [];
+    }
+  },
+
+  isPlaceSaved(placeId) {
+    if (!placeId) return false;
+    return this.getSavedPlaces().some((item) => String(item.placeId || item.id) === String(placeId));
+  },
+
+  toggleSavePlace(place, section = 'hotels') {
+    if (!place) return { saved: false, total: 0 };
+    const id = place.placeId || place.id;
+    const list = this.getSavedPlaces();
+    const index = list.findIndex((item) => String(item.placeId || item.id) === String(id));
+    let saved;
+
+    if (index > -1) {
+      list.splice(index, 1);
+      saved = false;
+    } else {
+      const normalized = {
+        id,
+        placeId: id,
+        name: place.name || 'Saved Place',
+        section: place.section || section,
+        governorate: place.governorate || 'Egypt',
+        address: place.address || '',
+        summary: place.summary || '',
+        rating: place.rating || 0,
+        userRatingCount: place.userRatingCount || 0,
+        priceLevel: place.priceLevel || null,
+        photoName: place.photoName || '',
+        imageUrl: place.imageUrl || '',
+        websiteUri: place.websiteUri || '',
+        googleMapsUri: place.googleMapsUri || '',
+        location: place.location || null,
+        savedAt: new Date().toISOString(),
+      };
+      list.unshift(normalized);
+      saved = true;
+    }
+
+    try {
+      localStorage.setItem(getSavedPlacesKey(), JSON.stringify(list));
+    } catch (e) {
+      console.warn('LocalStorage error saving place:', e);
+    }
+
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('echo:saved-changed', {
+        detail: { type: 'place', id, saved, totalCount: this.getTotalCount() }
+      }));
+    }
+
+    return { saved, total: list.length };
+  },
+
+  removeSavedPlace(placeId) {
+    const list = this.getSavedPlaces().filter((item) => String(item.placeId || item.id) !== String(placeId));
+    try {
+      localStorage.setItem(getSavedPlacesKey(), JSON.stringify(list));
+    } catch (e) {
+      void e;
+    }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('echo:saved-changed', {
+        detail: { type: 'place', id: placeId, saved: false, totalCount: this.getTotalCount() }
+      }));
+    }
+    return list;
+  },
+
   getTotalCount() {
-    return this.getSavedExperiences().length + this.getSavedMemories().length;
+    return this.getSavedExperiences().length + this.getSavedMemories().length + this.getSavedPlaces().length;
   },
 };
 

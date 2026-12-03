@@ -3,6 +3,7 @@ import { Compass, Flag, RefreshCw } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import TripCard from '../components/trips/TripCard';
+import GoogleMapsTripPlanner from '../components/trips/GoogleMapsTripPlanner';
 import { useTrips } from '../hooks/useTrips';
 
 // Voyager Expeditions & Itineraries page: lists saved trips.
@@ -39,6 +40,8 @@ export default function Trips() {
             </Link>
           </div>
         </div>
+
+        <GoogleMapsTripPlanner onTripCreated={() => t.loadTrips()} />
 
         {t.loading && (
           <div className="p-8 text-center bg-white/70 rounded-2xl border border-[#E7E2D7] my-8 flex items-center justify-center gap-2.5 text-[#006375] text-xs font-semibold">
