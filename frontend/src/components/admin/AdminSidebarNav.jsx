@@ -6,6 +6,7 @@ import {
   Landmark,
   LayoutDashboard,
   Map,
+  MessageSquare,
   Settings,
   Tags,
   Users,
@@ -20,6 +21,7 @@ export const CORE_NAV = [
 export const MODERATION_NAV = [
   { label: 'Memories', to: '/admin/memories', icon: Images },
   { label: 'Reports', to: '/admin/reports', icon: Flag },
+  { label: 'Support Inbox', to: '/admin/support', icon: MessageSquare },
 ];
 
 export const PLATFORM_NAV = [
@@ -33,6 +35,7 @@ export const AUDIT_NAV = [{ label: 'Audit Log', to: '/admin/audit', icon: Clipbo
 export const REPORTS_MANAGER_NAV = [
   { label: 'Overview', to: '/admin', icon: LayoutDashboard, end: true },
   { label: 'Reports Queue', to: '/admin/reports', icon: Flag },
+  { label: 'Support Inbox', to: '/admin/support', icon: MessageSquare },
   { label: 'Memories', to: '/admin/memories', icon: Images },
 ];
 

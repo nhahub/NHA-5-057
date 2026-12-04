@@ -14,7 +14,7 @@ export const USER_STATUS_TABS = [
 export const USER_ROLE_OPTIONS = [
   { label: 'All Roles', value: '' },
   { label: 'Tourist (User)', value: 'user' },
-  { label: 'Reports Manager', value: 'reports_manager' },
+  { label: 'Reporter', value: 'reports_manager' },
   { label: 'Administrator', value: 'admin' },
 ];
 

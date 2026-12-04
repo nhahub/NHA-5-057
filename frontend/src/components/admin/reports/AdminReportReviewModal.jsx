@@ -57,10 +57,37 @@ export default function AdminReportReviewModal({
                 <span className="font-semibold text-rose-600 capitalize">{selectedReport.reason}</span>
               </p>
               {selectedReport.details && (
-                <p className="bg-white/80 p-2.5 rounded-xl border border-line">
-                  <strong>User Comments:</strong> {selectedReport.details}
-                </p>
+                <div className="bg-white/80 p-2.5 rounded-xl border border-line space-y-1">
+                  <strong className="block text-ink">User Comments:</strong>
+                  <p className="whitespace-pre-line break-words text-ink/90 leading-relaxed">{selectedReport.details}</p>
+                </div>
               )}
+
+              {(typeof selectedReport.photo === 'string' ? selectedReport.photo : selectedReport.photo?.url) && (() => {
+                const photoUrl = typeof selectedReport.photo === 'string' ? selectedReport.photo : selectedReport.photo.url;
+                return (
+                  <div className="space-y-2 rounded-xl border border-line bg-white/80 p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-ink">Attached Photo Evidence</span>
+                      <a
+                        href={photoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-nile-blue hover:underline"
+                      >
+                        <ExternalLink className="size-3" /> Open full image
+                      </a>
+                    </div>
+                    <a href={photoUrl} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl border border-line bg-surface">
+                      <img
+                        src={photoUrl}
+                        alt="Report evidence"
+                        className="max-h-72 w-full object-contain"
+                      />
+                    </a>
+                  </div>
+                );
+              })()}
 
               {selectedReport.targetType === 'place' && selectedReport.place && (
                 <div className="p-3.5 rounded-xl bg-white border border-emerald-200 space-y-2">
@@ -89,6 +116,33 @@ export default function AdminReportReviewModal({
                       <ExternalLink className="size-3.5" /> Open Pin on Google Maps
                     </a>
                   )}
+                </div>
+              )}
+
+              {selectedReport.targetType === 'experience' && selectedReport.targetId && typeof selectedReport.targetId === 'object' && (
+                <div className="p-3 rounded-xl bg-white border border-line flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    {(selectedReport.targetId.images?.[0]?.url || selectedReport.targetId.images?.[0]) && (
+                      <img
+                        src={selectedReport.targetId.images[0]?.url || selectedReport.targetId.images[0]}
+                        alt={selectedReport.targetId.name || 'Reported experience'}
+                        className="size-11 rounded-lg object-cover shrink-0 border border-line"
+                      />
+                    )}
+                    <div className="min-w-0">
+                      <p className="font-bold text-ink truncate">{selectedReport.targetId.name || 'Experience'}</p>
+                      {selectedReport.targetId.location && (
+                        <p className="text-[11px] text-muted truncate">{selectedReport.targetId.location}</p>
+                      )}
+                    </div>
+                  </div>
+                  <Link
+                    to={`/experiences/${selectedReport.targetId._id || selectedReport.targetId.id}`}
+                    onClick={onCloseReview}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-nile-blue hover:underline shrink-0"
+                  >
+                    <ExternalLink className="size-3.5" /> View
+                  </Link>
                 </div>
               )}
 

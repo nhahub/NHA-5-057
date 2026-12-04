@@ -103,7 +103,7 @@ export default function SettingsPlatformTab({
                   }}
                   className="rounded text-rose-600 focus:ring-rose-500"
                 />
-                <span>Reports Manager (Trust & Safety)</span>
+                <span>Reporter (Trust & Safety)</span>
               </label>
             </div>
           </div>

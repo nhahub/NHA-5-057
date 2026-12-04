@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Compass, Flag, RefreshCw } from 'lucide-react';
+import { Compass, Flag, RefreshCw, Sparkles } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import TripCard from '../components/trips/TripCard';
@@ -21,8 +21,8 @@ export default function Trips() {
           </span>
         </div>
 
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-          <div>
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+          <div className="min-w-0">
             <h1 className="text-3xl sm:text-5xl font-serif text-[#1D1C15] tracking-tight">
               Expeditions & Itineraries
             </h1>
@@ -31,11 +31,14 @@ export default function Trips() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <Link to="/reports" className="px-4 py-2.5 bg-white hover:bg-[#F5EFE6] text-[#765400] border border-[#E7E2D7] text-xs sm:text-sm font-semibold rounded-full shadow-2xs transition-all inline-flex items-center gap-2 cursor-pointer">
+          <div className="flex flex-wrap lg:flex-nowrap items-center gap-2.5 shrink-0">
+            <Link to="/ai-curator" className="px-4 py-2.5 bg-gradient-to-r from-[#006375]/10 to-[#C89B3C]/15 hover:border-[#006375] text-[#1D1C15] border border-[#C89B3C]/40 text-xs sm:text-sm font-semibold rounded-full shadow-2xs transition-all inline-flex items-center gap-2 whitespace-nowrap cursor-pointer">
+              <Sparkles size={14} className="text-[#765400]" /><span>Plan with AI</span>
+            </Link>
+            <Link to="/reports" className="px-4 py-2.5 bg-white hover:bg-[#F5EFE6] text-[#765400] border border-[#E7E2D7] text-xs sm:text-sm font-semibold rounded-full shadow-2xs transition-all inline-flex items-center gap-2 whitespace-nowrap cursor-pointer">
               <Flag size={14} /><span>Traveler Reports</span>
             </Link>
-            <Link to="/experiences" className="px-5 py-2.5 bg-[#006375] hover:bg-[#004f5e] text-white text-xs sm:text-sm font-semibold rounded-full shadow-xs transition-all inline-flex items-center gap-2 cursor-pointer">
+            <Link to="/experiences" className="px-5 py-2.5 bg-[#006375] hover:bg-[#004f5e] text-white text-xs sm:text-sm font-semibold rounded-full shadow-xs transition-all inline-flex items-center gap-2 whitespace-nowrap cursor-pointer">
               <Compass size={16} /><span>Explore Sanctuaries</span>
             </Link>
           </div>
@@ -81,6 +84,9 @@ export default function Trips() {
               Start building your slow-travel expedition now with custom dates, itineraries, and budget tracking.
             </p>
             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+              <Link to="/ai-curator" className="px-5 py-2.5 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-semibold rounded-full shadow-xs transition-colors inline-flex items-center gap-1.5">
+                <Sparkles size={14} /><span>Plan with AI</span>
+              </Link>
               <Link to="/experiences" className="px-5 py-2.5 bg-white hover:bg-[#F5EFE6] text-[#1D1C15] border border-[#E7E2D7] text-xs font-semibold rounded-full shadow-2xs transition-colors inline-flex items-center gap-1.5">
                 <Compass size={14} className="text-[#006375]" /><span>Browse Experiences</span>
               </Link>

@@ -7,7 +7,7 @@ const DEFAULT_FILTERS = {
   location: 'Egypt Wide',
   budget: null,
   duration: null,
-  style: 'Couple',
+  sort: 'featured',
 };
 
 // Manages Explore page data fetching, pagination, search/mood/location/budget filtering.
@@ -91,7 +91,7 @@ export function useExplore() {
   };
 
   const filteredExperiences = useMemo(() => {
-    return experiences.filter((exp) => {
+    const list = experiences.filter((exp) => {
       const title = (exp.name || exp.title || '').toLowerCase();
       const location = (exp.location || '').toLowerCase();
       const desc = (exp.description || '').toLowerCase();
@@ -135,6 +135,17 @@ export function useExplore() {
 
       return true;
     });
+
+    if (filters.sort === 'price_asc') {
+      return [...list].sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+    }
+    if (filters.sort === 'price_desc') {
+      return [...list].sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+    }
+    if (filters.sort === 'rating') {
+      return [...list].sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+    }
+    return list;
   }, [experiences, searchQuery, selectedMood, filters]);
 
   return {

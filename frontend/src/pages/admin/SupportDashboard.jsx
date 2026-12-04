@@ -223,6 +223,12 @@ export default function SupportDashboard() {
                 >
                   <Flag className="size-3.5" /> Memory Reports
                 </Link>
+                <Link
+                  to="/admin/support"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 text-xs font-semibold hover:bg-sky-100 transition"
+                >
+                  <Inbox className="size-3.5" /> Support Inbox
+                </Link>
               </div>
             </article>
           </section>

@@ -199,7 +199,13 @@ export function useProfileData() {
           host: totalPlaces > 0 ? `${visitedCount}/${totalPlaces} Stops Visited` : 'Echo Concierge',
           snippet: trip.notes || firstExp?.description || `Journey archive for ${trip.destination || 'Egypt'}.`,
           sector: trip.destination || firstExp?.location || 'Egypt',
-          coverImage: cached?.coverImage || firstExp?.images?.[0] || firstExp?.image || '/hero-pyramids.jpg',
+          coverImage:
+            trip.coverImage ||
+            cached?.coverImage ||
+            firstExp?.images?.[0]?.url ||
+            firstExp?.images?.[0] ||
+            firstExp?.image ||
+            '/hero-pyramids.jpg',
         };
       });
 

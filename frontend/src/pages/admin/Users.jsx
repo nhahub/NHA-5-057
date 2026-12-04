@@ -68,7 +68,7 @@ export default function Users() {
               }`}
             >
               <option value="user">Tourist (User)</option>
-              <option value="reports_manager">Reports Manager</option>
+              <option value="reports_manager">Reporter</option>
               <option value="admin">Administrator</option>
             </select>
           </div>

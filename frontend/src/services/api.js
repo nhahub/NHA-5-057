@@ -158,4 +158,9 @@ export const hotelsApi = {
   getHotels: (params = {}) => api.get('/hotels', { params }),
 };
 
+// Support
+export const supportApi = {
+  submit: (data) => api.post('/support', data),
+};
+
 export default api;

@@ -36,6 +36,9 @@ exports.createReport = catchAsync(async (req, res, next) => {
           .slice(0, 1000)
       : "";
   const cleanPriority = ["low", "medium", "high", "urgent"].includes(priority) ? priority : "medium";
+  const cleanPhoto = photo?.url
+    ? { url: String(photo.url).trim(), ...(photo.publicId ? { publicId: String(photo.publicId).trim() } : {}) }
+    : undefined;
 
   if (type === "place") {
     if (!place?.name || typeof place.name !== "string" || !place.name.trim())
@@ -51,7 +54,7 @@ exports.createReport = catchAsync(async (req, res, next) => {
       category,
       priority: cleanPriority,
       details: cleanDetails,
-      photo: photo?.url ? { url: photo.url, publicId: photo.publicId } : undefined,
+      photo: cleanPhoto,
       reason: ["spam", "inappropriate", "harassment", "misinformation", "copyright", "other"].includes(reason) ? reason : "other",
       place: {
         name: place.name.trim(),
@@ -102,6 +105,7 @@ exports.createReport = catchAsync(async (req, res, next) => {
     targetModel,
     reason,
     details: cleanDetails,
+    photo: cleanPhoto,
     priority: cleanPriority,
     statusHistory: [
       {
