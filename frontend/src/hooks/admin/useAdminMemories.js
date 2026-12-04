@@ -26,6 +26,7 @@ export function useAdminMemories() {
 
   const [inspecting, setInspecting] = useState(null);
   const [deleting, setDeleting] = useState(null);
+  const [deleteError, setDeleteError] = useState('');
   const [moderating, setModerating] = useState(null);
   const [moderationNotes, setModerationNotes] = useState('');
   const [busy, setBusy] = useState(false);
@@ -78,6 +79,7 @@ export function useAdminMemories() {
   const executeRemove = async () => {
     if (!deleting) return;
     setBusy(true);
+    setDeleteError('');
     setFeedback({ error: '', success: '' });
     try {
       await adminService.memories.remove(deleting._id);
@@ -85,7 +87,9 @@ export function useAdminMemories() {
       setDeleting(null);
       await reload();
     } catch (err) {
-      setFeedback({ error: err.message || 'The memory could not be removed.', success: '' });
+      const message = err.message || 'The memory could not be removed.';
+      setDeleteError(message);
+      setFeedback({ error: message, success: '' });
     } finally {
       setBusy(false);
     }
@@ -98,6 +102,7 @@ export function useAdminMemories() {
     page, setPage,
     inspecting, setInspecting,
     deleting, setDeleting,
+    deleteError, setDeleteError,
     moderating, setModerating,
     moderationNotes, setModerationNotes,
     busy, feedback,

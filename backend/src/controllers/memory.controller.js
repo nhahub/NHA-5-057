@@ -86,7 +86,8 @@ async function listMemories(req, res, { staffModerationView = false } = {}) {
   const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
   const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 20));
   const staffAll = (staffModerationView || Boolean(all)) && isMemoryStaff(req.user?.role);
-  const filter = buildMemoryListFilter(req.user?.role, staffAll, staffModerationView);
+  const includeInactive = staffModerationView && req.query.includeInactive === "true";
+  const filter = buildMemoryListFilter(req.user?.role, staffAll, includeInactive);
 
   if (staffAll && ["approved", "flagged", "hidden"].includes(moderationStatus)) filter.moderationStatus = moderationStatus;
   if (experience) filter.experience = experience;
@@ -144,14 +145,30 @@ exports.getMemoryById = catchAsync(async (req, res, next) => {
 });
 
 exports.deleteMemory = catchAsync(async (req, res, next) => {
-  const query = {
+  const isAdmin = req.user?.role === "admin";
+  const ownerQuery = {
     _id: req.params.id,
-    isActive: true,
-    ...(req.user.role !== "admin" ? { user: req.user.id } : {}),
+    ...(isAdmin ? {} : { user: req.user.id }),
   };
-  const memory = await Memory.findOneAndUpdate(query, { isActive: false }, { returnDocument: "after" });
-  if (!memory) return next(new AppError("Memory not found or you do not have permission to delete it", 404));
-  if (req.user?.role === "admin")
+  const memory = await Memory.findOneAndUpdate(
+    { ...ownerQuery, isActive: { $ne: false } },
+    { isActive: false },
+    { returnDocument: "after" },
+  );
+
+  if (!memory) {
+    const alreadyDeleted = await Memory.exists(ownerQuery);
+    if (alreadyDeleted) {
+      return res.status(200).json({
+        status: "success",
+        message: "Memory was already deleted",
+        data: { alreadyDeleted: true },
+      });
+    }
+    return next(new AppError("Memory not found or you do not have permission to delete it", 404));
+  }
+
+  if (isAdmin)
     logAudit(req, {
       action: "memory.delete",
       resourceType: "memory",
