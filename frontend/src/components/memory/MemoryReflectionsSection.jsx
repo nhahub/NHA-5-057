@@ -42,7 +42,7 @@ export default function MemoryReflectionsSection({
             “Egypt cannot be hurried. Its sacred temples and silent desert wadis speak only to those who pause and listen.”
           </p>
           <span className="text-[11px] font-semibold text-[#765400] uppercase tracking-wider block">
-            — ECHO Cultural Archives
+            ECHO Cultural Archives
           </span>
         </div>
 
@@ -162,9 +162,8 @@ export default function MemoryReflectionsSection({
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-[#1D1C15]">{commenterName}</span>
                         <span
-                          className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
-                            commentUser.role === 'admin' ? 'bg-[#765400]/15 text-[#765400]' : 'bg-[#E5F3F6] text-[#006375]'
-                          }`}
+                          className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${commentUser.role === 'admin' ? 'bg-[#765400]/15 text-[#765400]' : 'bg-[#E5F3F6] text-[#006375]'
+                            }`}
                         >
                           {commenterBadge}
                         </span>
