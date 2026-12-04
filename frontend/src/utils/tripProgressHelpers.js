@@ -48,11 +48,29 @@ export function toProgressTrip(apiTrip, savedTrip) {
     String(place?.id || '').startsWith('place-')
   );
 
+  const formatTripDateRange = (start, end) => {
+    if (!start) return '';
+    const startDate = new Date(start);
+    if (Number.isNaN(startDate.getTime())) return '';
+    const fmt = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    if (!end) return fmt(startDate);
+    const endDate = new Date(end);
+    if (Number.isNaN(endDate.getTime())) return fmt(startDate);
+    return `${fmt(startDate)} – ${fmt(endDate)}`;
+  };
+
   return {
     ...savedTrip,
     id: String(apiTrip._id || apiTrip.id),
     title: apiTrip.title || '',
     destination: apiTrip.destination || '',
+    coverImage:
+      apiTrip.coverImage ||
+      savedTrip?.coverImage ||
+      experiences.find((e) => e?.images?.[0])?.images?.[0]?.url ||
+      experiences.find((e) => e?.images?.[0])?.images?.[0] ||
+      '',
+    dateRange: apiTrip.dateRange || savedTrip?.dateRange || formatTripDateRange(apiTrip.startDate, apiTrip.endDate),
     startDate: apiTrip.startDate || null,
     endDate: apiTrip.endDate || null,
     startTime: apiTrip.startTime || '',

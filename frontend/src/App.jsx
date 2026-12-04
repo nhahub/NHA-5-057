@@ -27,6 +27,7 @@ import SearchResults from './pages/SearchResults';
 import TripProgress from './pages/TripProgress';
 import TripArchive from './pages/TripArchive';
 import UserReports from './pages/Reports';
+import Support from './pages/Support';
 import MaintenanceShell from './maintenance/MaintenanceShell';
 
 // Admin Pages & Layouts (Code-split with React.lazy)
@@ -44,6 +45,7 @@ const Users = React.lazy(() => import('./pages/admin/Users'));
 const AdminTrips = React.lazy(() => import('./pages/admin/Trips'));
 const Categories = React.lazy(() => import('./pages/admin/Categories'));
 const Reports = React.lazy(() => import('./pages/admin/Reports'));
+const SupportMessages = React.lazy(() => import('./pages/admin/SupportMessages'));
 const SettingsPage = React.lazy(() => import('./pages/admin/Settings'));
 const AuditLog = React.lazy(() => import('./pages/admin/AuditLog'));
 
@@ -94,6 +96,7 @@ export default function App() {
           <Route path="/experiences/:id" element={<ExperienceDetails />} />
           <Route path="/memories" element={<Memories />} />
           <Route path="/memories/:id" element={<MemoryDetails />} />
+          <Route path="/support" element={<Support />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Login />} />
 
@@ -220,6 +223,7 @@ export default function App() {
               }
             />
             <Route path="reports" element={<Reports />} />
+            <Route path="support" element={<SupportMessages />} />
             <Route
               path="settings"
               element={

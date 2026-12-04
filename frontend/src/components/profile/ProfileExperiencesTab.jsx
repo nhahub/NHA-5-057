@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, ArrowRight } from 'lucide-react';
 
@@ -22,30 +21,30 @@ const ProfileExperiencesTab = ({ experiences }) => (
     {experiences.length > 0 ? (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {experiences.map((exp) => (
-          <div key={exp.id} className="bg-white rounded-2xl p-5 sm:p-6 border border-[#EFE8DA] shadow-xs flex flex-col justify-between">
-            <div className="flex items-start gap-4">
+          <div key={exp.id} className="min-w-0 bg-white rounded-2xl p-5 sm:p-6 border border-[#EFE8DA] shadow-xs flex flex-col justify-between">
+            <div className="flex items-start gap-4 min-w-0">
               <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 bg-[#F3EDE2]">
                 <img src={exp.coverImage} alt={exp.title} className="w-full h-full object-cover" />
               </div>
-              <div className="space-y-1 flex-1">
-                <div className="flex items-center gap-2">
+              <div className="space-y-1 flex-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className={`text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-md ${exp.tagColor}`}>{exp.tag}</span>
                   <span className="text-[11px] text-[#8A857C]">{exp.date}</span>
                 </div>
-                <h3 className="text-base font-serif font-bold text-[#1D1C15] leading-snug">{exp.title}</h3>
+                <h3 className="text-base font-serif font-bold text-[#1D1C15] leading-snug break-words">{exp.title}</h3>
                 <p className="text-[11px] text-[#765400] font-medium">Hosted by {exp.host}</p>
-                <p className="text-xs text-[#3E484C] line-clamp-2 mt-1 leading-relaxed">{exp.snippet}</p>
+                <p className="text-xs text-[#3E484C] line-clamp-2 mt-1 leading-relaxed break-words">{exp.snippet}</p>
               </div>
             </div>
 
-            <div className="mt-4 pt-3.5 border-t border-[#F3EDE2] flex items-center justify-between text-xs">
-              <div className="flex items-center gap-1.5 text-[#3E484C]">
-                <MapPin size={13} className="text-[#006375]" />
+            <div className="mt-4 pt-3.5 border-t border-[#F3EDE2] flex items-center justify-between text-xs gap-2">
+              <div className="flex items-center gap-1.5 text-[#3E484C] min-w-0">
+                <MapPin size={13} className="text-[#006375] shrink-0" />
                 <span className="truncate max-w-[180px]">{exp.sector}</span>
               </div>
               <Link
                 to={exp.tripId ? `/trips/${exp.tripId}/archive` : `/experiences/${exp.id}`}
-                className="text-[#006375] font-semibold hover:underline inline-flex items-center gap-1"
+                className="text-[#006375] font-semibold hover:underline inline-flex items-center gap-1 shrink-0"
               >
                 <span>{exp.tripId ? 'Trip Archive' : 'Archive'}</span>
                 <ArrowRight size={13} />

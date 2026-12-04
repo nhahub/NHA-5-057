@@ -66,6 +66,11 @@ const adminService = {
     update: (data) => api.patch('/admin/settings', data),
     getPublic: () => api.get('/settings/public'),
   },
+  support: {
+    getAll: (params = {}) => api.get('/support', { params }),
+    update: (id, data) => api.patch(`/support/${encodeURIComponent(id)}`, data),
+    remove: (id) => api.delete(`/support/${encodeURIComponent(id)}`),
+  },
 };
 
 export default adminService;

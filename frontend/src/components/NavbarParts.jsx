@@ -78,7 +78,7 @@ export function NavbarMobileDrawer({
       )}
       {isReportsManager && (
         <Link to="/admin" onClick={onClose} className="py-2 px-3 bg-[#765400]/10 text-[#765400] font-semibold text-sm rounded-xl flex items-center gap-2">
-          <ShieldCheck size={16} /><span>Reports Portal</span>
+          <ShieldCheck size={16} /><span>Reporter Portal</span>
         </Link>
       )}
 

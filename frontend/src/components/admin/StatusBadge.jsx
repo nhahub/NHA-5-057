@@ -8,7 +8,8 @@ const statusMap = {
   flagged: { label: 'Flagged', classes: 'bg-amber-50 text-amber-800 border-amber-200' },
   hidden: { label: 'Hidden', classes: 'bg-rose-50 text-rose-800 border-rose-200' },
 
-  // Reports Lifecycle
+  // Reports & Support Lifecycle
+  new: { label: 'New', classes: 'bg-amber-50 text-amber-800 border-amber-200' },
   pending: { label: 'Received', classes: 'bg-amber-50 text-amber-800 border-amber-200' },
   received: { label: 'Received', classes: 'bg-amber-50 text-amber-800 border-amber-200' },
   under_review: { label: 'Under Review', classes: 'bg-sky-50 text-sky-800 border-sky-200' },
@@ -30,7 +31,7 @@ const statusMap = {
 
   // Roles
   admin: { label: 'Admin', classes: 'bg-amber-50 text-amber-900 border-egyptian-gold/30' },
-  reports_manager: { label: 'Reports Manager', classes: 'bg-teal-50 text-teal-800 border-teal-200' },
+  reports_manager: { label: 'Reporter', classes: 'bg-teal-50 text-teal-800 border-teal-200' },
   user: { label: 'User', classes: 'bg-blue-50 text-blue-800 border-blue-200' },
 
   // Trips

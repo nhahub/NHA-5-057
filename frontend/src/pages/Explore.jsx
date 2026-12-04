@@ -49,7 +49,7 @@ export default function Explore() {
           </form>
 
           <MoodSelector selectedMood={e.selectedMood} onSelectMood={e.setSelectedMood} onClear={() => e.setSelectedMood(null)} />
-          <FilterBar filters={e.filters} onFilterChange={e.handleFilterChange} />
+          <FilterBar filters={e.filters} onFilterChange={e.handleFilterChange} onReset={e.resetFilters} />
         </section>
 
         <section className="flex flex-col gap-6">

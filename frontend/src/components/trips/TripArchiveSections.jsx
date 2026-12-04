@@ -1,26 +1,37 @@
 import { Link } from 'react-router-dom';
 import { Calendar, Camera, CheckCircle2, CreditCard, MapPin, PlusCircle, Sparkles, Star } from 'lucide-react';
+import TripNotesList from './TripNotesList';
 
 export function TripArchiveHero({ trip, kpis, isCompleted }) {
   return (
     <section className="bg-white rounded-3xl border border-[#EFE8DA] overflow-hidden shadow-xs grid grid-cols-1 lg:grid-cols-12">
       <div className="lg:col-span-5 h-56 lg:h-auto bg-[#E6F3F5] relative">
-        <img src={trip.coverImage || '/hero-pyramids.jpg'} alt={trip.title} className="w-full h-full object-cover" />
+        <img
+          src={trip.coverImage || '/hero-pyramids.jpg'}
+          alt={trip.title}
+          onError={(e) => {
+            if (!e.currentTarget.dataset.fallback) {
+              e.currentTarget.dataset.fallback = '1';
+              e.currentTarget.src = '/hero-pyramids.jpg';
+            }
+          }}
+          className="w-full h-full object-cover"
+        />
         <span className={`absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider text-white shadow-xs ${isCompleted ? 'bg-emerald-600' : 'bg-[#765400]'}`}>
           <CheckCircle2 size={12} /><span>{isCompleted ? 'Completed Archive' : 'Journey In Progress'}</span>
         </span>
       </div>
-      <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-6">
-        <div className="space-y-2">
+      <div className="lg:col-span-7 min-w-0 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+        <div className="space-y-2 min-w-0">
           <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#006375]">
             <Sparkles size={13} /><span>EXPEDITION ARCHIVE DOSSIER</span>
           </span>
-          <h1 className="text-2xl sm:text-4xl font-serif font-bold text-[#1D1C15] leading-tight">{trip.title}</h1>
+          <h1 className="text-2xl sm:text-4xl font-serif font-bold text-[#1D1C15] leading-tight break-words">{trip.title}</h1>
           <div className="flex flex-wrap items-center gap-4 text-xs text-[#626053] pt-1">
             <span className="inline-flex items-center gap-1.5"><MapPin size={13} className="text-[#006375]" />{trip.destination || 'Egypt'}</span>
             <span className="inline-flex items-center gap-1.5"><Calendar size={13} className="text-[#765400]" />{trip.dateRange || 'Curated Dates'}</span>
           </div>
-          {trip.notes && <p className="text-xs sm:text-sm text-[#3E484C] leading-relaxed pt-2">{trip.notes}</p>}
+          <TripNotesList notes={trip.notes} className="pt-2" />
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-[#F3EDE2]">
           {kpis.map((k) => (
