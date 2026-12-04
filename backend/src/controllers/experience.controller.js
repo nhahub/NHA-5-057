@@ -1,4 +1,5 @@
 const Experience = require("../models/experience.model.js");
+const Memory = require("../models/memory.model.js");
 const User = require("../models/user.model.js");
 const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/AppError");
@@ -6,6 +7,7 @@ const { logAudit } = require("../utils/audit");
 const { uploadImagesToCloudinary, deleteUploadedImages } = require("../services/cloudinary.service");
 const { getLocalityFeature, isPointInGovernorate, isPointInLocality } = require("../utils/egypt-governorates");
 const { parseJsonField, normalizeCoordinates, mergeStops, toPublicExperience } = require("../utils/experience-stops");
+const { buildMemoryListFilter } = require("../utils/memory-visibility");
 
 const parseStrArr = (v) => {
   if (Array.isArray(v) || typeof v !== "string") return v;
@@ -208,13 +210,28 @@ exports.getAll = catchAsync(async (req, res) => {
       .limit(l),
     Experience.countDocuments(filter),
   ]);
+
+  const expIds = experiences.map((e) => e._id);
+  const memoryCounts = expIds.length
+    ? await Memory.aggregate([
+        { $match: { experience: { $in: expIds }, ...buildMemoryListFilter(null, false, false) } },
+        { $group: { _id: "$experience", count: { $sum: 1 } } },
+      ])
+    : [];
+  const countMap = new Map(memoryCounts.map((m) => [String(m._id), m.count]));
+  const enrichedExperiences = experiences.map((exp) => {
+    const obj = exp.toObject ? exp.toObject() : { ...exp };
+    obj.sharedMemoriesCount = countMap.get(String(exp._id)) || 0;
+    return obj;
+  });
+
   res.status(200).json({
     status: "success",
-    results: experiences.length,
+    results: enrichedExperiences.length,
     total,
     page: p,
     totalPages: Math.ceil(total / l),
-    data: { experiences },
+    data: { experiences: enrichedExperiences },
   });
 });
 

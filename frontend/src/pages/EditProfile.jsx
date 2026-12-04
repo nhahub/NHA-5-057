@@ -64,11 +64,15 @@ export default function EditProfile() {
             <div className="pb-6 border-b border-[#F3EDE2]">
               <label className="block text-xs font-semibold uppercase tracking-wider text-[#1D1C15] mb-3">Profile Cover</label>
               <div className="space-y-4">
-                <div className="relative aspect-[3/1] min-h-36 overflow-hidden rounded-2xl border border-[#E7E2D7] bg-[#F3EDE2]">
+                <div className="relative aspect-[3/1] min-h-36 overflow-hidden rounded-2xl border border-[#E7E2D7] bg-gradient-to-br from-[#FFF9EE] via-[#FAF0DA] to-[#F2E2BE]">
                   <img
                     src={p.coverImagePreview || p.defaultCoverImage}
                     alt="Profile cover preview"
-                    className="w-full h-full object-cover"
+                    className={
+                      !p.coverImagePreview && p.defaultCoverImage === '/echo-logo.svg'
+                        ? 'w-full h-full object-contain p-6'
+                        : 'w-full h-full object-cover'
+                    }
                   />
                   <span className="absolute bottom-3 left-3 rounded-full bg-black/65 px-3 py-1.5 text-[10px] font-semibold text-white backdrop-blur-sm">
                     {p.coverImagePreview ? 'Your personal cover' : 'Default profile cover'}

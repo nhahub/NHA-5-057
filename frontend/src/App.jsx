@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import {
   BrowserRouter as Router,
   Routes,
@@ -7,28 +7,29 @@ import {
   useLocation,
 } from 'react-router-dom';
 
-// Main Pages
+// Main Pages (Home eager for fast initial paint; secondary routes lazy-loaded)
 import Home from './pages/Home';
-import Login from './pages/Login';
-import Profile from './pages/Profile';
-import EditProfile from './pages/EditProfile';
-import Memories from './pages/Memories';
-import MemoryDetails from './pages/MemoryDetails';
-import CreateMemory from './pages/CreateMemory';
-import Trips from './pages/Trips';
-import Saved from './pages/Saved';
-import AiCurator from './pages/AiCurator';
-import StaysAndPlaces from './pages/StaysAndPlaces';
+import MaintenanceShell from './maintenance/MaintenanceShell';
+
+const Login = React.lazy(() => import('./pages/Login'));
+const Profile = React.lazy(() => import('./pages/Profile'));
+const EditProfile = React.lazy(() => import('./pages/EditProfile'));
+const Memories = React.lazy(() => import('./pages/Memories'));
+const MemoryDetails = React.lazy(() => import('./pages/MemoryDetails'));
+const CreateMemory = React.lazy(() => import('./pages/CreateMemory'));
+const Trips = React.lazy(() => import('./pages/Trips'));
+const Saved = React.lazy(() => import('./pages/Saved'));
+const AiCurator = React.lazy(() => import('./pages/AiCurator'));
+const StaysAndPlaces = React.lazy(() => import('./pages/StaysAndPlaces'));
 
 // Experiences & Exploration Pages
-import Explore from './pages/Explore';
-import ExperienceDetails from './pages/ExperienceDetails';
-import SearchResults from './pages/SearchResults';
-import TripProgress from './pages/TripProgress';
-import TripArchive from './pages/TripArchive';
-import UserReports from './pages/Reports';
-import Support from './pages/Support';
-import MaintenanceShell from './maintenance/MaintenanceShell';
+const Explore = React.lazy(() => import('./pages/Explore'));
+const ExperienceDetails = React.lazy(() => import('./pages/ExperienceDetails'));
+const SearchResults = React.lazy(() => import('./pages/SearchResults'));
+const TripProgress = React.lazy(() => import('./pages/TripProgress'));
+const TripArchive = React.lazy(() => import('./pages/TripArchive'));
+const UserReports = React.lazy(() => import('./pages/Reports'));
+const Support = React.lazy(() => import('./pages/Support'));
 
 // Admin Pages & Layouts (Code-split with React.lazy)
 import { useAuth } from './context/AuthContext';
@@ -85,6 +86,13 @@ export default function App() {
     <Router>
       <ScrollToTop />
       <MaintenanceShell>
+        <Suspense
+          fallback={
+            <div className="flex min-h-screen items-center justify-center bg-[#FFF9EE]">
+              <div className="w-8 h-8 border-2 border-[#006375] border-t-transparent rounded-full animate-spin" />
+            </div>
+          }
+        >
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<Navigate to="/home" replace />} />
@@ -255,6 +263,7 @@ export default function App() {
             }
           />
         </Routes>
+        </Suspense>
       </MaintenanceShell>
     </Router>
   );

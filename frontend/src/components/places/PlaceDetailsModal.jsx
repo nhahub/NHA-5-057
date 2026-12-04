@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { ExternalLink, Globe, MapPin, Sparkles, Star, X } from 'lucide-react';
 import PlaceImage from './PlaceImage';
 import PlaceSaveOrTripButton from './PlaceSaveOrTripButton';
-import { buildPlaceAiPrompt, formatPriceLevel } from '../../utils/placeUtils';
+import { buildPlaceAiPrompt, formatPriceLevel, isIllustrativeImage } from '../../utils/placeUtils';
 
 export default function PlaceDetailsModal({
   place,
@@ -19,6 +19,7 @@ export default function PlaceDetailsModal({
   if (!place) return null;
 
   const priceSymbol = formatPriceLevel(place.priceLevel);
+  const isIllustrative = isIllustrativeImage(place);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -27,6 +28,7 @@ export default function PlaceDetailsModal({
         <div className="relative h-56 sm:h-64 bg-[#F4E8CF] shrink-0">
           <PlaceImage
             place={place}
+            section={section}
             realClassName="w-full h-full object-cover"
             fallbackClassName="w-full h-full object-contain p-10 bg-[#FFF9EE]"
           />
@@ -56,7 +58,28 @@ export default function PlaceDetailsModal({
                 {priceSymbol}
               </span>
             )}
+            {isIllustrative && (
+              <span className="bg-[#1D1C15]/80 backdrop-blur-xs text-white/90 px-2.5 py-1 rounded-full text-[11px] font-medium">
+                Illustrative image
+              </span>
+            )}
           </div>
+          {place.photographer && (
+            <div className="absolute bottom-4 right-4 bg-[#1D1C15]/75 backdrop-blur-xs text-white/90 px-2.5 py-1 rounded-full text-[10px]">
+              {place.attributionUrl ? (
+                <a
+                  href={place.attributionUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:underline"
+                >
+                  Photo by {place.photographer}
+                </a>
+              ) : (
+                <span>Photo by {place.photographer}</span>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="p-6 sm:p-7 overflow-y-auto space-y-4">

@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Compass, Search } from 'lucide-react';
+import { ArrowRight, Compass, Search, SlidersHorizontal, X } from 'lucide-react';
 import MainLayout from '../layouts/MainLayout';
 import ExperienceCard from '../components/common/ExperienceCard';
 import MoodSelector from '../components/common/MoodSelector';
@@ -12,45 +13,87 @@ import { useExplore } from '../hooks/useExplore';
 // Main Explore Egypt discovery page: search, mood/filter controls, experiences grid, map, and memories.
 export default function Explore() {
   const e = useExplore();
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const activeFiltersCount = [
+    e.selectedMood,
+    e.filters?.location && e.filters.location !== 'Egypt Wide' ? e.filters.location : null,
+    e.filters?.budget,
+    e.filters?.duration,
+    e.filters?.sort && e.filters.sort !== 'featured' ? e.filters.sort : null,
+  ].filter(Boolean).length;
 
   return (
     <MainLayout>
-      <div className="flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 flex flex-col gap-12 md:gap-16">
-        <section className="flex flex-col gap-5 pt-2">
-          <PageEyebrow label="Explore Egypt" sublabel="Curated Sanctuaries" />
-
-          <div className="flex flex-col gap-2 max-w-[850px]">
-            <h1 className="text-[36px] sm:text-[46px] md:text-[54px] font-bold tracking-tight text-[#1D1C15] leading-[1.1]">
+      <div className="flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-6 flex flex-col gap-6 md:gap-8">
+        <section className="flex flex-col gap-3 pt-1">
+          <div>
+            <PageEyebrow label="Explore Egypt" sublabel="Curated Sanctuaries" />
+            <h1 className="text-[28px] sm:text-[34px] md:text-[40px] font-bold tracking-tight text-[#1D1C15] leading-[1.12] mt-1">
               What do you want to{' '}
               <span className="font-serif italic font-normal text-[#006375]">experience?</span>
             </h1>
-            <p className="text-[#3e484c] text-[16px] md:text-[18px] leading-[28px]">
-              Egypt told through living oral histories, verified quiet corners, and authentic local hosts.
-            </p>
           </div>
 
-          <form onSubmit={e.handleSearchSubmit} className="bg-white rounded-[16px] p-2 shadow-[0px_8px_30px_-4px_rgba(11,45,58,0.06)] border border-[#ede8dd] flex items-center gap-2 transition-shadow focus-within:shadow-[0px_10px_35px_-4px_rgba(0,99,117,0.15)]">
-            <div className="flex-1 flex items-center pl-4 gap-3">
-              <Search className="w-5 h-5 text-[#3e484c]/60 shrink-0" />
-              <input
-                type="text"
-                value={e.searchQuery}
-                onChange={(ev) => e.setSearchQuery(ev.target.value)}
-                placeholder="Search by city, temple, mood (e.g. Luxor, Sunset, Felucca, Silence)..."
-                className="w-full bg-transparent border-none outline-none text-[#1D1C15] text-[14px] md:text-[15px] placeholder-[#8a857c]"
-              />
-            </div>
-            <button type="submit" className="bg-[#006375] hover:bg-[#004f5e] text-white text-[14px] font-semibold px-6 py-3 rounded-[12px] transition-colors shrink-0 shadow-xs cursor-pointer">
-              Search
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <form onSubmit={e.handleSearchSubmit} className="flex-1 bg-white rounded-[14px] p-1.5 shadow-[0px_6px_24px_-4px_rgba(11,45,58,0.06)] border border-[#ede8dd] flex items-center gap-2 transition-shadow focus-within:shadow-[0px_10px_35px_-4px_rgba(0,99,117,0.15)]">
+              <div className="flex-1 flex items-center pl-3.5 gap-2.5">
+                <Search className="w-4 h-4 text-[#3e484c]/60 shrink-0" />
+                <input
+                  type="text"
+                  value={e.searchQuery}
+                  onChange={(ev) => e.setSearchQuery(ev.target.value)}
+                  placeholder="Search by city, temple, mood (e.g. Luxor, Alexandria, Sunset)..."
+                  className="w-full bg-transparent border-none outline-none text-[#1D1C15] text-[14px] placeholder-[#8a857c]"
+                />
+              </div>
+              <button type="submit" className="bg-[#006375] hover:bg-[#004f5e] text-white text-[13px] font-semibold px-5 py-2.5 rounded-[10px] transition-colors shrink-0 shadow-xs cursor-pointer">
+                Search
+              </button>
+            </form>
+
+            <button
+              type="button"
+              onClick={() => setFiltersOpen((prev) => !prev)}
+              aria-expanded={filtersOpen}
+              className={`inline-flex items-center justify-center gap-2 px-4 py-3 rounded-[14px] border text-[13px] font-semibold transition-all cursor-pointer shrink-0 ${
+                filtersOpen || activeFiltersCount > 0
+                  ? 'bg-[#006375] text-white border-[#006375] shadow-xs'
+                  : 'bg-white text-[#1D1C15] border-[#ede8dd] hover:bg-[#F9F3E8]'
+              }`}
+            >
+              <SlidersHorizontal className="w-4 h-4 shrink-0" />
+              <span>Filters</span>
+              {activeFiltersCount > 0 && (
+                <span className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold leading-none ${
+                  filtersOpen || activeFiltersCount > 0 ? 'bg-white text-[#006375]' : 'bg-[#006375] text-white'
+                }`}>
+                  {activeFiltersCount}
+                </span>
+              )}
             </button>
-          </form>
 
-          <div className="bg-[#F9F3E8]/80 border border-[#E7E2D7] rounded-2xl p-4 sm:p-5 space-y-4">
-            <MoodSelector selectedMood={e.selectedMood} onSelectMood={e.setSelectedMood} onClear={() => e.setSelectedMood(null)} />
-            <div className="border-t border-[#E7E2D7]/90 pt-3.5">
-              <FilterBar embedded filters={e.filters} onFilterChange={e.handleFilterChange} onReset={e.resetFilters} />
-            </div>
+            {activeFiltersCount > 0 && (
+              <button
+                type="button"
+                onClick={e.resetFilters}
+                className="inline-flex items-center justify-center gap-1 px-3 py-3 rounded-[14px] border border-[#ede8dd] bg-white hover:bg-[#F9F3E8] text-[#765400] text-[12px] font-semibold transition-colors cursor-pointer shrink-0"
+                title="Reset all filters"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>Clear</span>
+              </button>
+            )}
           </div>
+
+          {filtersOpen && (
+            <div className="bg-[#F9F3E8]/90 border border-[#E7E2D7] rounded-2xl p-4 space-y-3.5">
+              <MoodSelector selectedMood={e.selectedMood} onSelectMood={e.setSelectedMood} onClear={() => e.setSelectedMood(null)} />
+              <div className="border-t border-[#E7E2D7]/90 pt-3">
+                <FilterBar embedded filters={e.filters} onFilterChange={e.handleFilterChange} onReset={e.resetFilters} />
+              </div>
+            </div>
+          )}
         </section>
 
         <section className="flex flex-col gap-6">

@@ -11,7 +11,7 @@ export function useEditProfile() {
   const coverFileInputRef = useRef(null);
   const { updateUser, refreshUser } = useAuth();
   const { platformSettings } = useMaintenance();
-  const defaultCoverImage = platformSettings?.profileCover?.image || '/hero-nile.jpg';
+  const defaultCoverImage = platformSettings?.profileCover?.image || '/echo-logo.svg';
 
   const [form, setForm] = useState({ name: '', email: '', location: '', bio: '' });
   const [imagePreview, setImagePreview] = useState(null);

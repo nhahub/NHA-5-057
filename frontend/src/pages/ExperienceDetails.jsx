@@ -67,7 +67,7 @@ export default function ExperienceDetails() {
     <div className="min-h-screen w-full min-w-0 overflow-x-clip bg-[#fff9ee] text-[#1d1c15] selection:bg-[#ffdea6] flex flex-col justify-between font-sans">
       <Navbar />
 
-      <div className="min-w-0 flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 flex flex-col gap-8 md:gap-14 pb-28">
+      <div className="min-w-0 flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 md:py-7 flex flex-col gap-7 md:gap-10">
         {/* Top Breadcrumbs & Report Action */}
         <nav className="flex items-center justify-between gap-4 text-[13px] font-medium text-[#5E6B6E] border-b border-[#ede8dd]/60 pb-4">
           <div className="flex items-center gap-2 overflow-hidden text-ellipsis whitespace-nowrap">
@@ -103,11 +103,32 @@ export default function ExperienceDetails() {
           price={vm.price}
         />
 
-        <ExperienceNarrativeSection
-          matchDna={vm.matchDna}
-          matchPercentage={vm.matchPercentage}
-          editorialNarrative={vm.editorialNarrative}
-        />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-8 min-w-0">
+            <ExperienceNarrativeSection
+              matchDna={vm.matchDna}
+              matchPercentage={vm.matchPercentage}
+              editorialNarrative={vm.editorialNarrative}
+            />
+          </div>
+
+          <div className="lg:col-span-4">
+            <ExperienceBookingBar
+              price={vm.totalPrice}
+              additionalPrice={vm.additionalServicesPrice}
+              duration={vm.duration}
+              category={experience.category}
+              isSaved={vm.isSaved}
+              onToggleSave={vm.handleToggleSave}
+              onShare={() => {
+                navigator.clipboard?.writeText(window.location.href);
+                vm.triggerToast('Experience link copied to clipboard!');
+              }}
+              onReport={() => vm.setIsReportModalOpen(true)}
+              onBook={() => vm.setIsBookingModalOpen(true)}
+            />
+          </div>
+        </div>
 
         <ExperienceItinerarySection
           itineraryStops={vm.itineraryStops}
@@ -142,21 +163,6 @@ export default function ExperienceDetails() {
 
         <ExperienceRelatedSection relatedExperiences={vm.relatedExperiences} />
       </div>
-
-      <ExperienceBookingBar
-        price={vm.totalPrice}
-        additionalPrice={vm.additionalServicesPrice}
-        duration={vm.duration}
-        category={experience.category}
-        isSaved={vm.isSaved}
-        onToggleSave={vm.handleToggleSave}
-        onShare={() => {
-          navigator.clipboard?.writeText(window.location.href);
-          vm.triggerToast('Experience link copied to clipboard!');
-        }}
-        onReport={() => vm.setIsReportModalOpen(true)}
-        onBook={() => vm.setIsBookingModalOpen(true)}
-      />
 
       <ReportModal
         isOpen={vm.isReportModalOpen}
@@ -199,7 +205,7 @@ export default function ExperienceDetails() {
         onCancel={vm.cancelLeavePrompt}
       />
 
-      <div className="bg-[#1d1c15] pb-32">
+      <div className="bg-[#1d1c15]">
         <Footer />
       </div>
     </div>

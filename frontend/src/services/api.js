@@ -148,14 +148,20 @@ export const weatherApi = {
 
 // AI
 export const aiApi = {
-  curateTrip: (data) => api.post('/ai/curate-trip', data),
-  craftStory: (data) => api.post('/ai/craft-story', data),
-  exploreVisual: (data) => api.post('/ai/explore-visual', data),
+  curateTrip: (data) => api.post('/ai/curate-trip', data, { timeout: 60_000 }),
+  craftStory: (data) => api.post('/ai/craft-story', data, { timeout: 60_000 }),
+  exploreVisual: (data) => api.post('/ai/explore-visual', data, { timeout: 60_000 }),
 };
 
 // Hotels (Google Places API New)
 export const hotelsApi = {
   getHotels: (params = {}) => api.get('/hotels', { params }),
+};
+
+// Place Images (Multi-source resolution & refresh)
+export const placesApi = {
+  getImages: (placeId, params = {}) => api.get(`/places/${encodeURIComponent(placeId)}/images`, { params }),
+  refreshImages: (placeId, data = {}) => api.post(`/places/${encodeURIComponent(placeId)}/images/refresh`, data),
 };
 
 // Support

@@ -7,7 +7,7 @@ async function callGemini(contents, generationConfig = {}) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new AppError("GEMINI_API_KEY is not configured on the backend server.", 500);
   let lastError = null;
-  for (const model of ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-2.5-flash-lite"]) {
+  for (const model of ["gemini-3.1-flash-lite", "gemini-3-flash-preview", "gemini-2.5-flash"]) {
     try {
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
@@ -18,6 +18,7 @@ async function callGemini(contents, generationConfig = {}) {
             contents,
             generationConfig: { temperature: 0.7, maxOutputTokens: 1600, ...generationConfig },
           }),
+          signal: AbortSignal.timeout(12000),
         },
       );
       const data = await response.json();
@@ -40,7 +41,7 @@ const extractJson = (raw) => {
   }
 };
 
-async function getSiteContext(queryText = "", budget = null, limit = 24) {
+async function getSiteContext(queryText = "", budget = null, limit = 15) {
   const words = String(queryText)
     .trim()
     .split(/[\s,،.!?]+/)

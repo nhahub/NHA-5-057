@@ -14,6 +14,13 @@ const hotelItemSchema = new mongoose.Schema(
     googleMapsUri: { type: String, default: "" },
     photoName: { type: String, default: "" },
     imageUrl: { type: String, default: "" },
+    provider: { type: String, default: "" },
+    imageType: { type: String, default: "" },
+    verified: { type: Boolean, default: false },
+    photographer: { type: String, default: "" },
+    attributionUrl: { type: String, default: "" },
+    sourceUrl: { type: String, default: "" },
+    lastCheckedAt: { type: Date },
     location: {
       lat: { type: Number },
       lng: { type: Number },

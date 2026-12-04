@@ -13,7 +13,7 @@ export default function ExperienceHeroSection({
 }) {
   return (
     <section className="relative w-full rounded-[24px] overflow-hidden shadow-[0px_20px_25px_-5px_rgba(0,0,0,0.1),0px_8px_10px_-6px_rgba(0,0,0,0.1)] border border-[#ede8dd]">
-      <div className="relative h-[480px] md:h-[540px] w-full flex flex-col justify-end p-6 sm:p-10 md:p-12">
+      <div className="relative h-[260px] sm:h-[310px] md:h-[350px] w-full flex flex-col justify-end p-5 sm:p-8">
         <img src={heroImage} alt={title} className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-[rgba(50,48,41,0.95)] via-[rgba(50,48,41,0.5)] to-transparent pointer-events-none" />
 
@@ -42,7 +42,7 @@ export default function ExperienceHeroSection({
             ))}
           </div>
 
-          <h1 className="[overflow-wrap:anywhere] text-[38px] sm:text-[52px] md:text-[64px] font-extrabold tracking-tight leading-[1.05] drop-shadow-md text-white">
+          <h1 className="[overflow-wrap:anywhere] text-[28px] sm:text-[38px] md:text-[46px] font-extrabold tracking-tight leading-[1.08] drop-shadow-md text-white">
             {title}
           </h1>
 

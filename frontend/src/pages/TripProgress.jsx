@@ -1,14 +1,16 @@
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, CreditCard, Layers, Star } from 'lucide-react';
-import ReportModal from '../components/ReportModal';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
+import ReportModal from '../components/modals/ReportModal';
+import Navbar from '../components/layout/Navbar';
+import Footer from '../components/layout/Footer';
 import useTripProgress from '../hooks/useTripProgress';
 import TripProgressHeader from '../components/trips/TripProgressHeader';
 import TripPlacesTab from '../components/trips/TripPlacesTab';
 import TripExpensesTab from '../components/trips/TripExpensesTab';
 import TripReviewsTab from '../components/trips/TripReviewsTab';
 import TripProgressModals from '../components/trips/TripProgressModals';
+
+const clsx = (...args) => args.filter(Boolean).join(' ');
 
 // TripProgress page: orchestrates trip tracking via `useTripProgress` and modular tab components.
 export default function TripProgress() {

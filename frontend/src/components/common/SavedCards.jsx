@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Building2, Clock, ExternalLink, Globe, MapPin, Sparkles, Star, Trash2, UtensilsCrossed } from 'lucide-react';
 import { formatExperienceDuration } from '../../utils/experienceDuration';
+import PlaceImage from '../places/PlaceImage';
+import { isIllustrativeImage } from '../../utils/placeUtils';
 
 // Saved experience card with remove action and link to ExperienceDetails.
 export function SavedExperienceCard({ exp, onRemove }) {
@@ -68,23 +70,22 @@ export function SavedExperienceCard({ exp, onRemove }) {
 export function SavedPlaceCard({ place, onRemove }) {
   const id = place.placeId || place.id;
   const isRestaurant = place.section === 'restaurants';
-  const base = import.meta.env.VITE_API_BASE_URL || '/api';
-  const imgUrl = place.photoName
-    ? `${base}/hotels/photo?name=${encodeURIComponent(place.photoName)}`
-    : place.imageUrl || '/echo-logo.svg';
+  const isIllustrative = isIllustrativeImage(place);
 
   return (
     <div className="bg-[#FFFDF9] border border-[#E7E2D7] rounded-3xl overflow-hidden hover:shadow-md transition-all flex flex-col justify-between group">
       <div className="relative h-44 overflow-hidden bg-[#F5EFE6]">
-        <img
-          src={imgUrl}
-          alt={place.name}
-          onError={(e) => {
-            e.currentTarget.src = '/echo-logo.svg';
-            e.currentTarget.className = 'w-full h-full object-contain p-8 bg-[#FFF9EE]';
-          }}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+        <PlaceImage
+          place={place}
+          section={place.section}
+          realClassName="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          fallbackClassName="w-full h-full object-contain p-8 bg-[#FFF9EE]"
         />
+        {isIllustrative && (
+          <span className="absolute bottom-3 left-3 bg-[#1D1C15]/75 backdrop-blur-xs text-white/90 px-2.5 py-0.5 rounded-full text-[10px] font-medium">
+            Illustrative image
+          </span>
+        )}
         <div className="absolute top-3 left-3 flex items-center gap-1.5">
           <span className="bg-[#006375]/90 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow-xs">
             {isRestaurant ? <UtensilsCrossed size={11} className="text-[#FFDEA6]" /> : <Building2 size={11} className="text-[#FFDEA6]" />}

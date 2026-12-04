@@ -1,32 +1,47 @@
 import { useState } from 'react';
 import { getPlaceFallbackImage, getPlaceImage, hasRealImage } from '../../utils/placeUtils';
 
-export default function PlaceImage({ place, realClassName }) {
+export default function PlaceImage({
+  place,
+  section,
+  realClassName,
+  fallbackClassName = 'w-full h-full object-cover',
+}) {
   const [failedUrl, setFailedUrl] = useState(null);
-  const src = getPlaceImage(place);
-  const useLogoFallback = !hasRealImage(place) || failedUrl === src;
+  const [loadedUrl, setLoadedUrl] = useState(null);
 
-  if (useLogoFallback) {
-    return (
-      <div className="w-full h-full bg-[#1D1C15] flex items-center justify-center p-6">
-        <img
-          src={getPlaceFallbackImage(place)}
-          alt={place.name}
-          loading="lazy"
-          className="max-h-14 w-auto object-contain opacity-90"
-        />
-      </div>
-    );
-  }
+  const src = getPlaceImage(place, section);
+  const fallbackSrc = getPlaceFallbackImage(place, section);
+  const useFallback = !hasRealImage(place) || failedUrl === src;
+  const activeSrc = useFallback ? fallbackSrc : src;
+  const isLoaded = loadedUrl === activeSrc;
 
   return (
-    <img
-      src={src}
-      alt={place.name}
-      loading="lazy"
-      referrerPolicy="no-referrer"
-      onError={() => setFailedUrl(src)}
-      className={realClassName}
-    />
+    <div className="relative w-full h-full">
+      {!isLoaded && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#EFE8DA] via-[#F7F1E5] to-[#EFE8DA] animate-pulse"
+        />
+      )}
+      <img
+        src={activeSrc}
+        alt={place?.name || 'ECHO Egypt destination'}
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onLoad={() => setLoadedUrl(activeSrc)}
+        onError={() => {
+          if (!useFallback) {
+            setFailedUrl(src);
+          } else {
+            setLoadedUrl(activeSrc);
+          }
+        }}
+        className={`${useFallback ? fallbackClassName : realClassName} transition-opacity duration-300 ${
+          isLoaded ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+    </div>
   );
 }

@@ -18,7 +18,10 @@ export function useHomeData() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([experiencesApi.getExperiences({ limit: 50 }), memoriesApi.getMemories({ limit: 50 })])
+    Promise.all([
+      experiencesApi.getExperiences({ limit: 9, sort: '-rating,-reviewsCount,-createdAt' }),
+      memoriesApi.getMemories({ limit: 50 }),
+    ])
       .then(([expRes, memRes]) => {
         if (!active) return;
         setExperiences(expRes?.data?.experiences || expRes?.experiences || expRes?.data?.data?.experiences || []);

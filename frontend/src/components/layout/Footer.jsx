@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { Headphones } from 'lucide-react';
 
 const Footer = () => {
   return (
@@ -48,13 +47,6 @@ const Footer = () => {
               <li><Link to="/support" className="hover:text-white transition-colors">Support Center</Link></li>
               <li><Link to="/reports" className="hover:text-white transition-colors">Report an Issue</Link></li>
             </ul>
-            <Link
-              to="/support"
-              className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[#C89B3C]/35 bg-[#C89B3C]/12 px-3.5 py-1.5 text-[11px] font-semibold text-[#E6C578] hover:bg-[#C89B3C]/22 transition-colors"
-            >
-              <Headphones className="size-3.5" />
-              <span>Contact Support</span>
-            </Link>
           </div>
         </div>
 

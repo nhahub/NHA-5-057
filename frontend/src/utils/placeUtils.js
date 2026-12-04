@@ -2,19 +2,23 @@ export function getPlaceFallbackImage() {
   return '/echo-logo.svg';
 }
 
-export function getPlaceImage(place) {
+export function getPlaceImage(place, section) {
   if (place?.photoName) {
     const base = import.meta.env.VITE_API_BASE_URL || '/api';
     return `${base}/hotels/photo?name=${encodeURIComponent(place.photoName)}`;
   }
-  if (place?.imageUrl) {
+  if (place?.imageUrl && place?.imageType !== 'placeholder') {
     return place.imageUrl;
   }
-  return getPlaceFallbackImage(place);
+  return getPlaceFallbackImage(place, section);
 }
 
 export function hasRealImage(place) {
-  return Boolean(place?.photoName || place?.imageUrl);
+  return Boolean(place?.photoName || (place?.imageUrl && place?.imageType !== 'placeholder'));
+}
+
+export function isIllustrativeImage(place) {
+  return place?.imageType === 'illustrative' || (!place?.verified && place?.provider === 'pexels');
 }
 
 export function formatPriceLevel(level) {

@@ -1,6 +1,7 @@
 const HotelCache = require("../models/hotel-cache.model");
 const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/AppError");
+const { resolvePlaceImages, runWithConcurrency } = require("../services/image.service");
 
 const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
@@ -162,7 +163,7 @@ exports.getHotels = catchAsync(async (req, res, next) => {
   const search = String(req.query.search || "").trim();
   const forceRefresh = req.query.refresh === "true";
 
-  const cacheKey = `v5|${type}|${governorate.toLowerCase()}|${style}|${search.toLowerCase()}`;
+  const cacheKey = `v6|${type}|${governorate.toLowerCase()}|${style}|${search.toLowerCase()}`;
 
   if (!forceRefresh) {
     const cached = await HotelCache.findOne({ cacheKey }).lean();
@@ -230,6 +231,7 @@ exports.getHotels = catchAsync(async (req, res, next) => {
       googleMapsUri: p.googleMapsUri || "",
       photoName: "",
       imageUrl: "",
+      photos: Array.isArray(p.photos) ? p.photos : [],
       location: {
         lat: p.location?.latitude ?? null,
         lng: p.location?.longitude ?? null,
@@ -237,16 +239,31 @@ exports.getHotels = catchAsync(async (req, res, next) => {
     }))
     .sort((a, b) => b.rating - a.rating || b.userRatingCount - a.userRatingCount);
 
-  let hotels = baseHotels;
-  if (type === "attractions") {
-    const usedUrls = new Set();
-    hotels = await Promise.all(
-      baseHotels.map(async (h) => ({
-        ...h,
-        imageUrl: await resolveWikipediaLandmarkPhoto(h.name, h.governorate, usedUrls),
-      }))
+  const usedUrls = new Set();
+  const hotels = await runWithConcurrency(baseHotels, 4, async (h) => {
+    const { photos, ...cleanPlace } = h;
+    const imgMeta = await resolvePlaceImages(
+      { ...cleanPlace, photos, category: type, style },
+      {
+        forceRefresh,
+        usedUrls,
+        wikipediaResolver: type === "attractions" ? resolveWikipediaLandmarkPhoto : undefined,
+      }
     );
-  }
+
+    return {
+      ...cleanPlace,
+      photoName: imgMeta.photoName || "",
+      imageUrl: imgMeta.imageUrl || "",
+      provider: imgMeta.provider || "placeholder",
+      imageType: imgMeta.imageType || "placeholder",
+      verified: Boolean(imgMeta.verified),
+      photographer: imgMeta.photographer || "",
+      attributionUrl: imgMeta.attributionUrl || "",
+      sourceUrl: imgMeta.sourceUrl || "",
+      lastCheckedAt: imgMeta.lastCheckedAt || new Date(),
+    };
+  });
 
   await HotelCache.findOneAndUpdate(
     { cacheKey },
@@ -274,7 +291,9 @@ exports.getHotelPhoto = catchAsync(async (req, res, next) => {
   }
 
   const mediaUrl = `https://places.googleapis.com/v1/${photoName}/media?maxWidthPx=900&key=${encodeURIComponent(apiKey)}`;
-  const upstream = await fetch(mediaUrl);
+  const upstream = await fetch(mediaUrl, {
+    signal: AbortSignal.timeout(8000),
+  });
 
   if (!upstream.ok) {
     return next(new AppError("Unable to load hotel photo.", upstream.status));

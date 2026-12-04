@@ -12,10 +12,33 @@ const getWeatherIcon = (code) => {
 const ProfileHero = ({
   selectedCity, tourismCities, cityDropdownOpen, setCityDropdownOpen,
   cityDropdownRef, handleSelectCity, weatherLoading, weatherData, dossierNumber, coverImage,
-}) => (
-  <section className="relative w-full h-84 sm:h-[420px] md:h-[500px] lg:h-[540px] bg-[#2C2A24] overflow-hidden">
-    <img src={coverImage || selectedCity.heroImage} alt={coverImage ? 'Traveler profile cover' : selectedCity.imageAlt} className="w-full h-full object-cover opacity-85 brightness-95" />
-    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-black/40" />
+}) => {
+  const hasCustomCover = Boolean(coverImage);
+
+  return (
+    <section
+      className={`relative w-full h-84 sm:h-[420px] md:h-[500px] lg:h-[540px] overflow-hidden ${
+        hasCustomCover
+          ? 'bg-[#2C2A24]'
+          : 'bg-gradient-to-br from-[#FFF9EE] via-[#FAF0DA] to-[#F2E2BE]'
+      }`}
+    >
+      <img
+        src={hasCustomCover ? coverImage : '/echo-logo.svg'}
+        alt={hasCustomCover ? 'Traveler profile cover' : 'ECHO Egypt'}
+        className={
+          hasCustomCover
+            ? 'w-full h-full object-cover opacity-85 brightness-95'
+            : 'w-full h-full object-contain p-16 sm:p-24 md:p-28 opacity-95'
+        }
+      />
+      <div
+        className={`absolute inset-0 ${
+          hasCustomCover
+            ? 'bg-gradient-to-t from-black/60 via-black/20 to-black/40'
+            : 'bg-gradient-to-t from-[#1D1C15]/25 via-transparent to-[#1D1C15]/15'
+        }`}
+      />
 
     <div className="absolute top-5 inset-x-0 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between text-white z-30">
       <div className="px-3.5 py-1.5 bg-[#1D1C15]/75 backdrop-blur-md rounded-full border border-white/20 flex items-center gap-2 shadow-xs">
@@ -75,6 +98,7 @@ const ProfileHero = ({
       </div>
     </div>
   </section>
-);
+  );
+};
 
 export default ProfileHero;

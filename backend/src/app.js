@@ -15,6 +15,7 @@ const settingRoutes = require("./routes/setting.routes");
 const reportRoutes = require("./routes/report.routes");
 const aiRoutes = require("./routes/ai.routes");
 const hotelRoutes = require("./routes/hotel.routes");
+const placeRoutes = require("./routes/place.routes");
 const supportRoutes = require("./routes/support.routes");
 
 const AppError = require("./utils/AppError");
@@ -47,6 +48,7 @@ app.use("/api/settings", settingRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/hotels", hotelRoutes);
+app.use("/api/places", placeRoutes);
 app.use("/api/support", supportRoutes);
 
 // Not Found Handler

@@ -82,9 +82,6 @@ export default function HomeHero({
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-3">
-          <button type="button" onClick={() => onScrollToSection('curated-experiences')} className="px-5 py-2 bg-white/15 hover:bg-white/25 text-[#FFF9EE] border border-white/25 backdrop-blur-md text-xs font-semibold rounded-full transition-all cursor-pointer inline-flex items-center gap-2">
-            <Sparkles size={13} className="text-[#D6A84F]" /><span>Explore by Mood</span>
-          </button>
           {(h.slide.title || h.slide.location) && (
             <div className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-black/25 backdrop-blur-md border border-white/15 text-xs font-medium text-[#FFF9EE]">
               <MapPin size={13} className="text-[#D6A84F]" />

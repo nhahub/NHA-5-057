@@ -80,14 +80,12 @@ export default function ExperienceItinerarySection({
 }) {
   return (
     <section className="flex flex-col gap-6">
-      <div className="flex flex-col justify-between gap-2 border-b border-[#ede8dd] pb-4 sm:flex-row sm:items-end">
-        <div>
-          <span className="text-[12px] font-bold uppercase tracking-widest text-[#765400]">EXPERIENCE ITINERARY</span>
-          <h2 className="mt-1 text-[26px] font-semibold tracking-tight text-[#1d1c15] md:text-[32px]">
-            Curated Stops
-          </h2>
-        </div>
-        <span className="text-[13px] font-medium text-[#5E6B6E]">Featured itinerary stops and available services</span>
+      <div className="border-b border-[#ede8dd] pb-4">
+        <span className="text-[12px] font-bold uppercase tracking-widest text-[#765400]">EXPERIENCE ITINERARY</span>
+        <h2 className="mt-1 text-[26px] font-semibold tracking-tight text-[#1d1c15] md:text-[32px]">
+          Curated Stops
+        </h2>
+        <p className="mt-1 text-[13px] font-medium text-[#5E6B6E]">Featured itinerary stops and available services</p>
       </div>
 
       {itineraryStops.length === 0 ? (
