@@ -1,11 +1,24 @@
+import { useEffect } from 'react';
 import { LogOut, X } from 'lucide-react';
 
 // Styled confirmation dialog for signing out, matching Echo Egypt's editorial palette.
 export default function SignOutConfirmModal({ isOpen, onConfirm, onCancel }) {
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') onCancel?.();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onCancel]);
+
   if (!isOpen) return null;
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="sign-out-modal-title"
       className="fixed inset-0 z-[100] flex items-center justify-center bg-[#1D1C15]/50 backdrop-blur-xs p-4"
       onClick={onCancel}
     >
@@ -28,8 +41,8 @@ export default function SignOutConfirmModal({ isOpen, onConfirm, onCancel }) {
         </div>
 
         <div className="space-y-1.5">
-          <h3 className="text-xl font-serif font-bold text-[#1D1C15]">Sign Out?</h3>
-          <p className="text-xs sm:text-sm text-[#446271] leading-relaxed">
+          <h3 id="sign-out-modal-title" className="text-xl font-serif font-bold text-[#1D1C15]">Sign Out?</h3>
+          <p className="text-xs sm:text-sm text-[#3E484C] leading-relaxed">
             Are you sure you want to sign out of your Echo Egypt account?
           </p>
         </div>

@@ -16,5 +16,6 @@
 
 </div>
 
----
-
+<div align="center">
+  <sub>تم التطوير بكل فخر لمشروع <strong>ECHO Egypt</strong> 🇪🇬 • 2026</sub>
+</div>

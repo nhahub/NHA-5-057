@@ -38,7 +38,7 @@ export default function TripCard({ trip }) {
               isCompleted
                 ? 'bg-emerald-500/90 text-white'
                 : isOngoing
-                ? 'bg-[#936C17]/90 text-white'
+                ? 'bg-[#765400]/90 text-white'
                 : 'bg-white/90 text-[#006375]'
             }`}
           >
@@ -73,14 +73,14 @@ export default function TripCard({ trip }) {
               </div>
             )}
             {hasProgress && (
-              <div className="flex items-center gap-1.5 text-xs text-[#936C17] font-semibold bg-[#FFF4DC] px-2.5 py-1 rounded-lg w-fit">
+              <div className="flex items-center gap-1.5 text-xs text-[#765400] font-semibold bg-[#FFF4DC] px-2.5 py-1 rounded-lg w-fit">
                 <CheckCircle2 size={12} />
                 <span>{trip.visitedCount} / {trip.totalPlaces} Visited</span>
               </div>
             )}
           </div>
 
-          {trip.notes && <p className="text-xs text-[#446271] line-clamp-3 leading-relaxed">{trip.notes}</p>}
+          {trip.notes && <p className="text-xs text-[#3E484C] line-clamp-3 leading-relaxed">{trip.notes}</p>}
 
           {!!trip.experiences?.length && (
             <div className="flex flex-wrap gap-1.5 pt-1">
@@ -103,7 +103,7 @@ export default function TripCard({ trip }) {
         <div className="pt-4 border-t border-[#F3EDE2] flex flex-col gap-3">
           <div className="flex items-center justify-between text-xs text-[#8A857C]">
             <div className="flex items-center gap-1.5">
-              <Calendar size={13} className="text-[#936C17]" />
+              <Calendar size={13} className="text-[#765400]" />
               <span>
                 {trip.dateRange
                   ? trip.dateRange

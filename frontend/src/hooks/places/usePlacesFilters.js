@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { SECTION_STYLES } from '../../components/places/placesConstants';
+import { SECTION_STYLES } from '../../data/placesConstants';
 
 export function usePlacesFilters() {
   const [section, setSection] = useState('hotels');

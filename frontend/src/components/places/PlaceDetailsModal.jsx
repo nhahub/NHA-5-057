@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { ExternalLink, Globe, MapPin, Sparkles, Star, X } from 'lucide-react';
 import PlaceImage from './PlaceImage';
 import PlaceSaveOrTripButton from './PlaceSaveOrTripButton';
-import { buildPlaceAiPrompt, formatPriceLevel } from './placeUtils';
+import { buildPlaceAiPrompt, formatPriceLevel } from '../../utils/placeUtils';
 
 export default function PlaceDetailsModal({
   place,

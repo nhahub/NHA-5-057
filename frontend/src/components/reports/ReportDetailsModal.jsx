@@ -39,7 +39,7 @@ export default function ReportDetailsModal({ report, onClose }) {
         <div className="bg-[#FFF9EE] border border-[#E7E2D7] p-4 rounded-2xl text-xs space-y-3">
           <div className="flex items-center justify-between font-bold text-[#1D1C15]">
             <span className="flex items-center gap-1.5">
-              <Info size={14} className="text-[#936C17]" />
+              <Info size={14} className="text-[#765400]" />
               <span>Report status</span>
             </span>
             <span className="text-[#888577] font-normal text-[11px]">

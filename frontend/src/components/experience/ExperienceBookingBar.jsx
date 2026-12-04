@@ -21,11 +21,11 @@ export default function ExperienceBookingBar({
               {price.toLocaleString()} EGP
             </div>
             {additionalPrice > 0 && (
-              <div className="text-[#147d92] text-[10px] mt-1 font-semibold">
+              <div className="text-[#006375] text-[10px] mt-1 font-semibold">
                 Includes {additionalPrice.toLocaleString()} EGP in selected extras
               </div>
             )}
-            <div className="text-[#6e797c] text-[11px] mt-1 font-medium">
+            <div className="text-[#5E6B6E] text-[11px] mt-1 font-medium">
               {duration}
               {category ? ` · ${category}` : ''}
             </div>
@@ -54,7 +54,7 @@ export default function ExperienceBookingBar({
           <button
             type="button"
             onClick={onReport}
-            className="p-2.5 rounded-[10px] border border-[#ede8dd] hover:bg-[#f3ede2] text-[#3e484c] hover:text-[#936c17] transition-colors cursor-pointer"
+            className="p-2.5 rounded-[10px] border border-[#ede8dd] hover:bg-[#f3ede2] text-[#3e484c] hover:text-[#765400] transition-colors cursor-pointer"
             title="Report an issue with this experience"
           >
             <Flag className="w-4 h-4" />
@@ -63,7 +63,7 @@ export default function ExperienceBookingBar({
           <button
             type="button"
             onClick={onBook}
-            className="bg-[#147d92] hover:bg-[#0e6374] text-white text-[14px] font-semibold px-6 py-2.5 rounded-[10px] transition-all flex items-center gap-2 shadow-sm shrink-0 active:scale-95 cursor-pointer"
+            className="bg-[#006375] hover:bg-[#004f5e] text-white text-[14px] font-semibold px-6 py-2.5 rounded-[10px] transition-all flex items-center gap-2 shadow-sm shrink-0 active:scale-95 cursor-pointer"
           >
             <span>I Want This Experience</span>
             <ArrowRight className="w-4 h-4" />

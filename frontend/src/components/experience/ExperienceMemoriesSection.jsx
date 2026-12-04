@@ -7,7 +7,7 @@ export default function ExperienceMemoriesSection({ memories, experienceId, hero
     <section className="flex flex-col gap-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between border-b border-[#ede8dd] pb-4 gap-2">
         <div>
-          <span className="text-[#936c17] text-[12px] font-bold tracking-widest uppercase">
+          <span className="text-[#765400] text-[12px] font-bold tracking-widest uppercase">
             VIVID EXPERIENCES
           </span>
           <h2 className="text-[#1d1c15] text-[26px] md:text-[32px] font-semibold tracking-tight mt-1">
@@ -18,7 +18,7 @@ export default function ExperienceMemoriesSection({ memories, experienceId, hero
         {memories.length > 0 && (
           <Link
             to="/memories"
-            className="text-[#147d92] hover:text-[#0e5c6b] text-[14px] font-semibold flex items-center gap-1 transition-colors"
+            className="text-[#006375] hover:text-[#0e5c6b] text-[14px] font-semibold flex items-center gap-1 transition-colors"
           >
             <span>
               Explore all {memories.length} {memories.length === 1 ? 'memory' : 'memories'}
@@ -52,16 +52,16 @@ export default function ExperienceMemoriesSection({ memories, experienceId, hero
                       <img
                         src={memAvatar}
                         alt={memAuthor}
-                        className="w-10 h-10 rounded-full object-cover border border-[#147d92]"
+                        className="w-10 h-10 rounded-full object-cover border border-[#006375]"
                       />
                       <div>
                         <div className="text-[#1d1c15] font-bold text-[15px]">{memAuthor}</div>
-                        <div className="text-[#6e797c] text-[12px]">
+                        <div className="text-[#5E6B6E] text-[12px]">
                           {memRole} • {memDate}
                         </div>
                       </div>
                     </div>
-                    <span className="text-[#6e797c] text-[11px] bg-[#f3ede2] px-2.5 py-1 rounded-full">
+                    <span className="text-[#5E6B6E] text-[11px] bg-[#f3ede2] px-2.5 py-1 rounded-full">
                       {memPhotos.length} {memPhotos.length === 1 ? 'Photo' : 'Photos'} included
                     </span>
                   </div>
@@ -80,14 +80,14 @@ export default function ExperienceMemoriesSection({ memories, experienceId, hero
                 </div>
 
                 <div className="border-t border-[#f3ede2] pt-3 flex items-center justify-between">
-                  <span className="text-[#6e797c] text-[12px] font-semibold flex items-center gap-1.5">
+                  <span className="text-[#5E6B6E] text-[12px] font-semibold flex items-center gap-1.5">
                     <Heart className="w-3.5 h-3.5 text-[#e11d48]" />
                     {mem.likes?.length || 0} travelers inspired
                   </span>
 
                   <Link
                     to={`/memories/create?experienceId=${encodeURIComponent(experienceId)}`}
-                    className="text-[#147d92] hover:text-[#0e5c6b] text-[13px] font-semibold border border-[#147d92]/30 px-3.5 py-1.5 rounded-[8px] hover:bg-[#147d92]/5 transition-colors flex items-center gap-1.5"
+                    className="text-[#006375] hover:text-[#0e5c6b] text-[13px] font-semibold border border-[#006375]/30 px-3.5 py-1.5 rounded-[8px] hover:bg-[#006375]/5 transition-colors flex items-center gap-1.5"
                   >
                     <span>Share Memory</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -99,11 +99,11 @@ export default function ExperienceMemoriesSection({ memories, experienceId, hero
         </div>
       ) : (
         <div className="bg-white/80 rounded-[18px] p-8 sm:p-10 border border-[#ede8dd] text-center flex flex-col items-center gap-3">
-          <div className="w-12 h-12 rounded-full bg-[#f3ede2] text-[#936c17] flex items-center justify-center">
+          <div className="w-12 h-12 rounded-full bg-[#f3ede2] text-[#765400] flex items-center justify-center">
             <Quote className="w-6 h-6" />
           </div>
           <h3 className="text-lg font-serif font-bold text-[#1d1c15]">No Traveler Memories Yet</h3>
-          <p className="text-[#6e797c] text-xs sm:text-sm max-w-md leading-relaxed">
+          <p className="text-[#5E6B6E] text-xs sm:text-sm max-w-md leading-relaxed">
             This sanctuary is waiting for its first slow voyager chronicle. Journey here and be the first to record your living impressions.
           </p>
           <Link

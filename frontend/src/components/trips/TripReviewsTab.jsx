@@ -16,7 +16,7 @@ export default function TripReviewsTab({ visitedPlaces = [], reviewsList = [], a
 
         {reviewsList.length > 0 && (
           <div className="flex items-center gap-2 bg-[#FFFDF9] border border-[#E7E2D7] px-4 py-2 rounded-xl self-start sm:self-auto">
-            <Star size={16} className="fill-[#936C17] text-[#936C17]" />
+            <Star size={16} className="fill-[#765400] text-[#765400]" />
             <span className="font-serif font-bold text-base text-[#1D1C15]">{avgRating}</span>
             <span className="text-xs text-[#888577]">Average Rating ({reviewsList.length} rated)</span>
           </div>
@@ -25,7 +25,7 @@ export default function TripReviewsTab({ visitedPlaces = [], reviewsList = [], a
 
       {items.length === 0 ? (
         <div className="bg-[#FFFDF9] rounded-2xl border border-dashed border-[#E7E2D7] p-10 text-center space-y-3">
-          <div className="w-12 h-12 rounded-full bg-[#F5EFE6] text-[#936C17] flex items-center justify-center mx-auto">
+          <div className="w-12 h-12 rounded-full bg-[#F5EFE6] text-[#765400] flex items-center justify-center mx-auto">
             <Star size={22} />
           </div>
           <h3 className="text-base font-serif font-bold text-[#1D1C15]">No Visited Places Yet</h3>
@@ -68,18 +68,18 @@ export default function TripReviewsTab({ visitedPlaces = [], reviewsList = [], a
                 </div>
 
                 {hasRating ? (
-                  <div className="flex items-center gap-1 text-[#936C17]">
+                  <div className="flex items-center gap-1 text-[#765400]">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <Star
                         key={star}
                         size={14}
-                        className={star <= place.rating ? 'fill-[#936C17] text-[#936C17]' : 'text-slate-300'}
+                        className={star <= place.rating ? 'fill-[#765400] text-[#765400]' : 'text-slate-300'}
                       />
                     ))}
                     <span className="text-xs font-bold text-[#1D1C15] ml-1.5">{place.rating}.0 / 5.0</span>
                   </div>
                 ) : (
-                  <p className="text-xs text-[#936C17] font-medium">Visited — click &quot;Rate Place&quot; to add your rating &amp; review.</p>
+                  <p className="text-xs text-[#765400] font-medium">Visited — click &quot;Rate Place&quot; to add your rating &amp; review.</p>
                 )}
 
                 {place.whatDid && (

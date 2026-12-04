@@ -24,7 +24,7 @@ export function createMilestonePinIcon(numberStr) {
             width: 32px;
             height: 32px;
             border-radius: 50%;
-            background: #147d92;
+            background: #006375;
             color: #ffffff;
             font-family: Manrope, sans-serif;
             font-size: 12px;

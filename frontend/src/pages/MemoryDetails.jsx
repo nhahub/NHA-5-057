@@ -41,7 +41,7 @@ export default function MemoryDetails() {
             <Compass size={30} />
           </div>
           <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1D1C15]">Chronicle Not Found</h2>
-          <p className="text-sm text-[#446271] max-w-md">{vm.error || 'This memory chronicle could not be located.'}</p>
+          <p className="text-sm text-[#3E484C] max-w-md">{vm.error || 'This memory chronicle could not be located.'}</p>
           <button
             type="button"
             onClick={() => navigate('/memories')}
@@ -60,7 +60,7 @@ export default function MemoryDetails() {
       <Navbar />
 
       <main className="flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-        <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-xs font-medium text-[#446271] flex-wrap">
+        <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-xs font-medium text-[#3E484C] flex-wrap">
           <Link to="/" className="hover:text-[#006375] transition-colors">Home</Link>
           <ChevronRight size={13} className="text-[#8A857C]" />
           <Link to="/memories" className="hover:text-[#006375] transition-colors">Memories</Link>
@@ -133,7 +133,7 @@ export default function MemoryDetails() {
           <section className="mt-16 sm:mt-20 pt-10 border-t border-[#E7E2D7] space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
-                <span className="text-[11px] font-bold text-[#936C17] uppercase tracking-[0.2em] block mb-1">
+                <span className="text-[11px] font-bold text-[#765400] uppercase tracking-[0.2em] block mb-1">
                   MORE STORIES TO DISCOVER
                 </span>
                 <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#1D1C15]">Related Egyptian Chronicles</h3>

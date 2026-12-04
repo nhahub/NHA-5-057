@@ -72,7 +72,7 @@ function ClassificationSection({ title, type, items, onAdd, onEdit, onDelete }) 
         <h2 className="flex min-w-0 flex-1 items-center gap-2 text-base font-bold text-[#1D1C15]">
           <Icon className="size-4 text-[#006375]" />
           <span>{title}</span>
-          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#F5EFE6] text-[#446271]">
+          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#F5EFE6] text-[#3E484C]">
             {items.length}
           </span>
         </h2>

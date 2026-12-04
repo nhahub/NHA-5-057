@@ -3,45 +3,52 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  /* Core Typography */
   --font-serif: "Lora", Georgia, serif;
   --font-sans: "Inter", "IBM Plex Sans Arabic", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-auth-sans: "Inter", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-auth-sans: var(--font-sans);
 
+  /* Unified 5-Color Brand System */
   --color-echo-teal: #006375;
   --color-echo-gold: #765400;
-  --color-echo-dark: #1D1C15;
-  --color-echo-card: #FFF9EE;
-  --color-echo-input: #F9F3E8;
-  --color-echo-border: #E7E2D7;
-
-  --color-nile-navy: #0b2d3a;
-  --color-nile-blue: #147d92;
   --color-egyptian-gold: #d6a84f;
-  --color-papyrus-sand: #f4e8cf;
-  --color-palm-green: #4f7654;
-  --color-warm-cream: #fff9ee;
+  --color-nile-navy: #0b2d3a;
+  --color-echo-dark: #1d1c15;
 
-  --color-sidebar: #0b2d3a;
-  --color-sidebar-active: #147d92;
-  --color-sidebar-text: #f4e8cf;
-  --color-accent: #147d92;
-  --color-accent-soft: #eaf5f7;
-  --color-gold: #d6a84f;
-  --color-gold-ink: #8a661c;
+  /* Surfaces & Borders */
+  --color-warm-cream: #fff9ee;
+  --color-echo-card: #fff9ee;
+  --color-echo-input: #f5efe6;
+  --color-papyrus-sand: #f4e8cf;
   --color-surface: #fbf8f2;
   --color-cream: #fff9ee;
-  --color-line: #e8e1d5;
-  --color-table-head: #f4eedf;
-  --color-ink: #0b2d3a;
-  --color-body: #2b3a40;
-  --color-muted: #5e727a;
+  --color-echo-border: #e7e2d7;
+  --color-line: #e7e2d7;
+  --color-table-head: #f4e8cf;
+
+  /* Semantic Aliases (mapped cleanly to core palette) */
+  --color-nile-blue: #006375;
+  --color-accent: #006375;
+  --color-accent-soft: #eaf5f7;
+  --color-gold: #d6a84f;
+  --color-gold-ink: #765400;
+  --color-palm-green: #4f7654;
+
+  --color-sidebar: #0b2d3a;
+  --color-sidebar-active: #006375;
+  --color-sidebar-text: #f4e8cf;
+
+  --color-ink: #1d1c15;
+  --color-body: #3e484c;
+  --color-muted: #5e6b6e;
+
   --color-success: #4f7654;
   --color-success-bg: #eef4ef;
   --color-warning: #c7821b;
   --color-warning-bg: #fef7ec;
   --color-danger: #b53a3a;
   --color-danger-bg: #fdf0f0;
-  --color-info: #147d92;
+  --color-info: #006375;
   --color-info-bg: #eaf5f7;
   --color-alert-bg: #fef7ec;
   --color-scrim: rgb(11 45 58 / 0.65);
@@ -73,16 +80,20 @@ body {
 
 /* Leaflet map styling used by the experiences discovery pages */
 .leaflet-container {
-  font-family: "Plus Jakarta Sans", "Manrope", ui-sans-serif, system-ui, sans-serif !important;
+  font-family: "Inter", "IBM Plex Sans Arabic", system-ui, sans-serif !important;
   background-color: #f3ede2 !important;
   width: 100%;
   height: 100%;
   z-index: 1;
 }
 
-/* Hide Leaflet watermark and attribution control */
+/* Subtle Leaflet attribution styling matching the Warm Cream palette */
 .leaflet-control-attribution {
-  display: none !important;
+  font-size: 10px !important;
+  background: rgb(255 249 238 / 80%) !important;
+  color: #5e727a !important;
+  padding: 2px 6px !important;
+  border-top-left-radius: 6px !important;
 }
 
 .custom-map-pin {

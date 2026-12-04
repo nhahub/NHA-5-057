@@ -4,11 +4,11 @@ import ReportModal from '../components/ReportModal';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import useTripProgress from '../hooks/useTripProgress';
-import TripProgressHeader from '../components/trip/TripProgressHeader';
-import TripPlacesTab from '../components/trip/TripPlacesTab';
-import TripExpensesTab from '../components/trip/TripExpensesTab';
-import TripReviewsTab from '../components/trip/TripReviewsTab';
-import TripProgressModals from '../components/trip/TripProgressModals';
+import TripProgressHeader from '../components/trips/TripProgressHeader';
+import TripPlacesTab from '../components/trips/TripPlacesTab';
+import TripExpensesTab from '../components/trips/TripExpensesTab';
+import TripReviewsTab from '../components/trips/TripReviewsTab';
+import TripProgressModals from '../components/trips/TripProgressModals';
 
 // TripProgress page: orchestrates trip tracking via `useTripProgress` and modular tab components.
 export default function TripProgress() {

@@ -1,5 +1,5 @@
 import { LayoutGrid, Map as MapIcon, RefreshCw, Sparkles } from 'lucide-react';
-import { SECTION_META, SECTION_TABS } from './placesConstants';
+import { SECTION_META, SECTION_TABS } from '../../data/placesConstants';
 import PlacesSearchBar from './PlacesSearchBar';
 import PlacesStylePills from './PlacesStylePills';
 
@@ -48,24 +48,25 @@ export default function PlacesHeader({
         )}
       </div>
 
-      <div className="flex flex-col gap-2 max-w-[850px]">
-        <h1 className="text-[34px] sm:text-[44px] md:text-[50px] font-bold tracking-tight text-[#1D1C15] leading-[1.15]">
-          {meta.titlePrefix} <span className="text-[#006375]">{meta.titleHighlight}</span>
+      <div className="flex flex-col gap-2.5 max-w-[850px]">
+        <h1 className="text-[36px] sm:text-[46px] md:text-[52px] font-bold tracking-tight text-[#1D1C15] leading-[1.12]">
+          {meta.titlePrefix}{' '}
+          <span className="font-serif italic font-semibold text-[#006375]">{meta.titleHighlight}</span>
         </h1>
-        <p className="text-[#3e484c] text-[15px] md:text-[17px] leading-[26px]">{meta.subtitle}</p>
+        <p className="text-[#3E484C] text-[15px] md:text-[17px] leading-[26px] max-w-2xl">{meta.subtitle}</p>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap p-1.5 bg-[#F4E8CF]/60 border border-[#E7E2D7] rounded-2xl gap-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div className="inline-flex flex-wrap p-1.5 bg-[#F5EFE6] border border-[#E7E2D7] rounded-2xl gap-1">
           {SECTION_TABS.map(({ id, label, Icon }) => (
             <button
               key={id}
               type="button"
               onClick={() => onSectionChange(id)}
-              className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
                 section === id
-                  ? 'bg-[#006375] text-white shadow-sm'
-                  : 'text-[#3e484c] hover:text-[#1D1C15] hover:bg-white/60'
+                  ? 'bg-[#006375] text-white shadow-xs'
+                  : 'text-[#3E484C] hover:text-[#1D1C15] hover:bg-white/70'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -74,12 +75,12 @@ export default function PlacesHeader({
           ))}
         </div>
 
-        <div className="inline-flex p-1 bg-white border border-[#E7E2D7] rounded-xl gap-1">
+        <div className="inline-flex p-1 bg-white border border-[#E7E2D7] rounded-xl gap-1 shadow-2xs">
           <button
             type="button"
             onClick={() => setViewMode('grid')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
-              viewMode === 'grid' ? 'bg-[#1D1C15] text-[#FFDEA6]' : 'text-[#3e484c] hover:bg-[#FAF5EA]'
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
+              viewMode === 'grid' ? 'bg-[#1D1C15] text-[#FFF9EE]' : 'text-[#3E484C] hover:bg-[#F5EFE6]'
             }`}
           >
             <LayoutGrid className="w-3.5 h-3.5" />
@@ -88,8 +89,8 @@ export default function PlacesHeader({
           <button
             type="button"
             onClick={() => setViewMode('map')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
-              viewMode === 'map' ? 'bg-[#1D1C15] text-[#FFDEA6]' : 'text-[#3e484c] hover:bg-[#FAF5EA]'
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
+              viewMode === 'map' ? 'bg-[#1D1C15] text-[#FFF9EE]' : 'text-[#3E484C] hover:bg-[#F5EFE6]'
             }`}
           >
             <MapIcon className="w-3.5 h-3.5" />

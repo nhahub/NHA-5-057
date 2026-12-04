@@ -74,7 +74,7 @@ export default function FormattedMessage({ text }) {
         if (trimmed === '---' || trimmed === '***') {
           return (
             <div key={pIdx} className="my-4 border-t border-[#EDE8DD] flex items-center justify-center">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#B47B10] -mt-1" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#765400] -mt-1" />
             </div>
           );
         }
@@ -88,7 +88,7 @@ export default function FormattedMessage({ text }) {
           if (isDayHeader(cleanHeading)) {
             return (
               <div key={pIdx} className="p-3 sm:p-3.5 my-3 bg-[#FAF7F0] rounded-xl border border-[#E8DFCF] flex items-center gap-3 font-bold text-[#006375] shadow-2xs">
-                <Calendar size={18} className="text-[#B47B10] shrink-0" />
+                <Calendar size={18} className="text-[#765400] shrink-0" />
                 <span className="text-sm sm:text-base">{cleanHeading}</span>
               </div>
             );
@@ -97,7 +97,7 @@ export default function FormattedMessage({ text }) {
           // General clean heading
           return (
             <h3 key={pIdx} className="font-serif font-bold text-sm sm:text-base text-[#006375] pt-2 pb-1 flex items-center gap-2">
-              <Sparkles size={15} className="text-[#B47B10] shrink-0" />
+              <Sparkles size={15} className="text-[#765400] shrink-0" />
               <span>{cleanHeading}</span>
             </h3>
           );
@@ -127,7 +127,7 @@ export default function FormattedMessage({ text }) {
               if (isDayHeader(cleanLine)) {
                 return (
                   <div key={lIdx} className="p-3 sm:p-3.5 my-2.5 bg-[#FAF7F0] rounded-xl border border-[#E8DFCF] flex items-center gap-3 font-bold text-[#006375] shadow-2xs">
-                    <Calendar size={18} className="text-[#B47B10] shrink-0" />
+                    <Calendar size={18} className="text-[#765400] shrink-0" />
                     <span className="text-xs sm:text-sm font-semibold">{cleanLine}</span>
                   </div>
                 );
@@ -136,7 +136,7 @@ export default function FormattedMessage({ text }) {
               if (startsWithHashes) {
                 return (
                   <h4 key={lIdx} className="font-serif font-bold text-xs sm:text-sm text-[#006375] pt-2 pb-0.5 flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#B47B10]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#765400]" />
                     <span>{cleanLine}</span>
                   </h4>
                 );
@@ -150,7 +150,7 @@ export default function FormattedMessage({ text }) {
               if (isBullet) {
                 return (
                   <div key={lIdx} className="flex items-start gap-2.5 my-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#B47B10] mt-2 shrink-0" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#765400] mt-2 shrink-0" />
                     <span className="flex-1 leading-relaxed">{renderedContent}</span>
                   </div>
                 );

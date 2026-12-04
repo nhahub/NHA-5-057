@@ -34,7 +34,7 @@ export function MapControls({ center, zoom }) {
       <button type="button" onClick={() => map.zoomOut()} title="Zoom Out" className="w-9 h-9 rounded-xl bg-[#fff9ee]/95 hover:bg-white text-[#1d1c15] backdrop-blur-[6px] shadow-md flex items-center justify-center transition-colors border border-[#ede8dd] cursor-pointer">
         <Minus className="w-4 h-4" />
       </button>
-      <button type="button" onClick={() => map.flyTo(center, zoom, { duration: 1.2 })} title="Reset Egypt View" className="w-9 h-9 rounded-xl bg-[#fff9ee]/95 hover:bg-white text-[#147d92] backdrop-blur-[6px] shadow-md flex items-center justify-center transition-colors border border-[#ede8dd] cursor-pointer">
+      <button type="button" onClick={() => map.flyTo(center, zoom, { duration: 1.2 })} title="Reset Egypt View" className="w-9 h-9 rounded-xl bg-[#fff9ee]/95 hover:bg-white text-[#006375] backdrop-blur-[6px] shadow-md flex items-center justify-center transition-colors border border-[#ede8dd] cursor-pointer">
         <Navigation className="w-4 h-4" />
       </button>
     </div>
@@ -52,7 +52,7 @@ export function createMapPinIcon(pin, isSelected) {
     if (!leafletLib || typeof leafletLib.divIcon !== 'function') return undefined;
 
     const isCoast = pin.type === 'Beach' || pin.type === 'Relaxation';
-    const dotBg = isCoast ? '#147d92' : '#936c17';
+    const dotBg = isCoast ? '#006375' : '#765400';
     const ringColor = isCoast ? 'rgba(20, 125, 146, 0.25)' : 'rgba(147, 108, 23, 0.25)';
     const borderColor = isSelected ? dotBg : '#ede8dd';
     const activeShadow = isSelected
@@ -66,7 +66,7 @@ export function createMapPinIcon(pin, isSelected) {
           <span style="width:9px;height:9px;border-radius:50%;background-color:${dotBg};box-shadow:0 0 0 3px ${ringColor};flex-shrink:0;"></span>
           <div style="display:flex;flex-direction:column;text-align:left;line-height:1.15;">
             <span style="font-family:'Manrope',sans-serif;font-size:12px;font-weight:700;color:#1d1c15;">${escapeHtml(pin.name)}</span>
-            <span style="font-family:'Manrope',sans-serif;font-size:10px;font-weight:600;color:#6e797c;">${escapeHtml(pin.location)}</span>
+            <span style="font-family:'Manrope',sans-serif;font-size:10px;font-weight:600;color:#5E6B6E;">${escapeHtml(pin.location)}</span>
           </div>
         </div>
       `,

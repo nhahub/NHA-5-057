@@ -32,8 +32,8 @@ export default function MoodSelector({ selectedMood, onSelectMood, onClear }) {
     <div className="w-full flex flex-col gap-2.5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#936c17]" />
-          <span className="text-[#6e797c] text-[12px] font-semibold tracking-[0.6px] uppercase">
+          <span className="w-2 h-2 rounded-full bg-[#765400]" />
+          <span className="text-[#5E6B6E] text-[12px] font-semibold tracking-[0.6px] uppercase">
             CURATED MOOD PALETTE
           </span>
         </div>
@@ -42,7 +42,7 @@ export default function MoodSelector({ selectedMood, onSelectMood, onClear }) {
           <button
             type="button"
             onClick={onClear}
-            className="text-[#147d92] hover:text-[#0e5c6b] text-[12px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+            className="text-[#006375] hover:text-[#0e5c6b] text-[12px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
             <span>Clear mood ({selectedMood})</span>
@@ -69,7 +69,7 @@ export default function MoodSelector({ selectedMood, onSelectMood, onClear }) {
                   : 'bg-[#f3ede2] hover:bg-[#eae1d2] text-[#1d1c15]'
               }`}
             >
-              <IconComponent className={`w-3.5 h-3.5 ${isSelected ? 'text-white' : 'text-[#936c17]'}`} />
+              <IconComponent className={`w-3.5 h-3.5 ${isSelected ? 'text-white' : 'text-[#765400]'}`} />
               <span>{mood.label}</span>
             </button>
           );

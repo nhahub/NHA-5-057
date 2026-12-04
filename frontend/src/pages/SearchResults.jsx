@@ -37,10 +37,10 @@ export default function SearchResults() {
                 <input
                   type="text" value={s.query} onChange={(e) => s.setQuery(e.target.value)}
                   placeholder="Type anything (e.g. sunset photography, Siwa silence, Dahab coast)..."
-                  className="w-full bg-transparent text-[#1D1C15] placeholder-[#6E797C] text-[15px] py-2 focus:outline-none"
+                  className="w-full bg-transparent text-[#1D1C15] placeholder-[#5E6B6E] text-[15px] py-2 focus:outline-none"
                 />
                 {s.query && (
-                  <button type="button" onClick={s.clearSearch} className="text-[#6E797C] hover:text-[#1D1C15] p-1 cursor-pointer">
+                  <button type="button" onClick={s.clearSearch} className="text-[#5E6B6E] hover:text-[#1D1C15] p-1 cursor-pointer">
                     <X className="w-4 h-4" />
                   </button>
                 )}
@@ -61,7 +61,7 @@ export default function SearchResults() {
                     }`}
                   >
                     <span>{tab.name}</span>
-                    <span className={isActive ? 'text-white/80' : 'text-[#6E797C]'}>({tab.count})</span>
+                    <span className={isActive ? 'text-white/80' : 'text-[#5E6B6E]'}>({tab.count})</span>
                   </button>
                 );
               })}
@@ -77,12 +77,12 @@ export default function SearchResults() {
           <section className="flex flex-col gap-10">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between border-b border-[#EDE8DD] pb-4 gap-2">
               <div>
-                <span className="text-[#6E797C] text-[12px] font-bold uppercase tracking-wider">SEARCH RESULTS</span>
+                <span className="text-[#5E6B6E] text-[12px] font-bold uppercase tracking-wider">SEARCH RESULTS</span>
                 <h2 className="text-[#1D1C15] text-[24px] md:text-[30px] font-semibold tracking-tight mt-1 font-serif">
                   {s.query.trim() ? `Results for "${s.query}"` : 'All Available Records'}
                 </h2>
               </div>
-              <span className="text-[#6E797C] text-[13px] font-semibold">
+              <span className="text-[#5E6B6E] text-[13px] font-semibold">
                 Found {s.searchResults.length} experiences and {s.memories.length} memories
               </span>
             </div>
@@ -93,7 +93,7 @@ export default function SearchResults() {
                   <h3 className="text-[#1D1C15] text-[20px] font-semibold flex items-center gap-2">
                     <Compass className="w-5 h-5 text-[#006375]" />
                     Curated Experiences
-                    <span className="text-[#6E797C] text-[13px] font-normal">({s.searchResults.length})</span>
+                    <span className="text-[#5E6B6E] text-[13px] font-normal">({s.searchResults.length})</span>
                   </h3>
                   <Link to="/experiences" className="text-[#006375] hover:underline text-[13px] font-semibold">See catalog →</Link>
                 </div>
@@ -108,7 +108,7 @@ export default function SearchResults() {
                     <p className="text-[#1D1C15] text-[15px] font-bold">
                       No experiences matching {s.query ? `"${s.query}"` : 'your filters'}
                     </p>
-                    <p className="text-[#6E797C] text-[12px] max-w-md">Try searching with broader terms or clear your search filters.</p>
+                    <p className="text-[#5E6B6E] text-[12px] max-w-md">Try searching with broader terms or clear your search filters.</p>
                   </div>
                 )}
               </div>
@@ -118,9 +118,9 @@ export default function SearchResults() {
               <div className="flex flex-col gap-5 pt-4">
                 <div className="flex items-center justify-between">
                   <h3 className="text-[#1D1C15] text-[20px] font-semibold flex items-center gap-2">
-                    <MessageSquare className="w-5 h-5 text-[#936C17]" />
+                    <MessageSquare className="w-5 h-5 text-[#765400]" />
                     Lived Traveler Memories
-                    <span className="text-[#6E797C] text-[13px] font-normal">({s.memories.length})</span>
+                    <span className="text-[#5E6B6E] text-[13px] font-normal">({s.memories.length})</span>
                   </h3>
                   <Link to="/memories" className="text-[#006375] hover:underline text-[13px] font-semibold">Browse all memories →</Link>
                 </div>
@@ -131,11 +131,11 @@ export default function SearchResults() {
                   </div>
                 ) : (
                   <div className="bg-white rounded-2xl p-8 text-center border border-[#EDE8DD] flex flex-col items-center gap-2.5">
-                    <MessageSquare className="w-8 h-8 text-[#936C17]/60" />
+                    <MessageSquare className="w-8 h-8 text-[#765400]/60" />
                     <p className="text-[#1D1C15] text-[15px] font-bold">
                       No memories matching {s.query ? `"${s.query}"` : 'your search'} found
                     </p>
-                    <p className="text-[#6E797C] text-[12px] max-w-md">Contribute your personal impressions and publish the first memory.</p>
+                    <p className="text-[#5E6B6E] text-[12px] max-w-md">Contribute your personal impressions and publish the first memory.</p>
                     <Link to="/memories/create" className="mt-1 px-4 py-2 bg-[#006375] text-white rounded-xl text-[12px] font-semibold hover:bg-[#004f5e] transition-colors">
                       Publish Memory
                     </Link>

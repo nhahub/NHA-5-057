@@ -34,7 +34,7 @@ export default function ReportCard({ report, onSelect }) {
             )}
             {report.relatedPlace && (
               <span className="flex items-center gap-1">
-                <MapPin size={13} className="text-[#936C17]" />
+                <MapPin size={13} className="text-[#765400]" />
                 {report.relatedPlace}
               </span>
             )}

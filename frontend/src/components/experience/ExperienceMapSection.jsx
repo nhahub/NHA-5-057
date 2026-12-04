@@ -41,7 +41,7 @@ export default function ExperienceMapSection({
       <img src={heroImage} alt={title} className="w-full h-full object-cover opacity-85" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
       <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-[6px] px-3.5 py-2 rounded-[10px] text-[12px] font-bold text-[#1d1c15] shadow-sm flex items-center gap-1.5">
-        <MapPin className="w-3.5 h-3.5 text-[#936c17] shrink-0" />
+        <MapPin className="w-3.5 h-3.5 text-[#765400] shrink-0" />
         <span>
           Coordinates: {Number(coordsLat).toFixed(4)}° N, {Number(coordsLng).toFixed(4)}° E • {location} Hub
         </span>
@@ -52,7 +52,7 @@ export default function ExperienceMapSection({
   return (
     <section className="flex flex-col gap-6">
       <div>
-        <span className="text-[#446271] text-[12px] font-bold tracking-widest uppercase">
+        <span className="text-[#3E484C] text-[12px] font-bold tracking-widest uppercase">
           GEOGRAPHY &amp; TERRITORY
         </span>
         <h2 className="text-[#1d1c15] text-[26px] md:text-[32px] font-semibold tracking-tight mt-1">
@@ -68,7 +68,7 @@ export default function ExperienceMapSection({
               type="button"
               onClick={() => setMilestoneViewMode('map')}
               className={`flex items-center gap-1.5 px-2.5 py-1 rounded-[7px] text-[11px] font-bold transition-colors cursor-pointer ${
-                milestoneViewMode === 'map' ? 'bg-[#147d92] text-white shadow-sm' : 'text-[#6e797c] hover:text-[#1d1c15]'
+                milestoneViewMode === 'map' ? 'bg-[#006375] text-white shadow-sm' : 'text-[#5E6B6E] hover:text-[#1d1c15]'
               }`}
             >
               <MapIcon className="w-3.5 h-3.5" />
@@ -78,7 +78,7 @@ export default function ExperienceMapSection({
               type="button"
               onClick={() => setMilestoneViewMode('photo')}
               className={`flex items-center gap-1.5 px-2.5 py-1 rounded-[7px] text-[11px] font-bold transition-colors cursor-pointer ${
-                milestoneViewMode === 'photo' ? 'bg-[#147d92] text-white shadow-sm' : 'text-[#6e797c] hover:text-[#1d1c15]'
+                milestoneViewMode === 'photo' ? 'bg-[#006375] text-white shadow-sm' : 'text-[#5E6B6E] hover:text-[#1d1c15]'
               }`}
             >
               <ImageIcon className="w-3.5 h-3.5" />
@@ -111,14 +111,14 @@ export default function ExperienceMapSection({
                         <Marker key={ms.id} position={[ms.lat, ms.lng]} {...(icon ? { icon } : {})}>
                           <Popup className="echo-custom-popup">
                             <div className="p-3 w-[220px]">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#147d92] bg-[#c4e4f6]/40 px-2 py-0.5 rounded-full">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#006375] bg-[#c4e4f6]/40 px-2 py-0.5 rounded-full">
                                 Stop {ms.number}
                               </span>
                               <h4 className="[overflow-wrap:anywhere] text-[13px] font-bold text-[#1d1c15] mt-1.5">
                                 {ms.title}
                               </h4>
                               {ms.desc && (
-                                <p className="mt-1 line-clamp-2 [overflow-wrap:anywhere] text-[11px] leading-snug text-[#6e797c]">
+                                <p className="mt-1 line-clamp-2 [overflow-wrap:anywhere] text-[11px] leading-snug text-[#5E6B6E]">
                                   {ms.desc}
                                 </p>
                               )}
@@ -127,7 +127,7 @@ export default function ExperienceMapSection({
                                   href={ms.mapUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="mt-2 inline-block text-[11px] font-semibold text-[#147d92] hover:underline"
+                                  className="mt-2 inline-block text-[11px] font-semibold text-[#006375] hover:underline"
                                 >
                                   Open in Google Maps
                                 </a>
@@ -143,12 +143,12 @@ export default function ExperienceMapSection({
                 href={experienceMapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="absolute bottom-4 right-4 z-[400] rounded-[10px] border border-[#ede8dd] bg-[#fff9ee]/95 px-3.5 py-2 text-xs font-bold text-[#147d92] shadow-sm hover:bg-[#147d92] hover:text-white"
+                className="absolute bottom-4 right-4 z-[400] rounded-[10px] border border-[#ede8dd] bg-[#fff9ee]/95 px-3.5 py-2 text-xs font-bold text-[#006375] shadow-sm hover:bg-[#006375] hover:text-white"
               >
                 Open experience in Google Maps
               </a>
               <div className="absolute bottom-4 left-4 bg-[#fff9ee]/95 backdrop-blur-[6px] px-3.5 py-2 rounded-[10px] text-[12px] font-bold text-[#1d1c15] shadow-sm z-[400] border border-[#ede8dd] flex items-center gap-1.5 pointer-events-none">
-                <MapPin className="w-3.5 h-3.5 text-[#936c17] shrink-0" />
+                <MapPin className="w-3.5 h-3.5 text-[#765400] shrink-0" />
                 <span>
                   {hasMapCoordinates
                     ? `${location} · ${activeStopsCount} itinerary stops`
@@ -165,23 +165,23 @@ export default function ExperienceMapSection({
         <div className="lg:col-span-4 bg-[#f9f3e8] rounded-[20px] p-6 border border-[#ede8dd] flex flex-col justify-between gap-4">
           <div>
             <h3 className="[overflow-wrap:anywhere] text-[#1d1c15] text-[18px] font-bold">{location} Milestones</h3>
-            <p className="text-[#6e797c] text-[12px] mt-0.5">Stops along this experience route:</p>
+            <p className="text-[#5E6B6E] text-[12px] mt-0.5">Stops along this experience route:</p>
 
             <div className="flex flex-col gap-3.5 mt-4">
               {milestones.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-[#d8d1c4] p-4 text-xs text-[#6e797c]">
+                <p className="rounded-xl border border-dashed border-[#d8d1c4] p-4 text-xs text-[#5E6B6E]">
                   No itinerary stops have been added to this experience.
                 </p>
               ) : (
                 milestones.map((ms) => (
                   <div key={ms.id} className="flex items-start gap-3">
-                    <span className="w-6 h-6 rounded-full bg-[#147d92] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="w-6 h-6 rounded-full bg-[#006375] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                       {ms.number}
                     </span>
                     <div className="min-w-0 flex-1">
                       <h5 className="[overflow-wrap:anywhere] font-bold text-[14px] text-[#1d1c15]">{ms.title}</h5>
                       {ms.address && <p className="[overflow-wrap:anywhere] text-[#765400] text-[11px] font-semibold">{ms.address}</p>}
-                      {ms.desc && <ExpandableText text={ms.desc} lines={2} className="text-[#6e797c] text-[12px] leading-snug mt-0.5" />}
+                      {ms.desc && <ExpandableText text={ms.desc} lines={2} className="text-[#5E6B6E] text-[12px] leading-snug mt-0.5" />}
                     </div>
                   </div>
                 ))
@@ -189,7 +189,7 @@ export default function ExperienceMapSection({
             </div>
           </div>
 
-          <div className="pt-3 border-t border-[#ede8dd] text-[#147d92] text-[12px] font-semibold flex items-center justify-between">
+          <div className="pt-3 border-t border-[#ede8dd] text-[#006375] text-[12px] font-semibold flex items-center justify-between">
             <span>{hasMapCoordinates ? 'Map uses saved experience or stop coordinates.' : 'Map coordinates have not been added yet.'}</span>
             <span aria-hidden="true">⌖</span>
           </div>

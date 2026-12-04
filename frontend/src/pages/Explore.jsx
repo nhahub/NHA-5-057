@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Compass, Search } from 'lucide-react';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
+import MainLayout from '../layouts/MainLayout';
 import ExperienceCard from '../components/ExperienceCard';
 import MoodSelector from '../components/MoodSelector';
 import FilterBar from '../components/FilterBar';
@@ -14,9 +13,7 @@ export default function Explore() {
   const e = useExplore();
 
   return (
-    <div className="min-h-screen bg-[#FFF9EE] text-[#1D1C15] selection:bg-[#006375] selection:text-white flex flex-col justify-between font-sans">
-      <Navbar />
-
+    <MainLayout>
       <div className="flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 flex flex-col gap-12 md:gap-16">
         <section className="flex flex-col gap-6 pt-2">
           <div className="flex items-center gap-2 text-[12px] font-semibold">
@@ -59,7 +56,7 @@ export default function Explore() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#936C17]" />
+                <span className="w-2 h-2 rounded-full bg-[#765400]" />
                 <h2 className="text-[#1D1C15] text-[24px] md:text-[28px] font-semibold tracking-tight">Curated For You</h2>
               </div>
               <p className="text-[#3e484c] text-[15px] mt-0.5">
@@ -89,7 +86,7 @@ export default function Explore() {
                 <Compass className="w-6 h-6" />
               </div>
               <h3 className="text-xl font-serif font-bold text-[#1D1C15]">No Experiences Found</h3>
-              <p className="text-[#6e797c] text-sm max-w-md leading-relaxed">
+              <p className="text-[#5E6B6E] text-sm max-w-md leading-relaxed">
                 No experiences match your search criteria. Try adjusting your filters or resetting your search to explore all available journeys.
               </p>
               <button type="button" onClick={e.resetFilters} className="mt-2 px-6 py-2.5 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-semibold rounded-full shadow-xs transition-all cursor-pointer">
@@ -125,7 +122,7 @@ export default function Explore() {
         <section className="flex flex-col gap-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
-              <span className="text-[#936C17] text-[12px] font-bold tracking-[1.2px] uppercase">COMMUNITY CHRONICLES</span>
+              <span className="text-[#765400] text-[12px] font-bold tracking-[1.2px] uppercase">COMMUNITY CHRONICLES</span>
               <h2 className="text-[#1D1C15] text-[24px] md:text-[28px] font-semibold tracking-tight mt-0.5">Real Memories from Travelers</h2>
             </div>
             <Link to="/memories" className="text-[#006375] hover:text-[#004f5e] text-[14px] font-semibold flex items-center gap-1.5 transition-colors self-start sm:self-auto">
@@ -165,7 +162,6 @@ export default function Explore() {
           </Link>
         </section>
       </div>
-      <Footer />
-    </div>
+    </MainLayout>
   );
 }

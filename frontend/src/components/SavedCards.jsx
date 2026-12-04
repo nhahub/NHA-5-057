@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Building2, Clock, ExternalLink, Globe, MapPin, Sparkles, Star, Trash2, UtensilsCrossed } from 'lucide-react';
-import { formatExperienceDuration } from '../../utils/experienceDuration';
+import { formatExperienceDuration } from '../utils/experienceDuration';
 
 // Saved experience card with remove action and link to ExperienceDetails.
 export function SavedExperienceCard({ exp, onRemove }) {
@@ -167,7 +167,7 @@ export function SavedMemoryCard({ mem, onRemove }) {
       <div className="flex-1 flex flex-col justify-between space-y-2">
         <div>
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-[#936C17]">
+            <span className="text-[11px] font-semibold text-[#765400]">
               {typeof mem.author === 'string' ? mem.author : mem.author?.name || 'Explorer'}
             </span>
             <button type="button" onClick={() => onRemove(memId)} className="text-[#888577] hover:text-rose-600 p-1 rounded-lg transition-colors cursor-pointer" title="Remove from saved">

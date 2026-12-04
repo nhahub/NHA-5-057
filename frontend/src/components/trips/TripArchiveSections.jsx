@@ -6,7 +6,7 @@ export function TripArchiveHero({ trip, kpis, isCompleted }) {
     <section className="bg-white rounded-3xl border border-[#EFE8DA] overflow-hidden shadow-xs grid grid-cols-1 lg:grid-cols-12">
       <div className="lg:col-span-5 h-56 lg:h-auto bg-[#E6F3F5] relative">
         <img src={trip.coverImage || '/hero-pyramids.jpg'} alt={trip.title} className="w-full h-full object-cover" />
-        <span className={`absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider text-white shadow-xs ${isCompleted ? 'bg-emerald-600' : 'bg-[#936C17]'}`}>
+        <span className={`absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider text-white shadow-xs ${isCompleted ? 'bg-emerald-600' : 'bg-[#765400]'}`}>
           <CheckCircle2 size={12} /><span>{isCompleted ? 'Completed Archive' : 'Journey In Progress'}</span>
         </span>
       </div>
@@ -18,9 +18,9 @@ export function TripArchiveHero({ trip, kpis, isCompleted }) {
           <h1 className="text-2xl sm:text-4xl font-serif font-bold text-[#1D1C15] leading-tight">{trip.title}</h1>
           <div className="flex flex-wrap items-center gap-4 text-xs text-[#626053] pt-1">
             <span className="inline-flex items-center gap-1.5"><MapPin size={13} className="text-[#006375]" />{trip.destination || 'Egypt'}</span>
-            <span className="inline-flex items-center gap-1.5"><Calendar size={13} className="text-[#936C17]" />{trip.dateRange || 'Curated Dates'}</span>
+            <span className="inline-flex items-center gap-1.5"><Calendar size={13} className="text-[#765400]" />{trip.dateRange || 'Curated Dates'}</span>
           </div>
-          {trip.notes && <p className="text-xs sm:text-sm text-[#446271] leading-relaxed pt-2">{trip.notes}</p>}
+          {trip.notes && <p className="text-xs sm:text-sm text-[#3E484C] leading-relaxed pt-2">{trip.notes}</p>}
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-[#F3EDE2]">
           {kpis.map((k) => (
@@ -54,12 +54,12 @@ export function TripArchiveVisits({ trip, tripId, visitedPlaces }) {
                   <h3 className="text-base font-serif font-bold text-[#1D1C15] mt-0.5">{place.name}</h3>
                 </div>
                 {Number(place.rating) > 0 && (
-                  <div className="flex items-center gap-0.5 text-[#936C17] shrink-0">
-                    {[1, 2, 3, 4, 5].map((s) => <Star key={s} size={13} className={s <= place.rating ? 'fill-[#936C17] text-[#936C17]' : 'text-slate-300'} />)}
+                  <div className="flex items-center gap-0.5 text-[#765400] shrink-0">
+                    {[1, 2, 3, 4, 5].map((s) => <Star key={s} size={13} className={s <= place.rating ? 'fill-[#765400] text-[#765400]' : 'text-slate-300'} />)}
                   </div>
                 )}
               </div>
-              {place.whatDid && <p className="text-xs text-[#446271]"><strong className="text-[#1D1C15]">Activity: </strong>{place.whatDid}</p>}
+              {place.whatDid && <p className="text-xs text-[#3E484C]"><strong className="text-[#1D1C15]">Activity: </strong>{place.whatDid}</p>}
               {place.review && <blockquote className="border-l-2 border-[#006375] pl-3 italic text-xs text-[#55534A] leading-relaxed">&quot;{place.review}&quot;</blockquote>}
               <div className="flex items-center justify-between text-[11px] text-[#888577] pt-2 border-t border-[#F3EDE2]">
                 <span>Paid: {Number(place.paidAmount || 0).toLocaleString()} EGP</span>

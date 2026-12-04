@@ -37,11 +37,11 @@ export default function HomeStoryEngine({ memory, experience, handleShare }) {
   const expDuration = formatExperienceDuration(experience, { fallback: 'Curated Expedition' });
 
   const miniBoxes = [
-    { label: 'Category', val: experience?.category || 'Curated Sanctuary', color: 'text-[#936C17]' },
+    { label: 'Category', val: experience?.category || 'Curated Sanctuary', color: 'text-[#765400]' },
     { label: 'Location', val: experience?.location || 'Egypt Wide', color: 'text-[#006375]' },
-    { label: 'Residency', val: expDuration, color: 'text-[#936C17]' },
+    { label: 'Residency', val: expDuration, color: 'text-[#765400]' },
     { label: 'Standard', val: `${experience?.rating || 4.9} ★ Verified`, color: 'text-[#006375]' },
-    { label: 'Vibe', val: experience?.moods?.[0] || 'Slow Travel', color: 'text-[#936C17]' },
+    { label: 'Vibe', val: experience?.moods?.[0] || 'Slow Travel', color: 'text-[#765400]' },
     { label: 'Chronicles', val: `${experience?.reviewsCount || 0} Reviews`, color: 'text-[#006375]' },
   ];
 
@@ -49,10 +49,10 @@ export default function HomeStoryEngine({ memory, experience, handleShare }) {
     <section id="transformation-engine" className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-10">
       {/* Header */}
       <div className="text-center space-y-3">
-        <span className="text-[11px] font-bold tracking-[0.22em] text-[#936C17] uppercase">The Story Transformation Engine</span>
+        <span className="text-[11px] font-bold tracking-[0.22em] text-[#765400] uppercase">The Story Transformation Engine</span>
         <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#1D1C15] tracking-tight">Someone else’s memory could become your next story.</h2>
-        <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#446271] bg-white/70 px-4 py-1.5 rounded-full border border-[#E7E2D7] shadow-2xs">
-          <span className="text-[#936C17] font-bold">• Real Memory</span>
+        <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#3E484C] bg-white/70 px-4 py-1.5 rounded-full border border-[#E7E2D7] shadow-2xs">
+          <span className="text-[#765400] font-bold">• Real Memory</span>
           <span className="text-gray-300">→</span>
           <span className="text-[#006375] font-bold">• Match</span>
           <span className="text-gray-300">→</span>
@@ -74,7 +74,7 @@ export default function HomeStoryEngine({ memory, experience, handleShare }) {
                   <span className="text-sm font-bold text-[#1D1C15]">{authorName}</span>
                   <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#C7E7F8] text-[#006375]">Verified Wayfarer</span>
                 </div>
-                <span className="text-[11px] text-[#446271]">{memoryLocation}</span>
+                <span className="text-[11px] text-[#3E484C]">{memoryLocation}</span>
               </div>
             </div>
             <div className="text-gray-300">•••</div>
@@ -90,10 +90,10 @@ export default function HomeStoryEngine({ memory, experience, handleShare }) {
 
           <div className="space-y-2">
             <h3 className="text-base sm:text-lg font-bold text-[#1D1C15]">{memoryTitle.startsWith('“') ? memoryTitle : `“${memoryTitle}”`}</h3>
-            <p className="text-xs sm:text-sm text-[#446271] leading-relaxed line-clamp-3">{memoryDesc}</p>
+            <p className="text-xs sm:text-sm text-[#3E484C] leading-relaxed line-clamp-3">{memoryDesc}</p>
           </div>
 
-          <div className="pt-3 border-t border-[#F5EFE6] flex items-center justify-between text-xs text-[#446271]">
+          <div className="pt-3 border-t border-[#F5EFE6] flex items-center justify-between text-xs text-[#3E484C]">
             <div className="flex items-center gap-4">
               <button
                 type="button"
@@ -127,10 +127,10 @@ export default function HomeStoryEngine({ memory, experience, handleShare }) {
               </div>
               <div>
                 <h4 className="text-xs sm:text-sm font-bold text-[#1D1C15]">Exceptional Travel Match</h4>
-                <p className="text-[11px] text-[#446271]">Calculated from your taste in sunsets, tea & stillness</p>
+                <p className="text-[11px] text-[#3E484C]">Calculated from your taste in sunsets, tea & stillness</p>
               </div>
             </div>
-            <div className="hidden sm:flex flex-col items-end text-[10px] text-[#446271] font-medium space-y-0.5">
+            <div className="hidden sm:flex flex-col items-end text-[10px] text-[#3E484C] font-medium space-y-0.5">
               <span>• Photography</span>
               <span>• Quiet places</span>
               <span>• Cultural history</span>
@@ -139,7 +139,7 @@ export default function HomeStoryEngine({ memory, experience, handleShare }) {
 
           <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold tracking-widest text-[#936C17] uppercase">Curated Voyage</span>
+              <span className="text-[10px] font-bold tracking-widest text-[#765400] uppercase">Curated Voyage</span>
               <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#E5F3F6] text-[#006375]">Co-created with Memory</span>
             </div>
             <div className="flex items-baseline justify-between pt-1">
@@ -149,7 +149,7 @@ export default function HomeStoryEngine({ memory, experience, handleShare }) {
                 <span className="text-xs font-semibold text-[#006375] ml-1">EGP</span>
               </div>
             </div>
-            <p className="text-xs text-[#446271] font-medium">{expDuration} • 95% Compatibility Match</p>
+            <p className="text-xs text-[#3E484C] font-medium">{expDuration} • 95% Compatibility Match</p>
           </div>
 
           {/* 6 Grid Feature Mini-Boxes */}

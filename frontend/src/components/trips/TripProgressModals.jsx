@@ -74,11 +74,11 @@ export default function TripProgressModals({
                     >
                       <Star
                         size={22}
-                        className={star <= visitModal.rating ? 'fill-[#936C17] text-[#936C17]' : 'text-[#E7E2D7]'}
+                        className={star <= visitModal.rating ? 'fill-[#765400] text-[#765400]' : 'text-[#E7E2D7]'}
                       />
                     </button>
                   ))}
-                  <span className="text-xs font-bold text-[#936C17] ml-2">{visitModal.rating} of 5 Stars</span>
+                  <span className="text-xs font-bold text-[#765400] ml-2">{visitModal.rating} of 5 Stars</span>
                 </div>
               </div>
 

@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Bookmark, CheckCircle2, Compass } from 'lucide-react';
 import MainLayout from '../layouts/MainLayout';
-import { SavedExperienceCard, SavedMemoryCard, SavedPlaceCard } from '../components/saved/SavedCards';
+import { SavedExperienceCard, SavedMemoryCard, SavedPlaceCard } from '../components/SavedCards';
 import { useSaved } from '../hooks/useSaved';
 
 // Saved Experiences & Chronicles bookmark collection page.
@@ -21,8 +21,8 @@ export default function Saved() {
       <div className="w-full bg-[#FFF9EE] py-8 sm:py-12 px-4 sm:px-8 lg:px-14 max-w-[1440px] mx-auto text-[#1D1C15] space-y-8 min-h-[80vh]">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E7E2D7]">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold tracking-widest text-[#936C17] uppercase mb-1.5">
-              <Bookmark size={15} className="fill-[#936C17]" />
+            <div className="flex items-center gap-2 text-xs font-bold tracking-widest text-[#765400] uppercase mb-1.5">
+              <Bookmark size={15} className="fill-[#765400]" />
               <span>Voyager Dossier · Preserved Sanctuaries</span>
             </div>
             <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#1D1C15] tracking-tight">

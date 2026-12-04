@@ -11,7 +11,7 @@ import {
   TripArchiveHero,
   TripArchiveMemories,
   TripArchiveVisits,
-} from '../components/trip/TripArchiveSections';
+} from '../components/trips/TripArchiveSections';
 
 // Trip Archive page: orchestrates trip summary, visited stops, memories, and expenses.
 export default function TripArchive() {
@@ -63,7 +63,7 @@ export default function TripArchive() {
   const isCompleted = trip.status === 'confirmed' || (totalPlacesCount > 0 && visitedPlaces.length === totalPlacesCount);
   const kpis = [
     { label: 'Visits', value: `${visitedPlaces.length} / ${totalPlacesCount}`, color: 'text-[#1D1C15]' },
-    { label: 'Avg Rating', value: `${avgRating} ★`, color: 'text-[#936C17]' },
+    { label: 'Avg Rating', value: `${avgRating} ★`, color: 'text-[#765400]' },
     { label: 'Memories', value: memories.length, color: 'text-[#006375]' },
     { label: 'Spent', value: `${totalActualExpenses.toLocaleString()} EGP`, color: 'text-[#1D1C15]' },
   ];

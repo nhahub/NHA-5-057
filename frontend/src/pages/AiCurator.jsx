@@ -40,7 +40,7 @@ export default function AiCurator() {
   const currentMode = AI_MODES.find((m) => m.id === activeMode) || AI_MODES[0];
 
   return (
-    <div className="h-screen bg-[#FFF9EE] flex flex-col justify-between overflow-hidden font-sans selection:bg-[#ADECFF] selection:text-[#006375]">
+    <div className="h-dvh bg-[#FFF9EE] flex flex-col justify-between overflow-hidden font-sans selection:bg-[#ADECFF] selection:text-[#006375]">
       {/* Nile wave animation and sleek custom scrollbar styles */}
       <style>{`
         /* Dynamic and clearly visible Nile water wave flow */
@@ -121,7 +121,7 @@ export default function AiCurator() {
                     <div className="w-8 h-8 rounded-full bg-[#006375] text-[#FFDEA6] flex items-center justify-center shrink-0">
                       <RefreshCw size={14} className="animate-spin" />
                     </div>
-                    <div className="bg-white border border-[#EDE8DD] px-4 py-3 rounded-2xl rounded-bl-xs text-xs text-[#446271] shadow-2xs flex items-center gap-2">
+                    <div className="bg-white border border-[#EDE8DD] px-4 py-3 rounded-2xl rounded-bl-xs text-xs text-[#3E484C] shadow-2xs flex items-center gap-2">
                       <span>Archivist is reflecting on Egypt's living sands...</span>
                     </div>
                   </div>

@@ -26,8 +26,8 @@ export default function MemoryHeaderSection({
   return (
     <header className="mb-8 space-y-4">
       <div className="flex items-center gap-2">
-        <span className="w-5 h-[1.5px] bg-[#936C17]" />
-        <span className="text-[11px] font-semibold tracking-[0.2em] text-[#936C17] uppercase">
+        <span className="w-5 h-[1.5px] bg-[#765400]" />
+        <span className="text-[11px] font-semibold tracking-[0.2em] text-[#765400] uppercase">
           {safeText(associatedExperience?.name, 'SACRED VOYAGER CHRONICLE')}
         </span>
       </div>
@@ -63,9 +63,9 @@ export default function MemoryHeaderSection({
               <span className="text-sm font-bold text-[#1D1C15]">{authorName}</span>
               <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#E5F3F6] text-[#006375]">{authorRole}</span>
             </div>
-            <div className="flex items-center gap-3 text-xs text-[#446271] mt-0.5 flex-wrap">
+            <div className="flex items-center gap-3 text-xs text-[#3E484C] mt-0.5 flex-wrap">
               <span className="inline-flex items-center gap-1">
-                <MapPin size={12} className="text-[#936C17]" />
+                <MapPin size={12} className="text-[#765400]" />
                 <span>{location}</span>
               </span>
               <span>•</span>
@@ -78,8 +78,8 @@ export default function MemoryHeaderSection({
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-          <div className="flex items-center gap-1 px-3 py-1.5 bg-white border border-[#EFE8DA] rounded-full text-xs font-bold text-[#936C17] shadow-2xs">
-            <Star size={13} className="fill-[#936C17] text-[#936C17]" />
+          <div className="flex items-center gap-1 px-3 py-1.5 bg-white border border-[#EFE8DA] rounded-full text-xs font-bold text-[#765400] shadow-2xs">
+            <Star size={13} className="fill-[#765400] text-[#765400]" />
             <span>{rating.toFixed(1)} / 5</span>
           </div>
 
@@ -88,7 +88,7 @@ export default function MemoryHeaderSection({
             onClick={onLike}
             disabled={isLiking}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer shadow-2xs disabled:opacity-60 ${
-              liked ? 'bg-red-50 border-red-200 text-red-600' : 'bg-white border-[#EFE8DA] text-[#446271] hover:text-[#006375] hover:border-[#006375]'
+              liked ? 'bg-red-50 border-red-200 text-red-600' : 'bg-white border-[#EFE8DA] text-[#3E484C] hover:text-[#006375] hover:border-[#006375]'
             }`}
             title="Appreciate memory"
             aria-label="Appreciate memory"
@@ -100,7 +100,7 @@ export default function MemoryHeaderSection({
           <button
             type="button"
             onClick={onShare}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-[#EFE8DA] hover:border-[#006375] text-[#446271] hover:text-[#006375] rounded-full text-xs font-semibold transition-all cursor-pointer shadow-2xs"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-[#EFE8DA] hover:border-[#006375] text-[#3E484C] hover:text-[#006375] rounded-full text-xs font-semibold transition-all cursor-pointer shadow-2xs"
             title="Share link"
             aria-label="Share memory link"
           >
@@ -121,7 +121,7 @@ export default function MemoryHeaderSection({
             type="button"
             onClick={onToggleSave}
             className={`p-2 rounded-full border transition-all cursor-pointer shadow-2xs ${
-              saved ? 'bg-[#E5F3F6] border-[#006375] text-[#006375]' : 'bg-white border-[#EFE8DA] text-[#446271] hover:text-[#006375]'
+              saved ? 'bg-[#E5F3F6] border-[#006375] text-[#006375]' : 'bg-white border-[#EFE8DA] text-[#3E484C] hover:text-[#006375]'
             }`}
             title={saved ? 'Saved' : 'Save to Profile'}
             aria-label={saved ? 'Saved' : 'Save to Profile'}
@@ -132,7 +132,7 @@ export default function MemoryHeaderSection({
           <button
             type="button"
             onClick={onReport}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#EFE8DA] bg-white px-3 py-1.5 text-xs font-semibold text-[#446271] hover:border-amber-600 hover:text-amber-700"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#EFE8DA] bg-white px-3 py-1.5 text-xs font-semibold text-[#3E484C] hover:border-amber-600 hover:text-amber-700"
             aria-label="Report this memory"
           >
             <Flag size={14} /> Report
