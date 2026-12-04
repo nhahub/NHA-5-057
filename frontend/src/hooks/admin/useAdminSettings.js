@@ -34,7 +34,7 @@ async function removeSettingsAssets(publicIds) {
 
 // Manages admin platform settings state, dirty tracking, nested field updates, and persistence.
 export function useAdminSettings() {
-  const [activeTab, setActiveTab] = useState('general');
+  const [activeTab, setActiveTab] = useState('hero');
   const [initialData, setInitialData] = useState(null);
   const [formData, setFormData] = useState(null);
   const [loading, setLoading] = useState(true);

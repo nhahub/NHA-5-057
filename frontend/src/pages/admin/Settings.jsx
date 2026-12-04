@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { CheckCircle2, Globe, Image, Images, Megaphone, RotateCcw, Save, Server } from 'lucide-react';
+import { CheckCircle2, Image, Images, Megaphone, RotateCcw, Save, Server } from 'lucide-react';
 import { AdminFooter, PageHeader } from './Dashboard';
 import { AdminButton } from '../../components/admin/AdminModal';
 import { AdminError, AdminLoading } from '../../components/admin/AdminDataState';
 import { useAdminSettings } from '../../hooks/admin/useAdminSettings';
-import SettingsGeneralTab from '../../components/admin/settings/SettingsGeneralTab';
 import SettingsBannerTab from '../../components/admin/settings/SettingsBannerTab';
 import SettingsPlatformTab from '../../components/admin/settings/SettingsPlatformTab';
 import SettingsModals from '../../components/admin/settings/SettingsModals';
@@ -12,7 +11,6 @@ import SettingsHeroTab from '../../components/admin/settings/SettingsHeroTab';
 import SettingsProfileCoverTab from '../../components/admin/settings/SettingsProfileCoverTab';
 
 const SETTINGS_TABS = [
-  { id: 'general', label: 'General & Contact', icon: Globe },
   { id: 'hero', label: 'Homepage Hero', icon: Images },
   { id: 'profile-cover', label: 'Profile Cover', icon: Image },
   { id: 'homepage', label: 'Announcement Banner', icon: Megaphone },
@@ -46,7 +44,7 @@ export default function SettingsPage() {
         <PageHeader
           eyebrow="SYSTEM / CONFIGURATION"
           title="Platform Settings"
-          description="Manage live platform information, homepage content, and system availability."
+          description="Manage homepage content and system availability."
         />
         <AdminLoading label="Loading platform configuration…" />
       </main>
@@ -58,7 +56,7 @@ export default function SettingsPage() {
       <PageHeader
         eyebrow="SYSTEM / CONFIGURATION"
         title="Platform Settings"
-        description="Configure live business information, homepage content, and system availability. Changes directly affect the public site."
+        description="Configure homepage content and system availability. Changes directly affect the public site."
       />
 
       {feedback.success && (
@@ -94,7 +92,6 @@ export default function SettingsPage() {
       </div>
 
       <form onSubmit={handleSave} className="space-y-6">
-        {activeTab === 'general' && <SettingsGeneralTab formData={formData} onChange={handleChange} />}
         {activeTab === 'hero' && <SettingsHeroTab hero={formData?.hero} onChange={handleChange} saving={saving} onUploadStateChange={setMediaUploading} />}
         {activeTab === 'profile-cover' && (
           <SettingsProfileCoverTab

@@ -21,40 +21,6 @@ const heroSlideSchema = new mongoose.Schema(
 
 const settingSchema = new mongoose.Schema(
   {
-    platformName: {
-      type: String,
-      default: "ECHO Egypt",
-      trim: true,
-      maxlength: 100,
-    },
-    platformTagline: {
-      type: String,
-      default: "Experience Egypt Through Real Memories",
-      trim: true,
-      maxlength: 200,
-    },
-    supportEmail: {
-      type: String,
-      default: "support@echo-egypt.com",
-      trim: true,
-      lowercase: true,
-    },
-    contactPhone: {
-      type: String,
-      default: "+20 100 000 0000",
-      trim: true,
-    },
-    address: {
-      type: String,
-      default: "Cairo, Egypt",
-      trim: true,
-    },
-    socialLinks: {
-      facebook: { type: String, default: "https://facebook.com/echoegypt", trim: true },
-      instagram: { type: String, default: "https://instagram.com/echoegypt", trim: true },
-      twitter: { type: String, default: "https://x.com/echoegypt", trim: true },
-      youtube: { type: String, default: "", trim: true },
-    },
     announcementBanner: {
       enabled: { type: Boolean, default: false },
       text: { type: String, default: "Welcome to ECHO Egypt – Discover authentic Egyptian experiences!", trim: true },

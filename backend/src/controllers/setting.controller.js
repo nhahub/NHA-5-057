@@ -21,12 +21,6 @@ exports.getPublicSettings = catchAsync(async (req, res, next) => {
   res.status(200).json({
     status: "success",
     data: {
-      platformName: settings.platformName,
-      platformTagline: settings.platformTagline,
-      supportEmail: settings.supportEmail,
-      contactPhone: settings.contactPhone,
-      address: settings.address,
-      socialLinks: settings.socialLinks,
       announcementBanner: settings.announcementBanner,
       hero: {
         eyebrow: settings.hero?.eyebrow,
@@ -79,12 +73,6 @@ exports.updateSettings = catchAsync(async (req, res, next) => {
   }
 
   const allowedRoots = [
-    "platformName",
-    "platformTagline",
-    "supportEmail",
-    "contactPhone",
-    "address",
-    "socialLinks",
     "announcementBanner",
     "hero",
     "profileCover",
