@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Compass, RefreshCw, LogIn, Clock, ShieldAlert } from 'lucide-react';
+import { RefreshCw, LogIn, Clock, ShieldAlert } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useMaintenance } from './maintenanceContext';
 
@@ -55,17 +55,9 @@ export default function MaintenanceScreen({
 
   const content = (
     <div className="max-w-lg w-full text-center space-y-6">
-      {/* Brand Emblem */}
-      <div className="flex flex-col items-center gap-2">
-        <div className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#D6A84F] to-amber-600 text-[#071822] shadow-md">
-          <Compass size={32} strokeWidth={2.2} />
-        </div>
-        <h1 className="font-serif text-3xl font-bold tracking-tight text-[#1D1C15]">
-          ECHO <span className="text-[#D6A84F] font-normal italic">Egypt</span>
-        </h1>
-        <span className="text-[11px] font-bold tracking-widest uppercase text-[#8A857C]">
-          Platform Maintenance
-        </span>
+      {/* Site logo replaces the marked branding block. */}
+      <div className="flex items-center justify-center">
+        <img src="/echo-logo.svg" alt="ECHO Egypt" className="h-40 w-40 object-contain" />
       </div>
 
       {/* Main Message Card */}
