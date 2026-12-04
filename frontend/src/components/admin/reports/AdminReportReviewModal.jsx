@@ -170,7 +170,7 @@ export default function AdminReportReviewModal({
 
               {selectedReport.targetType === 'memory' && (
                 <div className="space-y-1.5 p-3 rounded-xl bg-amber-50/60 border border-amber-200">
-                  <label className="font-semibold text-ink">Content Action (Hybrid Moderation Side-Effect)</label>
+                  <label className="font-semibold text-ink">Memory visibility action</label>
                   <select value={formState.resolutionAction} onChange={(e) => onUpdateField('resolutionAction', e.target.value)} className="w-full rounded-xl border border-line bg-white p-2.5 outline-none focus:border-nile-blue">
                     <option value="none">No content action (Maintain current status)</option>
                     <option value="hide_memory">Hide Memory from Public Feed</option>

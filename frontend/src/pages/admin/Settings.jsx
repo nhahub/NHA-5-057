@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { CheckCircle2, Globe, Image, Images, Megaphone, RotateCcw, Save, Server, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Globe, Image, Images, Megaphone, RotateCcw, Save, Server } from 'lucide-react';
 import { AdminFooter, PageHeader } from './Dashboard';
 import { AdminButton } from '../../components/admin/AdminModal';
 import { AdminError, AdminLoading } from '../../components/admin/AdminDataState';
 import { useAdminSettings } from '../../hooks/admin/useAdminSettings';
 import SettingsGeneralTab from '../../components/admin/settings/SettingsGeneralTab';
 import SettingsBannerTab from '../../components/admin/settings/SettingsBannerTab';
-import SettingsModerationTab from '../../components/admin/settings/SettingsModerationTab';
 import SettingsPlatformTab from '../../components/admin/settings/SettingsPlatformTab';
 import SettingsModals from '../../components/admin/settings/SettingsModals';
 import SettingsHeroTab from '../../components/admin/settings/SettingsHeroTab';
@@ -17,7 +16,6 @@ const SETTINGS_TABS = [
   { id: 'hero', label: 'Homepage Hero', icon: Images },
   { id: 'profile-cover', label: 'Profile Cover', icon: Image },
   { id: 'homepage', label: 'Announcement Banner', icon: Megaphone },
-  { id: 'moderation', label: 'Moderation Policies', icon: ShieldCheck },
   { id: 'platform', label: 'System & Maintenance', icon: Server },
 ];
 
@@ -48,7 +46,7 @@ export default function SettingsPage() {
         <PageHeader
           eyebrow="SYSTEM / CONFIGURATION"
           title="Platform Settings"
-          description="Manage live platform configurations, announcement banners, moderation policies, and maintenance mode."
+          description="Manage live platform information, homepage content, and system availability."
         />
         <AdminLoading label="Loading platform configuration…" />
       </main>
@@ -60,7 +58,7 @@ export default function SettingsPage() {
       <PageHeader
         eyebrow="SYSTEM / CONFIGURATION"
         title="Platform Settings"
-        description="Configure live business info, homepage announcements, content moderation rules, and system availability. Changes directly affect the database and public site."
+        description="Configure live business information, homepage content, and system availability. Changes directly affect the public site."
       />
 
       {feedback.success && (
@@ -107,7 +105,6 @@ export default function SettingsPage() {
           />
         )}
         {activeTab === 'homepage' && <SettingsBannerTab formData={formData} onChange={handleChange} />}
-        {activeTab === 'moderation' && <SettingsModerationTab formData={formData} onChange={handleChange} />}
         {activeTab === 'platform' && (
           <SettingsPlatformTab
             formData={formData}

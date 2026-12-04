@@ -47,7 +47,6 @@ exports.getPublicSettings = catchAsync(async (req, res, next) => {
       maintenanceMode,
       currency: settings.platform.currency,
       bookingEnabled: settings.platform.bookingEnabled,
-      maxMemoryImages: settings.moderation.maxMemoryImages,
     },
   });
 });
@@ -89,7 +88,6 @@ exports.updateSettings = catchAsync(async (req, res, next) => {
     "announcementBanner",
     "hero",
     "profileCover",
-    "moderation",
     "platform",
   ];
 

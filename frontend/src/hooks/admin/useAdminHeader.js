@@ -8,7 +8,7 @@ const ADMIN_PAGES = [
   { label: 'Dashboard', detail: 'Overview & system KPIs', to: '/admin' },
   { label: 'Experiences', detail: 'Catalog & tour management', to: '/admin/experiences' },
   { label: 'Categories', detail: 'Categories & mood tags', to: '/admin/categories' },
-  { label: 'Memories', detail: 'Community stories & hybrid moderation', to: '/admin/memories' },
+  { label: 'Memories', detail: 'Community stories and visibility review', to: '/admin/memories' },
   { label: 'Reports', detail: 'Trust & safety reports queue', to: '/admin/reports' },
   { label: 'Trips', detail: 'User travel itineraries', to: '/admin/trips' },
   { label: 'Users', detail: 'Accounts & access roles', to: '/admin/users' },

@@ -106,12 +106,6 @@ const settingSchema = new mongoose.Schema(
       image: { type: String, default: "", trim: true },
       publicId: { type: String, default: "", trim: true },
     },
-    moderation: {
-      hybridModerationEnabled: { type: Boolean, default: true },
-      autoApproveMemories: { type: Boolean, default: true },
-      maxMemoryImages: { type: Number, default: 5, min: 1, max: 10 },
-      communityReviewsEnabled: { type: Boolean, default: true },
-    },
     platform: {
       maintenanceMode: {
         enabled: { type: Boolean, default: false },

@@ -8,16 +8,16 @@ import AdminMemoryModals from '../../components/admin/memories/AdminMemoryModals
 import { MEMORY_FILTER_TABS, useAdminMemories } from '../../hooks/admin/useAdminMemories';
 import { PageHeader } from './Dashboard';
 
-// Admin Community Memories & Hybrid Moderation Center.
+// Admin community memories review and visibility controls.
 export default function Memories() {
   const m = useAdminMemories();
 
   return (
     <main className="min-w-0 space-y-6 p-4 sm:p-5 lg:p-8">
       <PageHeader
-        eyebrow="COMMUNITY / MEMORIES & MODERATION"
-        title="Community Stories & Hybrid Moderation"
-        description="Oversee tourist memories under Hybrid Policy C: Newly shared memories appear live immediately; reported items are flagged for editorial review without disruptive automated hiding."
+        eyebrow="COMMUNITY / MEMORIES"
+        title="Community Stories"
+        description="Review community memories, manage public visibility, and respond to reported content."
       />
 
       {m.feedback.success && (

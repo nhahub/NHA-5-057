@@ -3,7 +3,7 @@ const statusMap = {
   active: { label: 'Active', classes: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
   inactive: { label: 'Inactive', classes: 'bg-zinc-100 text-zinc-700 border-zinc-200' },
 
-  // Memories Moderation (Hybrid Policy)
+  // Memory review status
   approved: { label: 'Approved', classes: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
   flagged: { label: 'Flagged', classes: 'bg-amber-50 text-amber-800 border-amber-200' },
   hidden: { label: 'Hidden', classes: 'bg-rose-50 text-rose-800 border-rose-200' },

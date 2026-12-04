@@ -85,7 +85,7 @@ const memorySchema = new mongoose.Schema({
         type: [commentSchema],
         default: []
     },
-    // Hybrid Moderation Fields (Default 'approved' preserves immediate public visibility)
+    // Memory visibility fields used by report handling and staff review.
     moderationStatus: {
         type: String,
         enum: ["approved", "flagged", "hidden"],
