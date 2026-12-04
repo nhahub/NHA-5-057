@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import clsx from 'clsx';
 import { Check, MapPin, Search, Sparkles, Star } from 'lucide-react';
 import { hotelsApi } from '../../../services/api';
 
