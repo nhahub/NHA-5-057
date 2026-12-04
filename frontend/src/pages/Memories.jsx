@@ -1,12 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Sparkles, Filter, Search, Plus, Compass,
-  ChevronRight, MapPin, Layers, ArrowUpRight, RefreshCw
-} from 'lucide-react';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
-import MemoryCard from '../components/MemoryCard';
+import { Search, Plus, Compass, RefreshCw } from 'lucide-react';
+import Navbar from '../components/layout/Navbar';
+import Footer from '../components/layout/Footer';
+import MemoryCard from '../components/common/MemoryCard';
+import PageEyebrow from '../components/layout/PageEyebrow';
 import { memoriesApi } from '../services/api';
 
 const CATEGORIES = [
@@ -96,10 +94,8 @@ const Memories = () => {
 
       <main className="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         {/* Breadcrumb / Kicker */}
-        <div className="flex items-center gap-2 mb-3">
-          <span className="text-xs font-semibold tracking-[0.2em] text-[#006375] uppercase">
-            VISUAL ARCHIVES • LIVING CHRONICLES
-          </span>
+        <div className="mb-3">
+          <PageEyebrow label="Visual Archives" sublabel="Living Chronicles" />
         </div>
 
         {/* Page Heading & Action */}

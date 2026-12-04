@@ -2,6 +2,7 @@ import { LayoutGrid, Map as MapIcon, RefreshCw, Sparkles } from 'lucide-react';
 import { SECTION_META, SECTION_TABS } from '../../data/placesConstants';
 import PlacesSearchBar from './PlacesSearchBar';
 import PlacesStylePills from './PlacesStylePills';
+import PageEyebrow from '../layout/PageEyebrow';
 
 export default function PlacesHeader({
   section,
@@ -26,14 +27,7 @@ export default function PlacesHeader({
   return (
     <section className="flex flex-col gap-5 pt-2">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-[12px] font-semibold">
-          <span className="text-[#765400] tracking-[1.2px] uppercase flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-[#D6A84F]" />
-            GOOGLE PLACES CURATED
-          </span>
-          <span className="text-[#bec8cc]">•</span>
-          <span className="text-[#3e484c] tracking-[0.48px]">{meta.eyebrow}</span>
-        </div>
+        <PageEyebrow label="Stays & Places" sublabel={meta.eyebrow} icon={Sparkles} />
 
         {source && !loading && (
           <button

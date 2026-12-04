@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Compass, MessageSquare, RefreshCw, Search, X } from 'lucide-react';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
-import ExperienceCard from '../components/ExperienceCard';
-import MemoryCard from '../components/MemoryCard';
+import Navbar from '../components/layout/Navbar';
+import Footer from '../components/layout/Footer';
+import ExperienceCard from '../components/common/ExperienceCard';
+import MemoryCard from '../components/common/MemoryCard';
 import { useSearchResults } from '../hooks/useSearchResults';
 
 // Global search results page across curated experiences and traveler memories.

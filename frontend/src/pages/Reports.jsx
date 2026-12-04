@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom';
-import { CheckCircle2, ChevronRight, Flag, Info, Plus, Search } from 'lucide-react';
+import { ChevronRight, Flag, Info, Plus, Search } from 'lucide-react';
 import { REPORT_CATEGORIES } from '../services/reportsStorage';
 import { REPORT_STATUS_FILTERS, useReports } from '../hooks/useReports';
-import ReportModal from '../components/ReportModal';
+import ReportModal from '../components/modals/ReportModal';
 import ReportCard from '../components/reports/ReportCard';
 import ReportDetailsModal from '../components/reports/ReportDetailsModal';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
-import ProtectedRoute from '../components/ProtectedRoute';
+import Navbar from '../components/layout/Navbar';
+import Footer from '../components/layout/Footer';
+import ProtectedRoute from '../components/layout/ProtectedRoute';
 
 // Main authenticated view for tracking traveler-submitted reports and replies.
 function ReportsContent() {
@@ -30,7 +30,6 @@ function ReportsContent() {
     setSelectedReport,
     isSubmitModalOpen,
     setIsSubmitModalOpen,
-    toast,
     prefill,
     refreshReports,
     loadMoreReports,

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Compass, Camera, ArrowRight, MapPin } from 'lucide-react';
-import MemoryCard from '../MemoryCard';
+import MemoryCard from '../common/MemoryCard';
 
 const ProfileOverviewTab = ({ user, memories, tripsCount, experiences }) => {
   const stats = [

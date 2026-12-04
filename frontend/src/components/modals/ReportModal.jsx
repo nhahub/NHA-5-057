@@ -1,6 +1,6 @@
 import { AlertCircle, Check, Flag, Info, Upload, X } from 'lucide-react';
-import { REPORT_CATEGORIES } from '../services/reportsStorage';
-import { useReportModal } from '../hooks/useReportModal';
+import { REPORT_CATEGORIES } from '../../services/reportsStorage';
+import { useReportModal } from '../../hooks/useReportModal';
 
 // Modal dialog for submitting a traveler field report or flagging content.
 export default function ReportModal(props) {

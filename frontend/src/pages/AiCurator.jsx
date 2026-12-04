@@ -1,7 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { RefreshCw } from 'lucide-react';
-import Navbar from '../components/Navbar';
+import Navbar from '../components/layout/Navbar';
 import useAiChat from '../hooks/useAiChat';
 import AiWelcomeScreen, { AI_MODES } from '../components/ai/AiWelcomeScreen';
 import AiChatBubble from '../components/ai/AiChatBubble';

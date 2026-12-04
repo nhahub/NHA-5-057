@@ -1,4 +1,3 @@
-import React from 'react';
 import { Plus, RefreshCw, AlertCircle } from 'lucide-react';
 import MainLayout from '../layouts/MainLayout';
 import { TOURISM_CITIES } from '../data/tourismCities';

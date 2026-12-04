@@ -42,7 +42,9 @@ export const tripManager = {
         localStorage.setItem(key, JSON.stringify(list));
       }
       window.dispatchEvent(new CustomEvent('echo:trip-changed', { detail: { expId } }));
-    } catch {}
+    } catch {
+      // Storage errors are non-fatal
+    }
   },
 
   async syncUserTrips() {

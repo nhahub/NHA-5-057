@@ -1,24 +1,5 @@
-const GOVERNORATE_FALLBACK_IMAGES = {
-  cairo: '/images/admin/cairo.png',
-  giza: '/hero-pyramids.jpg',
-  luxor: '/hero-karnak.jpg',
-  aswan: '/hero-abusimbel.jpg',
-  alexandria: '/images/admin/alexandria.png',
-  'red sea': '/images/admin/dahab.png',
-  'south sinai': '/images/admin/dahab.png',
-  dahab: '/images/admin/dahab.png',
-  siwa: '/images/admin/siwa.png',
-  matrouh: '/images/admin/siwa.png',
-  faiyum: '/hero-nile.jpg',
-  fayoum: '/hero-nile.jpg',
-};
-
-export function getPlaceFallbackImage(place) {
-  const gov = String(place?.governorate || place?.city || '').toLowerCase().trim();
-  for (const [key, src] of Object.entries(GOVERNORATE_FALLBACK_IMAGES)) {
-    if (gov.includes(key)) return src;
-  }
-  return '/hero-nile.jpg';
+export function getPlaceFallbackImage() {
+  return '/echo-logo.svg';
 }
 
 export function getPlaceImage(place) {

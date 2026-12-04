@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
 import { Compass, Flag, RefreshCw, Sparkles } from 'lucide-react';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
+import Navbar from '../components/layout/Navbar';
+import Footer from '../components/layout/Footer';
 import TripCard from '../components/trips/TripCard';
+import PageEyebrow from '../components/layout/PageEyebrow';
 import GoogleMapsTripPlanner from '../components/trips/GoogleMapsTripPlanner';
 import { useTrips } from '../hooks/useTrips';
 
@@ -15,10 +16,8 @@ export default function Trips() {
       <Navbar />
 
       <main className="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-        <div className="flex items-center gap-2 mb-3">
-          <span className="text-xs font-semibold tracking-[0.2em] text-[#006375] uppercase">
-            VOYAGER LOGBOOK • CURATED EXPEDITIONS
-          </span>
+        <div className="mb-3">
+          <PageEyebrow label="Voyager Logbook" sublabel="Curated Expeditions" />
         </div>
 
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">

@@ -1,8 +1,7 @@
-import clsx from 'clsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { LogOut, ShieldCheck, User } from 'lucide-react';
-import SignOutConfirmModal from './SignOutConfirmModal';
+import { LogOut, User } from 'lucide-react';
+import SignOutConfirmModal from '../modals/SignOutConfirmModal';
 
 // Maintenance & announcement banners rendered above the main navbar.
 export function NavbarBanners({ platformSettings, isAdmin }) {
@@ -16,13 +15,13 @@ export function NavbarBanners({ platformSettings, isAdmin }) {
 
       {platformSettings?.announcementBanner?.enabled && platformSettings?.announcementBanner?.text && (
         <div
-          className={clsx(
-            'w-full px-4 py-2 text-center text-xs font-semibold transition-colors flex items-center justify-center gap-2',
-            platformSettings.announcementBanner.type === 'warning' && 'bg-[#D6A84F] text-[#0B2D3A]',
-            platformSettings.announcementBanner.type === 'promotion' && 'bg-[#4F7654] text-white',
-            (!platformSettings.announcementBanner.type || platformSettings.announcementBanner.type === 'info') &&
-              'bg-[#006375] text-white'
-          )}
+          className={`w-full px-4 py-2 text-center text-xs font-semibold transition-colors flex items-center justify-center gap-2 ${
+            platformSettings.announcementBanner.type === 'warning'
+              ? 'bg-[#D6A84F] text-[#0B2D3A]'
+              : platformSettings.announcementBanner.type === 'promotion'
+                ? 'bg-[#4F7654] text-white'
+                : 'bg-[#006375] text-white'
+          }`}
         >
           <span>{platformSettings.announcementBanner.text}</span>
           {platformSettings.announcementBanner.link && (
@@ -58,8 +57,6 @@ export function NavbarAvatar({ user, avatarError, onError, iconSize = 19, textCl
 // Collapsible mobile navigation drawer.
 export function NavbarMobileDrawer({
   navLinks,
-  isAdmin,
-  isReportsManager,
   token,
   user,
   avatarError,
@@ -71,17 +68,6 @@ export function NavbarMobileDrawer({
   const [confirmOpen, setConfirmOpen] = useState(false);
   return (
     <div className="lg:hidden bg-[#FFF9EE] border-b border-[#E7E2D7] px-6 py-4 space-y-3">
-      {isAdmin && (
-        <Link to="/admin" onClick={onClose} className="py-2 px-3 bg-[#765400]/10 text-[#765400] font-semibold text-sm rounded-xl flex items-center gap-2">
-          <ShieldCheck size={16} /><span>Admin Portal</span>
-        </Link>
-      )}
-      {isReportsManager && (
-        <Link to="/admin" onClick={onClose} className="py-2 px-3 bg-[#765400]/10 text-[#765400] font-semibold text-sm rounded-xl flex items-center gap-2">
-          <ShieldCheck size={16} /><span>Reporter Portal</span>
-        </Link>
-      )}
-
       {navLinks.map((link) => (
         <Link
           key={link.label}

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Bookmark, Sparkles, MessageSquare, ArrowUpRight } from 'lucide-react';
-import { savedManager } from '../services/savedManager';
+import { savedManager } from '../../services/savedManager';
 
 export default function ExperienceCard({ experience, layout = 'vertical' }) {
   const id = experience?._id || experience?.id;
@@ -9,7 +9,6 @@ export default function ExperienceCard({ experience, layout = 'vertical' }) {
 
   useEffect(() => {
     if (!id) return;
-    setIsSaved(savedManager.isExperienceSaved(id));
     const handleSavedChange = (e) => {
       if (!e.detail?.id || String(e.detail.id) === String(id)) {
         setIsSaved(savedManager.isExperienceSaved(id));

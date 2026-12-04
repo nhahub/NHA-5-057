@@ -34,7 +34,7 @@ export function useHomeHero({ searchQuery, setSearchQuery, setActiveCategory, ex
 
   useEffect(() => {
     if (isPaused) return;
-    const timer = setInterval(() => setCurrentSlide((prev) => (prev + 1) % slides.length), 5500);
+    const timer = setInterval(() => setCurrentSlide((prev) => (prev + 1) % slides.length), 5000);
     return () => clearInterval(timer);
   }, [isPaused, slides.length]);
 

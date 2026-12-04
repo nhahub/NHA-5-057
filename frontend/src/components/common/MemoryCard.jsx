@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, Bookmark, Layers, MapPin, MessageCircle, Share2, Check } from 'lucide-react';
-import { savedManager } from '../services/savedManager';
+import { savedManager } from '../../services/savedManager';
 
 const MemoryCard = ({ memory }) => {
   const id = memory._id || memory.id;
@@ -14,7 +14,6 @@ const MemoryCard = ({ memory }) => {
 
   useEffect(() => {
     if (!id) return;
-    setSaved(savedManager.isMemorySaved(id));
     const handleSavedChange = (e) => {
       if (!e.detail?.id || String(e.detail.id) === String(id)) {
         setSaved(savedManager.isMemorySaved(id));
@@ -55,7 +54,9 @@ const MemoryCard = ({ memory }) => {
         setCopied(true);
         setTimeout(() => setCopied(false), 1800);
       }
-    } catch {}
+    } catch {
+      // Clipboard/share errors are non-fatal in unsupported browsers
+    }
   };
 
   const title = memory.title || 'Sacred Memory';

@@ -1,12 +1,11 @@
-import React from 'react';
-import { ArrowRight, Check, CheckCircle2, X } from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
 import MainLayout from '../layouts/MainLayout';
 import HomeHero from '../components/home/HomeHero';
 import HomeStoryEngine from '../components/home/HomeStoryEngine';
 import ExperienceCard from '../components/home/ExperienceCard';
 import TravelerStoryCard from '../components/home/TravelerStoryCard';
 import HomeCtaBanner from '../components/home/HomeCtaBanner';
-import MoodSelector from '../components/MoodSelector';
+import MoodSelector from '../components/common/MoodSelector';
 import { useHomeData } from '../hooks/useHomeData';
 
 export default function Home() {
@@ -22,9 +21,6 @@ export default function Home() {
     setShowAllExps,
     showAllMems,
     setShowAllMems,
-    toast,
-    triggerToast,
-    handleAddToTrip,
     handleShare,
     isAll,
     filteredExperiences,

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Camera } from 'lucide-react';
-import MemoryCard from '../MemoryCard';
+import MemoryCard from '../common/MemoryCard';
 
 const ProfileMemoriesTab = ({ memories }) => (
   <section className="space-y-6">

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpDown, Calendar, Check, ChevronDown, DollarSign, MapPin, RotateCcw } from 'lucide-react';
-import { EGYPT_GOVERNORATES } from '../data/egyptLocations';
+import { EGYPT_GOVERNORATES } from '../../data/egyptLocations';
 
 const BUDGET_OPTIONS = [
   { label: 'Any Budget', value: null },
@@ -19,7 +19,7 @@ const SORT_OPTIONS = [
   { value: 'rating', label: 'Top Rated' },
 ];
 
-export default function FilterBar({ filters, onFilterChange, onReset }) {
+export default function FilterBar({ filters, onFilterChange, onReset, embedded = false }) {
   const [openDropdown, setOpenDropdown] = useState(null);
   const containerRef = useRef(null);
 
@@ -63,9 +63,16 @@ export default function FilterBar({ filters, onFilterChange, onReset }) {
   return (
     <div
       ref={containerRef}
-      className="w-full bg-[#F9F3E8] border border-[#EDE8DD] rounded-2xl p-3 sm:p-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3"
+      className={
+        embedded
+          ? 'w-full flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3'
+          : 'w-full bg-[#F9F3E8] border border-[#EDE8DD] rounded-2xl p-3 sm:p-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3'
+      }
     >
-      <div className="flex flex-wrap items-center gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-[#5E6B6E] mr-1 hidden sm:inline">
+          Filter by:
+        </span>
         {/* Location Filter */}
         <div className="relative">
           <button

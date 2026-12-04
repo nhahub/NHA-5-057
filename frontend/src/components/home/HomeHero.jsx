@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, MapPin, Search, Sparkles, X } from 'lucide-react';
+import { MapPin, Search, Sparkles, X } from 'lucide-react';
 import HeroSuggestionsDropdown from './HeroSuggestionsDropdown';
 import { useHomeHero } from '../../hooks/useHomeHero';
 
@@ -27,17 +27,6 @@ export default function HomeHero({
         ))}
         <div className="absolute inset-0 bg-gradient-to-b from-[#0B2D3A]/50 via-[#0B2D3A]/35 to-[#0B2D3A]/65 pointer-events-none" />
       </div>
-
-      {h.slides.length > 1 && (
-        <>
-          <button type="button" onClick={() => h.setCurrentSlide((p) => (p === 0 ? h.slides.length - 1 : p - 1))} aria-label="Previous Landmark" className="hidden sm:flex absolute left-4 lg:left-8 z-20 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-white backdrop-blur-md border border-white/25 shadow-md items-center justify-center cursor-pointer transition-all hover:scale-105 active:scale-95">
-            <ChevronLeft size={20} />
-          </button>
-          <button type="button" onClick={() => h.setCurrentSlide((p) => (p + 1) % h.slides.length)} aria-label="Next Landmark" className="hidden sm:flex absolute right-4 lg:right-8 z-20 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-white backdrop-blur-md border border-white/25 shadow-md items-center justify-center cursor-pointer transition-all hover:scale-105 active:scale-95">
-            <ChevronRight size={20} />
-          </button>
-        </>
-      )}
 
       <div className="relative z-10 max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center flex flex-col items-center space-y-6">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[11px] font-semibold tracking-[0.2em] uppercase text-[#FFF9EE]">
