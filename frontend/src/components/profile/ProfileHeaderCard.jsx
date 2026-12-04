@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Calendar, AlertCircle, Edit3, LogOut, ShieldCheck } from 'lucide-react';
-import SignOutConfirmModal from '../SignOutConfirmModal';
+import SignOutConfirmModal from '../modals/SignOutConfirmModal';
 
 const ProfileHeaderCard = ({ user = {}, handleLogout }) => {
   const [confirmOpen, setConfirmOpen] = useState(false);

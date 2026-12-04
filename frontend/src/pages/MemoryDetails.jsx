@@ -1,10 +1,10 @@
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import 'leaflet/dist/leaflet.css';
 import { ArrowLeft, ArrowRight, ChevronRight, Compass } from 'lucide-react';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
-import MemoryCard from '../components/MemoryCard';
-import ReportModal from '../components/ReportModal';
+import Navbar from '../components/layout/Navbar';
+import Footer from '../components/layout/Footer';
+import MemoryCard from '../components/common/MemoryCard';
+import ReportModal from '../components/modals/ReportModal';
 import useMemoryDetails from '../hooks/useMemoryDetails';
 import MemoryHeaderSection from '../components/memory/MemoryHeaderSection';
 import MemoryGallerySection from '../components/memory/MemoryGallerySection';

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import AuthLayout from '../layouts/AuthLayout';
 import { useAuthForm } from '../hooks/useAuthForm';
@@ -37,7 +37,9 @@ export default function Login() {
         const target = location.state?.from?.pathname || location.state?.from || '/admin';
         navigate(target, { replace: true });
       }
-    } catch { }
+    } catch {
+      // Ignore malformed stored user JSON
+    }
   };
 
   const inputCls = "w-full h-10 px-3.5 bg-[#F9F3E8] rounded-xl text-xs sm:text-sm text-[#1D1C15] placeholder-[#8A857C] focus:outline-none focus:ring-2 focus:ring-[#006375] transition-all border-none";

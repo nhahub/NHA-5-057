@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { ShieldAlert, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';

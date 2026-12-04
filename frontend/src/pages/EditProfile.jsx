@@ -13,8 +13,8 @@ import {
   User,
   X,
 } from 'lucide-react';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
+import Navbar from '../components/layout/Navbar';
+import Footer from '../components/layout/Footer';
 import { useEditProfile } from '../hooks/useEditProfile';
 
 // Voyager profile editor page for updating the cover, portrait, location, and bio.

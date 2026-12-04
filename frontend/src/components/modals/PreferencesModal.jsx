@@ -4,7 +4,7 @@ import {
   fmtPrefDate,
   todayPrefIso,
   usePreferencesModal,
-} from '../hooks/usePreferencesModal';
+} from '../../hooks/usePreferencesModal';
 
 // Modal for configuring trip preferences (dates, budget, travelers, style) and generating a trip plan.
 export default function PreferencesModal({ isOpen, onClose, experienceData = {}, onPlanCreated }) {

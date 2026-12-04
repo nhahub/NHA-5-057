@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Compass, Search } from 'lucide-react';
 import MainLayout from '../layouts/MainLayout';
-import ExperienceCard from '../components/ExperienceCard';
-import MoodSelector from '../components/MoodSelector';
-import FilterBar from '../components/FilterBar';
-import MapPreview from '../components/MapPreview';
-import MemoryCard from '../components/MemoryCard';
+import ExperienceCard from '../components/common/ExperienceCard';
+import MoodSelector from '../components/common/MoodSelector';
+import FilterBar from '../components/common/FilterBar';
+import PageEyebrow from '../components/layout/PageEyebrow';
+import MapPreview from '../components/common/MapPreview';
+import MemoryCard from '../components/common/MemoryCard';
 import { useExplore } from '../hooks/useExplore';
 
 // Main Explore Egypt discovery page: search, mood/filter controls, experiences grid, map, and memories.
@@ -15,12 +16,8 @@ export default function Explore() {
   return (
     <MainLayout>
       <div className="flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 flex flex-col gap-12 md:gap-16">
-        <section className="flex flex-col gap-6 pt-2">
-          <div className="flex items-center gap-2 text-[12px] font-semibold">
-            <span className="text-[#765400] tracking-[1.2px] uppercase">EXPLORE EGYPT</span>
-            <span className="text-[#bec8cc]">•</span>
-            <span className="text-[#3e484c] tracking-[0.48px]">Curated Sanctuaries</span>
-          </div>
+        <section className="flex flex-col gap-5 pt-2">
+          <PageEyebrow label="Explore Egypt" sublabel="Curated Sanctuaries" />
 
           <div className="flex flex-col gap-2 max-w-[850px]">
             <h1 className="text-[36px] sm:text-[46px] md:text-[54px] font-bold tracking-tight text-[#1D1C15] leading-[1.1]">
@@ -48,8 +45,12 @@ export default function Explore() {
             </button>
           </form>
 
-          <MoodSelector selectedMood={e.selectedMood} onSelectMood={e.setSelectedMood} onClear={() => e.setSelectedMood(null)} />
-          <FilterBar filters={e.filters} onFilterChange={e.handleFilterChange} onReset={e.resetFilters} />
+          <div className="bg-[#F9F3E8]/80 border border-[#E7E2D7] rounded-2xl p-4 sm:p-5 space-y-4">
+            <MoodSelector selectedMood={e.selectedMood} onSelectMood={e.setSelectedMood} onClear={() => e.setSelectedMood(null)} />
+            <div className="border-t border-[#E7E2D7]/90 pt-3.5">
+              <FilterBar embedded filters={e.filters} onFilterChange={e.handleFilterChange} onReset={e.resetFilters} />
+            </div>
+          </div>
         </section>
 
         <section className="flex flex-col gap-6">

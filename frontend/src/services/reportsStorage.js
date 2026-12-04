@@ -51,7 +51,7 @@ export const reportsStorage = {
               localStorage.setItem(REPORTS_INIT_KEY, 'true');
               return parsedExisting;
             }
-          } catch (_) {
+          } catch {
             // fall through to seed init
           }
         }

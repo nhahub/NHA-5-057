@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Building2, Clock, ExternalLink, Globe, MapPin, Sparkles, Star, Trash2, UtensilsCrossed } from 'lucide-react';
-import { formatExperienceDuration } from '../utils/experienceDuration';
+import { formatExperienceDuration } from '../../utils/experienceDuration';
 
 // Saved experience card with remove action and link to ExperienceDetails.
 export function SavedExperienceCard({ exp, onRemove }) {

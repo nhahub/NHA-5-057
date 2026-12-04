@@ -1,11 +1,11 @@
 import { useParams, Link } from 'react-router-dom';
 import 'leaflet/dist/leaflet.css';
-import { CheckCircle2, Compass, Flag, ChevronRight } from 'lucide-react';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
-import ReportModal from '../components/ReportModal';
-import PreferencesModal from '../components/PreferencesModal';
-import ConciergeBookingModal from '../components/ConciergeBookingModal';
+import { Compass, Flag, ChevronRight } from 'lucide-react';
+import Navbar from '../components/layout/Navbar';
+import Footer from '../components/layout/Footer';
+import ReportModal from '../components/modals/ReportModal';
+import PreferencesModal from '../components/modals/PreferencesModal';
+import ConciergeBookingModal from '../components/modals/ConciergeBookingModal';
 import UnsavedServicesModal from '../components/experience/UnsavedServicesModal';
 import useExperienceDetails from '../hooks/useExperienceDetails';
 import ExperienceHeroSection from '../components/experience/ExperienceHeroSection';

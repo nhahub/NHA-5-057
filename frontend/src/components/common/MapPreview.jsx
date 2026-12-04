@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { ArrowRight, Sparkles } from 'lucide-react';
-import { formatExperienceDuration } from '../utils/experienceDuration';
+import { formatExperienceDuration } from '../../utils/experienceDuration';
 import { MapControls, createMapPinIcon, getCoordsForLocation } from './mapPreviewUtils';
 
 // Interactive Egypt topography map preview plotting curated experiences with custom pins.

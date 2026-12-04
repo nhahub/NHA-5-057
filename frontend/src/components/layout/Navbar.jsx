@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bookmark, Flag, Menu, ShieldCheck, Sparkles, X } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { savedManager } from '../services/savedManager';
-import { useMaintenance } from '../maintenance/maintenanceContext';
+import { Bookmark, Flag, Menu, Sparkles, X } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { savedManager } from '../../services/savedManager';
+import { useMaintenance } from '../../maintenance/maintenanceContext';
 import { NavbarAvatar, NavbarBanners, NavbarMobileDrawer } from './NavbarParts';
 
 const NAV_LINKS = [
@@ -25,9 +25,11 @@ export default function Navbar() {
   const [mobileMenuPath, setMobileMenuPath] = useState(null);
   const [savedCount, setSavedCount] = useState(() => savedManager.getTotalCount());
   const [failedAvatarSrc, setFailedAvatarSrc] = useState(null);
+  const [headerHeight, setHeaderHeight] = useState(73);
+  const headerRef = useRef(null);
   const { platformSettings } = useMaintenance();
   const location = useLocation();
-  const { user, token, isAdmin, isReportsManager, logout } = useAuth();
+  const { user, token, isAdmin, logout } = useAuth();
 
   const avatarError = Boolean(user?.image && failedAvatarSrc === user.image);
   const mobileMenuOpen = mobileMenuPath === location.pathname;
@@ -37,6 +39,17 @@ export default function Navbar() {
     const handleSavedChange = () => setSavedCount(savedManager.getTotalCount());
     window.addEventListener('echo:saved-changed', handleSavedChange);
     return () => window.removeEventListener('echo:saved-changed', handleSavedChange);
+  }, []);
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return undefined;
+    const updateHeight = () => setHeaderHeight(el.offsetHeight || 73);
+    updateHeight();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   const isNavActive = (href) =>
@@ -50,7 +63,8 @@ export default function Navbar() {
   };
 
   return (
-    <header className="w-full bg-[#FFF9EE]/95 backdrop-blur-md border-b border-[#E7E2D7] sticky top-0 z-50">
+    <>
+      <header ref={headerRef} className="w-full bg-[#FFF9EE]/95 backdrop-blur-md border-b border-[#E7E2D7] fixed top-0 inset-x-0 z-50">
       <NavbarBanners platformSettings={platformSettings} isAdmin={isAdmin} />
 
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 h-[72px] flex items-center justify-between gap-4">
@@ -60,7 +74,7 @@ export default function Navbar() {
         </Link>
 
         {/* Centered Pill Navigation */}
-        <nav aria-label="Primary navigation" className="hidden lg:flex items-center bg-[#F4EDE0] border border-[#E7E2D7]/90 rounded-full p-1 gap-0.5 shadow-2xs">
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center bg-[#F4EDE0] border border-[#E7E2D7]/90 rounded-full px-2 py-1 gap-2 xl:gap-3 shadow-2xs">
           {NAV_LINKS.map((link) => {
             const active = isNavActive(link.href);
             const Icon = link.icon;
@@ -69,10 +83,10 @@ export default function Navbar() {
                 key={link.label}
                 to={link.href}
                 onClick={(e) => handleLinkClick(link.href, e)}
-                className={`px-3.5 xl:px-4 py-1.5 rounded-full text-[13px] font-medium whitespace-nowrap transition-all inline-flex items-center gap-1.5 ${
+                className={`px-4 xl:px-5 py-1.5 rounded-full text-[13px] font-medium whitespace-nowrap transition-colors inline-flex items-center gap-1.5 ${
                   active
-                    ? 'bg-white text-[#006375] font-semibold shadow-xs'
-                    : 'text-[#3E484C] hover:text-[#1D1C15] hover:bg-white/50'
+                    ? 'text-[#006375] font-semibold'
+                    : 'text-[#3E484C] hover:text-[#006375]'
                 }`}
               >
                 {Icon && <Icon size={13} className={active ? 'text-[#006375]' : 'text-[#765400]'} />}
@@ -83,24 +97,7 @@ export default function Navbar() {
         </nav>
 
         {/* Right Utility Actions */}
-        <div className="hidden lg:flex items-center gap-1.5 shrink-0">
-          {isAdmin && (
-            <Link
-              to="/admin"
-              className="mr-1 px-3 py-1.5 bg-[#765400]/10 hover:bg-[#765400] text-[#765400] hover:text-white border border-[#765400]/25 text-xs font-semibold rounded-full transition-all inline-flex items-center gap-1.5 whitespace-nowrap"
-            >
-              <ShieldCheck size={14} /><span>Admin</span>
-            </Link>
-          )}
-          {isReportsManager && (
-            <Link
-              to="/admin"
-              className="mr-1 px-3 py-1.5 bg-[#765400]/10 hover:bg-[#765400] text-[#765400] hover:text-white border border-[#765400]/25 text-xs font-semibold rounded-full transition-all inline-flex items-center gap-1.5 whitespace-nowrap"
-            >
-              <ShieldCheck size={14} /><span>Moderation</span>
-            </Link>
-          )}
-
+        <div className="hidden lg:flex items-center gap-2.5 shrink-0">
           <Link
             to="/reports"
             aria-label="Traveler Reports"
@@ -155,8 +152,6 @@ export default function Navbar() {
 
         {/* Mobile Actions */}
         <div className="flex lg:hidden items-center gap-2">
-          {isAdmin && <Link to="/admin" className="px-2.5 py-1 bg-[#765400]/10 text-[#765400] border border-[#765400]/25 text-[11px] font-bold rounded-full">Admin</Link>}
-          {isReportsManager && <Link to="/admin" className="px-2.5 py-1 bg-[#765400]/10 text-[#765400] border border-[#765400]/25 text-[11px] font-bold rounded-full">Mod</Link>}
           <Link to="/saved" aria-label="Saved Collection" className="text-[#1D1C15] p-1.5 relative">
             <Bookmark size={19} strokeWidth={1.8} className={location.pathname === '/saved' ? 'fill-[#006375] text-[#006375]' : ''} />
             {savedCount > 0 && (
@@ -181,8 +176,6 @@ export default function Navbar() {
       {mobileMenuOpen && (
         <NavbarMobileDrawer
           navLinks={MOBILE_LINKS}
-          isAdmin={isAdmin}
-          isReportsManager={isReportsManager}
           token={token}
           user={user}
           avatarError={avatarError}
@@ -193,5 +186,7 @@ export default function Navbar() {
         />
       )}
     </header>
+    <div aria-hidden="true" className="w-full shrink-0" style={{ height: `${headerHeight}px` }} />
+    </>
   );
 }

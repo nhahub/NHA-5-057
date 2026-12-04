@@ -68,7 +68,7 @@ function AdminLoadingFallback() {
 }
 
 // Protected Route Component
-import ProtectedRoute from './components/ProtectedRoute';
+import ProtectedRoute from './components/layout/ProtectedRoute';
 
 function ScrollToTop() {
   const { pathname } = useLocation();

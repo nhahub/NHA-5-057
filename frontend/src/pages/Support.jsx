@@ -13,8 +13,9 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
+import Navbar from '../components/layout/Navbar';
+import Footer from '../components/layout/Footer';
+import PageEyebrow from '../components/layout/PageEyebrow';
 import { useAuth } from '../context/AuthContext';
 import { supportApi } from '../services/api';
 
@@ -118,10 +119,7 @@ export default function Support() {
         {/* Editorial Header */}
         <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-7 border-b border-[#E7E2D7]">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.18em] uppercase text-[#765400]">
-              <Headphones className="size-3.5" />
-              <span>Traveler Concierge & Support</span>
-            </div>
+            <PageEyebrow label="Traveler Concierge" sublabel="Help & Support" icon={Headphones} />
             <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#1D1C15] tracking-tight leading-tight">
               How Can We Help Your Journey?
             </h1>

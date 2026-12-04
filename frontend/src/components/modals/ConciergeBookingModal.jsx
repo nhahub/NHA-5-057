@@ -12,13 +12,13 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import ConciergeSuccessView from './experience/ConciergeSuccessView';
+import ConciergeSuccessView from '../experience/ConciergeSuccessView';
 import {
   TRAVEL_TYPES,
   fmtShortDate,
   todayIso,
   useConciergeBooking,
-} from '../hooks/useConciergeBooking';
+} from '../../hooks/useConciergeBooking';
 
 // Modal for reserving a curated experience, checking trip date conflicts, and logging to Trips.
 export default function ConciergeBookingModal({ isOpen, onClose, experience, onBookingConfirmed }) {
