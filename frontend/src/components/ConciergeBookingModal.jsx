@@ -12,7 +12,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import ConciergeSuccessView from './booking/ConciergeSuccessView';
+import ConciergeSuccessView from './experience/ConciergeSuccessView';
 import {
   TRAVEL_TYPES,
   fmtShortDate,
@@ -42,7 +42,7 @@ export default function ConciergeBookingModal({ isOpen, onClose, experience, onB
         {!b.confirmedBooking ? (
           <form onSubmit={b.handleConfirm} className="space-y-5">
             <div>
-              <div className="flex items-center gap-2 text-xs font-bold text-[#936C17] uppercase tracking-wider mb-1">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#765400] uppercase tracking-wider mb-1">
                 <Sparkles size={13} /><span>Concierge Reservation</span>
               </div>
               <h2 className="text-2xl font-serif font-bold text-[#1D1C15] pr-8 leading-snug">
@@ -62,7 +62,7 @@ export default function ConciergeBookingModal({ isOpen, onClose, experience, onB
                 </div>
                 <div className="flex items-center gap-2 text-[11px] text-[#888577] mt-1">
                   <span>{b.expDuration}</span><span>•</span>
-                  <span className="font-bold text-[#936C17]">{b.budgetPerPersonNum.toLocaleString()} EGP / person</span>
+                  <span className="font-bold text-[#765400]">{b.budgetPerPersonNum.toLocaleString()} EGP / person</span>
                 </div>
               </div>
             </div>
@@ -170,7 +170,7 @@ export default function ConciergeBookingModal({ isOpen, onClose, experience, onB
             <div className="p-3.5 bg-[#FFF9EE] border border-[#EFE8DA] rounded-2xl flex items-center justify-between">
               <div>
                 <span className="text-[11px] text-[#888577] block">Estimated Total Investment</span>
-                <span className="text-xs font-semibold text-[#446271]">{b.travelers} {b.travelers === 1 ? 'Voyager' : 'Voyagers'} × {b.budgetPerPersonNum.toLocaleString()} EGP</span>
+                <span className="text-xs font-semibold text-[#3E484C]">{b.travelers} {b.travelers === 1 ? 'Voyager' : 'Voyagers'} × {b.budgetPerPersonNum.toLocaleString()} EGP</span>
               </div>
               <span className="text-xl font-serif font-bold text-[#006375]">{b.totalPrice.toLocaleString()} EGP</span>
             </div>

@@ -66,7 +66,7 @@ export default function AdminMapPickerInner({
               key={m.selectedBoundary.properties?.shapeID || `${governorate}-${city}`}
               data={m.selectedBoundary}
               interactive={false}
-              style={{ color: '#147d92', weight: 2, opacity: 0.9, fillColor: '#147d92', fillOpacity: 0.08 }}
+              style={{ color: '#006375', weight: 2, opacity: 0.9, fillColor: '#006375', fillOpacity: 0.08 }}
             />
           )}
           <MapResizer />

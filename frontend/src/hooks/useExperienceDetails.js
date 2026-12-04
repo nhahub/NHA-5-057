@@ -38,6 +38,7 @@ export default function useExperienceDetails(id) {
   );
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [isPreferencesModalOpen, setIsPreferencesModalOpen] = useState(false);
+  const [pendingLeavePrompt, setPendingLeavePrompt] = useState(null);
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
   const [toast, setToast] = useState({ show: false, msg: "" });
   const [, setSelectedPhoto] = useState(null);
@@ -170,30 +171,39 @@ export default function useExperienceDetails(id) {
 
       event.preventDefault();
       event.stopImmediatePropagation();
-      if (!window.confirm(warning)) return;
-
-      discardPendingServices();
-      if (destination.origin === currentUrl.origin) {
-        navigate(
-          `${destination.pathname}${destination.search}${destination.hash}`,
-        );
-      } else {
-        window.location.assign(destination.href);
-      }
+      setPendingLeavePrompt({
+        message: warning,
+        onConfirm: () => {
+          discardPendingServices();
+          setPendingLeavePrompt(null);
+          if (destination.origin === currentUrl.origin) {
+            navigate(
+              `${destination.pathname}${destination.search}${destination.hash}`,
+            );
+          } else {
+            window.location.assign(destination.href);
+          }
+        },
+      });
     };
 
     const handlePopState = (event) => {
       if (!hasPendingServices()) return;
       const destination = new URL(window.location.href);
       if (destination.pathname === routeLocation.pathname) return;
-      if (window.confirm(warning)) {
-        discardPendingServices();
-        return;
-      }
-
       event.stopImmediatePropagation();
       const currentPath = `${routeLocation.pathname}${routeLocation.search}${routeLocation.hash}`;
       window.history.pushState(routeHistoryState.current, "", currentPath);
+      setPendingLeavePrompt({
+        message: warning,
+        onConfirm: () => {
+          discardPendingServices();
+          setPendingLeavePrompt(null);
+          navigate(
+            `${destination.pathname}${destination.search}${destination.hash}`,
+          );
+        },
+      });
     };
 
     window.addEventListener("beforeunload", handleBeforeUnload);
@@ -512,5 +522,7 @@ export default function useExperienceDetails(id) {
     handlePlanCreated,
     selectedServicesByStop,
     handleSaveSelection,
+    pendingLeavePrompt,
+    cancelLeavePrompt: () => setPendingLeavePrompt(null),
   };
 }

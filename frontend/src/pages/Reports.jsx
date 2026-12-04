@@ -41,7 +41,7 @@ function ReportsContent() {
   const kpiCards = [
     { label: 'Total Filed', value: metrics.totalCount, sub: 'Reports submitted by your account', color: 'text-[#1D1C15]', labelColor: 'text-[#888577]' },
     { label: 'Submitted', value: metrics.submittedCount, sub: 'Awaiting review or a reply', color: 'text-[#006375]', labelColor: 'text-[#006375]' },
-    { label: 'Under Review', value: metrics.underReviewCount, sub: 'Currently in review queue', color: 'text-[#936C17]', labelColor: 'text-[#936C17]' },
+    { label: 'Under Review', value: metrics.underReviewCount, sub: 'Currently in review queue', color: 'text-[#765400]', labelColor: 'text-[#765400]' },
     { label: 'Resolved', value: metrics.resolvedCount, sub: 'Closed by the report team', color: 'text-emerald-800', labelColor: 'text-emerald-700' },
   ];
 
@@ -60,8 +60,8 @@ function ReportsContent() {
 
         <header className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-[#E7E2D7]">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold tracking-widest text-[#936C17] uppercase mb-1.5">
-              <Flag size={14} className="text-[#936C17]" />
+            <div className="flex items-center gap-2 text-xs font-bold tracking-widest text-[#765400] uppercase mb-1.5">
+              <Flag size={14} className="text-[#765400]" />
               <span>Voyager Community Watch · Report Tracking</span>
             </div>
             <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#1D1C15] tracking-tight">

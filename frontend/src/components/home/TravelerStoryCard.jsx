@@ -16,12 +16,12 @@ const TravelerStoryCard = ({ story, onAction }) => {
     <article className="bg-white rounded-2xl border border-[#EFE8DA] shadow-xs p-5 flex flex-col justify-between space-y-4 hover:shadow-md transition-all">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-[#936C17] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+          <div className="w-8 h-8 rounded-full bg-[#765400] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
             {authorName?.charAt(0)?.toUpperCase() || 'E'}
           </div>
           <div className="truncate">
             <h4 className="text-xs font-bold text-[#1D1C15] truncate">{authorName}</h4>
-            <span className="text-[10px] text-[#446271] block truncate">{authorLocation}</span>
+            <span className="text-[10px] text-[#3E484C] block truncate">{authorLocation}</span>
           </div>
         </div>
         <span className="text-[10px] text-gray-400 shrink-0">{authorDate}</span>
@@ -33,12 +33,12 @@ const TravelerStoryCard = ({ story, onAction }) => {
 
       <div className="space-y-2 flex-1">
         <p className="text-xs font-semibold text-[#1D1C15] leading-relaxed line-clamp-3">{displayQuote}</p>
-        <div className="flex items-center justify-between text-[11px] text-[#446271] pt-1">
+        <div className="flex items-center justify-between text-[11px] text-[#3E484C] pt-1">
           <span className="inline-flex items-center gap-1">
             <Heart size={12} className="text-red-500 fill-red-500" />
             <span>{likes} likes</span>
           </span>
-          <span className="text-[#936C17] font-medium">{tag}</span>
+          <span className="text-[#765400] font-medium">{tag}</span>
         </div>
       </div>
 

@@ -16,8 +16,8 @@ export default function ReportModal(props) {
       <div role="dialog" aria-modal="true" className="relative w-full max-w-xl bg-[#FFFDF9] rounded-3xl border border-[#E7E2D7] shadow-2xl p-6 sm:p-8 z-10 space-y-5 animate-in fade-in zoom-in-95 max-h-[90vh] overflow-y-auto">
         <div className="flex items-start justify-between gap-4 border-b border-[#E7E2D7] pb-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#936C17] mb-1">
-              <Flag size={14} className="text-[#936C17]" /><span>Traveler Field Report & Feedback</span>
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#765400] mb-1">
+              <Flag size={14} className="text-[#765400]" /><span>Traveler Field Report & Feedback</span>
             </div>
             <h2 className="text-2xl font-serif font-bold text-[#1D1C15]">Submit a Report</h2>
             <p className="text-xs text-[#626053] mt-1">

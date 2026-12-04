@@ -97,8 +97,8 @@ const MemoryCard = ({ memory }) => {
       <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
         <div>
           {/* Location & Date */}
-          <div className="flex items-center gap-2 text-xs font-medium text-[#446271] mb-2">
-            <MapPin size={13} className="text-[#936C17]" />
+          <div className="flex items-center gap-2 text-xs font-medium text-[#3E484C] mb-2">
+            <MapPin size={13} className="text-[#765400]" />
             <span>{location}</span>
             {date && (
               <>
@@ -116,7 +116,7 @@ const MemoryCard = ({ memory }) => {
           </Link>
 
           {/* Story Snippet */}
-          <p className="mt-2.5 text-xs sm:text-sm text-[#446271] leading-relaxed line-clamp-2">
+          <p className="mt-2.5 text-xs sm:text-sm text-[#3E484C] leading-relaxed line-clamp-2">
             {snippet}
           </p>
         </div>
@@ -155,13 +155,13 @@ const MemoryCard = ({ memory }) => {
               type="button"
               onClick={handleLike}
               className={`flex items-center gap-1 text-xs transition-colors cursor-pointer ${
-                liked ? 'text-red-600 font-semibold' : 'text-[#446271] hover:text-[#006375]'
+                liked ? 'text-red-600 font-semibold' : 'text-[#3E484C] hover:text-[#006375]'
               }`}
               title="Like memory"
             >
               <Heart
                 size={15}
-                className={liked ? 'fill-red-600 text-red-600' : 'text-[#446271]'}
+                className={liked ? 'fill-red-600 text-red-600' : 'text-[#3E484C]'}
               />
               <span>{likesCount}</span>
             </button>
@@ -170,7 +170,7 @@ const MemoryCard = ({ memory }) => {
             <Link
               to={`/memories/${id}#comments`}
               onClick={(e) => e.stopPropagation()}
-              className="flex items-center gap-1 text-xs text-[#446271] hover:text-[#006375] transition-colors cursor-pointer"
+              className="flex items-center gap-1 text-xs text-[#3E484C] hover:text-[#006375] transition-colors cursor-pointer"
               title="View & add comments"
             >
               <MessageCircle size={15} />
@@ -181,7 +181,7 @@ const MemoryCard = ({ memory }) => {
             <button
               type="button"
               onClick={handleShare}
-              className="p-1.5 rounded-lg text-[#446271] hover:text-[#006375] hover:bg-[#F5EFE6] transition-all cursor-pointer flex items-center gap-1 text-xs"
+              className="p-1.5 rounded-lg text-[#3E484C] hover:text-[#006375] hover:bg-[#F5EFE6] transition-all cursor-pointer flex items-center gap-1 text-xs"
               title="Share memory link"
             >
               {copied ? <Check size={15} className="text-emerald-600" /> : <Share2 size={15} />}
@@ -193,13 +193,13 @@ const MemoryCard = ({ memory }) => {
               type="button"
               onClick={handleSave}
               className={`p-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1 text-xs ${
-                saved ? 'text-[#006375] bg-[#E6F3F5] font-semibold' : 'text-[#446271] hover:text-[#006375] hover:bg-[#F5EFE6]'
+                saved ? 'text-[#006375] bg-[#E6F3F5] font-semibold' : 'text-[#3E484C] hover:text-[#006375] hover:bg-[#F5EFE6]'
               }`}
               title={saved ? 'Preserved in Saved Chronicles' : 'Save memory to collection'}
             >
               <Bookmark
                 size={16}
-                className={saved ? 'fill-[#006375] text-[#006375]' : 'text-[#446271]'}
+                className={saved ? 'fill-[#006375] text-[#006375]' : 'text-[#3E484C]'}
               />
               <span className="hidden sm:inline text-[11px]">{saved ? 'Saved' : 'Save'}</span>
             </button>

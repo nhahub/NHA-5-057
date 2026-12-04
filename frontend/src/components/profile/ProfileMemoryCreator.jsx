@@ -22,13 +22,13 @@ export default function ProfileMemoryCreator({
       <div className="flex items-start justify-between pb-4 border-b border-[#F3EDE2] mb-6">
         <div>
           <div className="inline-flex items-center gap-2 mb-1">
-            <span className="w-4 h-[1.5px] bg-[#936C17]" />
-            <span className="text-[11px] font-bold tracking-[0.2em] text-[#936C17] uppercase">VOYAGER CHRONICLES • CREATE MEMORY</span>
+            <span className="w-4 h-[1.5px] bg-[#765400]" />
+            <span className="text-[11px] font-bold tracking-[0.2em] text-[#765400] uppercase">VOYAGER CHRONICLES • CREATE MEMORY</span>
           </div>
           <h3 className="text-2xl font-serif font-bold text-[#1D1C15]">Share an Expedition Memory</h3>
-          <p className="text-xs text-[#446271] mt-0.5">Record analog plates, unhurried reflections, and memories directly from your profile.</p>
+          <p className="text-xs text-[#3E484C] mt-0.5">Record analog plates, unhurried reflections, and memories directly from your profile.</p>
         </div>
-        <button type="button" onClick={() => setShowCreateMemory(false)} className="p-2 text-[#446271] hover:text-[#1D1C15] hover:bg-[#F3EDE2] rounded-full cursor-pointer">
+        <button type="button" onClick={() => setShowCreateMemory(false)} className="p-2 text-[#3E484C] hover:text-[#1D1C15] hover:bg-[#F3EDE2] rounded-full cursor-pointer">
           <X size={20} />
         </button>
       </div>
@@ -95,7 +95,7 @@ export default function ProfileMemoryCreator({
                 <label htmlFor="inprofile-memory-image" className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-[#E7E2D7] hover:border-[#006375] bg-[#F9F3E8] rounded-2xl cursor-pointer text-center group">
                   <div className="w-10 h-10 rounded-full bg-[#E7E2D7] group-hover:bg-[#ADECFF]/40 text-[#006375] flex items-center justify-center mb-2"><UploadCloud size={20} /></div>
                   <span className="text-xs sm:text-sm font-semibold text-[#1D1C15]">Click to upload photo from your device</span>
-                  <span className="text-[11px] text-[#446271] mt-0.5">Supports JPG, PNG, or WebP up to 8MB</span>
+                  <span className="text-[11px] text-[#3E484C] mt-0.5">Supports JPG, PNG, or WebP up to 8MB</span>
                 </label>
               )}
             </div>
@@ -118,8 +118,8 @@ export default function ProfileMemoryCreator({
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#1D1C15] mr-2">Rating:</span>
             {[1, 2, 3, 4, 5].map((star) => (
-              <button key={star} type="button" onClick={() => m.setRating(star)} onMouseEnter={() => m.setHoverRating(star)} onMouseLeave={() => m.setHoverRating(0)} className="p-1 text-[#936C17] hover:scale-110 transition-transform cursor-pointer">
-                <Star size={20} className={`${(m.hoverRating || m.rating) >= star ? 'fill-[#936C17] text-[#936C17]' : 'text-[#BEC8CC]'} transition-colors`} />
+              <button key={star} type="button" onClick={() => m.setRating(star)} onMouseEnter={() => m.setHoverRating(star)} onMouseLeave={() => m.setHoverRating(0)} className="p-1 text-[#765400] hover:scale-110 transition-transform cursor-pointer">
+                <Star size={20} className={`${(m.hoverRating || m.rating) >= star ? 'fill-[#765400] text-[#765400]' : 'text-[#BEC8CC]'} transition-colors`} />
               </button>
             ))}
             <span className="text-xs font-semibold text-[#765400] ml-1">{m.rating} / 5</span>

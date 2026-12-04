@@ -49,19 +49,19 @@ const ProfileHeaderCard = ({ user = {}, handleLogout }) => {
               <h1 className="text-2xl sm:text-[28px] font-bold text-[#1D1C15] tracking-tight">{name}</h1>
               <span className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full border ${
                 isAdmin
-                  ? 'bg-[#936C17]/10 text-[#936C17] border-[#936C17]/30'
-                  : 'bg-[#F5EFE6] text-[#446271] border-[#EAE3D5]'
+                  ? 'bg-[#765400]/10 text-[#765400] border-[#765400]/30'
+                  : 'bg-[#F5EFE6] text-[#3E484C] border-[#EAE3D5]'
               }`}>
-                <span className={`w-2 h-2 rounded-full ${isAdmin ? 'bg-[#936C17]' : 'bg-[#006375]'}`} />
+                <span className={`w-2 h-2 rounded-full ${isAdmin ? 'bg-[#765400]' : 'bg-[#006375]'}`} />
                 <span>{role}</span>
               </span>
             </div>
 
             {bio ? (
-              <p className="text-xs sm:text-sm text-[#446271] max-w-2xl leading-relaxed">{bio}</p>
+              <p className="text-xs sm:text-sm text-[#3E484C] max-w-2xl leading-relaxed">{bio}</p>
             ) : (
-              <div className="py-2 px-3.5 bg-[#FFF9EE] border border-dashed border-[#936C17]/40 rounded-xl inline-flex items-center gap-2 text-xs text-[#765400]">
-                <AlertCircle size={14} className="text-[#936C17] shrink-0" />
+              <div className="py-2 px-3.5 bg-[#FFF9EE] border border-dashed border-[#765400]/40 rounded-xl inline-flex items-center gap-2 text-xs text-[#765400]">
+                <AlertCircle size={14} className="text-[#765400] shrink-0" />
                 <span>No bio added yet • Please add your bio from Edit Profile</span>
                 <Link to="/profile/edit" className="font-semibold text-[#006375] hover:underline underline-offset-2 ml-1">
                   + Add Bio
@@ -73,16 +73,16 @@ const ProfileHeaderCard = ({ user = {}, handleLogout }) => {
               <div className="flex items-center gap-1.5">
                 <MapPin size={14} className="text-[#006375]" />
                 {location ? (
-                  <span className="text-[#446271]">{location}</span>
+                  <span className="text-[#3E484C]">{location}</span>
                 ) : (
-                  <Link to="/profile/edit" className="text-[#936C17] hover:underline underline-offset-2 italic">
+                  <Link to="/profile/edit" className="text-[#765400] hover:underline underline-offset-2 italic">
                     Location not specified • Add Location
                   </Link>
                 )}
               </div>
               <span className="text-[#BEC8CC]">•</span>
               <div className="flex items-center gap-1.5 text-[#765400]">
-                <Calendar size={14} className="text-[#936C17]" />
+                <Calendar size={14} className="text-[#765400]" />
                 <span>{joined}</span>
               </div>
             </div>
@@ -93,7 +93,7 @@ const ProfileHeaderCard = ({ user = {}, handleLogout }) => {
           {isAdmin && (
             <Link
               to="/admin"
-              className="flex-1 sm:flex-none px-4 sm:px-5 py-2.5 bg-[#936C17] hover:bg-[#765400] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
+              className="flex-1 sm:flex-none px-4 sm:px-5 py-2.5 bg-[#765400] hover:bg-[#765400] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               <ShieldCheck size={16} />
               <span>Admin Portal</span>
@@ -109,7 +109,7 @@ const ProfileHeaderCard = ({ user = {}, handleLogout }) => {
           <button
             type="button"
             onClick={() => setConfirmOpen(true)}
-            className="w-10 h-10 bg-[#F5EFE6] hover:bg-red-50 hover:text-red-600 text-[#446271] hover:border-red-200 rounded-xl border border-[#E7E2D7] shadow-xs transition-all inline-flex items-center justify-center cursor-pointer shrink-0"
+            className="w-10 h-10 bg-[#F5EFE6] hover:bg-red-50 hover:text-red-600 text-[#3E484C] hover:border-red-200 rounded-xl border border-[#E7E2D7] shadow-xs transition-all inline-flex items-center justify-center cursor-pointer shrink-0"
             title="Sign Out"
           >
             <LogOut size={16} />

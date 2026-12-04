@@ -65,7 +65,7 @@ export default function Profile() {
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
                 className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                  activeTab === tab.id ? 'bg-[#006375] text-white shadow-xs' : 'text-[#446271] hover:text-[#1D1C15] hover:bg-[#F3EDE2]'
+                  activeTab === tab.id ? 'bg-[#006375] text-white shadow-xs' : 'text-[#3E484C] hover:text-[#1D1C15] hover:bg-[#F3EDE2]'
                 }`}
               >
                 {tab.id === 'memories' ? `Memories (${memories.length})` : tab.id === 'experiences' ? `Experiences Lived (${experiences.length})` : tab.id === 'saved' ? `Saved (${savedExperiences.length})` : tab.label}
@@ -128,7 +128,7 @@ export default function Profile() {
             <div className="flex items-center justify-between pb-3 border-b border-[#E7E2D7]">
               <div>
                 <h3 className="text-xl font-serif font-bold text-[#1D1C15]">Your Preserved Sanctuaries</h3>
-                <p className="text-xs text-[#446271]">Bookmarked journeys stored in your personal explorer ledger.</p>
+                <p className="text-xs text-[#3E484C]">Bookmarked journeys stored in your personal explorer ledger.</p>
               </div>
               <button
                 type="button"
@@ -146,7 +146,7 @@ export default function Profile() {
                       <img src={exp.images?.[0] || exp.image} alt={exp.name || exp.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     </div>
                     <div>
-                      <span className="text-[10px] font-bold text-[#936C17] uppercase">{exp.category}</span>
+                      <span className="text-[10px] font-bold text-[#765400] uppercase">{exp.category}</span>
                       <h4 className="font-serif font-bold text-[#1D1C15] mt-1 group-hover:text-[#006375] transition-colors">{exp.name || exp.title}</h4>
                       <p className="text-xs text-[#626053] line-clamp-2 mt-1">{exp.description}</p>
                     </div>

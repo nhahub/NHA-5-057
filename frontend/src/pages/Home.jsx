@@ -76,7 +76,7 @@ export default function Home() {
               <span className="text-[11px] font-bold tracking-[0.2em] text-[#006375] uppercase">Curated For You</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Experiences Made For You</h2>
-            <p className="text-xs sm:text-sm text-[#446271]">
+            <p className="text-xs sm:text-sm text-[#3E484C]">
               {!isAll || searchQuery.trim()
                 ? `Found ${filteredExperiences.length} authentic experience${filteredExperiences.length === 1 ? '' : 's'} matching your selection.`
                 : 'Memories aren’t everywhere. The right experience is personal.'}
@@ -158,15 +158,15 @@ export default function Home() {
       <section id="traveler-stories" className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <span className="text-[11px] font-bold tracking-[0.2em] text-[#936C17] uppercase">Traveler Stories</span>
+            <span className="text-[11px] font-bold tracking-[0.2em] text-[#765400] uppercase">Traveler Stories</span>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Real People. Real Memories.</h2>
-            <p className="text-xs sm:text-sm text-[#446271]">Unfiltered journeys documented by travelers who found their story.</p>
+            <p className="text-xs sm:text-sm text-[#3E484C]">Unfiltered journeys documented by travelers who found their story.</p>
           </div>
           {memories.length > 0 && (
             <button
               type="button"
               onClick={() => setShowAllMems(!showAllMems)}
-              className="text-xs sm:text-sm font-semibold text-[#936C17] hover:text-[#765400] inline-flex items-center gap-1 group cursor-pointer"
+              className="text-xs sm:text-sm font-semibold text-[#765400] hover:text-[#765400] inline-flex items-center gap-1 group cursor-pointer"
             >
               <span>{showAllMems ? 'Show Less' : `View All ${memories.length} Memories`}</span>
               <ArrowRight size={14} className={`transition-transform ${showAllMems ? '-rotate-90' : 'group-hover:translate-x-1'}`} />

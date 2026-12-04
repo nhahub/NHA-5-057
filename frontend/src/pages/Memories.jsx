@@ -108,7 +108,7 @@ const Memories = () => {
             <h1 className="text-3xl sm:text-5xl font-serif text-[#1D1C15] tracking-tight">
               Curated Egyptian Memories
             </h1>
-            <p className="text-sm sm:text-base text-[#446271] mt-2 max-w-2xl leading-relaxed">
+            <p className="text-sm sm:text-base text-[#3E484C] mt-2 max-w-2xl leading-relaxed">
               Explore unfiltered traveler perspectives, visual plates, and personal chronicles
               from sacred desert wadis to vibrant coastal alleyways.
             </p>
@@ -134,7 +134,7 @@ const Memories = () => {
                 onClick={() => setSelectedCategory(cat)}
                 className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-medium transition-all cursor-pointer ${selectedCategory === cat
                   ? 'bg-[#006375] text-white shadow-xs'
-                  : 'bg-white hover:bg-[#F3EDE2] text-[#446271] border border-[#EFE8DA]'
+                  : 'bg-white hover:bg-[#F3EDE2] text-[#3E484C] border border-[#EFE8DA]'
                   }`}
               >
                 {cat}
@@ -177,9 +177,9 @@ const Memories = () => {
 
         {!loading && filteredMemories.length === 0 && (
           <div className="bg-white rounded-2xl p-12 text-center border border-[#EFE8DA] max-w-lg mx-auto my-12 space-y-3">
-            <Compass size={40} className="text-[#936C17] mx-auto opacity-70" />
+            <Compass size={40} className="text-[#765400] mx-auto opacity-70" />
             <h3 className="text-lg font-serif font-bold text-[#1D1C15]">No memories archived yet</h3>
-            <p className="text-xs text-[#446271] leading-relaxed max-w-sm mx-auto">
+            <p className="text-xs text-[#3E484C] leading-relaxed max-w-sm mx-auto">
               {searchQuery || selectedCategory !== 'All Archives'
                 ? `No published memories matched your filter criteria for "${searchQuery || selectedCategory}".`
                 : 'The living archive is awaiting its first personal chronicles. Document your journey through Egypt and publish the first memory.'}

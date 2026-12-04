@@ -1,7 +1,7 @@
-import { getPlaceImage, hasRealImage } from './placeUtils';
+import { getPlaceFallbackImage, getPlaceImage } from '../../utils/placeUtils';
 
-export default function PlaceImage({ place, realClassName, fallbackClassName }) {
-  const isReal = hasRealImage(place);
+export default function PlaceImage({ place, realClassName }) {
+  const fallbackSrc = getPlaceFallbackImage(place);
 
   return (
     <img
@@ -10,10 +10,11 @@ export default function PlaceImage({ place, realClassName, fallbackClassName }) 
       loading="lazy"
       referrerPolicy="no-referrer"
       onError={(e) => {
-        e.currentTarget.src = '/echo-logo.svg';
-        e.currentTarget.className = fallbackClassName;
+        if (e.currentTarget.dataset.fallbackApplied) return;
+        e.currentTarget.dataset.fallbackApplied = 'true';
+        e.currentTarget.src = fallbackSrc;
       }}
-      className={isReal ? realClassName : fallbackClassName}
+      className={realClassName}
     />
   );
 }

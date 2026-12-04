@@ -6,7 +6,7 @@ import MemoryCard from '../MemoryCard';
 const ProfileOverviewTab = ({ user, memories, tripsCount, experiences }) => {
   const stats = [
     { label: 'Memories', val: memories.length, color: 'text-[#006375]' },
-    { label: 'Expeditions', val: tripsCount, color: 'text-[#936C17]' },
+    { label: 'Expeditions', val: tripsCount, color: 'text-[#765400]' },
     { label: 'Sanctuaries', val: experiences.length, color: 'text-[#1D1C15]' },
   ];
 
@@ -20,7 +20,7 @@ const ProfileOverviewTab = ({ user, memories, tripsCount, experiences }) => {
               <span className="text-[11px] font-bold tracking-[0.2em] text-[#006375] uppercase">PRISTINE VOYAGER DOSSIER</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1D1C15]">Welcome to Your Living Archive, {user.name}</h2>
-            <p className="text-xs sm:text-sm text-[#446271] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#3E484C] leading-relaxed">
               Your profile ledger is newly registered with zero recorded history. As you journey through Egypt's sanctuaries, publish analog memories, and embark on curated expeditions, your personal archive will populate here.
             </p>
           </div>
@@ -37,7 +37,7 @@ const ProfileOverviewTab = ({ user, memories, tripsCount, experiences }) => {
           <div>
             <span className="text-[11px] font-semibold tracking-[0.2em] text-[#006375] uppercase">VOYAGER DOSSIER MILESTONES</span>
             <h2 className="text-2xl font-serif font-bold text-[#1D1C15] mt-1">Expedition Milestones & Cultural Ledger</h2>
-            <p className="text-xs sm:text-sm text-[#446271] mt-1">Real-time activity records verified by Echo Egypt.</p>
+            <p className="text-xs sm:text-sm text-[#3E484C] mt-1">Real-time activity records verified by Echo Egypt.</p>
           </div>
           <div className="flex items-center gap-6 text-center">
             {stats.map((s, idx) => (
@@ -45,7 +45,7 @@ const ProfileOverviewTab = ({ user, memories, tripsCount, experiences }) => {
                 {idx > 0 && <div className="w-[1px] h-8 bg-[#EFE8DA]" />}
                 <div>
                   <span className={`text-2xl font-bold font-serif ${s.color}`}>{s.val}</span>
-                  <p className="text-[11px] text-[#446271]">{s.label}</p>
+                  <p className="text-[11px] text-[#3E484C]">{s.label}</p>
                 </div>
               </React.Fragment>
             ))}
@@ -74,9 +74,9 @@ const ProfileOverviewTab = ({ user, memories, tripsCount, experiences }) => {
           </div>
         ) : (
           <div className="bg-white rounded-2xl p-10 text-center border border-[#EFE8DA]">
-            <Camera size={32} className="text-[#936C17] mx-auto mb-2" />
+            <Camera size={32} className="text-[#765400] mx-auto mb-2" />
             <p className="text-sm font-medium text-[#1D1C15]">No memories found in your archive yet.</p>
-            <p className="text-xs text-[#446271] mt-1">Use "Share a Memory" to chronicle your first Egyptian expedition.</p>
+            <p className="text-xs text-[#3E484C] mt-1">Use "Share a Memory" to chronicle your first Egyptian expedition.</p>
           </div>
         )}
       </section>
@@ -108,11 +108,11 @@ const ProfileOverviewTab = ({ user, memories, tripsCount, experiences }) => {
                     </div>
                     <h3 className="text-lg font-serif font-bold text-[#1D1C15] leading-snug">{exp.title}</h3>
                     <p className="text-[11px] text-[#765400] font-medium">Hosted by {exp.host}</p>
-                    <p className="text-xs text-[#446271] line-clamp-2 mt-1 leading-relaxed">{exp.snippet}</p>
+                    <p className="text-xs text-[#3E484C] line-clamp-2 mt-1 leading-relaxed">{exp.snippet}</p>
                   </div>
                 </div>
                 <div className="mt-4 pt-3.5 border-t border-[#F3EDE2] flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-1.5 text-[#446271]">
+                  <div className="flex items-center gap-1.5 text-[#3E484C]">
                     <MapPin size={13} className="text-[#006375]" />
                     <span className="truncate max-w-[200px]">{exp.sector}</span>
                   </div>
@@ -131,7 +131,7 @@ const ProfileOverviewTab = ({ user, memories, tripsCount, experiences }) => {
           <div className="bg-white rounded-2xl p-8 text-center border border-[#EFE8DA]">
             <MapPin size={32} className="text-[#006375] mx-auto mb-2 opacity-60" />
             <h3 className="text-sm font-serif font-bold text-[#1D1C15]">No experiences recorded in your ledger yet</h3>
-            <p className="text-xs text-[#446271] mt-1 max-w-md mx-auto">Participate in slow Egyptian residencies, cultural workshops, or publish memories with sanctuaries.</p>
+            <p className="text-xs text-[#3E484C] mt-1 max-w-md mx-auto">Participate in slow Egyptian residencies, cultural workshops, or publish memories with sanctuaries.</p>
             <Link to="/experiences" className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-semibold rounded-full transition-all cursor-pointer">
               <span>Explore Sanctuaries & Experiences</span>
               <ArrowRight size={13} />

@@ -6,6 +6,7 @@ import Footer from '../components/Footer';
 import ReportModal from '../components/ReportModal';
 import PreferencesModal from '../components/PreferencesModal';
 import ConciergeBookingModal from '../components/ConciergeBookingModal';
+import UnsavedServicesModal from '../components/experience/UnsavedServicesModal';
 import useExperienceDetails from '../hooks/useExperienceDetails';
 import ExperienceHeroSection from '../components/experience/ExperienceHeroSection';
 import ExperienceNarrativeSection from '../components/experience/ExperienceNarrativeSection';
@@ -41,11 +42,11 @@ export default function ExperienceDetails() {
       <div className="min-h-screen bg-[#FFF9EE] flex flex-col justify-between font-sans">
         <Navbar />
         <div className="flex-1 flex flex-col items-center justify-center p-8 text-center gap-4">
-          <div className="w-16 h-16 rounded-full bg-[#f3ede2] text-[#147d92] flex items-center justify-center shadow-xs border border-[#ede8dd]">
+          <div className="w-16 h-16 rounded-full bg-[#f3ede2] text-[#006375] flex items-center justify-center shadow-xs border border-[#ede8dd]">
             <Compass className="w-8 h-8" />
           </div>
           <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1D1C15]">Experience Not Found</h2>
-          <p className="text-[#6e797c] text-sm max-w-md">
+          <p className="text-[#5E6B6E] text-sm max-w-md">
             The requested experience could not be found or may have been updated. Explore other authentic Egyptian sanctuaries.
           </p>
           <Link
@@ -68,9 +69,9 @@ export default function ExperienceDetails() {
 
       <div className="min-w-0 flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 flex flex-col gap-8 md:gap-14 pb-28">
         {/* Top Breadcrumbs & Report Action */}
-        <nav className="flex items-center justify-between gap-4 text-[13px] font-medium text-[#6e797c] border-b border-[#ede8dd]/60 pb-4">
+        <nav className="flex items-center justify-between gap-4 text-[13px] font-medium text-[#5E6B6E] border-b border-[#ede8dd]/60 pb-4">
           <div className="flex items-center gap-2 overflow-hidden text-ellipsis whitespace-nowrap">
-            <Link to="/experiences" className="hover:text-[#147d92] transition-colors">Experiences</Link>
+            <Link to="/experiences" className="hover:text-[#006375] transition-colors">Experiences</Link>
             <ChevronRight className="w-3.5 h-3.5 text-[#bec8cc] shrink-0" />
             <span className="text-[#1d1c15] font-semibold truncate max-w-[200px] sm:max-w-[400px]">{vm.title}</span>
           </div>
@@ -79,13 +80,13 @@ export default function ExperienceDetails() {
             <button
               type="button"
               onClick={() => vm.setIsReportModalOpen(true)}
-              className="flex items-center gap-1.5 text-xs font-semibold text-[#888577] hover:text-[#936c17] transition-colors py-1 px-2.5 rounded-full border border-[#ede8dd] hover:bg-[#f3ede2] cursor-pointer"
+              className="flex items-center gap-1.5 text-xs font-semibold text-[#888577] hover:text-[#765400] transition-colors py-1 px-2.5 rounded-full border border-[#ede8dd] hover:bg-[#f3ede2] cursor-pointer"
               title="Report this experience"
             >
               <Flag className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Report</span>
             </button>
-            <Link to="/experiences" className="flex items-center gap-1.5 text-[#147d92] hover:text-[#006375] font-bold text-[13px] transition-colors">
+            <Link to="/experiences" className="flex items-center gap-1.5 text-[#006375] hover:text-[#006375] font-bold text-[13px] transition-colors">
               <span>← Back to Experiences</span>
             </Link>
           </div>
@@ -189,6 +190,13 @@ export default function ExperienceDetails() {
           vm.setIsAdded(true);
           vm.triggerToast(`Expedition scheduled for "${vm.title}"!`);
         }}
+      />
+
+      <UnsavedServicesModal
+        isOpen={Boolean(vm.pendingLeavePrompt)}
+        message={vm.pendingLeavePrompt?.message}
+        onConfirmLeave={() => vm.pendingLeavePrompt?.onConfirm?.()}
+        onCancel={vm.cancelLeavePrompt}
       />
 
       <div className="bg-[#1d1c15] pb-32">

@@ -32,8 +32,8 @@ function StopCard({ stop, title, heroImage, selectedServices, onSaveSelection })
             </p>
           )}
           {stop.address && (
-            <div className="mt-3 flex items-start gap-1.5 text-xs text-[#6e797c]">
-              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#147d92]" />
+            <div className="mt-3 flex items-start gap-1.5 text-xs text-[#5E6B6E]">
+              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#006375]" />
               <span className="line-clamp-2 [overflow-wrap:anywhere]">{stop.address}</span>
             </div>
           )}
@@ -50,7 +50,7 @@ function StopCard({ stop, title, heroImage, selectedServices, onSaveSelection })
           <button
             type="button"
             onClick={() => setIsDetailsOpen(true)}
-            className="mt-auto inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#f3ede2] px-4 py-2.5 text-[13px] font-semibold text-[#147d92] transition hover:bg-[#147d92] hover:text-white sm:mt-5"
+            className="mt-auto inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#f3ede2] px-4 py-2.5 text-[13px] font-semibold text-[#006375] transition hover:bg-[#006375] hover:text-white sm:mt-5"
           >
             <span>View Details</span>
             <ArrowUpRight className="h-4 w-4" />
@@ -82,18 +82,18 @@ export default function ExperienceItinerarySection({
     <section className="flex flex-col gap-6">
       <div className="flex flex-col justify-between gap-2 border-b border-[#ede8dd] pb-4 sm:flex-row sm:items-end">
         <div>
-          <span className="text-[12px] font-bold uppercase tracking-widest text-[#936c17]">EXPERIENCE ITINERARY</span>
+          <span className="text-[12px] font-bold uppercase tracking-widest text-[#765400]">EXPERIENCE ITINERARY</span>
           <h2 className="mt-1 text-[26px] font-semibold tracking-tight text-[#1d1c15] md:text-[32px]">
             Curated Stops
           </h2>
         </div>
-        <span className="text-[13px] font-medium text-[#6e797c]">Featured itinerary stops and available services</span>
+        <span className="text-[13px] font-medium text-[#5E6B6E]">Featured itinerary stops and available services</span>
       </div>
 
       {itineraryStops.length === 0 ? (
         <div className="rounded-[18px] border border-dashed border-[#d8d1c4] bg-white/70 p-8 text-center">
           <p className="text-sm font-semibold text-[#1d1c15]">The itinerary is being prepared</p>
-          <p className="mt-1 text-xs text-[#6e797c]">Detailed stops will appear here when they are available.</p>
+          <p className="mt-1 text-xs text-[#5E6B6E]">Detailed stops will appear here when they are available.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">

@@ -41,7 +41,7 @@ export default function MemoryReflectionsSection({
           <p className="text-sm sm:text-base font-serif italic text-[#1D1C15]">
             “Egypt cannot be hurried. Its sacred temples and silent desert wadis speak only to those who pause and listen.”
           </p>
-          <span className="text-[11px] font-semibold text-[#936C17] uppercase tracking-wider block">
+          <span className="text-[11px] font-semibold text-[#765400] uppercase tracking-wider block">
             — ECHO Cultural Archives
           </span>
         </div>
@@ -51,7 +51,7 @@ export default function MemoryReflectionsSection({
           <span className="px-3 py-1 rounded-full bg-[#F9F3E8] text-[#006375] font-medium border border-[#EFE8DA]">Slow Travel</span>
           <span className="px-3 py-1 rounded-full bg-[#F9F3E8] text-[#006375] font-medium border border-[#EFE8DA]">{location}</span>
           <span className="px-3 py-1 rounded-full bg-[#F9F3E8] text-[#765400] font-medium border border-[#EFE8DA]">Cultural Sanctuary</span>
-          <span className="px-3 py-1 rounded-full bg-[#F9F3E8] text-[#446271] font-medium border border-[#EFE8DA]">Analog Memories</span>
+          <span className="px-3 py-1 rounded-full bg-[#F9F3E8] text-[#3E484C] font-medium border border-[#EFE8DA]">Analog Memories</span>
         </div>
       </article>
 
@@ -61,14 +61,14 @@ export default function MemoryReflectionsSection({
             <MessageCircle size={18} className="text-[#006375]" />
             <h3 className="text-lg font-serif font-bold text-[#1D1C15]">Wayfarer Notes &amp; Reflections ({reflections.length})</h3>
           </div>
-          <span className="text-xs text-[#446271]">Community Ledger</span>
+          <span className="text-xs text-[#3E484C]">Community Ledger</span>
         </div>
 
         {!isAuthenticated ? (
           <div className="p-4 sm:p-5 bg-[#FFF9EE] rounded-2xl border border-[#E7E2D7] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
             <div className="space-y-0.5">
               <p className="text-xs font-bold text-[#1D1C15]">Join the Living Chronicle</p>
-              <p className="text-[11px] text-[#446271]">Sign in with your traveler passport to contribute real notes and reflections.</p>
+              <p className="text-[11px] text-[#3E484C]">Sign in with your traveler passport to contribute real notes and reflections.</p>
             </div>
             <Link
               to="/login"
@@ -163,7 +163,7 @@ export default function MemoryReflectionsSection({
                         <span className="text-xs font-bold text-[#1D1C15]">{commenterName}</span>
                         <span
                           className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
-                            commentUser.role === 'admin' ? 'bg-[#936C17]/15 text-[#936C17]' : 'bg-[#E5F3F6] text-[#006375]'
+                            commentUser.role === 'admin' ? 'bg-[#765400]/15 text-[#765400]' : 'bg-[#E5F3F6] text-[#006375]'
                           }`}
                         >
                           {commenterBadge}

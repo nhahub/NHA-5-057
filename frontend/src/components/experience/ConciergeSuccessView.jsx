@@ -15,7 +15,7 @@ export default function ConciergeSuccessView({ confirmedBooking, onClose, onTrac
         <h3 className="text-2xl font-serif font-bold text-[#1D1C15] pt-2">
           Your Sanctuary is Reserved!
         </h3>
-        <p className="text-xs text-[#446271] max-w-sm mx-auto leading-relaxed">
+        <p className="text-xs text-[#3E484C] max-w-sm mx-auto leading-relaxed">
           Dear {confirmedBooking.contactName}, your personalized voyage for{' '}
           <strong>&ldquo;{confirmedBooking.title}&rdquo;</strong> has been logged in your Trips logbook.
         </p>

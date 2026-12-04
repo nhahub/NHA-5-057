@@ -50,8 +50,8 @@ export default function AiChatBubble({ message }) {
         {message.experiences?.length > 0 && (
           <div className="pt-3 border-t border-[#F3EDE2] space-y-2.5 mt-3">
             <div className="flex items-center gap-1.5">
-              <Compass size={13} className="text-[#936C17]" />
-              <span className="text-[10px] font-bold text-[#936C17] uppercase tracking-wider">
+              <Compass size={13} className="text-[#765400]" />
+              <span className="text-[10px] font-bold text-[#765400] uppercase tracking-wider">
                 Matching Living Sanctuaries
               </span>
             </div>

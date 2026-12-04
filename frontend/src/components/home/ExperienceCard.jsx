@@ -27,9 +27,9 @@ const ExperienceCard = ({ experience }) => {
 
       <div className="p-5 space-y-3 flex-1 flex flex-col justify-between">
         <div className="space-y-1.5">
-          <span className="text-[10px] font-bold text-[#936C17] tracking-wider uppercase block">{displayCategory}</span>
+          <span className="text-[10px] font-bold text-[#765400] tracking-wider uppercase block">{displayCategory}</span>
           <h3 className="text-base font-bold text-[#1D1C15] group-hover:text-[#006375] transition-colors line-clamp-1">{name}</h3>
-          <p className="text-xs text-[#446271] leading-relaxed line-clamp-2">{description}</p>
+          <p className="text-xs text-[#3E484C] leading-relaxed line-clamp-2">{description}</p>
         </div>
 
         <div className="pt-2 border-t border-[#F5EFE6] space-y-3">

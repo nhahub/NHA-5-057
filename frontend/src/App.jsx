@@ -89,16 +89,16 @@ export default function App() {
           <Route path="/home" element={<Home />} />
           <Route path="/stays-and-places" element={<StaysAndPlaces />} />
           <Route path="/hotels" element={<Navigate to="/stays-and-places" replace />} />
+          <Route path="/experiences" element={<Explore />} />
+          <Route path="/search" element={<SearchResults />} />
+          <Route path="/experiences/:id" element={<ExperienceDetails />} />
+          <Route path="/memories" element={<Memories />} />
+          <Route path="/memories/:id" element={<MemoryDetails />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Login />} />
 
           {/* Protected User Routes */}
-          <Route path="/experiences" element={<ProtectedRoute><Explore /></ProtectedRoute>} />
-          <Route path="/search" element={<ProtectedRoute><SearchResults /></ProtectedRoute>} />
-          <Route path="/experiences/:id" element={<ProtectedRoute><ExperienceDetails /></ProtectedRoute>} />
           <Route path="/saved" element={<ProtectedRoute><Saved /></ProtectedRoute>} />
-          <Route path="/memories" element={<ProtectedRoute><Memories /></ProtectedRoute>} />
-          <Route path="/memories/:id" element={<ProtectedRoute><MemoryDetails /></ProtectedRoute>} />
           <Route path="/trips" element={<ProtectedRoute><Trips /></ProtectedRoute>} />
           <Route path="/trips/:tripId/progress" element={<ProtectedRoute><TripProgress /></ProtectedRoute>} />
           <Route path="/trips/:tripId/archive" element={<ProtectedRoute><TripArchive /></ProtectedRoute>} />

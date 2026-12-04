@@ -43,7 +43,7 @@ export function PlacesEmptyState({ isRestaurants, isAttractions, onReset }) {
 
   return (
     <div className="bg-white rounded-2xl border border-[#E7E2D7] p-12 text-center space-y-3">
-      <Icon className="w-10 h-10 text-[#936C17] mx-auto" />
+      <Icon className="w-10 h-10 text-[#765400] mx-auto" />
       <h3 className="text-lg font-sans font-bold text-[#1D1C15]">{heading}</h3>
       <p className="text-sm text-[#626053]">
         Try clearing your search or selecting &ldquo;All Egypt&rdquo; to see top-rated places.

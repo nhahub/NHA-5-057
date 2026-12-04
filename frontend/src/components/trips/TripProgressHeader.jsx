@@ -45,8 +45,8 @@ export default function TripProgressHeader({
                   <span>Trip Status: In Progress</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#F5EFE6] text-[#936C17] border border-[#E7E2D7]">
-                  <Check size={13} className="text-[#936C17]" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#F5EFE6] text-[#765400] border border-[#E7E2D7]">
+                  <Check size={13} className="text-[#765400]" />
                   <span>Trip Status: Confirmed Itinerary</span>
                 </span>
               )}
@@ -131,10 +131,10 @@ export default function TripProgressHeader({
             <button
               type="button"
               onClick={onReportTrip}
-              className="px-3.5 py-2.5 bg-[#FFFDF9] hover:bg-[#F5EFE6] border border-[#E7E2D7] text-[#936C17] text-xs font-semibold rounded-xl transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs"
+              className="px-3.5 py-2.5 bg-[#FFFDF9] hover:bg-[#F5EFE6] border border-[#E7E2D7] text-[#765400] text-xs font-semibold rounded-xl transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs"
               title="Report an issue or provide feedback about this journey"
             >
-              <Flag size={13} className="text-[#936C17]" />
+              <Flag size={13} className="text-[#765400]" />
               <span>Report Issue</span>
             </button>
 
@@ -172,7 +172,7 @@ export default function TripProgressHeader({
         <div className="bg-[#FFFDF9] border border-[#E7E2D7] p-5 rounded-2xl shadow-2xs space-y-1.5">
           <div className="flex items-center justify-between text-xs text-[#888577]">
             <span className="font-bold uppercase tracking-wider">Target Budget</span>
-            <CreditCard size={15} className="text-[#936C17]" />
+            <CreditCard size={15} className="text-[#765400]" />
           </div>
           <span className="text-2xl font-serif font-bold text-[#1D1C15] block">
             {targetBudget > 0 ? `${targetBudget.toLocaleString()} EGP` : 'Not set'}

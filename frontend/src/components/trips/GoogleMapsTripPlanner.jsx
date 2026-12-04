@@ -489,7 +489,7 @@ export default function GoogleMapsTripPlanner({ onTripCreated }) {
                             key={`${item._kind}-${item.placeId}`}
                             position={[Number(item.location.lat), Number(item.location.lng)]}
                             icon={createPinIcon(
-                              item._kind === 'restaurants' ? '#936C17' : '#006375',
+                              item._kind === 'restaurants' ? '#765400' : '#006375',
                               '#FFFFFF',
                               item._kind === 'restaurants' ? 'Dining' : 'Hotel'
                             )}

@@ -218,7 +218,7 @@ export default function TripPlacesTab({
                     <div className="flex flex-wrap items-center gap-3 text-xs text-[#888577] pt-1">
                       {(place.duration || place.timeSlot) && (
                         <span className="flex items-center gap-1">
-                          <Clock size={12} className="text-[#936C17]" />
+                          <Clock size={12} className="text-[#765400]" />
                           {[place.duration, place.timeSlot].filter(Boolean).join(' · ')}
                         </span>
                       )}
@@ -234,12 +234,12 @@ export default function TripPlacesTab({
                     <div className="mt-3 p-3 bg-white rounded-xl border border-emerald-100 text-xs space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         {Number(place.rating) > 0 ? (
-                          <div className="flex items-center gap-1 text-[#936C17]">
+                          <div className="flex items-center gap-1 text-[#765400]">
                             {[1, 2, 3, 4, 5].map((star) => (
                               <Star
                                 key={star}
                                 size={13}
-                                className={star <= place.rating ? 'fill-[#936C17] text-[#936C17]' : 'text-slate-300'}
+                                className={star <= place.rating ? 'fill-[#765400] text-[#765400]' : 'text-slate-300'}
                               />
                             ))}
                             <span className="text-xs font-bold text-[#1D1C15] ml-1">
@@ -312,10 +312,10 @@ export default function TripPlacesTab({
                 <button
                   type="button"
                   onClick={() => onReportPlace(place.name)}
-                  className="w-full justify-center px-3 py-1.5 text-[11px] font-medium text-[#888577] hover:text-[#936C17] hover:bg-[#F5EFE6]/70 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="w-full justify-center px-3 py-1.5 text-[11px] font-medium text-[#888577] hover:text-[#765400] hover:bg-[#F5EFE6]/70 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
                   title={`Report inaccurate information or safety concern for ${place.name}`}
                 >
-                  <Flag size={11} className="text-[#936C17]" />
+                  <Flag size={11} className="text-[#765400]" />
                   <span>Report Place Issue</span>
                 </button>
               </div>

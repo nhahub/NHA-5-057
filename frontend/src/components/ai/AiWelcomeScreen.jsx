@@ -14,9 +14,9 @@ export default function AiWelcomeScreen({ activeMode, setActiveMode, onSelectPro
 
       <div className="space-y-1">
         <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#1D1C15] tracking-tight">
-          ECHO <span className="text-[#B47B10]">AI</span> ARCHIVIST
+          ECHO <span className="text-[#765400]">AI</span> ARCHIVIST
         </h1>
-        <p className="text-xs sm:text-[13px] text-[#446271] max-w-lg mx-auto leading-relaxed">
+        <p className="text-xs sm:text-[13px] text-[#3E484C] max-w-lg mx-auto leading-relaxed">
           Your thoughtful companion for Egyptian slow travel, landmark discovery, and heritage chronicles.
         </p>
       </div>
@@ -36,7 +36,7 @@ export default function AiWelcomeScreen({ activeMode, setActiveMode, onSelectPro
                   : 'text-[#626053] hover:text-[#1D1C15] hover:bg-white/50 font-medium'
               }`}
             >
-              <IconComponent size={14} className={isActive ? 'text-[#B47B10]' : 'text-[#626053]'} />
+              <IconComponent size={14} className={isActive ? 'text-[#765400]' : 'text-[#626053]'} />
               <span>{mode.label}</span>
             </button>
           );
@@ -54,7 +54,7 @@ export default function AiWelcomeScreen({ activeMode, setActiveMode, onSelectPro
               className="bg-white/90 hover:bg-white border border-[#EDE4D5] hover:border-[#006375] rounded-2xl p-3 text-left transition-all duration-150 shadow-2xs hover:shadow-xs group cursor-pointer flex items-center justify-between gap-3"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-[#FAF6EE] text-[#B47B10] group-hover:bg-[#E7F4F7] group-hover:text-[#006375] flex items-center justify-center shrink-0 transition-colors">
+                <div className="w-8 h-8 rounded-xl bg-[#FAF6EE] text-[#765400] group-hover:bg-[#E7F4F7] group-hover:text-[#006375] flex items-center justify-center shrink-0 transition-colors">
                   <CardIcon size={15} />
                 </div>
                 <div className="min-w-0">

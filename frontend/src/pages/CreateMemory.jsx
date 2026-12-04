@@ -37,7 +37,7 @@ export default function CreateMemory() {
           <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#1D1C15] tracking-tight">
             Share a Sacred Memory
           </h1>
-          <p className="text-xs sm:text-sm text-[#446271] mt-1.5 max-w-xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#3E484C] mt-1.5 max-w-xl leading-relaxed">
             Record personal impressions, analog photographs, and acoustic notes from your Egyptian expedition into the collective cultural ledger.
           </p>
         </div>
@@ -67,7 +67,7 @@ export default function CreateMemory() {
             <label className="block text-xs font-semibold uppercase tracking-wider text-[#1D1C15]">
               Associated Experience / Sanctuary <span className="text-red-500">*</span>
             </label>
-            <p className="text-[11px] text-[#446271]">
+            <p className="text-[11px] text-[#3E484C]">
               Select the registered sanctuary or cultural residency where this memory took place.
             </p>
             {m.loadingExperiences ? (
@@ -122,7 +122,7 @@ export default function CreateMemory() {
                   <label htmlFor="memory-image-upload" className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-[#E7E2D7] hover:border-[#006375] bg-[#F9F3E8] hover:bg-[#F3EDE2]/60 rounded-2xl cursor-pointer transition-all text-center group">
                     <div className="w-12 h-12 rounded-full bg-[#E7E2D7] group-hover:bg-[#ADECFF]/40 text-[#006375] flex items-center justify-center mb-3 transition-colors"><UploadCloud size={22} /></div>
                     <span className="text-xs sm:text-sm font-semibold text-[#1D1C15]">Click to upload a photograph from your device</span>
-                    <span className="text-[11px] text-[#446271] mt-1">Supports JPG, PNG, or WebP up to 8MB (Cloudinary archival storage)</span>
+                    <span className="text-[11px] text-[#3E484C] mt-1">Supports JPG, PNG, or WebP up to 8MB (Cloudinary archival storage)</span>
                   </label>
                 )}
               </div>
@@ -142,7 +142,7 @@ export default function CreateMemory() {
             <label className="block text-xs font-semibold uppercase tracking-wider text-[#1D1C15]">
               Expedition Chronicle & Reflections <span className="text-red-500">*</span>
             </label>
-            <p className="text-[11px] text-[#446271]">Capture the sensory texture: sounds, desert wind, local hospitality, and unhurried thoughts.</p>
+            <p className="text-[11px] text-[#3E484C]">Capture the sensory texture: sounds, desert wind, local hospitality, and unhurried thoughts.</p>
             <textarea rows={4} value={m.description} onChange={(e) => m.setDescription(e.target.value)} placeholder="Three uninterrupted days without cellular waves..." className="w-full px-4 py-3 bg-[#F9F3E8] border border-[#E7E2D7] focus:border-[#006375] focus:bg-white focus:outline-none rounded-xl text-xs sm:text-sm text-[#1D1C15] leading-relaxed transition-all resize-y" required />
           </div>
 
@@ -150,8 +150,8 @@ export default function CreateMemory() {
             <label className="block text-xs font-semibold uppercase tracking-wider text-[#1D1C15]">Voyager Rating & Alignment</label>
             <div className="flex items-center gap-2 pt-1">
               {[1, 2, 3, 4, 5].map((star) => (
-                <button key={star} type="button" onClick={() => m.setRating(star)} onMouseEnter={() => m.setHoverRating(star)} onMouseLeave={() => m.setHoverRating(0)} className="p-1 text-[#936C17] hover:scale-110 transition-transform cursor-pointer" title={`${star} Star${star > 1 ? 's' : ''}`}>
-                  <Star size={24} className={`${(m.hoverRating || m.rating) >= star ? 'fill-[#936C17] text-[#936C17]' : 'text-[#BEC8CC]'} transition-colors`} />
+                <button key={star} type="button" onClick={() => m.setRating(star)} onMouseEnter={() => m.setHoverRating(star)} onMouseLeave={() => m.setHoverRating(0)} className="p-1 text-[#765400] hover:scale-110 transition-transform cursor-pointer" title={`${star} Star${star > 1 ? 's' : ''}`}>
+                  <Star size={24} className={`${(m.hoverRating || m.rating) >= star ? 'fill-[#765400] text-[#765400]' : 'text-[#BEC8CC]'} transition-colors`} />
                 </button>
               ))}
               <span className="text-xs font-semibold text-[#765400] ml-2">{m.rating} / 5 Stars</span>

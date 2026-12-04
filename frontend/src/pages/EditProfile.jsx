@@ -38,7 +38,7 @@ export default function EditProfile() {
           <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#1D1C15] tracking-tight">
             Edit Voyager Profile
           </h1>
-          <p className="text-xs sm:text-sm text-[#446271] mt-1">
+          <p className="text-xs sm:text-sm text-[#3E484C] mt-1">
             Update your public traveler persona, portrait, and bio across the ECHO Egypt network.
           </p>
         </div>
@@ -46,7 +46,7 @@ export default function EditProfile() {
         {p.fetching ? (
           <div className="bg-white rounded-3xl p-12 text-center border border-[#EFE8DA]">
             <RefreshCw size={24} className="animate-spin text-[#006375] mx-auto mb-3" />
-            <p className="text-xs text-[#446271]">Loading profile details...</p>
+            <p className="text-xs text-[#3E484C]">Loading profile details...</p>
           </div>
         ) : (
           <form onSubmit={p.handleSubmit} className="bg-white rounded-3xl p-6 sm:p-10 border border-[#EFE8DA] shadow-xs space-y-8">
@@ -100,7 +100,7 @@ export default function EditProfile() {
                       type="button"
                       onClick={p.handleUseDefaultCover}
                       disabled={p.saving}
-                      className="px-3.5 py-2 bg-[#F3EDE2] hover:bg-white text-[#446271] text-xs font-medium rounded-xl border border-[#E7E2D7] transition-all inline-flex items-center gap-1.5 disabled:opacity-50"
+                      className="px-3.5 py-2 bg-[#F3EDE2] hover:bg-white text-[#3E484C] text-xs font-medium rounded-xl border border-[#E7E2D7] transition-all inline-flex items-center gap-1.5 disabled:opacity-50"
                     >
                       <X size={14} /><span>Use Default Cover</span>
                     </button>
@@ -133,7 +133,7 @@ export default function EditProfile() {
                       <UploadCloud size={15} /><span>Upload New Picture</span>
                     </button>
                     {p.imagePreview && (
-                      <button type="button" onClick={p.handleRemoveImage} className="px-3.5 py-2 bg-[#F3EDE2] hover:bg-red-50 hover:text-red-600 text-[#446271] text-xs font-medium rounded-xl border border-[#E7E2D7] transition-all inline-flex items-center gap-1.5 cursor-pointer">
+                      <button type="button" onClick={p.handleRemoveImage} className="px-3.5 py-2 bg-[#F3EDE2] hover:bg-red-50 hover:text-red-600 text-[#3E484C] text-xs font-medium rounded-xl border border-[#E7E2D7] transition-all inline-flex items-center gap-1.5 cursor-pointer">
                         <X size={14} /><span>Remove</span>
                       </button>
                     )}
@@ -153,10 +153,10 @@ export default function EditProfile() {
 
               <div>
                 <label className="block text-xs font-semibold text-[#1D1C15] mb-2 flex items-center justify-between">
-                  <span className="flex items-center gap-1.5"><Mail size={14} className="text-[#936C17]" /><span>Email Address</span></span>
+                  <span className="flex items-center gap-1.5"><Mail size={14} className="text-[#765400]" /><span>Email Address</span></span>
                   <span className="text-[10px] text-[#8A857C]">Account Identifier (Read-only)</span>
                 </label>
-                <input type="email" disabled value={p.form.email} className="w-full px-4 py-3 bg-[#F3EDE2]/60 rounded-xl border border-[#EFE8DA] text-sm text-[#6E797C] cursor-not-allowed" />
+                <input type="email" disabled value={p.form.email} className="w-full px-4 py-3 bg-[#F3EDE2]/60 rounded-xl border border-[#EFE8DA] text-sm text-[#5E6B6E] cursor-not-allowed" />
               </div>
 
               <div>
@@ -168,7 +168,7 @@ export default function EditProfile() {
 
               <div>
                 <label className="block text-xs font-semibold text-[#1D1C15] mb-2 flex items-center justify-between">
-                  <span className="flex items-center gap-1.5"><Sparkles size={14} className="text-[#936C17]" /><span>Traveler Bio & Manifesto</span></span>
+                  <span className="flex items-center gap-1.5"><Sparkles size={14} className="text-[#765400]" /><span>Traveler Bio & Manifesto</span></span>
                   <span className="text-[10px] text-[#8A857C]">{p.form.bio.length}/350 chars</span>
                 </label>
                 <textarea rows={4} maxLength={350} value={p.form.bio} onChange={(e) => p.setForm({ ...p.form, bio: e.target.value })} placeholder="Share a short chronicle about your journey, photography, or slow travel philosophy..." className="w-full px-4 py-3 bg-[#F9F3E8] rounded-xl border border-[#EFE8DA] text-sm text-[#1D1C15] focus:border-[#006375] focus:bg-white focus:outline-none transition-all leading-relaxed resize-none" />
@@ -176,7 +176,7 @@ export default function EditProfile() {
             </div>
 
             <div className="pt-6 border-t border-[#F3EDE2] flex flex-col-reverse sm:flex-row items-center justify-end gap-3">
-              <Link to="/profile" className="w-full sm:w-auto px-6 py-3 rounded-xl border border-[#E7E2D7] text-[#446271] hover:bg-[#F3EDE2] text-xs font-semibold transition-all text-center">Cancel</Link>
+              <Link to="/profile" className="w-full sm:w-auto px-6 py-3 rounded-xl border border-[#E7E2D7] text-[#3E484C] hover:bg-[#F3EDE2] text-xs font-semibold transition-all text-center">Cancel</Link>
               <button type="submit" disabled={p.saving} className="w-full sm:w-auto px-8 py-3 bg-[#006375] hover:bg-[#004f5e] disabled:opacity-60 text-white text-xs font-semibold rounded-xl shadow-xs transition-all inline-flex items-center justify-center gap-2 cursor-pointer">
                 {p.saving ? <><RefreshCw size={15} className="animate-spin" /><span>Saving...</span></> : <><Save size={15} /><span>Save Changes</span></>}
               </button>

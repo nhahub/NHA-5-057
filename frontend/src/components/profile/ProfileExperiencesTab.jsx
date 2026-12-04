@@ -8,7 +8,7 @@ const ProfileExperiencesTab = ({ experiences }) => (
       <div>
         <span className="text-[11px] font-semibold tracking-[0.2em] text-[#006375] uppercase">AUTHENTIC SANCTUARIES & RESIDENCIES</span>
         <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1D1C15] mt-1">Experiences Lived Ledger ({experiences.length})</h2>
-        <p className="text-xs sm:text-sm text-[#446271] mt-1 max-w-xl">Documented stays, ancestral workshops, and slow residencies archived across Egypt.</p>
+        <p className="text-xs sm:text-sm text-[#3E484C] mt-1 max-w-xl">Documented stays, ancestral workshops, and slow residencies archived across Egypt.</p>
       </div>
       <Link
         to="/experiences"
@@ -34,12 +34,12 @@ const ProfileExperiencesTab = ({ experiences }) => (
                 </div>
                 <h3 className="text-base font-serif font-bold text-[#1D1C15] leading-snug">{exp.title}</h3>
                 <p className="text-[11px] text-[#765400] font-medium">Hosted by {exp.host}</p>
-                <p className="text-xs text-[#446271] line-clamp-2 mt-1 leading-relaxed">{exp.snippet}</p>
+                <p className="text-xs text-[#3E484C] line-clamp-2 mt-1 leading-relaxed">{exp.snippet}</p>
               </div>
             </div>
 
             <div className="mt-4 pt-3.5 border-t border-[#F3EDE2] flex items-center justify-between text-xs">
-              <div className="flex items-center gap-1.5 text-[#446271]">
+              <div className="flex items-center gap-1.5 text-[#3E484C]">
                 <MapPin size={13} className="text-[#006375]" />
                 <span className="truncate max-w-[180px]">{exp.sector}</span>
               </div>
@@ -58,7 +58,7 @@ const ProfileExperiencesTab = ({ experiences }) => (
       <div className="bg-white rounded-2xl p-12 text-center border border-[#EFE8DA]">
         <MapPin size={36} className="text-[#006375] mx-auto mb-3 opacity-60" />
         <h3 className="text-base font-serif font-bold text-[#1D1C15]">No experiences recorded yet</h3>
-        <p className="text-xs text-[#446271] mt-1 max-w-md mx-auto">Participate in slow residencies or cultural workshops to populate your cultural ledger.</p>
+        <p className="text-xs text-[#3E484C] mt-1 max-w-md mx-auto">Participate in slow residencies or cultural workshops to populate your cultural ledger.</p>
         <Link to="/experiences" className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-[#006375] hover:bg-[#004f5e] text-white text-xs font-semibold rounded-full transition-all cursor-pointer">
           <span>Explore Sanctuaries & Experiences</span>
           <ArrowRight size={14} />

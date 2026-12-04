@@ -26,13 +26,13 @@ export default function Trips() {
             <h1 className="text-3xl sm:text-5xl font-serif text-[#1D1C15] tracking-tight">
               Expeditions & Itineraries
             </h1>
-            <p className="text-sm sm:text-base text-[#446271] mt-2 max-w-2xl leading-relaxed">
+            <p className="text-sm sm:text-base text-[#3E484C] mt-2 max-w-2xl leading-relaxed">
               Curate, track, and chronicle your slow-travel journeys across Egypt&apos;s ancient sanctuaries, coastal residencies, and desert oases.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Link to="/reports" className="px-4 py-2.5 bg-white hover:bg-[#F5EFE6] text-[#936C17] border border-[#E7E2D7] text-xs sm:text-sm font-semibold rounded-full shadow-2xs transition-all inline-flex items-center gap-2 cursor-pointer">
+            <Link to="/reports" className="px-4 py-2.5 bg-white hover:bg-[#F5EFE6] text-[#765400] border border-[#E7E2D7] text-xs sm:text-sm font-semibold rounded-full shadow-2xs transition-all inline-flex items-center gap-2 cursor-pointer">
               <Flag size={14} /><span>Traveler Reports</span>
             </Link>
             <Link to="/experiences" className="px-5 py-2.5 bg-[#006375] hover:bg-[#004f5e] text-white text-xs sm:text-sm font-semibold rounded-full shadow-xs transition-all inline-flex items-center gap-2 cursor-pointer">
@@ -77,7 +77,7 @@ export default function Trips() {
               <Compass size={32} />
             </div>
             <h3 className="text-xl font-serif font-bold text-[#1D1C15]">No expeditions planned yet</h3>
-            <p className="text-xs text-[#446271] leading-relaxed max-w-sm mx-auto">
+            <p className="text-xs text-[#3E484C] leading-relaxed max-w-sm mx-auto">
               Start building your slow-travel expedition now with custom dates, itineraries, and budget tracking.
             </p>
             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">

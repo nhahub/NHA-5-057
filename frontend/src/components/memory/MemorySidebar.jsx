@@ -29,7 +29,7 @@ export default function MemorySidebar({ associatedExperience, title, location, m
       {associatedExperience && (
         <div className="bg-white rounded-3xl p-6 border border-[#EFE8DA] shadow-xs space-y-4">
           <div className="flex items-center justify-between pb-2 border-b border-[#F3EDE2]">
-            <span className="text-[11px] font-bold text-[#936C17] uppercase tracking-wider">Associated Sanctuary</span>
+            <span className="text-[11px] font-bold text-[#765400] uppercase tracking-wider">Associated Sanctuary</span>
             <span className="text-[11px] font-semibold text-[#006375] bg-[#E5F3F6] px-2.5 py-0.5 rounded-full">Story Source</span>
           </div>
 
@@ -55,7 +55,7 @@ export default function MemorySidebar({ associatedExperience, title, location, m
               {safeText(associatedExperience.name, 'Sanctuary')}
             </h4>
             {associatedExperience.description && (
-              <p className="text-xs text-[#446271] mt-1 line-clamp-2 leading-relaxed break-words">
+              <p className="text-xs text-[#3E484C] mt-1 line-clamp-2 leading-relaxed break-words">
                 {associatedExperience.description}
               </p>
             )}
@@ -65,11 +65,11 @@ export default function MemorySidebar({ associatedExperience, title, location, m
             {associatedExperience.price && (
               <div>
                 <span className="text-sm font-bold text-[#006375]">{Number(associatedExperience.price).toLocaleString()} EGP</span>
-                <span className="text-[10px] text-[#446271] ml-1 font-normal">/ traveler</span>
+                <span className="text-[10px] text-[#3E484C] ml-1 font-normal">/ traveler</span>
               </div>
             )}
-            <div className="flex items-center gap-1 text-[#936C17]">
-              <Star size={13} className="fill-[#936C17]" />
+            <div className="flex items-center gap-1 text-[#765400]">
+              <Star size={13} className="fill-[#765400]" />
               <span>{sanitizeRating(associatedExperience.rating, 4.9)} ★</span>
             </div>
           </div>
@@ -98,7 +98,7 @@ export default function MemorySidebar({ associatedExperience, title, location, m
             <MapPin size={16} className="text-[#006375]" />
             <span className="text-xs font-bold text-[#1D1C15] uppercase tracking-wider">Location Coordinates</span>
           </div>
-          <span className="text-[11px] font-semibold text-[#936C17]">{location}</span>
+          <span className="text-[11px] font-semibold text-[#765400]">{location}</span>
         </div>
 
         <div className="h-48 rounded-2xl overflow-hidden border border-[#EFE8DA] relative z-0">
@@ -106,7 +106,7 @@ export default function MemorySidebar({ associatedExperience, title, location, m
             fallback={
               <div className="w-full h-full bg-[#F3EDE2] flex items-center justify-center p-4 text-center">
                 <div className="text-xs text-[#006375] font-semibold flex items-center gap-1.5">
-                  <MapPin size={14} className="text-[#936C17]" />
+                  <MapPin size={14} className="text-[#765400]" />
                   <span>{location} Sanctuary Territory</span>
                 </div>
               </div>
@@ -129,7 +129,7 @@ export default function MemorySidebar({ associatedExperience, title, location, m
                 <Popup>
                   <div className="p-3 text-xs">
                     <strong className="block text-[#1D1C15] break-words">{title}</strong>
-                    <span className="text-[#446271]">{location}</span>
+                    <span className="text-[#3E484C]">{location}</span>
                   </div>
                 </Popup>
               </Marker>
@@ -137,7 +137,7 @@ export default function MemorySidebar({ associatedExperience, title, location, m
           </MapErrorBoundary>
         </div>
 
-        <div className="flex items-center justify-between text-[11px] text-[#446271]">
+        <div className="flex items-center justify-between text-[11px] text-[#3E484C]">
           <span>
             Coordinates: {mapCoords.lat.toFixed(4)}° N, {mapCoords.lng.toFixed(4)}° E
           </span>
@@ -146,9 +146,9 @@ export default function MemorySidebar({ associatedExperience, title, location, m
       </div>
 
       <div className="bg-gradient-to-br from-[#FFF9EE] to-[#F3EDE2] rounded-3xl p-6 border border-[#E7E2D7] space-y-3">
-        <span className="text-[10px] font-bold tracking-widest text-[#936C17] uppercase block">YOUR STORY MATTERS</span>
+        <span className="text-[10px] font-bold tracking-widest text-[#765400] uppercase block">YOUR STORY MATTERS</span>
         <h4 className="text-base font-serif font-bold text-[#1D1C15]">Have you traveled this path?</h4>
-        <p className="text-xs text-[#446271] leading-relaxed">
+        <p className="text-xs text-[#3E484C] leading-relaxed">
           Add your own impressions, advice, or photograph from this destination to preserve Egypt&apos;s living history.
         </p>
         <Link

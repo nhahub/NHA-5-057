@@ -33,7 +33,7 @@ export default function HeroSuggestionsDropdown({
     <div className="absolute left-0 right-0 top-full mt-2.5 bg-white/98 backdrop-blur-2xl border border-[#E7E2D7] rounded-3xl shadow-2xl p-4 sm:p-5 z-50 text-left animate-in fade-in zoom-in-95 duration-150 space-y-4 max-h-[min(480px,75vh)] overflow-hidden flex flex-col">
       <div className="flex items-center justify-between border-b border-[#F3EDE2] pb-2 shrink-0">
         <span className="text-[11px] font-bold text-[#765400] uppercase tracking-wider flex items-center gap-1.5">
-          <Sparkles size={13} className="text-[#B47B10]" />
+          <Sparkles size={13} className="text-[#765400]" />
           <span>{trimmedQ ? 'Matching Results & Suggestions' : 'Popular Destinations & Moods'}</span>
         </span>
         <span className="text-[10px] text-gray-400">Click to filter directly</span>
@@ -41,7 +41,7 @@ export default function HeroSuggestionsDropdown({
 
       {matchedMoods.length > 0 && (
         <div className="space-y-1.5 shrink-0">
-          <span className="text-[10px] font-bold text-[#6E797C] uppercase tracking-wider block">Curated Moods</span>
+          <span className="text-[10px] font-bold text-[#5E6B6E] uppercase tracking-wider block">Curated Moods</span>
           <div className="flex flex-wrap gap-1.5">
             {matchedMoods.map((mood) => {
               const IconComp = MOOD_ICONS[mood] || Sparkles;
@@ -52,7 +52,7 @@ export default function HeroSuggestionsDropdown({
                   onClick={() => onSelectMood(mood)}
                   className="px-3 py-1 rounded-full bg-[#F5EFE6] hover:bg-[#006375] hover:text-white text-[#1D1C15] text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 group"
                 >
-                  <IconComp size={12} className="text-[#B47B10] group-hover:text-white transition-colors" />
+                  <IconComp size={12} className="text-[#765400] group-hover:text-white transition-colors" />
                   <span>{mood}</span>
                 </button>
               );
@@ -62,7 +62,7 @@ export default function HeroSuggestionsDropdown({
       )}
 
       <div className="space-y-1.5 flex-1 min-h-0 overflow-y-auto pr-1">
-        <span className="text-[10px] font-bold text-[#6E797C] uppercase tracking-wider block sticky top-0 bg-white/95 backdrop-blur-sm py-1 z-10">
+        <span className="text-[10px] font-bold text-[#5E6B6E] uppercase tracking-wider block sticky top-0 bg-white/95 backdrop-blur-sm py-1 z-10">
           {trimmedQ ? `Matching Egyptian Sanctuaries (${matchedExperiences.length})` : 'Suggested Egyptian Sanctuaries'}
         </span>
         <div className="space-y-1">

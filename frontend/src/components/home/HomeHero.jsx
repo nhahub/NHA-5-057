@@ -15,7 +15,7 @@ export default function HomeHero({
 
   return (
     <section
-      className="relative w-full min-h-[600px] lg:min-h-[680px] flex items-center justify-center bg-[#FFF9EE] z-20"
+      className="relative w-full min-h-[600px] lg:min-h-[680px] flex items-center justify-center bg-[#0B2D3A] z-20"
       onMouseEnter={() => h.setIsPaused(true)}
       onMouseLeave={() => h.setIsPaused(false)}
     >
@@ -25,65 +25,50 @@ export default function HomeHero({
             <img src={s.image} alt={s.alt} className="w-full h-full object-cover object-center scale-105 transition-transform duration-7000" />
           </div>
         ))}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#FFF9EE] via-[#FFF9EE]/30 to-black/25 pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-[#FFF9EE]/85 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0B2D3A]/50 via-[#0B2D3A]/35 to-[#0B2D3A]/65 pointer-events-none" />
       </div>
 
       {h.slides.length > 1 && (
         <>
-          <button type="button" onClick={() => h.setCurrentSlide((p) => (p === 0 ? h.slides.length - 1 : p - 1))} aria-label="Previous Landmark" className="absolute left-3 sm:left-6 z-20 w-10 h-10 rounded-full bg-white/80 hover:bg-white text-[#1D1C15] backdrop-blur-md border border-white/60 shadow-md flex items-center justify-center cursor-pointer transition-all hover:scale-105 active:scale-95">
+          <button type="button" onClick={() => h.setCurrentSlide((p) => (p === 0 ? h.slides.length - 1 : p - 1))} aria-label="Previous Landmark" className="hidden sm:flex absolute left-4 lg:left-8 z-20 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-white backdrop-blur-md border border-white/25 shadow-md items-center justify-center cursor-pointer transition-all hover:scale-105 active:scale-95">
             <ChevronLeft size={20} />
           </button>
-          <button type="button" onClick={() => h.setCurrentSlide((p) => (p + 1) % h.slides.length)} aria-label="Next Landmark" className="absolute right-3 sm:right-6 z-20 w-10 h-10 rounded-full bg-white/80 hover:bg-white text-[#1D1C15] backdrop-blur-md border border-white/60 shadow-md flex items-center justify-center cursor-pointer transition-all hover:scale-105 active:scale-95">
+          <button type="button" onClick={() => h.setCurrentSlide((p) => (p + 1) % h.slides.length)} aria-label="Next Landmark" className="hidden sm:flex absolute right-4 lg:right-8 z-20 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-white backdrop-blur-md border border-white/25 shadow-md items-center justify-center cursor-pointer transition-all hover:scale-105 active:scale-95">
             <ChevronRight size={20} />
           </button>
         </>
       )}
 
-      <div className="relative z-10 max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-10 sm:pb-12 text-center flex flex-col items-center space-y-3.5 sm:space-y-4">
-        <div className="flex flex-wrap items-center justify-center gap-2.5">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-[#E7E2D7] shadow-xs text-[11px] font-bold tracking-[0.2em] uppercase">
-            <span className="w-2 h-2 rounded-full bg-[#B47B10] animate-pulse" />
-            <span>{h.hero.eyebrow}</span>
-          </div>
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-[#E7E2D7] shadow-xs text-xs font-semibold text-[#1D1C15]">
-            <MapPin size={13} className="text-[#B47B10]" />
-            {h.slide.title && <span className="font-bold">{h.slide.title}</span>}
-            {h.slide.title && h.slide.location && <span className="text-gray-300">•</span>}
-            {h.slide.location && <span className="text-[#006375]">{h.slide.location}</span>}
-          </div>
+      <div className="relative z-10 max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center flex flex-col items-center space-y-6">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[11px] font-semibold tracking-[0.2em] uppercase text-[#FFF9EE]">
+          <span className="w-2 h-2 rounded-full bg-[#D6A84F]" />
+          <span>{h.hero.eyebrow}</span>
         </div>
 
-        <div className="space-y-2 max-w-4xl">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[56px] font-bold text-[#1D1C15] tracking-tight leading-[1.1]">
-            {h.hero.headline} <br className="hidden sm:inline" />
-            <span className="text-[#006375] font-serif italic font-normal">{h.hero.accentHeadline}</span>
+        <div className="space-y-3 max-w-4xl">
+          <h1 className="text-4xl sm:text-5xl lg:text-[58px] font-bold text-[#FFF9EE] tracking-tight leading-[1.12] drop-shadow-sm">
+            {h.hero.headline}
+            <span className="block text-[#D6A84F] font-serif italic font-semibold mt-1">{h.hero.accentHeadline}</span>
           </h1>
-          <p className="text-xs sm:text-sm md:text-base text-[#1D1C15] font-semibold max-w-2xl mx-auto leading-relaxed">
+          <p className="text-sm sm:text-base text-[#FFF9EE]/90 font-normal max-w-xl mx-auto leading-relaxed">
             {h.hero.description}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-0.5">
-          <button type="button" onClick={() => onScrollToSection('curated-experiences')} className="px-6 py-2.5 bg-white/90 hover:bg-white text-[#1D1C15] hover:text-[#006375] border border-[#E7E2D7] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-all cursor-pointer inline-flex items-center gap-2">
-            <Sparkles size={14} className="text-[#B47B10]" /><span>Explore by Mood</span>
-          </button>
-        </div>
-
-        <div ref={h.searchContainerRef} className="w-full max-w-xl pt-1 relative z-40">
-          <form onSubmit={h.handleSearchSubmit} className="bg-white/95 backdrop-blur-md rounded-full border border-[#E7E2D7] shadow-xl p-1.5 sm:p-2 flex items-center justify-between transition-all focus-within:ring-2 focus-within:ring-[#006375]/30 relative z-30">
+        <div ref={h.searchContainerRef} className="w-full max-w-xl relative z-40">
+          <form onSubmit={h.handleSearchSubmit} className="bg-[#FFF9EE] rounded-full border border-[#E7E2D7] shadow-2xl p-1.5 sm:p-2 flex items-center justify-between transition-all focus-within:ring-2 focus-within:ring-[#D6A84F]/60 relative z-30">
             <div className="flex items-center gap-3 pl-3 sm:pl-4 flex-1">
-              <Sparkles size={16} className="text-[#B47B10] shrink-0" />
+              <Sparkles size={16} className="text-[#765400] shrink-0" />
               <input
                 type="text"
                 value={searchQuery}
                 onFocus={() => h.setShowSuggestions(true)}
                 onChange={(e) => { setSearchQuery(e.target.value); h.setShowSuggestions(true); }}
                 placeholder="What do you want to feel? (e.g. Sunset, Dahab, Silence)..."
-                className="w-full text-xs sm:text-sm bg-transparent text-[#1D1C15] placeholder:text-gray-400 focus:outline-none"
+                className="w-full text-xs sm:text-sm bg-transparent text-[#1D1C15] placeholder:text-[#5E6B6E] focus:outline-none"
               />
               {searchQuery && (
-                <button type="button" onClick={() => setSearchQuery('')} className="text-gray-400 hover:text-[#1D1C15] p-1 cursor-pointer transition-colors" aria-label="Clear search">
+                <button type="button" onClick={() => setSearchQuery('')} className="text-[#5E6B6E] hover:text-[#1D1C15] p-1 cursor-pointer transition-colors" aria-label="Clear search">
                   <X size={15} />
                 </button>
               )}
@@ -107,9 +92,23 @@ export default function HomeHero({
           )}
         </div>
 
-        <div className="flex items-center justify-center gap-2 pt-2">
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <button type="button" onClick={() => onScrollToSection('curated-experiences')} className="px-5 py-2 bg-white/15 hover:bg-white/25 text-[#FFF9EE] border border-white/25 backdrop-blur-md text-xs font-semibold rounded-full transition-all cursor-pointer inline-flex items-center gap-2">
+            <Sparkles size={13} className="text-[#D6A84F]" /><span>Explore by Mood</span>
+          </button>
+          {(h.slide.title || h.slide.location) && (
+            <div className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-black/25 backdrop-blur-md border border-white/15 text-xs font-medium text-[#FFF9EE]">
+              <MapPin size={13} className="text-[#D6A84F]" />
+              {h.slide.title && <span className="font-semibold">{h.slide.title}</span>}
+              {h.slide.title && h.slide.location && <span className="text-white/50">•</span>}
+              {h.slide.location && <span className="text-[#D6A84F] font-semibold">{h.slide.location}</span>}
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center justify-center gap-2 pt-1">
           {h.slides.map((s, idx) => (
-            <button key={s.id || s.image} type="button" onClick={() => h.setCurrentSlide(idx)} aria-label={`Go to slide ${idx + 1}`} className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${idx === h.currentSlide ? 'w-8 bg-[#006375]' : 'w-2 bg-[#1D1C15]/30 hover:bg-[#1D1C15]/60'}`} />
+            <button key={s.id || s.image} type="button" onClick={() => h.setCurrentSlide(idx)} aria-label={`Go to slide ${idx + 1}`} className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${idx === h.currentSlide ? 'w-8 bg-[#D6A84F]' : 'w-2 bg-white/40 hover:bg-white/70'}`} />
           ))}
         </div>
       </div>

@@ -8,7 +8,7 @@ const ProfileMemoriesTab = ({ memories }) => (
       <div>
         <span className="text-xs font-semibold tracking-[0.2em] text-[#006375] uppercase">LIVING ARCHIVES</span>
         <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1D1C15] mt-1">Voyager Chronicle Records ({memories.length})</h2>
-        <p className="text-xs sm:text-sm text-[#446271] mt-1 max-w-xl">Personal analog plates and journals recorded during your residencies across Egypt.</p>
+        <p className="text-xs sm:text-sm text-[#3E484C] mt-1 max-w-xl">Personal analog plates and journals recorded during your residencies across Egypt.</p>
       </div>
     </div>
 
@@ -20,9 +20,9 @@ const ProfileMemoriesTab = ({ memories }) => (
       </div>
     ) : (
       <div className="bg-white rounded-2xl p-12 text-center border border-[#EFE8DA]">
-        <Camera size={36} className="text-[#936C17] mx-auto mb-3" />
+        <Camera size={36} className="text-[#765400] mx-auto mb-3" />
         <h3 className="text-base font-serif font-bold text-[#1D1C15]">No memories archived yet</h3>
-        <p className="text-xs text-[#446271] mt-1 max-w-md mx-auto">Click "Share a Memory" above to publish impressions from your first Egyptian expedition.</p>
+        <p className="text-xs text-[#3E484C] mt-1 max-w-md mx-auto">Click "Share a Memory" above to publish impressions from your first Egyptian expedition.</p>
       </div>
     )}
   </section>

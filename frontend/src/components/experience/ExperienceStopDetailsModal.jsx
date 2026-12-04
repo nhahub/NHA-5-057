@@ -40,7 +40,7 @@ function ServiceCard({ service, selected, selectedOptions, onToggleService, onTo
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
             <span className="[overflow-wrap:anywhere] text-sm font-semibold text-[#1d1c15]">{service.name}</span>
-            <span className="shrink-0 text-xs font-semibold text-[#147d92]">
+            <span className="shrink-0 text-xs font-semibold text-[#006375]">
               {hasPaidOptions ? 'Choose an option' : formatServicePrice(service)}
             </span>
           </div>
@@ -48,7 +48,7 @@ function ServiceCard({ service, selected, selectedOptions, onToggleService, onTo
             <span className="mt-1 inline-block text-[10px] font-medium uppercase tracking-wide text-[#765400]">{service.category}</span>
           )}
           {service.description && (
-            <p className="mt-1 [overflow-wrap:anywhere] text-xs leading-relaxed text-[#6e797c]">{service.description}</p>
+            <p className="mt-1 [overflow-wrap:anywhere] text-xs leading-relaxed text-[#5E6B6E]">{service.description}</p>
           )}
           {activeOptions.length > 0 && (
             <ul className="mt-2 space-y-1 border-t border-[#e7e2d7] pt-2">
@@ -61,7 +61,7 @@ function ServiceCard({ service, selected, selectedOptions, onToggleService, onTo
                           type="checkbox"
                           checked={selectedOptions.includes(String(option._id || option.name || index))}
                           onChange={() => onToggleOption(service, option, index)}
-                          className="h-4 w-4 shrink-0 accent-[#147d92]"
+                          className="h-4 w-4 shrink-0 accent-[#006375]"
                         />
                         <span className="[overflow-wrap:anywhere]">{option.name}</span>
                       </span>
@@ -81,7 +81,7 @@ function ServiceCard({ service, selected, selectedOptions, onToggleService, onTo
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#e7e2d7] pt-3">
               {isPaid && !hasPaidOptions && (
                 <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#006375]">
-                  <input type="checkbox" checked={selected} onChange={() => onToggleService(service)} className="h-4 w-4 accent-[#147d92]" />
+                  <input type="checkbox" checked={selected} onChange={() => onToggleService(service)} className="h-4 w-4 accent-[#006375]" />
                   Select this service
                 </label>
               )}
@@ -98,7 +98,7 @@ function ServiceCard({ service, selected, selectedOptions, onToggleService, onTo
                       className="w-12 border-0 bg-transparent p-0 text-center text-sm font-semibold text-[#1d1c15] outline-none focus:ring-0"
                       aria-label={`Number of people for ${service.name}`}
                     />
-                    <span className="text-[11px] text-[#6e797c]">
+                    <span className="text-[11px] text-[#5E6B6E]">
                       {Number(service.quantity || 1) === 1 ? 'person' : 'people'}
                     </span>
                   </div>
@@ -212,7 +212,7 @@ export default function ExperienceStopDetailsModal({ stop, onClose, initialSelec
 
         <header className="flex items-start justify-between gap-4 border-b border-[#ede8dd] px-5 py-4 sm:px-6">
           <div className="min-w-0">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-[#936c17]">Stop details</span>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-[#765400]">Stop details</span>
             <h3 id="stop-details-title" className="mt-1 [overflow-wrap:anywhere] text-xl font-bold text-[#1d1c15]">{stop.name}</h3>
           </div>
           <button type="button" onClick={onClose} aria-label="Close stop details" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#ede8dd] text-[#3e484c] transition hover:bg-[#f3ede2]">
@@ -229,7 +229,7 @@ export default function ExperienceStopDetailsModal({ stop, onClose, initialSelec
           )}
           {stop.address && (
             <div className="flex items-start gap-2 rounded-xl bg-[#f9f3e8] p-3 text-sm text-[#3e484c]">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#147d92]" />
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#006375]" />
               <span className="[overflow-wrap:anywhere]">{stop.address}</span>
             </div>
           )}
@@ -264,12 +264,12 @@ export default function ExperienceStopDetailsModal({ stop, onClose, initialSelec
                 })}
               </ul>
               {hasSelectablePaidServices && (
-                <p className="mt-2 text-[11px] text-[#6e797c]">Choose any paid services or upgrades to add them to your trip.</p>
+                <p className="mt-2 text-[11px] text-[#5E6B6E]">Choose any paid services or upgrades to add them to your trip.</p>
               )}
             </section>
           )}
           {!stop.description && !stop.address && !stop.services?.length && (
-            <p className="text-sm text-[#6e797c]">More information for this stop has not been added yet.</p>
+            <p className="text-sm text-[#5E6B6E]">More information for this stop has not been added yet.</p>
           )}
         </div>
 
@@ -301,7 +301,7 @@ export default function ExperienceStopDetailsModal({ stop, onClose, initialSelec
 
         {stop.mapUrl && (
           <div className="shrink-0 border-t border-[#ede8dd] bg-white px-5 py-4 sm:px-6">
-            <a href={stop.mapUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#ede8dd] bg-[#f3ede2] px-4 py-2.5 text-sm font-semibold text-[#147d92] transition hover:border-transparent hover:bg-[#147d92] hover:text-white">
+            <a href={stop.mapUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#ede8dd] bg-[#f3ede2] px-4 py-2.5 text-sm font-semibold text-[#006375] transition hover:border-transparent hover:bg-[#006375] hover:text-white">
               <MapPin className="h-4 w-4" />
               <span>View on Google Maps</span>
               <ExternalLink className="h-3.5 w-3.5 opacity-70" />

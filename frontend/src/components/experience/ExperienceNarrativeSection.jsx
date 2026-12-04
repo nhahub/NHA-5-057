@@ -55,8 +55,8 @@ export default function ExperienceNarrativeSection({ matchDna, matchPercentage, 
         </div>
 
         {editorialNarrative?.quote && (
-          <div className="bg-[#f9f3e8] border-l-4 border-[#147d92] rounded-r-[16px] p-5 md:p-6 flex flex-col gap-2 mt-2">
-            <Quote className="w-6 h-6 text-[#147d92]/40" />
+          <div className="bg-[#f9f3e8] border-l-4 border-[#006375] rounded-r-[16px] p-5 md:p-6 flex flex-col gap-2 mt-2">
+            <Quote className="w-6 h-6 text-[#006375]/40" />
             <p className="[overflow-wrap:anywhere] text-[#1d1c15] font-serif italic text-[17px] md:text-[18px] leading-[28px]">
               <span>{editorialNarrative.quote}</span>
             </p>

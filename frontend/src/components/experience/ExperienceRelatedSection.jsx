@@ -14,7 +14,7 @@ export default function ExperienceRelatedSection({ relatedExperiences }) {
             Travelers Who Loved This Also Explored
           </h2>
         </div>
-        <Link to="/experiences" className="text-[#147d92] hover:underline text-[13px] font-semibold">
+        <Link to="/experiences" className="text-[#006375] hover:underline text-[13px] font-semibold">
           View all cultural escapes →
         </Link>
       </div>
@@ -43,9 +43,9 @@ export default function ExperienceRelatedSection({ relatedExperiences }) {
                   )}
                 </div>
                 <div className="p-4 flex flex-col gap-1.5">
-                  <span className="text-[#6e797c] text-[11px] font-semibold">{expLocation}</span>
+                  <span className="text-[#5E6B6E] text-[11px] font-semibold">{expLocation}</span>
                   <h4 className="[overflow-wrap:anywhere] text-[#1d1c15] font-bold text-[17px] leading-snug">
-                    <Link to={`/experiences/${expId}`} className="hover:text-[#147d92]">
+                    <Link to={`/experiences/${expId}`} className="hover:text-[#006375]">
                       {expTitle}
                     </Link>
                   </h4>
@@ -59,7 +59,7 @@ export default function ExperienceRelatedSection({ relatedExperiences }) {
                 <span className="text-[#765400] font-bold text-[14px]">{expPrice.toLocaleString()} EGP</span>
                 <Link
                   to={`/experiences/${expId}`}
-                  className="text-[#147d92] hover:underline text-[13px] font-semibold flex items-center gap-1"
+                  className="text-[#006375] hover:underline text-[13px] font-semibold flex items-center gap-1"
                 >
                   <span>Explore</span>
                   <ChevronRight className="w-3.5 h-3.5" />

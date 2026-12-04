@@ -54,19 +54,19 @@ export default function AuthLayout({
             className="text-3xl font-serif italic font-bold tracking-wider inline-flex items-center select-none"
           >
             <span className="text-[#1D1C15]">EC</span>
-            <span className="text-[#B47B10]">HO</span>
+            <span className="text-[#765400]">HO</span>
           </Link>
         </div>
 
         <div className="w-full max-w-[480px] bg-[#FFFDF9] rounded-[24px] shadow-[0_12px_40px_rgba(29,28,21,0.06)] p-6 sm:p-9 border border-[#E7E2D7]">
           <div className="mb-5 space-y-1.5">
-            <span className="block text-[11px] font-bold tracking-[0.18em] text-[#936C17] uppercase">
+            <span className="block text-[11px] font-bold tracking-[0.18em] text-[#765400] uppercase">
               {eyebrow}
             </span>
             <h1 className="text-2xl sm:text-[28px] font-serif font-bold text-[#1D1C15] tracking-tight">
               {title}
             </h1>
-            <p className="text-xs sm:text-[13px] text-[#446271] leading-relaxed">
+            <p className="text-xs sm:text-[13px] text-[#3E484C] leading-relaxed">
               {subtitle}
             </p>
           </div>

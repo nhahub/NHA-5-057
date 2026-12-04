@@ -6,7 +6,7 @@ import { MAP_PAN_BOUNDS } from './experience/experienceFormUtils';
 export const adminPinIcon = L.divIcon({
   className: 'admin-marker-pin',
   html: `
-    <div style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;background:#147d92;color:#fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #ffffff;box-shadow:0 4px 10px rgba(0,0,0,0.35);cursor:pointer;">
+    <div style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;background:#006375;color:#fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #ffffff;box-shadow:0 4px 10px rgba(0,0,0,0.35);cursor:pointer;">
       <div style="width:10px;height:10px;background:#ffffff;border-radius:50%;transform:rotate(45deg);"></div>
     </div>
   `,

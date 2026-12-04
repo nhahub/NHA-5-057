@@ -4,12 +4,12 @@ import { Bookmark, Menu, ShieldCheck, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { savedManager } from '../services/savedManager';
 import { useMaintenance } from '../maintenance/maintenanceContext';
-import { NavbarAvatar, NavbarBanners, NavbarMobileDrawer } from './navbar/NavbarParts';
+import { NavbarAvatar, NavbarBanners, NavbarMobileDrawer } from './NavbarParts';
 
 const NAV_LINKS = [
   { label: 'Home', href: '/home' },
   { label: 'Experiences', href: '/experiences' },
-  { label: 'Stays & Places', href: '/stays-and-places' },
+  { label: 'Places', href: '/stays-and-places' },
   { label: 'Memories', href: '/memories' },
   { label: 'Trips', href: '/trips' },
   { label: 'AI Curator', href: '/ai-curator' },
@@ -35,6 +35,9 @@ export default function Navbar() {
     return () => window.removeEventListener('echo:saved-changed', handleSavedChange);
   }, []);
 
+  const isNavActive = (href) =>
+    location.pathname === href || (href !== '/home' && location.pathname.startsWith(`${href}/`));
+
   const handleLinkClick = (href, e) => {
     if (href.startsWith('/home#') && (location.pathname === '/' || location.pathname === '/home')) {
       e.preventDefault();
@@ -49,7 +52,7 @@ export default function Navbar() {
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 h-[72px] flex items-center justify-between relative">
         <Link to="/home" className="text-3xl sm:text-[34px] font-serif italic font-bold tracking-wider hover:opacity-90 transition-all inline-flex items-center select-none">
           <span className="text-[#1D1C15]">EC</span>
-          <span className="text-[#B47B10]">HO</span>
+          <span className="text-[#765400]">HO</span>
         </Link>
 
         <nav className="hidden lg:flex flex-1 items-center justify-center gap-5 xl:gap-8 px-4">
@@ -59,7 +62,7 @@ export default function Navbar() {
               to={link.href}
               onClick={(e) => handleLinkClick(link.href, e)}
               className={`text-[14px] font-medium whitespace-nowrap transition-colors ${
-                location.pathname === link.href ? 'text-[#006375] font-semibold' : 'text-[#1D1C15] hover:text-[#006375]'
+                isNavActive(link.href) ? 'text-[#006375] font-semibold' : 'text-[#1D1C15] hover:text-[#006375]'
               }`}
             >
               {link.label}
@@ -69,12 +72,12 @@ export default function Navbar() {
 
         <div className="hidden lg:flex items-center gap-3 shrink-0">
           {isAdmin && (
-            <Link to="/admin" className="px-3.5 py-1.5 bg-[#936C17] hover:bg-[#765400] text-white text-xs font-semibold rounded-full shadow-2xs transition-all inline-flex items-center gap-1.5 whitespace-nowrap">
+            <Link to="/admin" className="px-3.5 py-1.5 bg-[#765400] hover:bg-[#765400] text-white text-xs font-semibold rounded-full shadow-2xs transition-all inline-flex items-center gap-1.5 whitespace-nowrap">
               <ShieldCheck size={14} /><span>Admin Portal</span>
             </Link>
           )}
           {isReportsManager && (
-            <Link to="/admin" className="px-3.5 py-1.5 bg-[#936C17] hover:bg-[#765400] text-white text-xs font-semibold rounded-full shadow-2xs transition-all inline-flex items-center gap-1.5 whitespace-nowrap">
+            <Link to="/admin" className="px-3.5 py-1.5 bg-[#765400] hover:bg-[#765400] text-white text-xs font-semibold rounded-full shadow-2xs transition-all inline-flex items-center gap-1.5 whitespace-nowrap">
               <ShieldCheck size={14} /><span>Reports Portal</span>
             </Link>
           )}
@@ -82,7 +85,7 @@ export default function Navbar() {
           <Link to="/saved" aria-label="Saved Collection" title="Saved Collection" className="text-[#1D1C15] hover:text-[#006375] transition-colors p-2 rounded-full hover:bg-[#F5EFE6] cursor-pointer relative">
             <Bookmark size={20} strokeWidth={1.8} className={location.pathname === '/saved' ? 'fill-[#006375] text-[#006375]' : ''} />
             {savedCount > 0 && (
-              <span className="absolute top-1 right-1 w-4 h-4 bg-[#936C17] text-white text-[9px] font-bold rounded-full flex items-center justify-center animate-in fade-in zoom-in">
+              <span className="absolute top-1 right-1 w-4 h-4 bg-[#765400] text-white text-[9px] font-bold rounded-full flex items-center justify-center animate-in fade-in zoom-in">
                 {savedCount > 9 ? '9+' : savedCount}
               </span>
             )}
@@ -106,12 +109,12 @@ export default function Navbar() {
         </div>
 
         <div className="flex lg:hidden items-center gap-2.5">
-          {isAdmin && <Link to="/admin" className="px-2.5 py-1 bg-[#936C17] text-white text-[11px] font-bold rounded-md">Admin</Link>}
-          {isReportsManager && <Link to="/admin" className="px-2.5 py-1 bg-[#936C17] text-white text-[11px] font-bold rounded-md">Reports</Link>}
+          {isAdmin && <Link to="/admin" className="px-2.5 py-1 bg-[#765400] text-white text-[11px] font-bold rounded-md">Admin</Link>}
+          {isReportsManager && <Link to="/admin" className="px-2.5 py-1 bg-[#765400] text-white text-[11px] font-bold rounded-md">Reports</Link>}
           <Link to="/saved" aria-label="Saved Collection" className="text-[#1D1C15] p-1.5 relative">
             <Bookmark size={19} strokeWidth={1.8} className={location.pathname === '/saved' ? 'fill-[#006375] text-[#006375]' : ''} />
             {savedCount > 0 && (
-              <span className="absolute top-0.5 right-0.5 w-3.5 h-3.5 bg-[#936C17] text-white text-[8px] font-bold rounded-full flex items-center justify-center">
+              <span className="absolute top-0.5 right-0.5 w-3.5 h-3.5 bg-[#765400] text-white text-[8px] font-bold rounded-full flex items-center justify-center">
                 {savedCount > 9 ? '9+' : savedCount}
               </span>
             )}

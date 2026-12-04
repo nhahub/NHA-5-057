@@ -21,7 +21,7 @@ export default function ExperienceReviewsSection({ experience }) {
         </div>
 
         <div className="inline-flex items-center gap-2 bg-white border border-[#E7E2D7] px-4 py-2 rounded-xl self-start sm:self-auto shadow-2xs">
-          <Star size={16} className="fill-[#936C17] text-[#936C17]" />
+          <Star size={16} className="fill-[#765400] text-[#765400]" />
           <span className="font-serif font-bold text-base text-[#1D1C15]">{avgRating}</span>
           <span className="text-xs text-[#626053]">
             ({reviews.length} {reviews.length === 1 ? 'review' : 'reviews'})
@@ -70,12 +70,12 @@ export default function ExperienceReviewsSection({ experience }) {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1 text-[#936C17] shrink-0">
+                  <div className="flex items-center gap-1 text-[#765400] shrink-0">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <Star
                         key={star}
                         size={13}
-                        className={star <= Number(item.rating || 0) ? 'fill-[#936C17] text-[#936C17]' : 'text-slate-300'}
+                        className={star <= Number(item.rating || 0) ? 'fill-[#765400] text-[#765400]' : 'text-slate-300'}
                       />
                     ))}
                   </div>
@@ -89,7 +89,7 @@ export default function ExperienceReviewsSection({ experience }) {
                 )}
 
                 {item.review && (
-                  <p className="text-xs sm:text-sm text-[#446271] leading-relaxed italic border-l-2 border-[#006375] pl-3">
+                  <p className="text-xs sm:text-sm text-[#3E484C] leading-relaxed italic border-l-2 border-[#006375] pl-3">
                     &quot;{item.review}&quot;
                   </p>
                 )}

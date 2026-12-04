@@ -21,13 +21,13 @@ export default function AiInputDock({
       {imagePreview && (
         <div className="relative inline-flex items-center gap-2 mb-2 p-1.5 pr-3 bg-white rounded-xl border border-[#EDE8DD] shadow-xs">
           <img src={imagePreview} alt="Selected preview" className="w-12 h-12 rounded-lg object-cover" />
-          <span className="text-[11px] text-[#446271] font-medium max-w-xs truncate">
+          <span className="text-[11px] text-[#3E484C] font-medium max-w-xs truncate">
             {imageFile?.name || 'Attached Photo'}
           </span>
           <button
             type="button"
             onClick={onRemoveImage}
-            className="p-1 text-[#446271] hover:text-red-500 rounded-full transition-colors cursor-pointer"
+            className="p-1 text-[#3E484C] hover:text-red-500 rounded-full transition-colors cursor-pointer"
             title="Remove photo"
           >
             <X size={14} />
@@ -59,7 +59,7 @@ export default function AiInputDock({
           className={`p-2.5 rounded-xl transition-colors cursor-pointer ${
             activeMode === 'visual' || imageFile
               ? 'text-[#006375] bg-[#E7F4F7]'
-              : 'text-[#446271] hover:text-[#006375] hover:bg-[#F3EDE2]'
+              : 'text-[#3E484C] hover:text-[#006375] hover:bg-[#F3EDE2]'
           }`}
           title="Attach an Egyptian photo or landmark"
         >

@@ -23,7 +23,7 @@ export default function ExpandableText({ text, lines = 5, className = '' }) {
       {canExpand && (
         <button
           type="button"
-          className="mt-2 min-h-10 text-sm font-semibold text-[#147d92] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#147d92]"
+          className="mt-2 min-h-10 text-sm font-semibold text-[#006375] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006375]"
           aria-expanded={expanded}
           onClick={() => setExpanded((value) => !value)}
         >
