@@ -1,7 +1,7 @@
 const DEFAULT_MAINTENANCE_MESSAGE =
   "ECHO Egypt is currently undergoing scheduled platform upgrades. We will be right back!";
 
-const VALID_MAINTENANCE_ROLES = ["admin", "reports_manager"];
+const VALID_MAINTENANCE_ROLES = ["admin", "reporter"];
 
 // Validates and sanitizes maintenance mode settings payload.
 // Pure logic without database dependencies.
@@ -50,7 +50,7 @@ function validateMaintenanceSettings(input, current = {}, actorId = null) {
     result.message = DEFAULT_MAINTENANCE_MESSAGE;
   }
 
-  // 3. Allowed Roles (must be subset of ['admin', 'reports_manager']; 'admin' always included)
+  // 3. Allowed Roles (must be subset of ['admin', 'reporter']; 'admin' always included)
   if (input.allowedRoles !== undefined) {
     if (!Array.isArray(input.allowedRoles)) {
       const err = new Error("allowedRoles must be an array of role strings");

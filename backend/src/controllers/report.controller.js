@@ -18,7 +18,7 @@ const PLACE_CATS = ["cleanliness", "accessibility", "safety", "road", "signage",
 const VALID_STATUSES = ["pending", "under_review", "assigned", "in_progress", "resolved", "dismissed"];
 const populateReport = (q, role) =>
   q
-    .populate("reporter", role === "reports_manager" ? "name image" : "name email image")
+    .populate("reporter", role === "reporter" ? "name image" : "name email image")
     .populate("assignedTo", "name role email image")
     .populate("resolvedBy", "name email role")
     .populate("internalNotes.author", "name role")
@@ -221,11 +221,11 @@ exports.updateReport = catchAsync(async (req, res, next) => {
     } else {
       const staff = await User.findOne({
         _id: assignedTo,
-        role: { $in: ["admin", "reports_manager"] },
+        role: { $in: ["admin", "reporter"] },
         isActive: true,
       });
       if (!staff)
-        return next(new AppError("Invalid assignee: user must be an active staff member (admin or reports_manager)", 400));
+        return next(new AppError("Invalid assignee: user must be an active staff member (admin or reporter)", 400));
       report.assignedTo = staff._id;
       report.assignedAt = new Date();
     }
@@ -397,7 +397,7 @@ exports.getReportStats = catchAsync(async (req, res) => {
 });
 
 exports.getAssignees = catchAsync(async (req, res) => {
-  const assignees = await User.find({ role: { $in: ["admin", "reports_manager"] }, isActive: true })
+  const assignees = await User.find({ role: { $in: ["admin", "reporter"] }, isActive: true })
     .select("_id name role image")
     .sort("name");
   res.status(200).json({ status: "success", results: assignees.length, data: { assignees } });

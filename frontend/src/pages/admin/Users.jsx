@@ -68,7 +68,7 @@ export default function Users() {
               }`}
             >
               <option value="user">Tourist (User)</option>
-              <option value="reports_manager">Reporter</option>
+              <option value="reporter">Reporter</option>
               <option value="admin">Administrator</option>
             </select>
           </div>
@@ -133,7 +133,7 @@ export default function Users() {
           { label: 'Total accounts', value: String(u.total), description: 'Matching current filter', icon: UserCog },
           { label: 'Active accounts', value: String(u.users.filter((x) => x.isActive).length), description: 'On current page', icon: UserCheck },
           { label: 'Deactivated accounts', value: String(u.users.filter((x) => !x.isActive).length), description: 'On current page', icon: UserX },
-          { label: 'Staff members', value: String(u.users.filter((x) => x.role === 'admin' || x.role === 'reports_manager').length), description: 'Admin & Safety Staff on page', icon: Shield },
+          { label: 'Staff members', value: String(u.users.filter((x) => x.role === 'admin' || x.role === 'reporter').length), description: 'Admin & Safety Staff on page', icon: Shield },
         ]}
       />
 

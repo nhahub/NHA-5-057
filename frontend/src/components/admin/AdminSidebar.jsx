@@ -7,19 +7,19 @@ import {
   CORE_NAV,
   MODERATION_NAV,
   PLATFORM_NAV,
-  REPORTS_MANAGER_NAV,
+  REPORTER_NAV,
   SidebarNavItem,
 } from './AdminSidebarNav';
 
 // Collapsible admin portal sidebar navigation.
 export default function AdminSidebar() {
   const { collapsed, setCollapsed, mobileOpen, setMobileOpen } = useAdminTheme();
-  const { isReportsManager, user } = useAuth();
+  const { isReporter, user } = useAuth();
   const isAdmin = user?.role === 'admin';
   const closeMobile = () => setMobileOpen(false);
 
-  const navGroups = isReportsManager
-    ? [{ heading: 'Trust & Moderation', items: REPORTS_MANAGER_NAV }]
+  const navGroups = isReporter
+    ? [{ heading: 'Trust & Moderation', items: REPORTER_NAV }]
     : [
         { heading: 'Catalog & Insights', items: CORE_NAV },
         { heading: 'Trust & Moderation', items: MODERATION_NAV },
@@ -68,7 +68,7 @@ export default function AdminSidebar() {
               <LayoutDashboard size={21} strokeWidth={2.1} aria-hidden="true" />
             </span>
             <div className={`${collapsed ? 'lg:hidden' : ''} min-w-0 flex items-center justify-center`}>
-              {isReportsManager ? (
+              {isReporter ? (
                 <span className="text-white text-2xl font-bold not-italic">Support</span>
               ) : (
                 <span aria-label="ECHO" className="font-serif text-[28px] font-bold italic tracking-wider leading-none select-none">

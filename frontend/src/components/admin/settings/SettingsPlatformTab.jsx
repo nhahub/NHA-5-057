@@ -93,12 +93,12 @@ export default function SettingsPlatformTab({
               <label className="inline-flex items-center gap-2 text-xs font-semibold text-rose-950 cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={Boolean(maintenance.allowedRoles?.includes('reports_manager'))}
+                  checked={Boolean(maintenance.allowedRoles?.includes('reporter'))}
                   onChange={(e) => {
                     const currentRoles = maintenance.allowedRoles || ['admin'];
                     const nextRoles = e.target.checked
-                      ? Array.from(new Set([...currentRoles, 'reports_manager', 'admin']))
-                      : currentRoles.filter((r) => r !== 'reports_manager');
+                      ? Array.from(new Set([...currentRoles, 'reporter', 'admin']))
+                      : currentRoles.filter((r) => r !== 'reporter');
                     onChange('platform.maintenanceMode.allowedRoles', nextRoles);
                   }}
                   className="rounded text-rose-600 focus:ring-rose-500"

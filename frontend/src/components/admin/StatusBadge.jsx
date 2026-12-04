@@ -31,7 +31,7 @@ const statusMap = {
 
   // Roles
   admin: { label: 'Admin', classes: 'bg-amber-50 text-amber-900 border-egyptian-gold/30' },
-  reports_manager: { label: 'Reporter', classes: 'bg-teal-50 text-teal-800 border-teal-200' },
+  reporter: { label: 'Reporter', classes: 'bg-teal-50 text-teal-800 border-teal-200' },
   user: { label: 'User', classes: 'bg-blue-50 text-blue-800 border-blue-200' },
 
   // Trips

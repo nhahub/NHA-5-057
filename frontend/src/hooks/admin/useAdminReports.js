@@ -19,7 +19,7 @@ export const REPORT_STATUS_TABS = [
 // Manages admin reports queue filtering, pagination, assignee lookup, and triage/delete mutations.
 export function useAdminReports() {
   const [searchParams] = useSearchParams();
-  const { isReportsManager, isAdmin, user: currentUser } = useAuth();
+  const { isReporter, isAdmin, user: currentUser } = useAuth();
 
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
@@ -149,7 +149,7 @@ export function useAdminReports() {
   };
 
   return {
-    isReportsManager, isAdmin,
+    isReporter, isAdmin,
     searchInput, setSearchInput, statusFilter, setStatusFilter,
     targetTypeFilter, setTargetTypeFilter, priorityFilter, setPriorityFilter,
     assignedFilter, setAssignedFilter, page, setPage, assignees,

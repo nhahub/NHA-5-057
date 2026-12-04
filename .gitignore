@@ -5,6 +5,7 @@ node_modules/
 /node_modules
 node_modules
 documents/
+docs/study-guide/
 
 # Environment variables
 .env

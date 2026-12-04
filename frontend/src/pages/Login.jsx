@@ -1,8 +1,5 @@
-import { useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
 import AuthLayout from '../layouts/AuthLayout';
 import { useAuthForm } from '../hooks/useAuthForm';
-import { useAuth } from '../context/AuthContext';
 
 export default function Login() {
   const {
@@ -10,37 +7,11 @@ export default function Login() {
     formData,
     loading,
     error,
-    handleSubmit: baseHandleSubmit,
+    handleSubmit,
     switchTab,
     handleGoogleLogin,
     updateField,
   } = useAuthForm();
-
-  const { isReportsManager, isAuthenticated, user } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  useEffect(() => {
-    if (isAuthenticated && (isReportsManager || user?.role === 'reports_manager')) {
-      const target = location.state?.from?.pathname || location.state?.from || '/admin';
-      navigate(target, { replace: true });
-    }
-  }, [isAuthenticated, isReportsManager, user, navigate, location.state]);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    await baseHandleSubmit(e);
-    try {
-      const stored = localStorage.getItem('user');
-      const parsed = stored ? JSON.parse(stored) : null;
-      if (parsed?.role === 'reports_manager') {
-        const target = location.state?.from?.pathname || location.state?.from || '/admin';
-        navigate(target, { replace: true });
-      }
-    } catch {
-      // Ignore malformed stored user JSON
-    }
-  };
 
   const inputCls = "w-full h-10 px-3.5 bg-[#F9F3E8] rounded-xl text-xs sm:text-sm text-[#1D1C15] placeholder-[#8A857C] focus:outline-none focus:ring-2 focus:ring-[#006375] transition-all border-none";
 

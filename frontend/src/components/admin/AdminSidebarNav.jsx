@@ -32,7 +32,7 @@ export const PLATFORM_NAV = [
 
 export const AUDIT_NAV = [{ label: 'Audit Log', to: '/admin/audit', icon: ClipboardList }];
 
-export const REPORTS_MANAGER_NAV = [
+export const REPORTER_NAV = [
   { label: 'Overview', to: '/admin', icon: LayoutDashboard, end: true },
   { label: 'Reports Queue', to: '/admin/reports', icon: Flag },
   { label: 'Support Inbox', to: '/admin/support', icon: MessageSquare },

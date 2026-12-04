@@ -85,7 +85,7 @@ export default function Reports() {
       ) : (
         <AdminReportsTable
           reports={r.reports}
-          isReportsManager={r.isReportsManager}
+          isReporter={r.isReporter}
           page={r.response?.page || r.page}
           totalPages={r.response?.totalPages || 1}
           total={r.response?.total || 0}
@@ -97,7 +97,7 @@ export default function Reports() {
       <AdminReportReviewModal
         selectedReport={r.selectedReport}
         deletingReport={r.deletingReport}
-        isReportsManager={r.isReportsManager}
+        isReporter={r.isReporter}
         isAdmin={r.isAdmin}
         assignees={r.assignees}
         formState={r.formState}

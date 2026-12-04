@@ -8,7 +8,7 @@ import { formatReportDate } from './AdminReportsTable';
 export default function AdminReportReviewModal({
   selectedReport,
   deletingReport,
-  isReportsManager,
+  isReporter,
   isAdmin,
   assignees,
   formState,
@@ -46,7 +46,7 @@ export default function AdminReportReviewModal({
                   <strong>Reporter:</strong> {selectedReport.reporter?.name || 'Anonymous'}{' '}
                   {selectedReport.reporter?.email
                     ? `(${selectedReport.reporter.email})`
-                    : isReportsManager
+                    : isReporter
                     ? '([Redacted for privacy])'
                     : ''}
                 </span>

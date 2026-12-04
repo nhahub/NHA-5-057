@@ -20,7 +20,7 @@ const { uploadSingle } = require("../middleware/upload.middleware");
 
 // Public Routes
 router.get("/", optionalAuth, getAllMemories);
-router.get("/admin", protect, restrictTo("admin", "reports_manager"), getAdminAllMemories);
+router.get("/admin", protect, restrictTo("admin", "reporter"), getAdminAllMemories);
 router.get("/user/:userId", optionalAuth, getUserMemories);
 router.get("/:id", optionalAuth, getMemoryById);
 
@@ -32,7 +32,7 @@ router.delete("/:id/comments/:commentId", protect, deleteComment);
 router.delete("/:id", protect, deleteMemory);
 
 // Staff Moderation Routes
-router.patch("/:id/moderation", protect, restrictTo("admin", "reports_manager"), moderateMemory);
-router.patch("/:id/restore", protect, restrictTo("admin", "reports_manager"), restoreMemory);
+router.patch("/:id/moderation", protect, restrictTo("admin", "reporter"), moderateMemory);
+router.patch("/:id/restore", protect, restrictTo("admin", "reporter"), restoreMemory);
 
 module.exports = router;

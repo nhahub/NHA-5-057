@@ -1,7 +1,7 @@
 const AppError = require("./AppError");
 const { isWithinEgypt, EGYPT_BOUNDS } = require("./egypt-bounds");
 
-const STAFF_ROLES = Object.freeze(["admin", "reports_manager"]);
+const STAFF_ROLES = Object.freeze(["admin", "reporter"]);
 
 function isStaffRole(role) {
   return STAFF_ROLES.includes(role);
@@ -83,7 +83,7 @@ function toPublicReportView(report) {
 }
 
 // Enforces permission rules for report resolution actions.
-// reports_manager may ONLY execute content-moderation actions on MEMORY targets (hide / restore).
+// reporter may ONLY execute content-moderation actions on MEMORY targets (hide / restore).
 // Any action affecting users, experiences, or permanent deletion requires full administrator privileges.
 function validateResolutionAction(action, userRole, targetType) {
   if (!action || action === "none") return true;
@@ -105,15 +105,15 @@ function validateResolutionAction(action, userRole, targetType) {
     return true;
   }
 
-  if (userRole === "reports_manager") {
-    // Only memory moderation (hide / restore) allowed for reports_manager
-    const allowedForReportsManager = ["content_hidden", "content_restored"];
-    if (targetType === "memory" && allowedForReportsManager.includes(action)) {
+  if (userRole === "reporter") {
+    // Only memory moderation (hide / restore) allowed for reporter
+    const allowedForReporter = ["content_hidden", "content_restored"];
+    if (targetType === "memory" && allowedForReporter.includes(action)) {
       return true;
     }
 
     const error = new AppError(
-      "This resolution action requires administrator privileges. Reports managers can only approve or hide reported memories.",
+      "This resolution action requires administrator privileges. Reporters can only approve or hide reported memories.",
       403
     );
     error.code = "ACTION_REQUIRES_ADMIN";
@@ -126,7 +126,7 @@ function validateResolutionAction(action, userRole, targetType) {
 }
 
 // Sanitizes report payload according to requester's staff role (Data Minimization).
-// reports_manager receives reporter name and image only, with email stripped.
+// reporter receives reporter name and image only, with email stripped.
 // Admin receives full reporter details.
 function sanitizeReportForRole(report, userRole) {
   if (!report) return null;
@@ -136,7 +136,7 @@ function sanitizeReportForRole(report, userRole) {
     obj.reportCode = buildReportCode(obj._id || obj.id);
   }
 
-  if (userRole === "reports_manager" && obj.reporter && typeof obj.reporter === "object") {
+  if (userRole === "reporter" && obj.reporter && typeof obj.reporter === "object") {
     // Strip email from reporter details
     const sanitizedReporter = {
       _id: obj.reporter._id || obj.reporter.id,

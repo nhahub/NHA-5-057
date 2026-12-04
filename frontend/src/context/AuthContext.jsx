@@ -8,7 +8,7 @@ const defaultAuth = {
   role: 'user',
   isAuthenticated: false,
   isAdmin: false,
-  isReportsManager: false,
+  isReporter: false,
   isStaff: false,
   loading: false,
   login: () => { },
@@ -161,8 +161,8 @@ useEffect(() => {
 const role = user?.role || 'user';
 const isAuthenticated = Boolean(token);
 const isAdmin = role === 'admin';
-const isReportsManager = role === 'reports_manager';
-const isStaff = isAdmin || isReportsManager;
+const isReporter = role === 'reporter';
+const isStaff = isAdmin || isReporter;
 
 const value = {
   user,
@@ -170,7 +170,7 @@ const value = {
   role,
   isAuthenticated,
   isAdmin,
-  isReportsManager,
+  isReporter,
   isStaff,
   loading,
   login,
@@ -198,8 +198,8 @@ export function useAuth() {
         role,
         isAuthenticated: Boolean(currentToken),
         isAdmin: role === 'admin',
-        isReportsManager: role === 'reports_manager',
-        isStaff: role === 'admin' || role === 'reports_manager',
+        isReporter: role === 'reporter',
+        isStaff: role === 'admin' || role === 'reporter',
       };
     } catch {
       return defaultAuth;

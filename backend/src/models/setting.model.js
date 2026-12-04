@@ -82,7 +82,7 @@ const settingSchema = new mongoose.Schema(
         },
         allowedIps: [{ type: String }],
         allowedRoles: {
-          type: [{ type: String, enum: ["admin", "reports_manager"] }],
+          type: [{ type: String, enum: ["admin", "reporter"] }],
           default: ["admin"],
         },
         estimatedEndAt: { type: Date, default: null },

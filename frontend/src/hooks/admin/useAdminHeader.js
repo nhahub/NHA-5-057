@@ -15,7 +15,7 @@ const ADMIN_PAGES = [
   { label: 'Settings', detail: 'Platform configuration & maintenance', to: '/admin/settings' },
 ];
 
-const REPORTS_MANAGER_PAGES = [
+const REPORTER_PAGES = [
   { label: 'Support Dashboard', detail: 'Moderation & queue overview', to: '/admin' },
   { label: 'Reports', detail: 'Trust & safety reports queue', to: '/admin/reports' },
   { label: 'Memories', detail: 'Community stories moderation', to: '/admin/memories' },
@@ -36,12 +36,12 @@ export function useAdminHeader() {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState('');
-  const { user: authUser, isReportsManager } = useAuth();
+  const { user: authUser, isReporter } = useAuth();
   const user = authUser || readCurrentUser();
 
   const availablePages = useMemo(
-    () => (isReportsManager ? REPORTS_MANAGER_PAGES : ADMIN_PAGES),
-    [isReportsManager]
+    () => (isReporter ? REPORTER_PAGES : ADMIN_PAGES),
+    [isReporter]
   );
 
   const results = useMemo(() => {
@@ -94,7 +94,7 @@ export function useAdminHeader() {
 
   return {
     headerRef, query, setQuery, open, setOpen,
-    user, isReportsManager, results,
+    user, isReporter, results,
     displayName, initials, closeMenus, toggleMenu, signOut,
   };
 }

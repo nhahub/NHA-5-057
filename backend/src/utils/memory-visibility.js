@@ -1,4 +1,4 @@
-const STAFF_ROLES = Object.freeze(["admin", "reports_manager"]);
+const STAFF_ROLES = Object.freeze(["admin", "reporter"]);
 
 function isMemoryStaff(role) {
   return STAFF_ROLES.includes(role);

@@ -11,8 +11,6 @@ import TripExpensesTab from '../components/trips/TripExpensesTab';
 import TripReviewsTab from '../components/trips/TripReviewsTab';
 import TripProgressModals from '../components/trips/TripProgressModals';
 
-const clsx = (...args) => args.filter(Boolean).join(' ');
-
 // TripProgress page: orchestrates trip tracking via `useTripProgress` and modular tab components.
 export default function TripProgress() {
   const { tripId } = useParams();

@@ -6,12 +6,20 @@ import { useAuth } from '../context/AuthContext';
 export function useAuthForm() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, isAuthenticated } = useAuth();
+  const { login, isAuthenticated, user } = useAuth();
 
   const [isLogin, setIsLogin] = useState(!location.pathname.includes('/register'));
   const [formData, setFormData] = useState({ name: '', email: '', password: '', confirmPassword: '' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  const getTargetPath = (authUser) => {
+    const fromPath = location.state?.from?.pathname || location.state?.from;
+    if (typeof fromPath === 'string' && !fromPath.startsWith('/login') && !fromPath.startsWith('/register')) {
+      return fromPath;
+    }
+    return authUser?.role === 'reporter' ? '/admin' : '/profile';
+  };
 
   useEffect(() => {
     setIsLogin(!location.pathname.includes('/register'));
@@ -33,7 +41,7 @@ export function useAuthForm() {
           const authUser = res?.data?.user || res?.user;
           if (authToken && authUser) {
             login(authToken, authUser);
-            navigate(location.state?.from?.pathname || '/profile', { replace: true });
+            navigate(getTargetPath(authUser), { replace: true });
           }
         })
         .catch((exchangeErr) => {
@@ -45,9 +53,9 @@ export function useAuthForm() {
     } else if (err) {
       setError(decodeURIComponent(err));
     } else if (isAuthenticated) {
-      navigate(location.state?.from?.pathname || '/profile', { replace: true });
+      navigate(getTargetPath(user), { replace: true });
     }
-  }, [isAuthenticated, navigate, location.state, login]);
+  }, [isAuthenticated, user, navigate, location.state, login]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -66,8 +74,9 @@ export function useAuthForm() {
         : { name: formData.name.trim(), email: formData.email.trim(), password: formData.password };
 
       const res = isLogin ? await authApi.login(payload) : await authApi.signup(payload);
-      login(res?.token, res?.data?.user || res?.user);
-      navigate(location.state?.from?.pathname || '/profile', { replace: true });
+      const authUser = res?.data?.user || res?.user;
+      login(res?.token, authUser);
+      navigate(getTargetPath(authUser), { replace: true });
     } catch (err) {
       setError(err.message || 'An error occurred during authentication. Please try again.');
       setLoading(false);

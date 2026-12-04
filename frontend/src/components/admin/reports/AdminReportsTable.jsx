@@ -10,7 +10,7 @@ export { formatReportDate } from './reportFormatters';
 // Admin reports moderation table and server pagination controls.
 export default function AdminReportsTable({
   reports,
-  isReportsManager,
+  isReporter,
   page,
   totalPages,
   total,
@@ -28,7 +28,7 @@ export default function AdminReportsTable({
           <AdminReportCard
             key={report._id}
             report={report}
-            isReportsManager={isReportsManager}
+            isReporter={isReporter}
             onSelect={onSelectReport}
           />
         ))}
@@ -67,7 +67,7 @@ export default function AdminReportsTable({
                       <div>
                         <p className="font-semibold text-ink">{report.reporter?.name || 'Anonymous User'}</p>
                         <p className="text-[10px] text-muted">
-                          {report.reporter?.email || (isReportsManager ? '[Redacted]' : 'N/A')}
+                          {report.reporter?.email || (isReporter ? '[Redacted]' : 'N/A')}
                         </p>
                       </div>
                     </div>

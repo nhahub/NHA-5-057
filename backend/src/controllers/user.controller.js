@@ -114,7 +114,7 @@ exports.getAllUsers = catchAsync(async (req, res) => {
   const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
   const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 20));
   const filter = {};
-  if (["user", "reports_manager", "admin"].includes(req.query.role)) filter.role = req.query.role;
+  if (["user", "reporter", "admin"].includes(req.query.role)) filter.role = req.query.role;
   if (req.query.status === "active") filter.isActive = true;
   else if (["inactive", "deactivated"].includes(req.query.status)) filter.isActive = false;
   if (req.query.search) {

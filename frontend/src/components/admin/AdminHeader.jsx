@@ -45,7 +45,7 @@ export default function AdminHeader() {
             <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-nile-navy to-nile-blue text-sm font-bold text-egyptian-gold shadow-sm ring-2 ring-nile-blue/20">{h.initials}</span>
             <div className="hidden sm:flex sm:flex-col sm:min-w-0">
               <span className="block max-w-36 truncate text-[13px] font-bold text-ink leading-tight">{h.displayName}</span>
-              <span className="block text-[11px] font-medium text-muted leading-tight mt-0.5">{h.isReportsManager ? 'Reporter' : 'Administrator'}</span>
+              <span className="block text-[11px] font-medium text-muted leading-tight mt-0.5">{h.isReporter ? 'Reporter' : 'Administrator'}</span>
             </div>
             <ChevronDown className={`size-3.5 text-muted transition-transform duration-200 ${h.open === 'profile' ? 'rotate-180' : ''}`} />
           </button>
@@ -54,13 +54,13 @@ export default function AdminHeader() {
             <div className="absolute top-full right-0 z-50 mt-2 w-60 overflow-hidden rounded-2xl border border-line bg-white p-2 shadow-2xl">
               <div className="border-b border-line px-3 py-2.5">
                 <p className="truncate text-xs font-bold text-ink">{h.displayName}</p>
-                <p className="mt-0.5 text-[10px] text-muted">{h.user.email || (h.isReportsManager ? 'Reporter' : 'Admin Account')}</p>
+                <p className="mt-0.5 text-[10px] text-muted">{h.user.email || (h.isReporter ? 'Reporter' : 'Admin Account')}</p>
               </div>
               <div className="space-y-1 py-1.5">
                 <Link onClick={h.closeMenus} to="/admin" className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-ink hover:bg-surface">
-                  <LayoutDashboard className="size-4 text-nile-blue" />{h.isReportsManager ? 'Support Dashboard' : 'Dashboard Overview'}
+                  <LayoutDashboard className="size-4 text-nile-blue" />{h.isReporter ? 'Support Dashboard' : 'Dashboard Overview'}
                 </Link>
-                {h.isReportsManager ? (
+                {h.isReporter ? (
                   <>
                     <Link onClick={h.closeMenus} to="/admin/reports" className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-ink hover:bg-surface">
                       <ShieldAlert className="size-4 text-nile-blue" />Reports Queue

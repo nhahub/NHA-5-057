@@ -51,7 +51,7 @@ export default function RoleChangeModal({ user, targetRole, onClose, onSuccess }
         )}
 
         <div className="rounded-xl bg-surface p-3 text-xs space-y-1.5 text-muted border border-line">
-          {targetRole === 'reports_manager' && (
+          {targetRole === 'reporter' && (
             <p>
               <strong>Trust & Safety Manager:</strong> Grants access to triage community reports,
               review place submissions, and moderate memory feeds. Does NOT grant access to trips,

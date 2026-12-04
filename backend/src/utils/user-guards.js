@@ -71,7 +71,7 @@ async function assertCanDeactivate({
 // @param {Object} params
 // @param {Object} params.actor - The user initiating role change (from req.user)
 // @param {Object} params.target - The user document/object whose role is being changed
-// @param {string} params.newRole - The target role ('user' | 'reports_manager' | 'admin')
+// @param {string} params.newRole - The target role ('user' | 'reporter' | 'admin')
 // @param {Function} params.countActiveAdmins - Async or sync function returning active admin count
 async function assertCanChangeRole({ actor, target, newRole, countActiveAdmins }) {
   if (!target) {
@@ -92,7 +92,7 @@ async function assertCanChangeRole({ actor, target, newRole, countActiveAdmins }
   }
 
   // 2. Validate role enum
-  const validRoles = ["user", "reports_manager", "admin"];
+  const validRoles = ["user", "reporter", "admin"];
   if (!newRole || !validRoles.includes(newRole)) {
     const err = new Error(`Role must be one of: ${validRoles.join(", ")}`);
     err.statusCode = 400;

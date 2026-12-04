@@ -2,7 +2,7 @@ import { Eye, UserCheck } from 'lucide-react';
 import StatusBadge from '../StatusBadge';
 import { formatReportDate } from './reportFormatters';
 
-export default function AdminReportCard({ report, isReportsManager, onSelect }) {
+export default function AdminReportCard({ report, isReporter, onSelect }) {
   return (
     <article className="min-w-0 rounded-2xl border border-line bg-white p-4 shadow-2xs">
       <div className="flex min-w-0 flex-wrap items-start justify-between gap-2 border-b border-line pb-3">
@@ -24,7 +24,7 @@ export default function AdminReportCard({ report, isReportsManager, onSelect }) 
             {report.reporter?.name || 'Anonymous User'}
           </p>
           <p className="break-all text-xs text-muted">
-            {report.reporter?.email || (isReportsManager ? '[Redacted]' : 'N/A')}
+            {report.reporter?.email || (isReporter ? '[Redacted]' : 'N/A')}
           </p>
         </div>
       </div>

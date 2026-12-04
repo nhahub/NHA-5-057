@@ -7,12 +7,12 @@ import {
   useLocation,
 } from 'react-router-dom';
 
-// Main Pages (Home eager for fast initial paint; secondary routes lazy-loaded)
+// Main Pages (Home, Login, Profile eager for instant auth transitions; secondary routes lazy-loaded)
 import Home from './pages/Home';
+import Login from './pages/Login';
+import Profile from './pages/Profile';
 import MaintenanceShell from './maintenance/MaintenanceShell';
 
-const Login = React.lazy(() => import('./pages/Login'));
-const Profile = React.lazy(() => import('./pages/Profile'));
 const EditProfile = React.lazy(() => import('./pages/EditProfile'));
 const Memories = React.lazy(() => import('./pages/Memories'));
 const MemoryDetails = React.lazy(() => import('./pages/MemoryDetails'));
@@ -51,8 +51,8 @@ const SettingsPage = React.lazy(() => import('./pages/admin/Settings'));
 const AuditLog = React.lazy(() => import('./pages/admin/AuditLog'));
 
 function AdminIndexRoute() {
-  const { isReportsManager } = useAuth();
-  return isReportsManager ? <SupportDashboard /> : <Dashboard />;
+  const { isReporter } = useAuth();
+  return isReporter ? <SupportDashboard /> : <Dashboard />;
 }
 
 function AdminLoadingFallback() {
