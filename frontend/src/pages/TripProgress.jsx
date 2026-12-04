@@ -1,8 +1,8 @@
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, CreditCard, Layers, Star } from 'lucide-react';
-import ReportModal from '../components/modals/ReportModal';
-import Navbar from '../components/layout/Navbar';
-import Footer from '../components/layout/Footer';
+import ReportModal from '../components/ReportModal';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 import useTripProgress from '../hooks/useTripProgress';
 import TripProgressHeader from '../components/trips/TripProgressHeader';
 import TripPlacesTab from '../components/trips/TripPlacesTab';
@@ -18,15 +18,15 @@ export default function TripProgress() {
 
   if (!vm.trip) {
     return (
-      <div className="min-h-screen bg-[#FFF9EE] flex flex-col justify-between font-sans">
+      <div className={clsx('min-h-screen', 'bg-[#FFF9EE]', 'flex', 'flex-col', 'justify-between', 'font-sans')}>
         <Navbar />
-        <div className="flex-1 w-full max-w-[1440px] mx-auto py-16 px-4 text-center space-y-4 flex flex-col items-center justify-center">
-          <h2 className="text-2xl font-serif font-bold text-[#1D1C15]">Trip Not Found</h2>
-          <p className="text-sm text-[#626053]">The trip ID &quot;{tripId}&quot; could not be located in your saved ledger.</p>
+        <div className={clsx('flex-1', 'w-full', 'max-w-[1440px]', 'mx-auto', 'py-16', 'px-4', 'text-center', 'space-y-4', 'flex', 'flex-col', 'items-center', 'justify-center')}>
+          <h2 className={clsx('text-2xl', 'font-serif', 'font-bold', 'text-[#1D1C15]')}>Trip Not Found</h2>
+          <p className={clsx('text-sm', 'text-[#626053]')}>The trip ID &quot;{tripId}&quot; could not be located in your saved ledger.</p>
           <button
             type="button"
             onClick={() => navigate('/trips')}
-            className="px-6 py-2.5 bg-[#006375] text-white rounded-xl text-xs font-semibold cursor-pointer"
+            className={clsx('px-6', 'py-2.5', 'bg-[#006375]', 'text-white', 'rounded-xl', 'text-xs', 'font-semibold', 'cursor-pointer')}
           >
             Return to My Trips
           </button>
@@ -39,34 +39,34 @@ export default function TripProgress() {
   const { trip } = vm;
 
   return (
-    <div className="min-h-screen bg-[#FFF9EE] flex flex-col justify-between font-sans selection:bg-[#006375] selection:text-white">
+    <div className={clsx('min-h-screen', 'bg-[#FFF9EE]', 'flex', 'flex-col', 'justify-between', 'font-sans', 'selection:bg-[#006375]', 'selection:text-white')}>
       <Navbar />
 
-      <main className="flex-1 w-full max-w-[1440px] mx-auto py-6 sm:py-10 px-4 sm:px-8 lg:px-14 text-[#1D1C15] space-y-8">
+      <main className={clsx('flex-1', 'w-full', 'max-w-[1440px]', 'mx-auto', 'py-6', 'sm:py-10', 'px-4', 'sm:px-8', 'lg:px-14', 'text-[#1D1C15]', 'space-y-8')}>
         {vm.tripLoading && (
-          <div role="status" className="rounded-xl border border-[#CEE7EB] bg-white p-3 text-sm text-[#006375]">
+          <div role="status" className={clsx('rounded-xl', 'border', 'border-[#CEE7EB]', 'bg-white', 'p-3', 'text-sm', 'text-[#006375]')}>
             Refreshing saved trip details…
           </div>
         )}
         {vm.tripLoadError && (
-          <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+          <div role="alert" className={clsx('rounded-xl', 'border', 'border-amber-200', 'bg-amber-50', 'p-3', 'text-sm', 'text-amber-900')}>
             {vm.tripLoadError} Showing any locally saved progress.
           </div>
         )}
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <nav aria-label="Breadcrumb" className="flex items-center flex-wrap gap-1.5 text-[#888577]">
+        <div className={clsx('flex', 'flex-col', 'sm:flex-row', 'sm:items-center', 'justify-between', 'gap-3', 'text-xs')}>
+          <nav aria-label="Breadcrumb" className={clsx('flex', 'items-center', 'flex-wrap', 'gap-1.5', 'text-[#888577]')}>
             <Link to="/" className="hover:text-[#006375]">Home</Link>
             <ChevronRight size={13} className="text-[#888577]/60" />
             <Link to="/trips" className="hover:text-[#006375]">My Journey</Link>
             <ChevronRight size={13} className="text-[#888577]/60" />
-            <span className="text-[#1D1C15] font-semibold">Track Progress: {trip.title}</span>
+            <span className={clsx('text-[#1D1C15]', 'font-semibold')}>Track Progress: {trip.title}</span>
           </nav>
 
           <button
             type="button"
             onClick={() => navigate('/trips')}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#006375] hover:text-[#004d5b] cursor-pointer self-start sm:self-auto"
+            className={clsx('inline-flex', 'items-center', 'gap-1.5', 'text-xs', 'font-semibold', 'text-[#006375]', 'hover:text-[#004d5b]', 'cursor-pointer', 'self-start', 'sm:self-auto')}
           >
             <ArrowLeft size={14} />
             <span>Back to All Saved Trips</span>
@@ -96,7 +96,7 @@ export default function TripProgress() {
         />
 
         {/* Navigation Tabs */}
-        <div id="trip-tabs" className="flex items-center gap-4 sm:gap-6 border-b border-[#E7E2D7] text-xs sm:text-sm font-semibold">
+        <div id="trip-tabs" className={clsx('flex', 'items-center', 'gap-4', 'sm:gap-6', 'border-b', 'border-[#E7E2D7]', 'text-xs', 'sm:text-sm', 'font-semibold')}>
           {[
             { id: 'places', icon: Layers, label: `Planned vs. Visited (${vm.visitedCount}/${vm.totalPlacesCount})` },
             { id: 'expenses', icon: CreditCard, label: `Expense Tracker (${vm.expensesList.length})` },
@@ -108,9 +108,8 @@ export default function TripProgress() {
                 key={tab.id}
                 type="button"
                 onClick={() => vm.setActiveTab(tab.id)}
-                className={`pb-3 transition-all cursor-pointer flex items-center gap-2 ${
-                  vm.activeTab === tab.id ? 'text-[#006375] font-bold border-b-2 border-[#006375]' : 'text-[#888577] hover:text-[#1D1C15]'
-                }`}
+                className={`pb-3 transition-all cursor-pointer flex items-center gap-2 ${vm.activeTab === tab.id ? 'text-[#006375] font-bold border-b-2 border-[#006375]' : 'text-[#888577] hover:text-[#1D1C15]'
+                  }`}
               >
                 <Icon size={16} />
                 <span>{tab.label}</span>
