@@ -13,6 +13,7 @@ export default function AdminMemoryModals({
   onChangeNotes,
   onConfirmModerate,
   deleting,
+  deleteError,
   onCloseDelete,
   onConfirmDelete,
   busy,
@@ -101,7 +102,12 @@ export default function AdminMemoryModals({
       {deleting && (
         <AdminModal ariaLabel="Delete Memory Record" onClose={onCloseDelete}>
           <div className="w-full max-w-md space-y-4 rounded-3xl bg-white p-4 shadow-2xl sm:p-6">
-            <h2 className="text-lg font-bold text-ink">Delete this memory permanently?</h2>
+            <h2 className="text-lg font-bold text-ink">Delete this memory?</h2>
+            {deleteError && (
+              <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
+                {deleteError}
+              </p>
+            )}
             <p className="text-xs text-muted leading-relaxed">
               “{deleting.title}” will be soft-deleted by the backend. It will no longer appear on public or moderation feeds.
             </p>

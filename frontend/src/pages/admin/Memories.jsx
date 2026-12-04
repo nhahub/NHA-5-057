@@ -67,7 +67,10 @@ export default function Memories() {
               isAdmin={m.isAdmin}
               onInspect={m.setInspecting}
               onModerate={m.setModerating}
-              onDelete={m.setDeleting}
+              onDelete={(memory) => {
+                m.setDeleteError('');
+                m.setDeleting(memory);
+              }}
             />
           ))}
         </section>
@@ -97,7 +100,11 @@ export default function Memories() {
         onChangeNotes={m.setModerationNotes}
         onConfirmModerate={m.executeModeration}
         deleting={m.deleting}
-        onCloseDelete={() => m.setDeleting(null)}
+        deleteError={m.deleteError}
+        onCloseDelete={() => {
+          m.setDeleting(null);
+          m.setDeleteError('');
+        }}
         onConfirmDelete={m.executeRemove}
         busy={m.busy}
       />
