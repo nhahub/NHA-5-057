@@ -1,5 +1,5 @@
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import clsx from 'clsx';
+const clsx = (...args) => args.filter(Boolean).join(' ');
 import { ArrowLeft, ChevronRight, CreditCard, Layers, Star } from 'lucide-react';
 import ReportModal from '../components/modals/ReportModal';
 import Navbar from '../components/layout/Navbar';
