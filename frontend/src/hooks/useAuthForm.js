@@ -103,6 +103,7 @@ export function useAuthForm() {
 
   return {
     isLogin,
+    isAuthenticated,
     formData,
     loading,
     error,

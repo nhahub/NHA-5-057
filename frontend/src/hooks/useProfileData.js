@@ -43,8 +43,15 @@ export function useProfileData() {
   const profileUser = {
     name: authUser?.name || 'Explorer',
     email: authUser?.email || '',
-    role: authUser?.role === 'admin' ? 'Administrator' : authUser?.badge || 'Verified Slow Voyager',
+    role:
+      authUser?.role === 'admin'
+        ? 'Administrator'
+        : authUser?.role === 'reporter'
+          ? 'Reporter'
+          : authUser?.badge || 'Verified Slow Voyager',
     isAdmin: authUser?.role === 'admin',
+    isReporter: authUser?.role === 'reporter',
+    isStaff: authUser?.role === 'admin' || authUser?.role === 'reporter',
     location: authUser?.location || '',
     joined: authUser?.createdAt
       ? `Voyager since ${new Date(authUser.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`

@@ -4,6 +4,7 @@ import { useAuthForm } from '../hooks/useAuthForm';
 export default function Login() {
   const {
     isLogin,
+    isAuthenticated,
     formData,
     loading,
     error,
@@ -12,6 +13,17 @@ export default function Login() {
     handleGoogleLogin,
     updateField,
   } = useAuthForm();
+
+  if ((loading || isAuthenticated) && !error) {
+    return (
+      <div className="min-h-screen bg-[#FFF9EE] flex flex-col items-center justify-center gap-3 p-6">
+        <div className="w-9 h-9 border-2 border-[#006375] border-t-transparent rounded-full animate-spin" />
+        <span className="text-xs font-semibold text-[#006375] tracking-wider uppercase">
+          Signing in &amp; loading your profile...
+        </span>
+      </div>
+    );
+  }
 
   const inputCls = "w-full h-10 px-3.5 bg-[#F9F3E8] rounded-xl text-xs sm:text-sm text-[#1D1C15] placeholder-[#8A857C] focus:outline-none focus:ring-2 focus:ring-[#006375] transition-all border-none";
 

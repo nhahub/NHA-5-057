@@ -10,6 +10,8 @@ const ProfileHeaderCard = ({ user = {}, handleLogout }) => {
     image = null,
     role = 'Verified Slow Voyager',
     isAdmin = false,
+    isReporter = false,
+    isStaff = false,
     bio = '',
     location = '',
     joined = 'Nov 2026',
@@ -48,11 +50,11 @@ const ProfileHeaderCard = ({ user = {}, handleLogout }) => {
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="text-2xl sm:text-[28px] font-bold text-[#1D1C15] tracking-tight">{name}</h1>
               <span className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full border ${
-                isAdmin
+                isAdmin || isReporter || isStaff
                   ? 'bg-[#765400]/10 text-[#765400] border-[#765400]/30'
                   : 'bg-[#F5EFE6] text-[#3E484C] border-[#EAE3D5]'
               }`}>
-                <span className={`w-2 h-2 rounded-full ${isAdmin ? 'bg-[#765400]' : 'bg-[#006375]'}`} />
+                <span className={`w-2 h-2 rounded-full ${isAdmin || isReporter || isStaff ? 'bg-[#765400]' : 'bg-[#006375]'}`} />
                 <span>{role}</span>
               </span>
             </div>
@@ -90,13 +92,13 @@ const ProfileHeaderCard = ({ user = {}, handleLogout }) => {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-2.5 self-stretch sm:self-auto shrink-0 flex-wrap">
-          {isAdmin && (
+          {(isAdmin || isReporter || isStaff) && (
             <Link
               to="/admin"
               className="flex-1 sm:flex-none px-4 sm:px-5 py-2.5 bg-[#765400] hover:bg-[#765400] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               <ShieldCheck size={16} />
-              <span>Admin Portal</span>
+              <span>{isReporter ? 'Reporter Portal' : 'Admin Portal'}</span>
             </Link>
           )}
           <Link
