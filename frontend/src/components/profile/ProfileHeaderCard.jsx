@@ -26,7 +26,7 @@ const ProfileHeaderCard = ({ user = {}, handleLogout }) => {
   const initial = name ? name.charAt(0).toUpperCase() : 'U';
 
   return (
-    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 -mt-24 sm:-mt-28 relative z-20 mb-4">
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 -mt-16 sm:-mt-24 relative z-20 mb-4">
       <div className="bg-white rounded-2xl p-6 sm:p-7 border border-[#EFE8DA] shadow-md flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-6 flex-1">
           <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-2 border-white shadow-sm shrink-0 bg-[#006375] text-white flex items-center justify-center text-3xl font-serif">
