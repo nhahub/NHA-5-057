@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const morgan = require("morgan");
 const { getCorsOptions } = require("./config/cors");
+const connectDB = require("./config/database");
 
 const authRoutes = require("./routes/auth.routes");
 const userRoutes = require("./routes/user.routes");
@@ -22,6 +23,7 @@ const AppError = require("./utils/AppError");
 const globalErrorHandler = require("./middleware/error.middleware");
 
 const app = express();
+app.set("trust proxy", 1);
 
 // Global Middlewares
 app.use(cors(getCorsOptions()));
@@ -30,6 +32,16 @@ if (process.env.NODE_ENV === "development") {
 }
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+
+// Ensure MongoDB is connected in serverless environments (e.g. Vercel)
+app.use("/api", async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
 // Maintenance Mode Enforcement Guard (Mounted before all API routes)
 const { defaultGuard: maintenanceGuard } = require("./middleware/maintenance.middleware");
