@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle2, Image, Images, Megaphone, RotateCcw, Save, Server } from 'lucide-react';
+import { CheckCircle2, Image, Images, Megaphone, RotateCcw, Save, Server, Users } from 'lucide-react';
 import { AdminFooter, PageHeader } from './Dashboard';
 import { AdminButton } from '../../components/admin/AdminModal';
 import { AdminError, AdminLoading } from '../../components/admin/AdminDataState';
@@ -9,11 +9,13 @@ import SettingsPlatformTab from '../../components/admin/settings/SettingsPlatfor
 import SettingsModals from '../../components/admin/settings/SettingsModals';
 import SettingsHeroTab from '../../components/admin/settings/SettingsHeroTab';
 import SettingsProfileCoverTab from '../../components/admin/settings/SettingsProfileCoverTab';
+import SettingsTeamTab from '../../components/admin/settings/SettingsTeamTab';
 
 const SETTINGS_TABS = [
   { id: 'hero', label: 'Homepage Hero', icon: Images },
   { id: 'profile-cover', label: 'Profile Cover', icon: Image },
   { id: 'homepage', label: 'Announcement Banner', icon: Megaphone },
+  { id: 'team', label: 'Team Leaderboard', icon: Users },
   { id: 'platform', label: 'System & Maintenance', icon: Server },
 ];
 
@@ -102,6 +104,7 @@ export default function SettingsPage() {
           />
         )}
         {activeTab === 'homepage' && <SettingsBannerTab formData={formData} onChange={handleChange} />}
+        {activeTab === 'team' && <SettingsTeamTab team={formData?.teamLeaderboard} onChange={handleChange} saving={saving} />}
         {activeTab === 'platform' && (
           <SettingsPlatformTab
             formData={formData}

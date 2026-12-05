@@ -19,6 +19,24 @@ const heroSlideSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const teamMemberSchema = new mongoose.Schema(
+  {
+    id: { type: String, required: true, trim: true, maxlength: 60 },
+    name: { type: String, required: true, trim: true, maxlength: 100 },
+    role: { type: String, default: "", trim: true, maxlength: 120 },
+    linkedinUrl: { type: String, default: "", trim: true, maxlength: 300 },
+    order: { type: Number, default: 0 },
+  },
+  { _id: false }
+);
+
+const DEFAULT_TEAM_MEMBERS = [
+  { id: "member-1", name: "Abdulaziz Arafa Al-Saadani", role: "Full-Stack Architecture, Auth, Places & AI Curator", linkedinUrl: "", order: 1 },
+  { id: "member-2", name: "Hassan Gamal Obaed", role: "Admin Portal, RBAC, Users, Settings & Audit Log", linkedinUrl: "", order: 2 },
+  { id: "member-3", name: "Ibrahim Mohamed Fathallah", role: "Experiences, Memories & Support System", linkedinUrl: "", order: 3 },
+  { id: "member-4", name: "Arwa Mohamed Salah", role: "Trips Planner, Progress, Saved & Reports Moderation", linkedinUrl: "", order: 4 },
+];
+
 const settingSchema = new mongoose.Schema(
   {
     announcementBanner: {
@@ -71,6 +89,10 @@ const settingSchema = new mongoose.Schema(
     profileCover: {
       image: { type: String, default: "", trim: true },
       publicId: { type: String, default: "", trim: true },
+    },
+    teamLeaderboard: {
+      type: [teamMemberSchema],
+      default: () => DEFAULT_TEAM_MEMBERS.map((member) => ({ ...member })),
     },
     platform: {
       maintenanceMode: {

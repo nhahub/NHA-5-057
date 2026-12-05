@@ -38,6 +38,15 @@ exports.getPublicSettings = catchAsync(async (req, res, next) => {
       profileCover: {
         image: settings.profileCover?.image || "",
       },
+      teamLeaderboard: Array.isArray(settings.teamLeaderboard)
+        ? settings.teamLeaderboard.map((m) => ({
+            id: m.id,
+            name: m.name,
+            role: m.role || "",
+            linkedinUrl: m.linkedinUrl || "",
+            order: m.order || 0,
+          }))
+        : [],
       maintenanceMode,
       currency: settings.platform.currency,
       bookingEnabled: settings.platform.bookingEnabled,
@@ -76,6 +85,7 @@ exports.updateSettings = catchAsync(async (req, res, next) => {
     "announcementBanner",
     "hero",
     "profileCover",
+    "teamLeaderboard",
     "platform",
   ];
 

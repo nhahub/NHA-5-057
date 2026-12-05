@@ -5,6 +5,7 @@ import HomeStoryEngine from '../components/home/HomeStoryEngine';
 import ExperienceCard from '../components/home/ExperienceCard';
 import TravelerStoryCard from '../components/home/TravelerStoryCard';
 import HomeCtaBanner from '../components/home/HomeCtaBanner';
+import TeamLeaderboardSection from '../components/home/TeamLeaderboardSection';
 import MoodSelector from '../components/common/MoodSelector';
 import { useHomeData } from '../hooks/useHomeData';
 
@@ -209,6 +210,8 @@ export default function Home() {
           </div>
         )}
       </section>
+
+      <TeamLeaderboardSection />
 
       <HomeCtaBanner />
     </MainLayout>

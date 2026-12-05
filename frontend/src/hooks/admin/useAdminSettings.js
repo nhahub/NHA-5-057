@@ -9,6 +9,15 @@ function normalizeSettings(settings) {
     image: normalized.profileCover?.image || '',
     publicId: normalized.profileCover?.publicId || '',
   };
+  normalized.teamLeaderboard =
+    Array.isArray(normalized.teamLeaderboard) && normalized.teamLeaderboard.length > 0
+      ? normalized.teamLeaderboard
+      : [
+          { id: 'member-1', name: 'Abdulaziz Arafa Al-Saadani', role: 'Full-Stack Architecture, Auth, Places & AI Curator', linkedinUrl: '', order: 1 },
+          { id: 'member-2', name: 'Hassan Gamal Obaed', role: 'Admin Portal, RBAC, Users, Settings & Audit Log', linkedinUrl: '', order: 2 },
+          { id: 'member-3', name: 'Ibrahim Mohamed Fathallah', role: 'Experiences, Memories & Support System', linkedinUrl: '', order: 3 },
+          { id: 'member-4', name: 'Arwa Mohamed Salah', role: 'Trips Planner, Progress, Saved & Reports Moderation', linkedinUrl: '', order: 4 },
+        ];
   return normalized;
 }
 
