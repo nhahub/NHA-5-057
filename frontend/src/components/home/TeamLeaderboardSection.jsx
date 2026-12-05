@@ -26,10 +26,8 @@ function isSafeHttpUrl(url) {
 }
 
 function getInitials(name = '') {
-  const parts = String(name).trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'EE';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+  const first = String(name).trim().charAt(0);
+  return first ? first.toUpperCase() : 'E';
 }
 
 export default function TeamLeaderboardSection() {
@@ -98,20 +96,26 @@ export default function TeamLeaderboardSection() {
                     </div>
                   </div>
 
-                  {hasLinkedin && (
-                    <a
-                      href={member.linkedinUrl.trim()}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl bg-[#0A66C2] hover:bg-[#004182] text-white text-xs font-semibold transition-colors shadow-2xs"
-                    >
-                      <span className="inline-flex items-center gap-2">
-                        <LinkedInIcon className="w-3.5 h-3.5 shrink-0" />
-                        <span>LinkedIn</span>
-                      </span>
-                      <ArrowUpRight className="w-3.5 h-3.5 opacity-85" />
-                    </a>
-                  )}
+                  <a
+                    href={
+                      hasLinkedin
+                        ? member.linkedinUrl.trim()
+                        : `https://www.linkedin.com/search/results/all/?keywords=${encodeURIComponent(member.name)}`
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors shadow-2xs ${
+                      hasLinkedin
+                        ? 'bg-[#0A66C2] hover:bg-[#004182] text-white'
+                        : 'bg-[#F0F7FF] hover:bg-[#E1EFFE] text-[#0A66C2] border border-[#0A66C2]/20'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <LinkedInIcon className="w-3.5 h-3.5 shrink-0" />
+                      <span>LinkedIn</span>
+                    </span>
+                    <ArrowUpRight className="w-3.5 h-3.5 opacity-85" />
+                  </a>
                 </div>
               </article>
             );
