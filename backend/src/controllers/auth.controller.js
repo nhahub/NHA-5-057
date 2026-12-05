@@ -8,11 +8,6 @@ const catchAsync = require("../utils/catchAsync");
 const { verifyEmailWithoutOtp } = require("../utils/email-verify");
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
-const oauthExchangeCodes = new Map();
-setInterval(() => {
-  const now = Date.now();
-  for (const [code, entry] of oauthExchangeCodes.entries()) if (entry.expiresAt < now) oauthExchangeCodes.delete(code);
-}, 30000).unref();
 
 const signToken = (id) =>
   promisify(jwt.sign)({ id }, process.env.JWT_SECRET, {
@@ -151,28 +146,38 @@ exports.googleCallback = catchAsync(async (req, res) => {
       `${frontendUrl}/login?error=${encodeURIComponent("Your account has been deactivated. Please contact support.")}`,
     );
 
-  const token = await signToken(user._id);
-  user.password = undefined;
-  const exchangeCode = crypto.randomBytes(32).toString("hex");
-  oauthExchangeCodes.set(exchangeCode, { token, user, expiresAt: Date.now() + 60 * 1000 });
-  res.redirect(`${frontendUrl}/login?code=${exchangeCode}`);
+  const exchangeCode = jwt.sign(
+    { purpose: "oauth_exchange", userId: String(user._id) },
+    process.env.JWT_SECRET,
+    { expiresIn: "60s" }
+  );
+  res.redirect(`${frontendUrl}/login?code=${encodeURIComponent(exchangeCode)}`);
 });
 
 exports.exchangeOAuthCode = catchAsync(async (req, res, next) => {
   const { code } = req.body;
   if (!code || typeof code !== "string") return next(new AppError("Exchange code is required", 400));
 
-  const entry = oauthExchangeCodes.get(code);
-  if (!entry || entry.expiresAt < Date.now()) {
-    if (entry) oauthExchangeCodes.delete(code);
+  let decoded;
+  try {
+    decoded = jwt.verify(code, process.env.JWT_SECRET);
+  } catch {
     return next(new AppError("Invalid or expired OAuth exchange code", 400));
   }
-  oauthExchangeCodes.delete(code);
 
-  if (entry.user?.isActive === false)
+  if (decoded?.purpose !== "oauth_exchange" || !decoded?.userId) {
+    return next(new AppError("Invalid or expired OAuth exchange code", 400));
+  }
+
+  const user = await User.findById(decoded.userId);
+  if (!user) return next(new AppError("User not found", 404));
+  if (user.isActive === false)
     return next(new AppError("Your account has been deactivated. Please contact support.", 401));
-  if (entry.user?._id) User.updateOne({ _id: entry.user._id }, { $set: { lastLoginAt: new Date() } }).catch(() => {});
-  res.status(200).json({ status: "success", token: entry.token, data: { user: entry.user } });
+
+  const token = await signToken(user._id);
+  user.password = undefined;
+  User.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } }).catch(() => {});
+  res.status(200).json({ status: "success", token, data: { user } });
 });
 
 exports.getMe = catchAsync(async (req, res, next) => {
