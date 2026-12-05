@@ -63,6 +63,7 @@ export default function Login() {
             <label className="block text-xs font-medium text-[#1D1C15] mb-1">Full Name</label>
             <input
               type="text"
+              autoComplete="name"
               required
               placeholder="e.g. Layla Hassan"
               value={formData.name}
@@ -76,6 +77,7 @@ export default function Login() {
           <label className="block text-xs font-medium text-[#1D1C15] mb-1">Email Address</label>
           <input
             type="email"
+            autoComplete="email"
             required
             placeholder="voyager@echoegypt.com"
             value={formData.email}
@@ -88,6 +90,7 @@ export default function Login() {
           <label className="block text-xs font-medium text-[#1D1C15] mb-1">Password</label>
           <input
             type="password"
+            autoComplete={isLogin ? 'current-password' : 'new-password'}
             required
             placeholder="••••••••"
             value={formData.password}
@@ -101,6 +104,7 @@ export default function Login() {
             <label className="block text-xs font-medium text-[#1D1C15] mb-1">Confirm Password</label>
             <input
               type="password"
+              autoComplete="new-password"
               required
               placeholder="••••••••"
               value={formData.confirmPassword}
