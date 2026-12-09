@@ -68,7 +68,7 @@ export default function Navbar() {
       <header ref={headerRef} className="w-full bg-[#FFF9EE]/95 backdrop-blur-md border-b border-[#E7E2D7] fixed top-0 inset-x-0 z-50">
       <NavbarBanners platformSettings={platformSettings} isAdmin={isAdmin} />
 
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 h-[72px] flex items-center justify-between gap-4">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 h-[72px] flex items-center justify-between gap-6">
         <div className="flex items-center justify-start shrink-0">
           <Link to="/home" className="notranslate text-3xl sm:text-[32px] font-serif italic font-bold tracking-wider hover:opacity-90 transition-opacity inline-flex items-center select-none shrink-0">
             <span className="text-[#1D1C15]">EC</span>
@@ -77,7 +77,7 @@ export default function Navbar() {
         </div>
 
         {/* Centered Pill Navigation */}
-        <nav aria-label="Primary navigation" className="hidden lg:flex items-center justify-center bg-[#F4EDE0] border border-[#E7E2D7]/90 rounded-full px-1.5 py-1 gap-1 xl:gap-2 shadow-2xs">
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center justify-center bg-[#F4EDE0] border border-[#E7E2D7]/90 rounded-full px-2 py-1 gap-2 xl:gap-3 shadow-2xs">
           {NAV_LINKS.map((link) => {
             const active = isNavActive(link.href);
             const Icon = link.icon;
@@ -86,7 +86,7 @@ export default function Navbar() {
                 key={link.label}
                 to={link.href}
                 onClick={(e) => handleLinkClick(link.href, e)}
-                className={`px-3 xl:px-4 py-1.5 rounded-full text-[13px] font-medium whitespace-nowrap transition-colors inline-flex items-center gap-1.5 ${
+                className={`px-3.5 xl:px-4 py-1.5 rounded-full text-[13px] font-medium whitespace-nowrap transition-colors inline-flex items-center gap-1.5 ${
                   active
                     ? 'bg-white text-[#006375] font-semibold shadow-2xs'
                     : 'text-[#3E484C] hover:text-[#006375] hover:bg-white/50'
@@ -100,7 +100,7 @@ export default function Navbar() {
         </nav>
 
         {/* Right Utility Actions */}
-        <div className="hidden lg:flex items-center justify-end gap-2 shrink-0">
+        <div className="hidden lg:flex items-center justify-end gap-3 shrink-0">
           <LanguageSwitcher variant="desktop" />
           <Link
             to="/reports"
