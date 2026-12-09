@@ -138,7 +138,7 @@ export default function Navbar() {
               to="/profile"
               aria-label="User Profile"
               title={`My Profile (${user?.name || 'Voyager'})`}
-              className={`ml-1 w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer border shadow-2xs relative ${
+              className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer border shadow-2xs relative ${
                 location.pathname === '/profile'
                   ? 'bg-[#006375] text-white border-[#006375] shadow-xs'
                   : 'bg-[#F5EFE6] text-[#1D1C15] border-[#E7E2D7] hover:border-[#006375] hover:text-[#006375] hover:bg-white'
@@ -148,7 +148,7 @@ export default function Navbar() {
               <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white" />
             </Link>
           ) : (
-            <Link to="/login" className="ml-1 px-5 py-2 bg-[#006375] hover:bg-[#004f5e] text-white text-[13px] font-semibold rounded-full shadow-2xs transition-all active:scale-95">
+            <Link to="/login" className="px-5 py-2 bg-[#006375] hover:bg-[#004f5e] text-white text-[13px] font-semibold rounded-full shadow-2xs transition-all active:scale-95">
               Log In
             </Link>
           )}
