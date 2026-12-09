@@ -16,13 +16,19 @@ const DEFAULT_LEADERBOARD = [
   { id: 'member-4', name: 'Arwa Mohamed Salah', role: 'Trips Planner, Progress, Saved & Reports Moderation', linkedinUrl: '' },
 ];
 
-function isSafeHttpUrl(url) {
+function normalizeLinkedinUrl(url) {
+  const trimmed = String(url || '').trim();
+  if (!trimmed) return '';
+  const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
   try {
-    const parsed = new URL(String(url || '').trim());
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    const parsed = new URL(withProtocol);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
   } catch {
-    return false;
+    return '';
   }
+  return '';
 }
 
 function getInitials(name = '') {
@@ -34,7 +40,9 @@ export default function TeamLeaderboardSection() {
   const { platformSettings } = useMaintenance();
   const rawList = platformSettings?.teamLeaderboard;
   const members = Array.isArray(rawList) && rawList.length > 0 ? rawList : DEFAULT_LEADERBOARD;
-  const visibleMembers = members.filter((m) => String(m?.name || '').trim().length > 0);
+  const visibleMembers = [...members]
+    .filter((m) => String(m?.name || '').trim().length > 0)
+    .sort((a, b) => (Number(a?.order) || 0) - (Number(b?.order) || 0));
 
   if (visibleMembers.length === 0) return null;
 
@@ -64,7 +72,8 @@ export default function TeamLeaderboardSection() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {visibleMembers.map((member, index) => {
             const initials = getInitials(member.name);
-            const hasLinkedin = isSafeHttpUrl(member.linkedinUrl);
+            const linkedinHref = normalizeLinkedinUrl(member.linkedinUrl);
+            const hasLinkedin = Boolean(linkedinHref);
 
             return (
               <article
@@ -96,26 +105,27 @@ export default function TeamLeaderboardSection() {
                     </div>
                   </div>
 
-                  <a
-                    href={
-                      hasLinkedin
-                        ? member.linkedinUrl.trim()
-                        : `https://www.linkedin.com/search/results/all/?keywords=${encodeURIComponent(member.name)}`
-                    }
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`inline-flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors shadow-2xs ${
-                      hasLinkedin
-                        ? 'bg-[#0A66C2] hover:bg-[#004182] text-white'
-                        : 'bg-[#F0F7FF] hover:bg-[#E1EFFE] text-[#0A66C2] border border-[#0A66C2]/20'
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <LinkedInIcon className="w-3.5 h-3.5 shrink-0" />
-                      <span>LinkedIn</span>
+                  {hasLinkedin ? (
+                    <a
+                      href={linkedinHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors shadow-2xs bg-[#0A66C2] hover:bg-[#004182] text-white"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <LinkedInIcon className="w-3.5 h-3.5 shrink-0" />
+                        <span>LinkedIn</span>
+                      </span>
+                      <ArrowUpRight className="w-3.5 h-3.5 opacity-85" />
+                    </a>
+                  ) : (
+                    <span className="inline-flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#F5EFE6] text-[#888577] border border-[#E7E2D7]">
+                      <span className="inline-flex items-center gap-2">
+                        <LinkedInIcon className="w-3.5 h-3.5 shrink-0 opacity-60" />
+                        <span>LinkedIn Not Set</span>
+                      </span>
                     </span>
-                    <ArrowUpRight className="w-3.5 h-3.5 opacity-85" />
-                  </a>
+                  )}
                 </div>
               </article>
             );

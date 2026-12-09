@@ -23,7 +23,7 @@ export function MaintenanceProvider({ children }) {
 
     try {
       const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('Settings fetch timed out')), 3000)
+        setTimeout(() => reject(new Error('Settings fetch timed out')), 10000)
       );
       const res = await Promise.race([settingsApi.getPublic(), timeoutPromise]);
 
@@ -47,7 +47,8 @@ export function MaintenanceProvider({ children }) {
 
   // 1. Initial mount fetch
   useEffect(() => {
-    fetchPublicSettings(true);
+    const id = setTimeout(() => fetchPublicSettings(true), 0);
+    return () => clearTimeout(id);
   }, [fetchPublicSettings]);
 
   // 2. Periodic polling: every 30s normally, every 10s if maintenance is active

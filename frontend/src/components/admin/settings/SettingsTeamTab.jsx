@@ -145,9 +145,15 @@ export default function SettingsTeamTab({ team = [], onChange, saving = false })
                   <div className="relative flex items-center">
                     <LinkedInIcon className="absolute left-3 size-3.5 text-[#0A66C2]" />
                     <input
-                      type="url"
+                      type="text"
                       value={member.linkedinUrl || ''}
                       onChange={(e) => handleFieldChange(index, 'linkedinUrl', e.target.value)}
+                      onBlur={(e) => {
+                        const val = e.target.value.trim();
+                        if (val && !/^https?:\/\//i.test(val)) {
+                          handleFieldChange(index, 'linkedinUrl', `https://${val}`);
+                        }
+                      }}
                       placeholder="https://www.linkedin.com/in/..."
                       className="w-full rounded-xl border border-line bg-white pl-8 pr-3 py-2 text-xs text-ink focus:border-nile-blue focus:outline-none"
                     />
