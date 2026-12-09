@@ -27,6 +27,7 @@ const Footer = () => {
               <li><Link to="/stays-and-places" className="hover:text-white transition-colors">Stays & Places</Link></li>
               <li><Link to="/memories" className="hover:text-white transition-colors">Traveler Memories</Link></li>
               <li><Link to="/ai-curator" className="hover:text-white transition-colors">AI Trip Curator</Link></li>
+              <li><Link to="/about" className="hover:text-white transition-colors">About Us</Link></li>
             </ul>
           </div>
 
@@ -53,6 +54,7 @@ const Footer = () => {
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-between text-xs text-[#7A756D] gap-3 text-center sm:text-left">
           <p>© {new Date().getFullYear()} ECHO Egypt — Experience Egypt Through Real Memories</p>
           <div className="flex items-center gap-4">
+            <Link to="/about" className="hover:text-white transition-colors">About</Link>
             <Link to="/support" className="hover:text-white transition-colors">Support</Link>
             <Link to="/login" className="hover:text-white transition-colors">Sign In / Account</Link>
           </div>

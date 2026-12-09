@@ -29,6 +29,7 @@ const SearchResults = React.lazy(() => import('./pages/SearchResults'));
 const TripProgress = React.lazy(() => import('./pages/TripProgress'));
 const TripArchive = React.lazy(() => import('./pages/TripArchive'));
 const UserReports = React.lazy(() => import('./pages/Reports'));
+const About = React.lazy(() => import('./pages/About'));
 const Support = React.lazy(() => import('./pages/Support'));
 
 // Admin Pages & Layouts (Code-split with React.lazy)
@@ -104,6 +105,7 @@ export default function App() {
           <Route path="/experiences/:id" element={<ExperienceDetails />} />
           <Route path="/memories" element={<Memories />} />
           <Route path="/memories/:id" element={<MemoryDetails />} />
+          <Route path="/about" element={<About />} />
           <Route path="/support" element={<Support />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Login />} />
