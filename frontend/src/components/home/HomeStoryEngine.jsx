@@ -121,11 +121,11 @@ export default function HomeStoryEngine({ memory, experience, handleShare }) {
         {/* RIGHT CARD: Matched Experience Card */}
         <div className="bg-white rounded-2xl border border-[#EFE8DA] shadow-sm p-6 sm:p-7 flex flex-col justify-between space-y-5 hover:shadow-md transition-all">
           <div className="p-4 bg-gradient-to-r from-[#C7E7F8]/40 to-[#FFF9EE] rounded-xl border border-[#C7E7F8] flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full border-3 border-[#006375] bg-white flex items-center justify-center font-bold text-xs text-[#006375] shadow-xs">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-12 h-12 shrink-0 aspect-square rounded-full border-3 border-[#006375] bg-white flex items-center justify-center font-bold text-xs text-[#006375] shadow-xs">
                 95%
               </div>
-              <div>
+              <div className="min-w-0">
                 <h4 className="text-xs sm:text-sm font-bold text-[#1D1C15]">Exceptional Travel Match</h4>
                 <p className="text-[11px] text-[#3E484C]">Calculated from your taste in sunsets, tea & stillness</p>
               </div>
