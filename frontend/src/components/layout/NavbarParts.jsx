@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LogOut, User } from 'lucide-react';
 import SignOutConfirmModal from '../modals/SignOutConfirmModal';
+import LanguageSwitcher from './LanguageSwitcher';
 
 // Maintenance & announcement banners rendered above the main navbar.
 export function NavbarBanners({ platformSettings, isAdmin }) {
@@ -82,7 +83,8 @@ export function NavbarMobileDrawer({
         </Link>
       ))}
 
-      <div className="pt-2 border-t border-[#E7E2D7]">
+      <div className="pt-2 border-t border-[#E7E2D7] space-y-2.5">
+        <LanguageSwitcher variant="mobile" />
         {token ? (
           <div className="flex items-center justify-between py-1.5">
             <Link to="/profile" onClick={onClose} className="text-[14px] font-semibold text-[#006375] flex items-center gap-2">

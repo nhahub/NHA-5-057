@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { savedManager } from '../../services/savedManager';
 import { useMaintenance } from '../../maintenance/maintenanceContext';
 import { NavbarAvatar, NavbarBanners, NavbarMobileDrawer } from './NavbarParts';
+import LanguageSwitcher from './LanguageSwitcher';
 
 const NAV_LINKS = [
   { label: 'Home', href: '/home' },
@@ -68,7 +69,7 @@ export default function Navbar() {
       <NavbarBanners platformSettings={platformSettings} isAdmin={isAdmin} />
 
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 h-[72px] flex items-center justify-between gap-4">
-        <Link to="/home" className="text-3xl sm:text-[32px] font-serif italic font-bold tracking-wider hover:opacity-90 transition-opacity inline-flex items-center select-none shrink-0">
+        <Link to="/home" className="notranslate text-3xl sm:text-[32px] font-serif italic font-bold tracking-wider hover:opacity-90 transition-opacity inline-flex items-center select-none shrink-0">
           <span className="text-[#1D1C15]">EC</span>
           <span className="text-[#765400]">HO</span>
         </Link>
@@ -98,6 +99,7 @@ export default function Navbar() {
 
         {/* Right Utility Actions */}
         <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+          <LanguageSwitcher variant="desktop" />
           <Link
             to="/reports"
             aria-label="Traveler Reports"
