@@ -1,16 +1,16 @@
 <div align="center">
 
-# 🏛️ ECHO EGYPT | إيكو إيجيبت
+# ECHO EGYPT
 
 <p align="center">
-  <strong>منصة سياحية تفاعلية لاستكشاف التجارب والذكريات وتخطيط الرحلات في مصر مع لوحة تحكم إدارية متكاملة</strong>
+  <strong>Interactive Tourism, Curated Stays, AI Trip Curator &amp; Traveler Memories Platform</strong>
   <br />
-  <em>Interactive Tourism, Curated Stays, AI Trip Curator & Memories Platform</em>
+  <em>Full-stack travel discovery, itinerary planning, and moderation platform built for exploring Egypt.</em>
 </p>
 
 <p align="center">
   <a href="https://echo-egypt.vercel.app" target="_blank" rel="noopener noreferrer">
-    <img src="https://img.shields.io/badge/🌐_Live_Demo-echo--egypt.vercel.app-006375?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo" />
+    <img src="https://img.shields.io/badge/Live_Demo-echo--egypt.vercel.app-006375?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo" />
   </a>
 </p>
 
@@ -24,23 +24,32 @@
 
 ---
 
-## ✨ Key Features
+## Platform Overview
 
-- **Explore Sanctuaries (`/experiences`)**: Search, unified **Curated Mood Palette**, and **FilterBar** (governorate, budget, duration, and live sorting: Featured, Price Low/High, Top Rated).
-- **Stays & Places (`/stays-and-places`)**: Interactive map & grid views powered by Google Places + Wikimedia photos, with save-to-collection and add-to-trip flows.
-- **AI Trip Curator (`/ai-curator`)**: Gemini-powered itinerary assistant accessible from the Navbar pill and Trips page.
+<p align="center">
+  <img src="./Echo_Egypt_Infographic.png" alt="ECHO Egypt Platform Infographic" width="100%" />
+</p>
+
+---
+
+## Key Features
+
+- **Explore Experiences (`/experiences`)**: Search, unified **Curated Mood Palette**, and **FilterBar** (governorate, budget, duration, and live sorting: Featured, Price Low/High, Top Rated).
+- **Stays & Places (`/stays-and-places`)**: Interactive map and grid views powered by Google Places and Wikimedia photos, with save-to-collection and add-to-trip flows.
+- **AI Trip Curator (`/ai-curator`)**: Gemini-powered itinerary assistant accessible from the Navbar and Trips page.
 - **Trips & Progress (`/trips`, `/trips/:tripId/progress`, `/trips/:tripId/archive`)**: Map-based trip planner, visited stops log, budget tracking, and trip archive.
 - **Traveler Memories (`/memories`, `/memories/:id`, `/memories/create`)**: Community photo stories and reflections with moderation support.
+- **Multi-Language Support**: Searchable main-language website switcher in the Navbar and mobile drawer.
 - **Traveler Reports & Support (`/reports`, `/support`)**:
-  - Field reports with optional photo evidence (`report.controller.js`) and status tracking.
+  - Field reports with optional photo evidence and status tracking.
   - Public **Support & Help Center** (`/support`) with topic selection, FAQ accordion, and ticket reference generation routed directly to the Admin Support Inbox.
 - **Admin & Moderation Portal (`/admin`)**:
-  - Role-gated access (`admin` & `reports_manager`).
+  - Role-gated access (`admin` & `reporter`).
   - **Support Inbox (`/admin/support`)**, **Reports Queue (`/admin/reports`)** with photo evidence preview, **Trips**, **Memories**, **Experiences**, **Categories**, **Users**, **Platform Settings**, and **Audit Log**.
 
 ---
 
-## 🏗️ Project Structure
+## Project Structure
 
 ```text
 Echo Egypt/
@@ -58,7 +67,7 @@ Echo Egypt/
 ├── frontend/
 │   └── src/
 │       ├── components/
-│       │   ├── layout/      # Navbar, NavbarParts, Footer, PageEyebrow, ProtectedRoute
+│       │   ├── layout/      # Navbar, NavbarParts, LanguageSwitcher, Footer, PageEyebrow, ProtectedRoute
 │       │   ├── common/      # FilterBar, MoodSelector, ExperienceCard, MemoryCard, MapPreview, SavedCards
 │       │   ├── modals/      # ConciergeBookingModal, PreferencesModal, ReportModal, SignOutConfirmModal
 │       │   └── ...          # Domain folders: admin/, ai/, home/, memory/, places/, profile/, trips/
@@ -70,28 +79,33 @@ Echo Egypt/
 │       ├── pages/           # 18 user pages + 13 admin pages
 │       ├── services/        # api.js (Axios + JWT), admin.service.js, report.service.js, savedManager, tripManager
 │       └── utils/           # Security, formatting, duration/pricing & trip helpers
-├── docs/                    # Technical documentation, research PDFs & Echo_Egypt_Infographic.png
+├── docs/                    # Technical documentation, presentation & research PDFs
 ├── scripts/
 │   └── wait-for-backend.js  # Waits for backend readiness before starting Vite
 ├── shared/                  # Shared Egypt governorates & localities JSON
-└── package.json             # Root scripts (install:all, dev, start, build)
+├── Echo_Egypt_Infographic.png
+├── package.json             # Root scripts (install:all, dev, start, build)
+└── README.md
 ```
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### 1. Install Dependencies
+
 ```bash
 npm run install:all
 ```
 
 ### 2. Run in Development (Backend + Frontend)
+
 ```bash
 npm run dev
 ```
 
 ### 3. Build Frontend for Production
+
 ```bash
 npm run build
 ```
@@ -99,5 +113,5 @@ npm run build
 ---
 
 <div align="center">
-  <sub>تم التطوير لمشروع <strong>ECHO Egypt</strong> 🇪🇬 • 2026</sub>
+  <sub>Built for <strong>ECHO Egypt</strong> &bull; 2026</sub>
 </div>
